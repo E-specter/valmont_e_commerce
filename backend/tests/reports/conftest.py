@@ -10,6 +10,10 @@ from sqlalchemy.orm import Session
 
 from tests.conftest import _temporary_database
 
+# Fixtures compartidas por varios módulos de pruebas (el import las registra; no son código muerto).
+from tests.reports.test_http_db import db_rig  # noqa: F401
+from tests.reports.test_persistence_safety import volume  # noqa: F401
+
 
 @pytest.fixture(scope="session")
 def reports_engine() -> Iterator[Engine]:
