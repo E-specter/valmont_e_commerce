@@ -33,7 +33,8 @@ Reglas de `docs/modules.md` §5 y D-024 (`output: 'static'` + adaptador Node ya 
 | Catálogo | `/relojes` (`?category&movement&…&page`) | SSR | `StoreLayout` | RF02.01–04, RF02.08, RF09.02 |
 | Ficha | `/relojes/[slug]` | SSR | `StoreLayout` | RF02.05–08, RF03.01, RF09.02, RF10.01 |
 | Carrito | `/carrito` | SSR (por usuario) | `StoreLayout` | RF03.01–07, RF09.02 |
-| Checkout | `/checkout` | SSR + isla `CheckoutForm` | `StoreLayout` (cabecera sin ruido, P-1) | RF04.01, 04.03, 04.05, 04.07, RF05.01–04, RNF01 |
+| Checkout | `/checkout` | SSR + formulario `POST` (entrega y tarjeta en una pantalla, D-043 P-5; sin isla `CheckoutForm`, D-CP1) | `StoreLayout` (cabecera sin ruido, P-1) | RF04.01, 04.03, 04.05, 04.07, RF05.01–04, RNF01 |
+| Pagar un pedido pendiente (**sin frame**, H-27) | `/checkout/pago/[order_id]` | SSR + formulario `POST` | `StoreLayout` | RF05.01–04 |
 | Confirmación | `/checkout/confirmacion/[order_id]` | SSR | `StoreLayout` | RF04.01, RF05.02, RF12.01 |
 | Mis pedidos | `/cuenta/pedidos` | SSR | `StoreLayout` | RF11.01, RF12.01 |
 | Detalle de pedido | `/cuenta/pedidos/[order_id]` | SSR | `StoreLayout` | RF12.01–02, RF04.04, RF04.06 |
@@ -208,6 +209,8 @@ Vistas: **L** portada · **N** nosotros · **LI** ingreso · **RG** registro · 
 | **assistant/ ChatWidget** | ● | ● | ● | ● | ● | ● | ● | ○ | ○ | ● | ○ | ● | 12 |
 | **home/ + about/** (7 componentes) | ● | ● | | | | | | | | | | | 1–2 |
 
+**Cambios de la matriz (2026-11-28, ui §11):** la lista de deseos usa `WishlistCard` (compuesta con `Card`, `Price`, `Availability`, `Button` e `IconButton`) y **no** la variante `wishlist` de `ProductCard`, porque esa exige `ProductSummary` y el contrato de deseos no trae colección ni atributos (H-09); el progreso del pedido es `OrderProgress` (pasos fijos con «pendiente») y no `Timeline`, que es el registro de eventos del backoffice; `CheckoutForm` se divide en `DeliveryFields` y `PaymentFields` dentro de las páginas `/checkout` y `/checkout/pago/[order_id]`; la ficha añade `BuyActions` (carrito y corazón) en el slot `actions` de `BuyBox`.
+
 **Lectura (evidencia para §7 y §8):**
 - 54 componentes propuestos; **32 (59 %) aparecen en 2 o más vistas** (21 de `ui/`, `SiteHeader`, `SiteFooter`, `PageTitle`, `ProductCard`, `ProductGrid`, `OrderSummary`, `OrderLineMini`, `AddressBlock`, `AuthSplit`, `WatchmakerArtwork`, `ChatWidget`). Los 22 restantes son de una sola vista (secciones editoriales, filtros, carrito, checkout).
 - El núcleo compartido —`Button`, `Price`, `Card`, `SiteHeader`, `SiteFooter`, `Wordmark`, `Icon`, `Checkerboard`— cubre las 12 vistas y es el **primer lote** de implementación.
@@ -251,6 +254,8 @@ Evidencia:
 3. Las islas simples (botones, diálogo, formulario de auth) caben en unas decenas de líneas de TypeScript cada una; no justifican framework.
 4. Coste: `preact` + `@astrojs/preact` (2 dependencias; el tamaño de Preact es del orden de unos pocos KB comprimidos: medir al integrar). **Requiere aprobación del usuario y de frontend-lead** (AGENTS.md: sin dependencias nuevas).
 
+> **Actualización 2026-11-28 (frontend-lead, `docs/modules/ui/STATUS.md` §11.3, D-CP1):** la compra se implementa por SSR con formularios `POST` y redirección 303 (como el backoffice, AB-1), así que **no hay isla `Cart` ni `CheckoutForm`**: las islas que quedan son mejoras de ~80 líneas o menos (cuenta atrás, validación de tarjeta, diálogo, indicador de envío). Con ello D-014 se resuelve en «TypeScript sin framework» (sin Preact) y la tabla de arriba queda como la alternativa B. La tarjeta no pasa por `/bff`: sus campos no llevan `name` y el servidor de Astro solo recibe `card_last4`.
+
 Alternativa: TypeScript sin framework en todas las islas. Viable si se acepta escribir a mano el repintado de lista y de formulario en `Cart` y `CheckoutForm`; recomiendo decidirlo con la primera isla real (carrito, T-060), como pide D-014, y fijar un criterio: si `Cart` supera ~200 líneas de manipulación de DOM, adoptar Preact.
 
 ## 9. Huecos entre diseño, contrato y requisitos
@@ -283,6 +288,8 @@ No se inventa nada: cada hueco es un campo o endpoint que la vista pide y el con
 | H-24 | CT | Orden: solo "Relevancia"; RF02.04 pide precio, novedad y relevancia. | Mostrar las opciones que acepte `sort` (verificar el OpenAPI al implementar). |
 | H-26 | MP, DP | Formato de fecha "15 de agosto de 2026". | `Intl` `es-PE`, zona `America/Lima`. |
 
+**Huecos de la compra del cliente (H-27…H-33, 2026-11-28):** pantalla de «Pagar un pedido pendiente» sin frame, miniaturas del listado de pedidos, rótulos de la fila final de la confirmación, dirección de la boutique antes de crear el pedido, y lo que Figma dibuja sin contrato (IGV, «Rastrear envío», devolución, factura, marca de la tarjeta): detalle y tratamiento en `docs/modules/ui/STATUS.md` §11.6. Ninguno bloquea.
+
 ## 10. Preguntas de negocio y marca (respuesta del usuario o del Leader)
 
 | ID | Pregunta | Opciones | Recomendada |
@@ -308,7 +315,7 @@ No se inventa nada: cada hueco es un campo o endpoint que la vista pide y el con
 5. Ingreso y Registro (`AuthForm`, depende de P-5, H-18).
 6. Catálogo y ficha: `ProductCard`, filtros, galería, `BuyBox` (`api/catalog.ts`).
 7. Lote 2 de `ui/` + islas: `QuantityStepper`, `Stepper`, `Timeline`, `Breadcrumb`, `Pagination`, `WishlistToggle`.
-8. Existentes que esta tarea desbloquea: **T-054** (promociones en `Price`), **T-060** (carrito), **T-069** (wishlist), **T-081…T-084** (pantallas de orders: checkout, confirmación, mis pedidos, detalle).
+8. Existentes que esta tarea desbloquea: **T-054** (promociones en `Price`), **T-060** (carrito), **T-069** (wishlist), **T-081…T-084** (pantallas de orders: checkout, confirmación, mis pedidos, detalle). **Planificados el 2026-11-28 en `docs/modules/ui/STATUS.md` §11** (T-060, T-061, T-062, T-069, T-081…T-083, T-086, T-087, T-097, T-098 y T-151…T-155).
 9. `ChatWidget` (cuando exista el contrato de assistant).
 10. Backoffice: diseñado en Figma por T-140 (D-046); ver §12. Su implementación depende de la aprobación de los frames.
 

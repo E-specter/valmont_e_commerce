@@ -1,15 +1,15 @@
 # wishlist — Estado
-> Fase: 4 · Estado del módulo: SPECIFICATION (SPEC PROPUESTA; preguntas resueltas en D-039; pendiente de la aprobación del contrato por backend-lead y frontend-lead y de que el Leader registre en `modules.md` §3 el lector compartido `shared/product_snapshots.py`) · Última actualización: 2026-11-26 module-coordinator
+> Fase: 4 · Estado del módulo: BACKEND DONE (T-066…T-068 integradas y verificadas por QA; SPEC aprobada en D-039; contrato §7 cotejado con el OpenAPI por frontend-lead el 2026-11-28; la pantalla T-069 está en `docs/modules/ui/STATUS.md` §11) · Última actualización: 2026-11-26 module-coordinator
 
 ## Plan
 
 | ID | Título | Rol | Depende de | Estado |
 |---|---|---|---|---|
-| T-065 | SPEC de wishlist | module-coordinator | RF10, RN-03, D-037, D-038 | IN_REVIEW (SPEC propuesta; falta aprobación) |
+| T-065 | SPEC de wishlist | module-coordinator | RF10, RN-03, D-037, D-038 | DONE (aprobada por el Leader en D-039, 2026-11-26; contrato §7 cotejado con el OpenAPI por frontend-lead el 2026-11-28; sin decisiones pendientes del usuario; el encabezado de `SPEC.md` pasa a APROBADO al integrar) |
 | T-066 | Lector compartido de productos (extraído de cart), migración `0009`, dominio y repositorio de la lista | backend-dev + qa-reviewer | T-065 aprobada; lector compartido registrado en `modules.md` §3; T-016, T-026, T-057 integradas | DONE (QA APROBADO en la ronda 2: 1001 + 774) |
 | T-067 | Lectura de la lista (`GetWishlist`, lector de producto) y `GET /wishlist` | backend-dev + qa-reviewer | T-066, T-044 (inventory), T-051 (promotions) | DONE (QA APROBADO: 1081 + 856) |
 | T-068 | Agregar y retirar (`POST` y `DELETE`) | backend-dev + qa-reviewer | T-067 | DONE (con T-067, misma entrega) |
-| T-069 | Pantalla de deseos (account) y cliente de API | frontend-dev + qa-reviewer | T-067, T-068, T-111 (VIEWS.md y Figma) | BACKLOG (no READY: sin diseño) |
+| T-069 | Pantalla de deseos `/cuenta/lista-de-deseos` (paquete vigente en `docs/modules/ui/STATUS.md` §11.7; el cliente de API es T-061 de cart) | frontend-dev + qa-reviewer | T-061, T-151 (el diseño existe: VIEWS §4.12) | READY al integrar la ola 1 de ui §11 |
 
 IDs reservados del módulo: T-065–T-069; todos en uso (si hace falta un `fix`, se pide rango al Leader). Orden: T-066 → T-067 → T-068 → T-069. T-067 y T-068 tocan los mismos archivos (`application.py`, `adapters/http.py`): van **en serie**.
 
@@ -105,6 +105,8 @@ Rutas disjuntas (D-033): quien implementa escribe solo `backend/src/**` y la mig
 - Escalar si: el contrato no cubre un caso, hace falta cambiar el esquema o `WishlistRepository`, o la carrera del tope produce algo peor que pasarse por poco (una fila duplicada o un 500).
 
 ### T-069 — Pantalla de deseos y cliente de API
+
+> **2026-11-28, frontend-lead (T-060):** el diseño existe (Figma `40:686`, `40:699`, `40:704`/`40:706`; `VIEWS.md` §4.12). **Paquete vigente: `docs/modules/ui/STATUS.md` §11.7 (T-069); el cliente `lib/api/wishlist.ts` pasa a T-061 y el corazón de la ficha a T-062. Si discrepan, gana §11.** Cambios: formularios `POST` con SSR (D-CP1); `WishlistCard` propio porque `ProductCard` exige datos que el contrato no trae (H-09); «Mover al carrito» añade y quita (D-CP2, D-039.1); sin «También te gustarán» (D-041 P-2).
 - Objetivo: el cliente ve su lista en el área `account`, guarda y quita relojes desde la ficha y desde la lista, y puede pasar uno al carrito.
 - Responsable: frontend-dev (pruebas: qa-reviewer; acepta el Leader) · Módulo: wishlist (frontend) · Requisitos: RF10.01–RF10.04
 - Leer: SPEC §7; `docs/design_ui/DESIGN.md` (componente «precio (con promoción)»); `docs/design_ui/VIEWS.md` y los nodos de Figma que asigne frontend-lead (**aún no existen**: T-110/T-111; la página `wishlist` está entre las capturas previstas); skill `frontend-module-implementation`; `frontend/src/lib/api/` (clientes existentes, incluido el de cart si ya está).
@@ -147,7 +149,7 @@ Rutas disjuntas (D-033): quien implementa escribe solo `backend/src/**` y la mig
 ## Discrepancias y riesgos
 
 - **Lector compartido (D-039.4):** T-066 mueve código en uso de cart (T-057…T-059, DONE) a `shared/`. Riesgo: una regresión en cart. Mitigación: movimiento puro, `SqlCartCatalog` y `cart.application.ProductSnapshot` siguen existiendo con el mismo nombre y la suite de cart se ejecuta entera (CA-WISH-12). Si backend-lead prefiere acotar el riesgo, puede partir T-066 en dos (extracción y luego wishlist), pero el rango T-065–T-069 está agotado: pide un ID al Leader.
-- **Pendiente del Leader:** registrar en `docs/modules.md` §3 el lector compartido de `shared/` (sustituye a la excepción (7)); `shared/` queda fuera de "se crea al necesitarlo" de §4.
+- **Pendiente del Leader:** registrar en `docs/modules.md` §3 el lector compartido de `shared/` (sustituye a la excepción (7)); `shared/` queda fuera de "se crea al necesitarlo" de §4. **HECHO** (verificado el 2026-11-28: consta en la excepción (6) de `modules.md` §3).
 - **`catalog` conserva su `_image_url`:** hay ahora dos copias (catalog y `shared/`); unificarlas es una mejora aparte, no se toca catalog aquí.
 - **Tope blando (D-039):** con solicitudes simultáneas de una misma cuenta la lista puede pasar de 50 (por 1 en una carrera); aceptado. La unicidad (RN-03) no se ve afectada: la garantiza la BD.
 - **Ruta:** el encargo hablaba de `/api/v1/wishlist` con POST y DELETE; la SPEC usa `/wishlist/items` y `/wishlist/items/{product_id}`, como cart (H-3).

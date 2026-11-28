@@ -1,5 +1,5 @@
 # ui — Estado
-> Fase: 4 (pista de frontend) · Estado: PLANIFICADO (T-116…T-137 con paquete y casi todos DONE; **backoffice: T-142…T-149 y T-084 en §10**) · Última actualización: 2026-11-27 frontend-lead (T-142, plan del backoffice)
+> Fase: 4 (pista de frontend) · Estado: PLANIFICADO (T-116…T-137 con paquete y casi todos DONE; **backoffice: T-142…T-149 y T-084 en §10**; **compra del cliente: T-060…T-062, T-069, T-081…T-083, T-086, T-087, T-097, T-098 y T-151…T-155 en §11**) · Última actualización: 2026-11-28 frontend-lead (T-060, plan de la compra del cliente)
 > Fuentes: `docs/design_ui/BRIEF.md` y `VIEWS.md` (§2–§11), D-012, D-014, D-024, D-025, D-041. Figma: **no se ha consultado nada nuevo** en este plan; cada paquete cita los nodos que frontend-dev puede consultar **una vez** (D-031).
 
 ## 1. Plan
@@ -33,6 +33,7 @@ Rango reservado del módulo: **T-116–T-139**. En uso: T-116–T-131. Libres: *
 | T-137 | fix visual E: foto del hero sustituida por un bloque de marca (D-044) y ajustes menores D-03, D-06, D-07, D-08, D-12, D-13 | frontend-dev + qa-reviewer | REVIEW-2026-11-27 | DONE (948e515) |
 
 > **Backoffice (D-046, D-049):** su plan de implementación (T-142…T-149 y T-084, contratos y reglas RT-B) está en **§10** al final de este documento.
+> **Compra del cliente (D-014, D-039…D-041, D-043, D-045, D-047):** carrito, deseos, checkout, pago, confirmación y pedidos (T-060…T-062, T-069, T-081…T-083, T-086, T-087, T-097, T-098, T-151…T-155) están en **§11**. **§11 sustituye a «Ajustes propuestos» de §7** para T-060, T-069, T-081, T-082 y T-083 (islas con `/bff` pasan a formularios `POST` con SSR, D-CP1) y cierra R-UI-7 (D-014).
 
 ### Orden y paralelismo (rutas disjuntas)
 
@@ -1569,3 +1570,715 @@ Todos: RT-1…RT-12 y RT-B1…RT-B11 aplican; skills `frontend-module-implementa
 - **N-10 (D-050):** D-AB1 A, D-AB2 A (T-149 READY tras T-084), D-AB3 A (admin local para QA `qa-*` y `admin.demo@example.com` en review-up), D-AB4 A, D-AB5 rango T-142…T-149 confirmado.
 - **N-11 (QA de T-147, menor):** un PATCH con 409 `publish_requirements_unmet` sobre un producto publicado muestra un mensaje genérico; sería mejor listar los requisitos. `MSG_STATE_CHANGED` de `lib/admin/messages.ts` debe alinearse con el texto del 409 de T-146 («El estado del pedido cambió: se muestra el estado actual»).
 - **N-12 (QA de T-149):** la búsqueda `q` del backend de catalog es de texto completo (tsvector, `websearch_to_tsquery`): encuentra palabras y SKU completos, no prefijos. Si se quiere búsqueda por prefijo o subcadena, es un cambio de backend.
+
+## 11. Compra del cliente (T-060…T-062, T-069, T-081…T-083, T-086, T-087, T-097, T-098, T-151…T-155) — plan de implementación
+
+> Planificado el 2026-11-28 por frontend-lead (T-060). Cierra **la compra del cliente de punta a punta en la tienda**: carrito → entrega y pago → confirmación → mis pedidos → cancelar, más la lista de deseos. Fuentes: `VIEWS.md` §4.7–§4.12 y §9, `BRIEF.md`, D-014, D-039…D-041, D-043, D-045, D-047, los STATUS de cart, wishlist, orders y payments, y el OpenAPI del backend en marcha (cotejado el 2026-11-28, §11.5.4). **No se consultó Figma**: cada paquete cita nodos ya documentados en `VIEWS.md`; frontend-dev los consulta una vez (RT-8). Los paquetes se delegan completos (PROTOCOL §3); las pruebas las escribe y ejecuta solo qa-reviewer (D-033), en paralelo con el código y con las firmas de abajo.
+
+### 11.1 Plan
+
+Estado: **READY** = se puede delegar hoy; «READY al integrar X» = se delega cuando X esté en `main`. Los IDs T-061, T-062, T-086 y T-087 salen de los rangos libres de cart y orders; **T-151…T-155 son nuevos (D-CP5: el Leader los reserva)**.
+
+| ID | Título | Rol | Depende de | Estado |
+|---|---|---|---|---|
+| T-151 | Base de servidor y de textos de la compra: `lib/server/store.ts`, `lib/purchase/*`, isla de cuenta atrás | frontend-dev + qa-reviewer | T-126 (DONE) | **READY** |
+| T-152 | Componentes compartidos: `Stepper`, `QuantityStepper`, `OrderSummary`, `OrderLineMini`, `AddressBlock` | frontend-dev + qa-reviewer | T-117, T-118 (DONE) | **READY** |
+| T-061 | Clientes de API de cart y wishlist (`lib/api/cart.ts`, `lib/api/wishlist.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | **READY** |
+| T-081 | Cliente de API de orders de la tienda (`lib/api/orders.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | **READY** |
+| T-097 | Cliente de API de payments (`lib/api/payments.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | **READY** |
+| T-060 | Carrito `/carrito` | frontend-dev + qa-reviewer | T-061, T-151, T-152 | READY al integrar la ola 1 |
+| T-069 | Lista de deseos `/cuenta/lista-de-deseos` | frontend-dev + qa-reviewer | T-061, T-151 | READY al integrar la ola 1 |
+| T-098 | Pantalla de pago `/checkout/pago/[order_id]`, `PaymentFields` y script de tarjeta (solo `card_last4` sale del navegador) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | READY al integrar la ola 1 |
+| T-083 | Mis pedidos `/cuenta/pedidos` | frontend-dev + qa-reviewer | T-081, T-151, T-152 | READY al integrar la ola 1 |
+| T-086 | Confirmación `/checkout/confirmacion/[order_id]` | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | READY al integrar la ola 1 |
+| T-087 | Detalle de pedido `/cuenta/pedidos/[order_id]`: progreso, cancelar, «Pagar» y volver a comprar | frontend-dev + qa-reviewer | T-061, T-081, T-097, T-151, T-152 | READY al integrar la ola 1 |
+| T-082 | Entrega y creación del pedido `/checkout`: envío o recojo, tarjeta, crear el pedido y pagarlo en dos llamadas | frontend-dev + qa-reviewer | T-060, T-061, T-081, T-097, T-098, T-151, T-152 | READY al integrar la ola 2 |
+| T-062 | Acciones de compra en la ficha: «Añadir al carrito» y corazón de deseos | frontend-dev + qa-reviewer | T-060, T-061, T-151 | READY al integrar la ola 2 |
+| T-153 | E2E integral de la compra de punta a punta (qa-reviewer; no escribe código de producción) | qa-reviewer | T-060, T-062, T-069, T-082, T-083, T-086, T-087, T-098 | READY al integrar la ola 3 |
+| T-154 | Contadores de carrito y deseos en la cabecera | frontend-dev + qa-reviewer | T-060, T-069; **D-CP3 = B** | BACKLOG (opcional; el diseño no lo pide) |
+| T-155 | Corazón de deseos en las tarjetas del catálogo | frontend-dev + qa-reviewer | T-062, T-069; **D-CP3 = B** | BACKLOG (opcional) |
+
+IDs reservados a esta pista: T-151…T-155 (propuestos), más T-061, T-062, T-086 y T-087 de los rangos de cart y orders. Libres tras este plan: cart T-063–T-064; orders T-088–T-089.
+
+### 11.2 Orden y paralelismo (rutas disjuntas)
+
+```
+Ola 1   T-151 ∥ T-152 ∥ T-061 ∥ T-081 ∥ T-097        (clientes de API y base; ningún archivo compartido)
+Ola 2   T-060 ∥ T-069 ∥ T-098 ∥ T-083 ∥ T-086 ∥ T-087 (cada una es dueña de su página y sus componentes)
+Ola 3   T-082 ∥ T-062                                  (T-082 usa PaymentFields de T-098 y el carrito de T-060)
+Ola 4   T-153 (QA)            Opcional: T-154, T-155 (solo si D-CP3 = B)
+```
+- **Secuencia lógica:** clientes de API → carrito y deseos → pago → checkout → mis pedidos y confirmación → ficha → E2E integral. Los pedidos de prueba de las olas 2 y 3 se siembran por API (`placeOrder` de `e2e/helpers/orders-live.ts`), así que T-098, T-083, T-086 y T-087 **no esperan** a T-082.
+- **Archivos compartidos y dueño** (un paquete = un dueño; los demás solo importan):
+  - `lib/server/store.ts`, `lib/purchase/{form,messages,errors,order-status}.ts`, `islands/countdown.ts` → T-151.
+  - `components/ui/{Stepper,QuantityStepper}.astro`, `components/cart/{OrderSummary,OrderLineMini}.astro`, `components/orders/AddressBlock.astro` → T-152.
+  - `lib/api/cart.ts` y `lib/api/wishlist.ts` → T-061 · `lib/api/orders.ts` → T-081 · `lib/api/payments.ts` → T-097.
+  - `components/ui/Field.astro` (solo hacer `name` opcional, cambio aditivo) → T-098.
+  - `pages/relojes/[slug].astro` y `components/catalog/BuyActions.astro` → T-062. `SiteHeader`, `StoreLayout` y `ProductCard` → nadie, salvo T-154 y T-155.
+  - Si un paquete necesita un texto nuevo de `messages.ts`, lo define en su propio archivo (`lib/purchase/<área>.ts`); T-151 no se reabre.
+- Cada paquete es de **un día** de un desarrollador como máximo; si excede, `BLOCKED` y se divide con IDs que pida al Leader.
+- **QA y desarrollador reciben el mismo paquete** (firmas cerradas): QA escribe `frontend/tests/**` y `frontend/e2e/**`; el desarrollador, solo `frontend/src/**`. Ayudantes E2E ya existentes en `frontend/e2e/helpers/`: `createQaUser`, `makeAdult`, `placeOrder`, `pickStockProduct`, `stockOf`, `purgeSuiteOrders`, `expectNoA11yViolations`, `collectConsoleErrors`.
+
+### 11.3 Decisiones de arquitectura (las cierra frontend-lead; la recomendación de CP-1 va al usuario, D-CP1)
+
+- **CP-1 Todo por SSR con formularios `POST` de la propia página y redirección 303 (PRG), sin islas que llamen a la API y sin ampliar `/bff`** (mismo patrón aprobado para el backoffice, AB-1 y D-050). Cada acción (cambiar cantidad, marcar, quitar, guardar, cancelar, confirmar, pagar) es un formulario que funciona sin JavaScript; las islas son solo mejoras (cuenta atrás, validación de tarjeta, diálogo, indicador de envío). *Por qué:*
+  1. el token no sale del servidor y no se añade superficie: `/bff` conserva su lista cerrada (`cart|wishlist|orders`; **payments no entra**) y quedaría sin uso en la compra;
+  2. **D-014 se resuelve sin Preact:** la mayor isla (`card-fields.ts`, tarjeta) tiene unas 80 líneas y no repinta listas (el criterio es ~200 líneas de DOM en la isla del carrito, que aquí no existe); R-UI-7 queda cerrada;
+  3. la clave de idempotencia, el doble clic y el reintento tras un corte se resuelven con la clave que va en el formulario (la misma clave en cada envío de esa página);
+  4. las pruebas son de formulario y de HTML, no de estado de cliente. *Coste aceptado:* una recarga por acción (con ancla a la línea) y sin actualización optimista. *Alternativa B:* islas con `/bff` (VIEWS §8): `Cart` y `CheckoutForm` con Preact y `payments` en la lista permitida.
+- **CP-2 Pago por SSR (justificación para payments).** El formulario de tarjeta tiene tres campos **sin atributo `name`**: por especificación HTML un control sin `name` no se envía, ni siquiera si falla el JavaScript. Un script (`card-fields.ts`) valida (Luhn, vencimiento, CVC) y escribe los 4 últimos dígitos en un campo oculto `card_last4`; al enviar, vacía los tres campos. El servidor de Astro recibe solo `card_last4` y las dos claves de idempotencia, y llama a `POST /payments/orders/{id}/attempts` con `payOrder`. Con un `/bff/payments` la tarjeta tampoco saldría, pero haría falta una isla con `fetch`, un `Idempotency-Key` más en la lista del proxy y abrir `payments` a cualquier XSS (cada línea de la lista permitida es lo que un script inyectado puede usar con la sesión del cliente). Por SSR **no se amplía nada**.
+- **CP-3 Dos llamadas en `/checkout` (D-043 P-5).** `POST /checkout` valida la entrega y los 4 dígitos, **crea el pedido** (`createOrder`, clave A) y **lo paga** (`payOrder`, clave B). Si el pago es rechazado o la pasarela cae, el pedido ya existe y sigue `pendiente_pago`: el cliente pasa (303) a `/checkout/pago/{id}?motivo=…`, la misma pantalla que ofrece el botón «Pagar» del detalle (D-043 P-5). Un pedido nunca se crea sin una tarjeta válida en el navegador.
+- **CP-4 Claves de idempotencia (D-047).** UUID de `crypto.randomUUID()` generado **al renderizar** la página (`newKey()`), en campos ocultos `order_key` y `pay_key`; el mismo valor se reenvía en cada envío del mismo formulario (si hay error se vuelve a pintar con las mismas claves). Tras un rechazo la pantalla de pago se renderiza de nuevo con una clave nueva.
+- **CP-5 Sesión y caché.** `/carrito`, `/checkout/**` y `/cuenta/**` ya son rutas protegidas (302 a `/ingresar?next=` y `private, no-store`, T-126). La ficha `/relojes/[slug]` recibe un `POST` (T-062): sin sesión responde 303 a `loginUrl`; con sesión pasa a `private, no-store` y lee la lista de deseos para pintar el corazón (una llamada, tope de 50); sin sesión conserva `public, max-age=30` y añade `Vary: Cookie`.
+- **CP-6 Importes.** Todo importe sale del servidor tal cual (`Price`, `formatMoney`). Textos fijos permitidos: «IGV incluido» (H-13) y «Envío gratuito» en carrito y checkout (D-040.2: envío gratis a todo el Perú; el carrito no devuelve envío). En pedidos se pinta `shipping` del servidor (`amount` 0 → «Gratis»). Cuando exista tarifa de envío, el texto del carrito debe cambiar (riesgo R-C4).
+- **CP-7 Estados de pedido (D-041 P-6).** Las etiquetas son las de `ORDER_STATUS_LABEL` (lib/admin/status, se reutiliza); el filtro de «Mis pedidos» agrupa solo en la presentación (`lib/purchase/order-status.ts`, T-151) y consulta con `status` repetido. Se añade el grupo **«Por pagar»** (no dibujado en Figma) porque el cliente necesita llegar a «Pagar» (H-14).
+
+### 11.4 Reglas transversales de la compra (RT-C; se suman a RT-1…RT-12)
+
+- **RT-C1 Origen:** todo `POST` compara `Origin` con `url.origin` (`checkOrigin`); ausente o distinto → 403 sin cuerpo útil, antes de leer nada.
+- **RT-C2 Cuerpo:** `readForm(request)` (`request.clone().formData()` dentro de `try`); no es un formulario → **415**, nunca 500.
+- **RT-C3 Lista cerrada de entrada:** cada ruta tiene una lista de `_action` y, por acción, de claves permitidas (`pickFields`). **Una clave que no esté → 400, sin llamar a la API** y sin devolver su valor. Los UUID se validan con `isUuid`; los enteros con `intIn`; `volver`/`next` con `safeNext`. Las consultas (`estado`, `page`, `motivo`, `agregado`, `recompra`…) se leen con lista blanca (`flash`); un valor fuera de lista se ignora.
+- **RT-C4 PRG:** éxito → **303** con `Cache-Control: private, no-store` (`seeOther`) y, si hay línea afectada, ancla `#linea-<id>` (el elemento lleva `tabindex="-1"` para recibir el foco). Errores 409, 422 y 503 → la misma página con el estado HTTP real, `no-store` y lo escrito conservado (**nunca** la tarjeta).
+- **RT-C5 Forma de las respuestas:** cada cliente de `lib/api/*` valida la forma mínima de lo que recibe y lanza `ApiError(0, 'invalid_response')` si no coincide; la página lo trata como 503 con `Notice` y «Reintentar» (nunca un 500 ni una pantalla en blanco).
+- **RT-C6 Errores del backend por página:** 401 → `endSession` + 302 al ingreso (`storeErrorResponse`); 404 → `rewrite('/404')`; 409 y 422 → estado de la propia vista con el texto de `lib/purchase/messages.ts` (por `code`, `details` y `loc`; **el `message` en inglés del servidor nunca se muestra**); 5xx, red o `invalid_response` → 503.
+- **RT-C7 Hook de secretos:** `.githooks/pre-commit` rechaza literales de 8 o más caracteres asignados a nombres que contienen `key`, `secret`, `password` o `token`. Los textos son constantes `MSG_*` **sin** esas palabras en el nombre (`MSG_REQUEST_REUSED`, no `MSG_IDEMPOTENCY_KEY…`); en las pruebas, los UUID y valores falsos van en constantes como `uuidA` (N-5).
+- **RT-C8 Capas:** `components/**` e `islands/**` no importan de `lib/server/**`; reciben todo por props. `grep -rn "lib/server" src/components src/islands` debe salir vacío. Los módulos de `lib/purchase/**` no importan `astro:env`.
+- **RT-C9 Maquetación:** 360 px sin desplazamiento horizontal: los hijos de rejilla y de flex llevan `min-inline-size: 0`; textos largos con `overflow-wrap: anywhere`; las dos columnas (contenido + resumen de 380 px) solo desde 1280 px (literal en `@media`), apiladas por debajo (BRIEF §6); objetivos táctiles ≥ 44 × 44.
+- **RT-C10 Datos personales:** nombre, teléfono y dirección solo se pintan al cliente dueño; nunca en `console`, logs ni URL; las páginas de compra llevan `noindex`. Sin `console.*` en `pages/checkout`, `islands/card-fields.ts` ni `lib/purchase/card.ts` (grep de revisión). CRLF: las pruebas que leen fuentes o fixtures normalizan el fin de línea; ninguna cabecera lleva `\r` ni `\n`.
+- **RT-C11 Tarjeta (verificable, CP-2):** el número completo, el vencimiento y el CVC **no llegan al servidor de Astro**; solo `card_last4` (`^[0-9]{4}$`). Cómo se comprueba (qa-reviewer, T-098, T-082 y T-153):
+
+| Afirmación | Comprobación |
+|---|---|
+| Los 3 campos no tienen `name` y no se envían ni sin JavaScript | Container API de `PaymentFields`: ningún `<input data-card>` con `name` ni `form`; Playwright con `javaScriptEnabled: false`: el `POST` no contiene esas claves y responde 422 sin crear pedido |
+| El cuerpo del `POST` lleva solo claves permitidas | E2E: se intercepta **toda** petición del navegador; el cuerpo de `POST /checkout` y de `POST /checkout/pago/…` tiene exactamente `_action`, `pay_key`, `card_last4` (y, en `/checkout`, `order_key` y los campos de entrega) |
+| Ninguna petición, URL, cabecera, almacenamiento ni cookie contiene el número | E2E: se teclea `4242 4242 4242 4242`, CVC `737` y vencimiento; ninguna petición contiene los 16 dígitos (con o sin espacios) ni el CVC como valor de campo; `localStorage`, `sessionStorage` y `document.cookie` sin dígitos de la tarjeta |
+| El servidor rechaza lo que no espera | Prueba de página con `fetch` simulado: `POST` con `card_number`, `cvc` o `card_exp` → 400 y `fetch` **no** se llama |
+| Los campos se vacían al enviar | `happy-dom`: tras `submit`, los tres campos tienen `value === ''` y `card_last4` el valor correcto; con tarjeta no válida no se envía y se enfoca el primer campo con error |
+| Sin registro | `grep` de revisión sin `console.` en los archivos de pago; la prueba de página espía `console` y no recibe ninguna llamada |
+
+### 11.5 Contratos transversales de la compra (los cierra frontend-lead)
+
+**11.5.1 Rutas** (todas `prerender = false`; las del cliente ya están bajo la guardia de T-126).
+
+| Ruta | Métodos y `_action` | Consulta (lista blanca) | Paquete |
+|---|---|---|---|
+| `/carrito` | GET · POST `qty`, `select`, `remove` | `agregado=<uuid>`, `recompra=<n>-<m>` | T-060 |
+| `/checkout` | GET · POST `confirm` | — | T-082 |
+| `/checkout/pago/[order_id]` | GET · POST `pay` | `motivo` ∈ `card_declined`, `insufficient_funds`, `expired_card`, `order_expired`, `gateway_unavailable` | T-098 |
+| `/checkout/confirmacion/[order_id]` | GET | — | T-086 |
+| `/cuenta/pedidos` | GET | `estado` ∈ grupos de `order-status.ts`, `page` (1…1000) | T-083 |
+| `/cuenta/pedidos/[order_id]` | GET · POST `cancel`, `rebuy` | `cancelado=1` | T-087 |
+| `/cuenta/lista-de-deseos` | GET · POST `remove`, `to-cart` | `quitado=1` | T-069 |
+| `/relojes/[slug]` | GET · POST `cart-add`, `wishlist-add`, `wishlist-remove` | `deseos` ∈ `guardado`, `quitado` | T-062 |
+
+**11.5.2 Servidor y formularios (T-151).** Módulos neutros: `lib/purchase/*` no importa `astro:env` ni `lib/server`; `lib/server/store.ts` es solo de servidor.
+
+```ts
+// lib/server/store.ts
+import type { AstroGlobal } from 'astro';
+type StoreAstro = Pick<AstroGlobal, 'locals' | 'url' | 'request' | 'cookies' | 'rewrite'>;
+export { seeOther, isUuid } from './admin';                 // 303 + 'private, no-store' · UUID 8-4-4-4-12 sin recortar
+export function checkOrigin(request: Request, url: URL): boolean;            // Origin === url.origin; ausente → false (= checkAdminOrigin)
+export function noStore(astro: Pick<AstroGlobal, 'response'>): void;          // Cache-Control: private, no-store
+export function requireSession(astro: StoreAstro): Response | null;           // sin sesión → loginUrl (GET → 302, POST → 303); con sesión → null
+export function storeErrorResponse(astro: StoreAstro, e: unknown): Promise<Response | null>;
+  // ApiError 401 → endSession + 302 loginUrl · 404 → rewrite('/404') · lo demás (incluido lo que no es ApiError) → null
+export function readForm(request: Request): Promise<FormData | null>;         // request.clone().formData() en try; null → el llamador responde 415
+export function newKey(): string;                                              // crypto.randomUUID()
+
+// lib/purchase/form.ts (puro)
+export function str(data: FormData, key: string): string;                      // string recortada; '' si falta o no es string (un File nunca pasa)
+export function pickFields(data: FormData, allowed: readonly string[]): { values: Record<string, string>; extra: string[] };
+  // `extra` = claves no permitidas (o con archivo); nunca devuelve sus valores
+export function intIn(raw: string, min: number, max: number): number | null;   // /^\d{1,4}$/ dentro del rango; si no, null
+export function flash(sp: URLSearchParams, key: string, allowed: readonly string[]): string | null;  // el valor solo si ∈ allowed
+export function flashUuid(sp: URLSearchParams, key: string): string | null;    // solo si es UUID
+
+// lib/purchase/errors.ts (puro)
+export function deliveryFieldErrors(e: ApiError): Record<string, string>;
+  // 422: último elemento de `loc` → campo (recipient_name, phone, department, province, district, address_line, reference);
+  // `missing` y `string_too_short` → MSG_FIELD_REQUIRED (de lib/admin/messages), el resto → DELIVERY_FIELD_MESSAGE[campo]; campos ajenos se ignoran
+
+// lib/purchase/order-status.ts (puro)
+import type { OrderStatus } from '../api/admin-orders';
+export { ORDER_STATUSES, ORDER_STATUS_LABEL } from '../admin/status';          // reutilización: no se duplica
+export type OrderGroup = 'todos' | 'por-pagar' | 'en-proceso' | 'enviado' | 'entregado' | 'cancelado';
+export const ORDER_GROUPS: readonly { key: OrderGroup; label: string; statuses: readonly OrderStatus[] }[];
+  // todos: [] (sin filtro) · por-pagar «Por pagar»: pendiente_pago · en-proceso «En proceso»: pagado, en_preparacion ·
+  // enviado «Enviado»: enviado, listo_para_recojo · entregado «Entregado»: entregado · cancelado «Cancelado»: cancelado, expirado
+export function parseGroup(raw: string | null | undefined): OrderGroup;        // lista blanca; si no, 'todos'
+export function statusesOf(g: OrderGroup): OrderStatus[] | undefined;          // undefined para 'todos'
+export type BadgeTone = 'yellow' | 'forest' | 'outline' | 'plum' | 'mint' | 'red';   // = Badge.tone
+export function customerBadge(s: OrderStatus): { label: string; tone: BadgeTone };
+  // pendiente_pago yellow · pagado mint · en_preparacion outline · enviado yellow · listo_para_recojo yellow · entregado forest · cancelado plum · expirado outline
+export const PROGRESS_STEPS: Record<'shipping' | 'pickup', readonly OrderStatus[]>;
+  // shipping: pagado, en_preparacion, enviado, entregado · pickup: pagado, en_preparacion, listo_para_recojo, entregado (D-040.4; el paso previo «Pedido creado» lo pinta la vista)
+
+// islands/countdown.ts
+export function countdownText(seconds: number): string;   // ≤0 «Venció» · <60 «Vence en menos de 1 min» · <3600 «Vence en N min» (N = techo) · si no «Vence en H h MM min»
+export function initCountdown(root?: ParentNode): void;   // <time data-countdown data-seconds="N">: refresca cada 30 s con los segundos del servidor y performance.now(); nunca la hora del cliente; no recarga la página
+```
+
+`lib/purchase/messages.ts` (T-151; constantes sin `key`, `secret`, `password` ni `token` en el nombre; textos exactos):
+
+| Constante o función | Texto |
+|---|---|
+| `CHECKOUT_STEPS` | `['Carrito', 'Entrega y pago', 'Confirmación']` |
+| `MSG_UNAVAILABLE` | «No pudimos conectar con el servidor. Inténtalo de nuevo en unos minutos.» |
+| `MSG_FORM_INVALID` | «Revisa los campos marcados.» |
+| `MSG_ACTION_INVALID` | «No pudimos completar la acción. Vuelve a intentarlo.» |
+| `MSG_CART_FAILED` | «No pudimos actualizar tu carrito. Inténtalo de nuevo.» |
+| `MSG_REQUEST_REUSED` | «La solicitud ya se usó con otros datos. Recarga la página e inténtalo de nuevo.» |
+| `MSG_CARD_REQUIRED` | «Escribe los datos de la tarjeta y activa JavaScript para pagar.» |
+| `MSG_CARD_NUMBER` · `MSG_CARD_EXPIRY` · `MSG_CARD_CVC` | «Revisa el número de tarjeta e inténtalo nuevamente.» · «Revisa la fecha de vencimiento (MM/AA).» · «Revisa el código de seguridad.» |
+| `MSG_DEMO_PAYMENT` | «Pago de demostración: no se realiza ningún cobro. El resultado depende de los 4 últimos dígitos de la tarjeta.» |
+| `DEMO_CARDS` | `[{last4:'4242', result:'Aprobada'}, {last4:'0002', result:'Rechazada'}, {last4:'9995', result:'Sin fondos'}, {last4:'0069', result:'Vencida'}, {last4:'0119', result:'Pasarela no disponible'}]` |
+| `DELIVERY_FIELD_MESSAGE` | recipient_name «Escribe el nombre de quien recibe (hasta 80 caracteres).» · phone «Escribe un teléfono válido, de 6 a 15 dígitos, con + opcional.» · department «Indica el departamento.» · province «Indica la provincia.» · district «Indica el distrito.» · address_line «Escribe la dirección (hasta 150 caracteres).» · reference «La referencia admite hasta 150 caracteres.» |
+| `cartConflictMessage({code, max_quantity?, max_lines?})` | quantity_limit «Puedes llevar como máximo N unidades de cada reloj.» · out_of_stock «Este reloj está agotado por ahora.» · insufficient_stock «Solo quedan N unidades disponibles.» · cart_full «Tu carrito admite hasta N relojes distintos. Quita alguno para añadir otro.» · otro: `MSG_CART_FAILED` |
+| `checkoutConflictMessage({code, max?})` | empty_selection «Selecciona al menos un reloj en tu carrito.» · checkout_blocked «Algunos relojes de tu carrito ya no se pueden comprar. Revísalos antes de continuar.» · insufficient_stock «Otro cliente reservó antes algunas unidades. Revisa tu carrito.» · too_many_pending_orders «Tienes N pedidos pendientes de pago. Págalos o cancélalos para crear otro.» · pickup_unavailable «El recojo en tienda no está disponible por ahora. Elige envío a domicilio.» · idempotency_conflict «Estamos procesando tu pedido. Espera unos segundos y pulsa «Confirmar pedido» de nuevo.» · birth_date_required «Necesitamos tu fecha de nacimiento para completar la compra. Agrégala en Mi cuenta.» · underage «Debes tener 18 años cumplidos para comprar.» |
+| `paymentFailureMessage(code)` (detallado, D-043 P-3; con un proveedor real se sustituye por uno genérico solo aquí) | card_declined «Tu tarjeta fue rechazada. Revisa los datos o prueba con otra tarjeta.» · insufficient_funds «La tarjeta no tiene fondos suficientes. Prueba con otra tarjeta.» · expired_card «La tarjeta está vencida. Prueba con otra tarjeta.» · order_expired «El tiempo para pagar este pedido terminó. Vuelve a elegir tus relojes.» · gateway_unavailable «El servicio de pagos no responde. Inténtalo de nuevo en unos minutos.» · otro «No pudimos procesar el pago. Inténtalo de nuevo.» |
+| `paymentConflictMessage({code, max?})` | order_not_payable «Este pedido ya no se puede pagar.» · order_already_paid «Este pedido ya está pagado.» · too_many_attempts «Alcanzaste el máximo de N intentos rechazados para este pedido.» |
+
+**11.5.3 Tipos y clientes de API (T-061, T-081, T-097; snake_case 1:1 con el OpenAPI, dinero = `Money` de `http.ts`).** Todas las funciones reciben `t: Transport` primero y validan la forma de la respuesta (RT-C5).
+
+```ts
+// lib/api/cart.ts (T-061)
+import type { ApiError, Money, Transport } from './http';
+import type { Availability } from './catalog';
+export type CartLineStatus = 'ok' | 'insufficient_stock' | 'out_of_stock' | 'unavailable';
+export type CartItem = { product_id: string; sku: string | null; slug: string; name: string; image: { url: string; alt: string } | null;
+  quantity: number; selected: boolean; status: CartLineStatus; availability: Availability | null; max_quantity: number;
+  unit_price: Money | null; original_price: Money | null; discount_amount: Money | null; subtotal: Money | null };
+export type Cart = { items: CartItem[]; item_count: number; selected_count: number; total: Money; can_checkout: boolean };
+export function getCart(t: Transport): Promise<Cart>;                                                        // GET /cart
+export function addToCart(t: Transport, productId: string, quantity?: number): Promise<Cart>;               // POST /cart/items {product_id, quantity?}; quantity 1…5
+export function updateCartItem(t: Transport, productId: string, changes: { quantity?: number; selected?: boolean }): Promise<Cart>;  // PATCH; al menos un campo
+export function removeFromCart(t: Transport, productId: string): Promise<Cart>;                              // DELETE
+export type CartConflict = { code: 'quantity_limit' | 'out_of_stock' | 'insufficient_stock' | 'cart_full'; max_quantity?: number; max_lines?: number };
+export function cartConflict(e: ApiError): CartConflict | null;                                              // 409 tipado por `code` y `details`; si no, null
+
+// lib/api/wishlist.ts (T-061)
+export type WishlistItem = { product_id: string; sku: string | null; slug: string; name: string; status: 'available' | 'unavailable'; added_at: string;
+  image: { url: string; alt: string } | null; availability: Availability | null; unit_price: Money | null; original_price: Money | null; discount_amount: Money | null };
+export type Wishlist = { items: WishlistItem[]; item_count: number; max_items: number };
+export function getWishlist(t: Transport): Promise<Wishlist>;                                                // GET /wishlist
+export function addToWishlist(t: Transport, productId: string): Promise<Wishlist>;                          // POST /wishlist/items {product_id}
+export function removeFromWishlist(t: Transport, productId: string): Promise<Wishlist>;                     // DELETE /wishlist/items/{id}
+export function hasProduct(w: Wishlist, productId: string): boolean;                                         // puro
+export function wishlistFull(e: ApiError): { max_items: number } | null;                                     // 409 wishlist_full
+
+// lib/api/orders.ts (T-081)  · imports: ApiError, Money, Page, Transport de './http'; CartLineStatus de './cart'
+export type { OrderStatus } from './admin-orders';
+export type OrderLine = { product_id: string; sku: string; name: string; image: { url: string; alt: string } | null; quantity: number;
+  list_price: Money; unit_price: Money; discount_amount: Money; line_total: Money; fulfillment: 'stock' | 'made_to_order'; lead_time_days: number | null };
+export type OrderDelivery = { delivery_method: 'shipping' | 'pickup'; recipient_name: string; phone: string; department: string | null; province: string | null;
+  district: string | null; address_line: string | null; reference: string | null; pickup_store: { name: string; address: string; hours: string } | null;
+  carrier: string | null; tracking_code: string | null; shipped_at: string | null };
+export type OrderHistoryEntry = { from_status: OrderStatus | null; status: OrderStatus; at: string; actor: 'customer' | 'admin' | 'system' };
+export type OrderSummary = { id: string; number: string; status: OrderStatus; total: Money; item_count: number; created_at: string; expires_at: string | null; estimated_delivery_on: string | null };
+export type OrderDetail = OrderSummary & { paid_at: string | null; expires_in_seconds: number | null; subtotal: Money; shipping: Money; lines: OrderLine[];
+  delivery: OrderDelivery; refund: { amount: Money; at: string } | null; history: OrderHistoryEntry[]; can_cancel: boolean };
+export type DeliveryInput =
+  | { delivery_method: 'shipping'; recipient_name: string; phone: string; department: string; province: string; district: string; address_line: string; reference?: string | null }
+  | { delivery_method: 'pickup'; recipient_name: string; phone: string };
+export function createOrder(t: Transport, idempotencyKey: string, delivery: DeliveryInput): Promise<OrderDetail>;   // POST /orders; la clave debe ser UUID (si no, ApiError 'invalid_request' sin llamar); body {delivery}
+export function listOrders(t: Transport, q?: { status?: readonly OrderStatus[]; page?: number; page_size?: number }): Promise<Page<OrderSummary>>;  // GET /orders; `status` repetido (≤ 8); page_size ≤ 50
+export function getOrder(t: Transport, orderId: string): Promise<OrderDetail>;                              // GET /orders/{id}
+export function cancelOrder(t: Transport, orderId: string): Promise<OrderDetail>;                          // POST /orders/{id}/cancel (sin cuerpo)
+export type CheckoutConflict =
+  | { code: 'empty_selection' } | { code: 'pickup_unavailable' } | { code: 'idempotency_conflict' } | { code: 'birth_date_required' } | { code: 'underage' }
+  | { code: 'checkout_blocked'; issues: { product_id: string; status: CartLineStatus }[] }
+  | { code: 'insufficient_stock'; product_ids: string[] } | { code: 'too_many_pending_orders'; max: number };
+export function checkoutConflict(e: ApiError): CheckoutConflict | null;                                     // 409 de createOrder
+export function notCancellable(e: ApiError): { status: OrderStatus } | null;                                // 409 not_cancellable
+
+// lib/api/payments.ts (T-097) — corrige la firma provisional de payments/STATUS: snake_case y sin `created` (el Transport no expone el 201/200)
+export type FailureCode = 'card_declined' | 'insufficient_funds' | 'expired_card' | 'order_expired';
+export type PaymentAttempt = { id: string; order_id: string; status: 'approved' | 'rejected'; failure_code: FailureCode | null; amount: Money; card_last4: string; created_at: string };
+export type OrderPayments = { order_id: string; can_pay: boolean; attempts_left: number; attempts: PaymentAttempt[] };
+export function payOrder(t: Transport, orderId: string, idempotencyKey: string, cardLast4: string): Promise<PaymentAttempt>;
+  // POST /payments/orders/{id}/attempts, cabecera Idempotency-Key, cuerpo {card_last4}; valida /^[0-9]{4}$/ y UUID antes de llamar (ApiError 'invalid_request'); NINGUNA función acepta número, vencimiento ni CVC
+export function getOrderPayments(t: Transport, orderId: string): Promise<OrderPayments>;                  // GET …/attempts
+export type PaymentConflict = { code: 'order_not_payable'; status: OrderStatus } | { code: 'order_already_paid' } | { code: 'too_many_attempts'; max: number } | { code: 'idempotency_key_reused' };
+export function paymentConflict(e: ApiError): PaymentConflict | null;                                       // 409
+export function gatewayUnavailable(e: ApiError): boolean;                                                   // 503 payment_gateway_unavailable
+```
+
+**11.5.4 Cotejo del contrato (frontend-lead, 2026-11-28, OpenAPI del backend en marcha frente a cada SPEC §7).** Sin discrepancias de campos ni de códigos en cart, wishlist, orders (tienda) ni payments: los tipos de 11.5.3 son 1:1 con `CartOut`, `WishlistOut`, `OrderDetailOut`, `OrderPageOut`, `PayOrderIn`, `PaymentAttemptOut` y `OrderPaymentsOut`. Hallazgos que condicionan el diseño: (1) `OrderDetailOut` del cliente **no** trae `user_id`, notas ni `can_transition_to`, y `history[]` solo `from_status`, `status`, `at`, `actor`; (2) `Idempotency-Key` es UUID de 36 caracteres en `POST /orders` y `POST /payments/…` (D-047); (3) `GET /orders?status` admite hasta 8 valores repetidos y `page_size` ≤ 50; (4) el 422 de la entrega llega con `loc ["body","delivery","<shipping|pickup>","<campo>"]` y `type` `value_error` (la regla es del dominio); (5) un pago rechazado es **201 con `status: "rejected"`**, no un error; (6) `OrderSummaryOut` (listado) no trae miniaturas ni líneas (G-10); (7) las respuestas de cart y wishlist **no** traen la colección del reloj (H-09): se pinta `sku`. **Con esto frontend-lead da por aprobado el contrato §7 de cart, wishlist, orders y payments para el frontend**; la firma formal de backend-lead es una formalidad (implementado y auditado por QA).
+
+### 11.6 Cabecera de la tienda, huecos y bloqueos
+
+**Cabecera (pedido del usuario).** Los accesos **ya existen**: `SiteHeader` (T-119, DONE) tiene corazón → `/cuenta/lista-de-deseos`, bolsa → `/carrito`, usuario → `/cuenta` y buscador, con `aria-current`. **Ningún paquete de este plan los toca.** El diseño **no pide contador** (los frames de cabecera no traen carrito ni deseos, VIEWS P-1 y G-7; el recuento «N relojes guardados» está en el título de la lista de deseos y «N modelos» en el título del carrito): el contador es una extensión que costaría dos llamadas por página con sesión y volver `private` el catálogo y la ficha (R-UI-4). Queda como **T-154 (opcional, BACKLOG)** si el usuario lo quiere (D-CP3): `lib/server/counts.ts`, prop `counts` de `SiteHeader` y `Badge kind="count"`; las llamadas fallan en silencio (sin contador) y llevan 2 s de tiempo máximo.
+
+| ID | Hueco | Bloquea | Tratamiento |
+|---|---|---|---|
+| H-27 | **No existe frame para «Pagar un pedido pendiente»** (D-043 P-5: el pedido ya existe y se retoma desde el detalle o tras un rechazo) | No | Se compone con la sección «Método de pago» de `43:407` (`43:413`/`43:414`), el resumen `43:459` y `Notice`; frontend-lead revisa la captura en 1280 y 375 |
+| H-28 | El listado `GET /orders` no trae miniaturas (G-10; Figma `54:375` dibuja hasta 2) | No | **D-CP4 A:** la tarjeta de pedido no lleva miniaturas; B = ampliar `OrderSummaryOut` con `images` (aditivo, backend, `api-contract-review`) |
+| H-29 | Figma no dibuja la selección por línea del carrito, el estado por línea ni el precio con promoción (H-10) | No | Diseñados con BRIEF §7 (○): control de selección de 44 px con `aria-checked`, `Notice` por línea, `Price` con tachado |
+| H-30 | Los rótulos de los botones de la fila final de la confirmación (`43:550`) no se capturaron | No | «Ver mi pedido» (primario, guía de marca) y «Seguir comprando» (secundario); T-086 puede consultar `43:550` una vez para confirmarlos |
+| H-31 | El pedido pendiente no trae la dirección de la boutique antes de crearse (el recojo la muestra en el pedido, `pickup_store`) | No | En `/checkout` el recojo dice «Verás la dirección de la boutique al confirmar»; el detalle y la confirmación la muestran |
+| H-32 | Figma dibuja IGV (18 %), «Rastrear envío», «Solicitar devolución», factura y marca de la tarjeta (H-17) | No | Omitidos; «IGV incluido» fijo; el método de pago sale de `getOrderPayments` como «Tarjeta terminada en 4242» (sin marca: el contrato no la trae) |
+| H-33 | `/cuenta` no permite volver al checkout tras fijar la fecha de nacimiento (D-045) | No | El aviso enlaza a `/cuenta` y a «Volver al carrito»; no se toca T-129 |
+
+**No hay bloqueos de contrato ni de diseño para ningún paquete.** Lo único que falta antes de delegar es la reserva de IDs (D-CP5).
+
+**T-065 (SPEC de wishlist, IN_REVIEW «falta aprobación»).** No queda **ninguna decisión del usuario**: las cuatro preguntas (P-WISH-1…4) se resolvieron en **D-039** (2026-11-26); el Leader ya aprobó la SPEC (T-066 nació READY «SPEC aprobada por el Leader»; `tasks.md` y `modules.md` §3 la dan por aprobada y el lector compartido ya consta en la excepción (6)); el backend (T-066…T-068) está integrado y auditado por QA. Lo que quedaba era administrativo: (a) el contrato §7, cotejado hoy con el OpenAPI por frontend-lead (11.5.4); (b) la firma formal de backend-lead, que ya implementó y verificó el contrato; (c) cambiar el encabezado de la SPEC a APROBADO y la fila de T-065 a DONE. Esta planificación deja la fila de `wishlist/STATUS.md` en DONE (D-039); el Leader solo corrige el encabezado de `SPEC.md` al integrar.
+
+### 11.7 Paquetes de tarea (PROTOCOL §3)
+
+Todos: RT-1…RT-12 y RT-C1…RT-C11 aplican; skills `frontend-module-implementation`, `modern-web-guidance` y `frontend-design`; `docs/design_ui/BRIEF.md` y `VIEWS.md` (§4.7–§4.12); revisión de frontend-lead con la lista de `DESIGN.md` §9 y captura de Playwright frente al frame (1280) y a 375 (derivada). **Entrega de todos:** `git add <rutas exactas>` sin commit, solo `npm run check`, mensaje propuesto `<tipo>(<ámbito>): <resumen> (T-NNN)`; qa-reviewer verifica y el Leader hace el commit (D-033, D-034). **Pruebas de todos:** las escribe y ejecuta solo qa-reviewer (`npm run check`, `npm run build`, `npm test`, `npm run test:e2e`); lo que cada paquete lista es lo **mínimo obligatorio**. Estado inicial y escalado, en cada uno.
+
+#### Ola 1 — base y clientes de API
+
+### T-151 — Base de servidor y de textos de la compra
+- Objetivo: los helpers de servidor, de formulario, los mensajes, el mapa de estados del cliente y la cuenta atrás que usan todas las pantallas existen una sola vez.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: ui · Requisitos: RF03, RF04, RF05, RNF07 · D-043, D-045, D-047
+- Leer: §11.3–§11.5 de este STATUS; `lib/server/{admin,guard,session}.ts`; `lib/admin/{errors,messages,status}.ts`; `pages/cuenta/index.astro` (patrón `POST` + PRG); `middleware.ts`; `islands/form-busy.ts` (estilo de isla).
+- Contratos aplicables: ninguno de API (11.5.2).
+- Dependencias: T-126 (DONE).
+- Puede modificar: `frontend/src/lib/server/store.ts`, `frontend/src/lib/purchase/{form,messages,errors,order-status}.ts`, `frontend/src/islands/countdown.ts`.
+- Protegido: todo lo demás; `lib/server/admin.ts` y `lib/admin/**` se importan, no se editan.
+- Resultado esperado: las firmas exactas de 11.5.2 (incluida la tabla de textos, palabra por palabra). `ORDER_STATUSES` y `ORDER_STATUS_LABEL` se **reexportan** de `lib/admin/status` (no se duplican).
+- Criterios de aceptación:
+  - [ ] `checkOrigin` es falso con `Origin` ausente, ajeno o `null`; verdadero solo con el propio.
+  - [ ] `readForm` devuelve `null` con cuerpo JSON o vacío y `FormData` con un formulario; no consume el `Request` original.
+  - [ ] `pickFields` separa en `extra` toda clave no permitida y todo valor `File`; `intIn('05',1,5)`, `intIn('6',1,5)`, `intIn('1e1',1,20)` y `intIn('',1,5)` → `5`, `null`, `null`, `null`.
+  - [ ] `flash` y `flashUuid` solo devuelven valores de la lista o UUID; `parseGroup('x')` → `todos`; `statusesOf('en-proceso')` → `['pagado','en_preparacion']`; `statusesOf('todos')` → `undefined`.
+  - [ ] `deliveryFieldErrors` traduce `loc ["body","delivery","shipping","phone"]` a `{ phone: «Escribe un teléfono válido…» }` y no muestra jamás el `msg` del servidor.
+  - [ ] `countdownText`: `0` → «Venció», `59` → «Vence en menos de 1 min», `61` → «Vence en 2 min», `3600` → «Vence en 1 h 00 min».
+  - [ ] Ningún nombre de constante contiene `key`, `secret`, `password` ni `token` (el hook de commit pasa).
+- Firmas públicas: 11.5.2.
+- Pruebas obligatorias (qa-reviewer): unitarias de cada función pura con la tabla de entradas hostiles (`//evil`, `/\x`, saltos de línea, UUID con espacios o mayúsculas, claves duplicadas, `File`); `happy-dom` de `initCountdown` con `performance.now` simulado (no usa `Date`); prueba de capas (`lib/purchase` sin `astro:env` ni `lib/server`); `npm run check`.
+- Diseño (frontend): no aplica.
+- Revisión manual (el usuario): ninguna visible; `npm test` en `frontend/`.
+- Seguridad: nada de lo que entra se devuelve sin validar; los mensajes nunca incluyen datos del cliente ni el `message` del backend.
+- Estado inicial: **READY** · Entrega: `feat(ui): base de servidor y textos de la compra (T-151)`.
+- IDs reservados: ninguno.
+- Escalar si: `lib/admin/status` cambia de forma, o un paquete necesita un texto que no cabe en su propio archivo.
+
+### T-152 — Componentes compartidos de la compra
+- Objetivo: `Stepper`, `QuantityStepper`, `OrderSummary`, `OrderLineMini` y `AddressBlock` existen una vez, con datos solo por props.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: ui · Requisitos: RF03.01–RF03.07, RF04.01, RNF01, RNF07
+- Leer: `VIEWS.md` §4.7–§4.9, §4.11 y §5–§6; `BRIEF.md` §7; `components/ui/{Card,Price,DefinitionList,Notice,Icon,IconButton}.astro` y `components/ui/icons.ts` (iconos disponibles: `plus`, `minus`, `check`, `lock`, `trash`); `components/catalog/ProductCard.astro` (imagen sin foto y `no-image`).
+- Contratos aplicables: ninguno de API.
+- Dependencias: T-117, T-118 (DONE).
+- Puede modificar: `frontend/src/components/ui/{Stepper,QuantityStepper}.astro`, `frontend/src/components/cart/{OrderSummary,OrderLineMini}.astro`, `frontend/src/components/orders/AddressBlock.astro`, `frontend/src/pages/dev/purchase.astro` (muestrario solo en desarrollo, 404 en producción como los demás `dev/*`).
+- Protegido: el resto de `ui/`, `catalog/`, `layout/`, `admin/`.
+- Resultado esperado y firmas (`Money` de `lib/format`):
+  - `Stepper` Props `{ steps: readonly string[]; current: number /* 1-based, se acota */; label?: string /* 'Progreso de la compra' */ }`: `<ol>`; cada paso es texto y círculo de 24 px (el estado nunca solo con color: completado con `check`, actual con `aria-current="step"` y amarillo, pendiente en contorno); Figma `43:297`, `43:386`.
+  - `QuantityStepper` Props `{ quantity: number; max: number; min?: number /* 1 */; label: string /* «Cantidad de {nombre}» */ }`: `<div role="group" aria-label={label}>` con `<button type="submit" name="quantity" value={quantity-1}>` («Disminuir cantidad»), `<output>{quantity}</output>` y `<button type="submit" name="quantity" value={quantity+1}>` («Aumentar cantidad»). **No tiene `<form>` propio** (lo pone quien lo usa). `-` deshabilitado con `quantity <= min`; `+` con `quantity >= max`; botones de 44 × 44.
+  - `OrderSummary` Props `{ title?: string /* 'Resumen del pedido' */; rows: readonly { label: string; value: string | Money }[]; total: Money; totalLabel?: string /* 'Total' */; note?: string; headingLevel?: 2 | 3 }` y slots `cta` y `foot`; `Money` se pinta con `formatMoney`; Figma `43:339`, `43:459`, `54:547`.
+  - `OrderLineMini` Props `{ name: string; image: { url: string; alt: string } | null; quantity: number; total?: Money | null; size?: 50 | 60 | 96; detail?: string | null; href?: string }`; sin imagen, bloque del token con `role="img"` y «Sin imagen de {name}»; `width`/`height` explícitos; Figma `43:538`, `54:516`.
+  - `AddressBlock` Props `{ title?: string /* 'Entrega' */; method: 'shipping' | 'pickup'; recipient: string; phone: string; address?: readonly string[]; reference?: string | null; store?: { name: string; address: string; hours: string } | null }`: `DefinitionList` con «Método» («Envío a domicilio» / «Recojo en tienda»), destinatario, teléfono y dirección o tienda; Figma `43:523`, `54:562`.
+- Criterios de aceptación:
+  - [ ] Ningún componente importa de `lib/server` ni hace `fetch`; sin `#hex`, `rgb()` ni `px` de tipografía fuera de tokens.
+  - [ ] Un nombre de 120 caracteres sin espacios no desborda a 360 px (`min-inline-size: 0`, `overflow-wrap: anywhere`).
+  - [ ] `QuantityStepper` con `quantity = 1` deshabilita «Disminuir»; con `quantity = max`, «Aumentar»; con `max = 0` ambos.
+  - [ ] `OrderSummary` con 3 filas y `total`: una sola `h2`/`h3`, los importes con el formato de `formatMoney`, el slot `cta` al final.
+  - [ ] Foco visible de 2 px, contraste AA (el amarillo solo como relleno con texto `ink`).
+- Pruebas obligatorias (qa-reviewer): Container API de los cinco (props, estados límite, texto largo, sin imagen); axe sobre `dev/purchase` a 1280 y 375; `npm run check`; `npm run build`.
+- Diseño (frontend): nodos `43:297`, `43:386`, `43:339`, `43:459`, `43:538`, `54:516`, `43:523`, `54:562`; reutiliza `Card`, `Price`, `DefinitionList`, `Icon`.
+- Revisión manual (el usuario): `http://localhost:4321/dev/purchase` (solo desarrollo).
+- Seguridad: texto del servidor (nombres, direcciones) siempre como texto, nunca `set:html` (RT-5).
+- Estado inicial: **READY** · Entrega: `feat(ui): componentes compartidos de la compra (T-152)`.
+- IDs reservados: ninguno.
+- Escalar si: hace falta un icono que `icons.ts` no tiene (se pide a frontend-lead; no se edita ese archivo aquí).
+
+### T-061 — Clientes de API de cart y wishlist
+- Objetivo: `lib/api/cart.ts` y `lib/api/wishlist.ts` con tipos 1:1 con el OpenAPI, errores 409 tipados y validación de la forma de la respuesta.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: cart y wishlist (frontend) · Requisitos: RF03.01–RF03.07, RF10.01–RF10.04
+- Leer: 11.5.3; `cart/SPEC.md` §7 y `wishlist/SPEC.md` §7; `lib/api/{http,catalog,identity}.ts` (patrón y `Availability`).
+- Contratos aplicables: `GET /cart`, `POST /cart/items`, `PATCH|DELETE /cart/items/{product_id}`, `GET /wishlist`, `POST /wishlist/items`, `DELETE /wishlist/items/{product_id}` (cotejado, 11.5.4).
+- Dependencias: T-120 (DONE).
+- Puede modificar: `frontend/src/lib/api/cart.ts`, `frontend/src/lib/api/wishlist.ts`.
+- Protegido: el resto de `lib/api/` y de `frontend/src/**`.
+- Resultado esperado: las firmas de 11.5.3. Cada función valida la forma (arreglos y números, `total.currency === 'PEN'`, `status` dentro de la unión) y lanza `ApiError(0, 'invalid_response', …)` si no coincide. `updateCartItem` sin ningún campo lanza `ApiError(0, 'invalid_request', …)` sin llamar. El cuerpo de cada escritura se arma con lista cerrada (`product_id`, `quantity`, `selected`): nunca viaja otra clave, ni precios, ni `user_id`. `productId` se codifica en la ruta (`encodeURIComponent`).
+- Criterios de aceptación:
+  - [ ] Cada ruta usa método, ruta y cuerpo exactos; `addToCart(t, id)` envía `{product_id, quantity: 1}`.
+  - [ ] `cartConflict` distingue `quantity_limit`, `out_of_stock`, `insufficient_stock` (con `max_quantity`) y `cart_full` (con `max_lines`); devuelve `null` con 401, 404, 422 y 5xx.
+  - [ ] `wishlistFull` devuelve `{max_items}` solo con 409 `wishlist_full`.
+  - [ ] Una respuesta con `items` ausente, un `status` desconocido o un importe no numérico → `invalid_response`.
+  - [ ] `npm run check` limpio, sin `any`.
+- Firmas públicas: 11.5.3 (`getCart`, `addToCart`, `updateCartItem`, `removeFromCart`, `cartConflict`, `getWishlist`, `addToWishlist`, `removeFromWishlist`, `hasProduct`, `wishlistFull`).
+- Pruebas obligatorias (qa-reviewer, `frontend/tests/lib/`): cada función con `Transport` simulado (método, ruta, cuerpo, consulta); tabla de 409 y de formas inválidas; que ninguna escritura incluya claves ajenas; `npm run check`; `npm run build`.
+- Diseño (frontend): no aplica.
+- Revisión manual (el usuario): ninguna visible; se ejerce en T-060, T-062 y T-069.
+- Seguridad: sin importes ni identificadores de usuario en los cuerpos (RN-09, RN-10); sin registro de respuestas.
+- Estado inicial: **READY** · Entrega: `feat(ui): clientes de API de carrito y lista de deseos (T-061)`.
+- IDs reservados: ninguno.
+- Escalar si: el OpenAPI vivo difiere de 11.5.3.
+
+### T-081 — Cliente de API de orders de la tienda
+- Objetivo: `lib/api/orders.ts` con tipos exactos del cliente final y los 409 tipados; **no** incluye la administración (ya está en `admin-orders.ts`, T-144).
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: orders (frontend) · Requisitos: RF04, RF11.01, RF12 · D-047
+- Leer: 11.5.3; `orders/SPEC.md` §7; `lib/api/{http,admin-orders}.ts`.
+- Contratos aplicables: `POST /orders`, `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/cancel` (cotejado, 11.5.4).
+- Dependencias: T-120 (DONE).
+- Puede modificar: `frontend/src/lib/api/orders.ts`.
+- Protegido: `admin-orders.ts` y el resto de `lib/api/`; `backend/**`.
+- Resultado esperado: las firmas de 11.5.3. `OrderStatus` se reexporta de `admin-orders` (un solo tipo). `createOrder` exige que `idempotencyKey` sea UUID (`/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i`) y lo pasa en `Idempotency-Key`; el cuerpo es `{delivery}` armado con lista cerrada por modalidad (en `pickup` no viaja ningún campo de dirección). `listOrders` envía `status` repetido. Valida la forma de cada respuesta (RT-C5).
+- Criterios de aceptación:
+  - [ ] `createOrder` con clave no UUID lanza `ApiError` `invalid_request` sin llamar; con `pickup` el cuerpo tiene solo `delivery_method`, `recipient_name` y `phone`.
+  - [ ] `listOrders(t, {status: ['pagado','en_preparacion'], page: 2})` pide `?page=2&status=pagado&status=en_preparacion` (orden estable de `toQueryString`).
+  - [ ] `checkoutConflict` distingue los 8 códigos de 11.5.3 con sus `details`; `notCancellable` devuelve `{status}`; ambos `null` con otros errores.
+  - [ ] Una respuesta sin `lines`, con `delivery` nulo o con un `status` fuera de los 8 → `invalid_response`.
+- Firmas públicas: 11.5.3 (`createOrder`, `listOrders`, `getOrder`, `cancelOrder`, `checkoutConflict`, `notCancellable`, tipos).
+- Pruebas obligatorias (qa-reviewer): cada función con `Transport` simulado; tabla de 409 y 422 (`details` con `loc`); formas inválidas; `npm run check`; `npm run build`.
+- Diseño (frontend): no aplica. Revisión manual (el usuario): ninguna visible.
+- Seguridad: nunca importes ni `user_id` en las solicitudes (RN-09, RN-10); sin registro de la dirección.
+- Estado inicial: **READY** (contrato cotejado, 11.5.4) · Entrega: `feat(ui): cliente de API de pedidos de la tienda (T-081)`.
+- IDs reservados: ninguno.
+- Escalar si: el OpenAPI vivo difiere de 11.5.3.
+
+### T-097 — Cliente de API de payments
+- Objetivo: `lib/api/payments.ts` que solo sabe enviar los 4 últimos dígitos.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: payments (frontend) · Requisitos: RF05.01, RF05.02, RF05.04 · D-041 P-4, D-043 P-1, D-047
+- Leer: 11.3 (CP-2), 11.5.3; `payments/SPEC.md` §7; `lib/api/{http,orders}.ts`.
+- Contratos aplicables: `POST /payments/orders/{order_id}/attempts` y `GET /payments/orders/{order_id}/attempts` (cotejado, 11.5.4).
+- Dependencias: T-120 (DONE); `OrderStatus` viene de `admin-orders` (ya existe, sin esperar a T-081).
+- Puede modificar: `frontend/src/lib/api/payments.ts`.
+- Protegido: el resto de `lib/api/`; `backend/**`.
+- Resultado esperado: las firmas de 11.5.3, que **sustituyen** a las provisionales de `payments/STATUS.md` (camelCase y `created`). `payOrder` valida `cardLast4` (`/^[0-9]{4}$/`) y `idempotencyKey` (UUID) y el cuerpo es exactamente `{ card_last4 }`; el `orderId` se valida como UUID y se codifica. **Ninguna función, tipo ni parámetro recibe número de tarjeta, vencimiento o CVC.**
+- Criterios de aceptación:
+  - [ ] `payOrder(t, id, uuid, '4242')` → `POST`, ruta, cabecera `Idempotency-Key` y cuerpo `{card_last4:'4242'}` y nada más; con `'42424242'`, `'abcd'` o clave no UUID lanza `ApiError` `invalid_request` sin llamar.
+  - [ ] Un intento `rejected` es un resultado (no una excepción): `failure_code` ∈ la unión; `approved` trae `failure_code: null`.
+  - [ ] `paymentConflict` distingue `order_not_payable` (con `status`), `order_already_paid`, `too_many_attempts` (con `max`) e `idempotency_key_reused`; `gatewayUnavailable` es verdadero solo con 503 `payment_gateway_unavailable`.
+  - [ ] Formas inválidas (`attempts` ausente, `attempts_left` no numérico) → `invalid_response`.
+  - [ ] `grep -n "card_number\|cvc\|cvv\|expiry" frontend/src/lib/api/payments.ts` sale vacío.
+- Firmas públicas: 11.5.3 (`payOrder`, `getOrderPayments`, `paymentConflict`, `gatewayUnavailable`, tipos).
+- Pruebas obligatorias (qa-reviewer): `Transport` simulado por función y por error; **que el cuerpo enviado tenga solo `card_last4`** y que la función no acepte otros parámetros (prueba de tipos con `// @ts-expect-error`); `npm run check`; `npm run build`.
+- Diseño (frontend): no aplica. Revisión manual (el usuario): ninguna visible; se ejerce en T-098.
+- Seguridad: CA-PAYMENTS-17 empieza aquí: el único dato de tarjeta que existe para la capa de red son 4 dígitos.
+- Estado inicial: **READY** · Entrega: `feat(ui): cliente de API de pagos con solo los 4 últimos dígitos (T-097)`.
+- IDs reservados: ninguno.
+- Escalar si: el contrato cambia o el OpenAPI vivo difiere de 11.5.3.
+
+#### Ola 2 — pantallas (disjuntas entre sí)
+
+### T-060 — Carrito `/carrito`
+- Objetivo: el cliente ve y edita su carrito (cantidad, selección, quitar) y pasa al pago solo cuando el servidor lo permite (`can_checkout`).
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: cart (frontend) · Requisitos: RF03.01–RF03.07, RF09.02, RN-05 · D-014, D-037, D-038
+- Leer: §11.3 (CP-1, CP-6), 11.4, 11.5; `VIEWS.md` §4.7 y H-09, H-10, H-13, H-21; `cart/SPEC.md` §3 (UC-CART-01…05) y §7; `pages/cuenta/index.astro` (patrón PRG); `components/ui/{Price,Availability,Notice,EmptyState,Button,TextLink,Card}.astro`; T-151 y T-152.
+- Contratos aplicables: `GET /cart`, `PATCH|DELETE /cart/items/{product_id}` (T-061).
+- Dependencias: T-061, T-151, T-152.
+- Puede modificar: `frontend/src/pages/carrito/index.astro`, `frontend/src/components/cart/CartLine.astro`, `frontend/src/lib/purchase/cart-form.ts`.
+- Protegido: `components/cart/{OrderSummary,OrderLineMini}.astro` (T-152), `lib/api/**`, `lib/purchase/{form,messages,errors,order-status}.ts`, `lib/server/**`, `SiteHeader`, `ProductCard`, `[slug].astro`.
+- Resultado esperado:
+  - `pages/carrito/index.astro` (`GET|POST /carrito`): `h1` «Tu carrito» con «N relojes · M seleccionados» (cifras `item_count` y `selected_count` del servidor); `Stepper` (`CHECKOUT_STEPS`, paso 1); lista `<ul>` de `CartLine`; enlace «← Seguir comprando» a `/relojes`; `OrderSummary` (filas «Subtotal» = `total`, «Envío» = «Gratuito», «IGV» = «Incluido»; total = `total`; slot `cta`: `Button href="/checkout"` «Ir al pago», `disabled` si `!can_checkout`, y una línea de ayuda: sin selección «Selecciona al menos un reloj.», con selección bloqueada «Hay relojes seleccionados que no se pueden comprar.»; `foot`: «Pago 100 % seguro y protegido» con `lock`).
+  - `CartLine` (un `<li id="linea-{product_id}" tabindex="-1">` con su propio `<form method="post">` y campos ocultos `_action` y `product_id`): control de selección (botón de envío `role="checkbox"` y `aria-checked`, 44 × 44, `name="selected"` y `value` el estado contrario, etiqueta «Incluir {name} en el pedido»); imagen de 140 × 140 con enlace a `/relojes/{slug}` (sin imagen: bloque del token); nombre; «Ref. {sku}» (H-09); `Availability` (en `on_request`: «Bajo pedido · entrega estimada en N días»); `Price` con `unit_price`, `original_price` y `discount_amount`; `QuantityStepper` (`max` = `max_quantity`); «Subtotal» de la línea; botón-enlace «Quitar» (`_action=remove`); por `status`, un `Notice` de la línea: `insufficient_stock` «Solo quedan {max_quantity} unidades. Ajusta la cantidad o quítalo.», `out_of_stock` «Agotado por ahora. Quítalo o desmárcalo para continuar.», `unavailable` «Este reloj ya no está disponible.» (sin precio, sin cantidad: solo «Quitar»). Una línea `unavailable` o `out_of_stock` no tiene `QuantityStepper`.
+  - `lib/purchase/cart-form.ts` (puro): `parseCartAction(data: FormData): CartAction | { error: 'invalid' }` con `CartAction = { kind: 'qty'; productId: string; quantity: number } | { kind: 'select'; productId: string; selected: boolean } | { kind: 'remove'; productId: string }`. Claves permitidas: `qty` → `_action`, `product_id`, `quantity` (entero 1…5); `select` → `_action`, `product_id`, `selected` (`'true'|'false'`); `remove` → `_action`, `product_id`.
+  - `POST`: RT-C1…C4; acción → `updateCartItem` o `removeFromCart` con `apiFor(locals)`; éxito → `seeOther('/carrito#linea-<id>')` (`remove` → `/carrito`); 404 de la línea → como éxito; 409 → la misma página con 409 y `Notice` `warning` con `cartConflictMessage`; 422 → `MSG_ACTION_INVALID`; forma inválida → 400 sin llamar.
+  - Consulta `?agregado=<uuid>`: `Notice` de éxito `role="status"` «Añadimos {name} a tu carrito.» si la línea existe; `?recompra=<n>-<m>`: «Añadimos {n} de {m} relojes de tu pedido anterior; el resto ya no está disponible o supera el máximo.».
+  - Estados: error (503, `Notice` con «Reintentar»), vacío (`EmptyState` «Tu carrito está vacío» + `Button` «Ver relojes»), éxito, línea con aviso. «Cargando» lo cubre el HTML en streaming (RT-3).
+- Criterios de aceptación:
+  - [ ] Sin sesión, `GET` y `POST /carrito` → 302 a `/ingresar?next=%2Fcarrito`; respuestas `private, no-store`.
+  - [ ] Cambiar cantidad, marcar/desmarcar y quitar funcionan **sin JavaScript** y devuelven 303 con ancla a la línea; el total, `can_checkout` y los subtotales son siempre los del servidor (la página no suma nada).
+  - [ ] «Ir al pago» está deshabilitado (sin `href`, `aria-disabled`) con `can_checkout = false`; con `true` lleva a `/checkout`.
+  - [ ] Un 409 `insufficient_stock` pinta «Solo quedan N unidades disponibles.» y la cantidad no cambia; una cantidad fuera de 1…5 o un campo extra → 400 sin llamar a la API.
+  - [ ] `Origin` ajeno → 403; cuerpo JSON → 415.
+  - [ ] 360 px sin desplazamiento horizontal con un nombre de 120 caracteres; WCAG 2.2 AA (axe) con líneas en cada `status`.
+- Firmas públicas: `parseCartAction`; props de `CartLine` `{ line: CartItem; error?: string }`; ruta `GET|POST /carrito` con `_action` ∈ `qty|select|remove`.
+- Pruebas obligatorias (qa-reviewer): unitarias de `parseCartAction` (tabla hostil); Container API de `CartLine` (cada `status`, con y sin promoción, `on_request`, sin imagen, nombre largo); página con `fetch` simulado (vacío, 503, 409, 404 de línea, 422, `invalid_response`, redirección); E2E con cliente real (`createQaUser`, `makeAdult`, `pickStockProduct`): añadir por API → editar cantidad, desmarcar y marcar, ver bajar y subir el total, quitar, vacío; un artículo con stock 0 (administrador) bloquea «Ir al pago»; sin JavaScript; axe a 1280 y 375; `npm run check`; `npm run build`.
+- Diseño (frontend): Figma `43:285` (página), `43:297` (stepper), `43:306`/`43:311` (líneas), `43:339` (resumen); `PageTitle` `54:347` como referencia de título. Reutiliza `Stepper`, `QuantityStepper`, `OrderSummary` (T-152), `Price`, `Availability`, `Notice`, `EmptyState`, `Button`. H-10 y H-21 (traducir `Retirer`, `Sous-total`, `Offerte`).
+- Revisión manual (el usuario): `http://localhost:4321/carrito` con un cliente: cambiar cantidades, desmarcar uno y ver bajar el total, quitar, ver el aviso de un reloj agotado.
+- Seguridad: el servidor decide importes, estados y topes; el formulario solo manda `product_id`, `quantity` o `selected`; sin `console`; `Origin` comprobado.
+- Estado inicial: READY al integrar la ola 1 · Entrega: `feat(ui): pantalla del carrito (T-060)`.
+- IDs reservados: ninguno.
+- Escalar si: Figma o el contrato exigen un dato que el carrito no trae (colección: H-09), o el control de selección no cabe en `Checkbox`/`Button` sin un componente nuevo fuera de este paquete.
+
+### T-069 — Lista de deseos `/cuenta/lista-de-deseos`
+- Objetivo: el cliente ve sus relojes guardados, los quita o los pasa al carrito.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: wishlist (frontend) · Requisitos: RF10.01–RF10.04, RN-03 · D-039, D-CP2
+- Leer: §11.3, 11.4, 11.5; `VIEWS.md` §4.12 y H-09, H-22; `wishlist/SPEC.md` §3, §7; `pages/cuenta/index.astro`; `components/catalog/ProductCard.astro` (variante `wishlist`, por qué no se reutiliza); T-151.
+- Contratos aplicables: `GET /wishlist`, `DELETE /wishlist/items/{id}` (T-061) y `POST /cart/items` (`addToCart`, T-061).
+- Dependencias: T-061, T-151.
+- Puede modificar: `frontend/src/pages/cuenta/lista-de-deseos.astro`, `frontend/src/components/wishlist/WishlistCard.astro`, `frontend/src/lib/purchase/wishlist-form.ts`.
+- Protegido: `ProductCard`, `ProductGrid`, `lib/api/**`, `lib/purchase/{form,messages,errors,order-status}.ts`, `cuenta/index.astro`.
+- Resultado esperado:
+  - **Reutilización:** `ProductCard` variante `wishlist` exige `ProductSummary` (colección, movimiento, material, diámetro) y el contrato de deseos no los trae (H-09); mapearlo exigiría datos inventados. Se crea `WishlistCard` con `Card`, `Price`, `Availability`, `Button` e `IconButton` (matriz de VIEWS §6 actualizada).
+  - Página: `PageTitle` centrado con `kicker` «Mi cuenta», `h1` «Lista de deseos» y `Badge kind="count"` «N relojes guardados» (`item_count`; con aviso «Tope de {max_items}» solo si `item_count >= max_items`); rejilla de 3 columnas desde 1280, 2 desde 800 y 1 debajo (`ul`).
+  - `WishlistCard` Props `{ item: WishlistItem; error?: string }`: imagen 320 × 400 con corazón relleno arriba a la derecha (`IconButton` `pressed`, `_action=remove`, «Quitar de la lista de deseos»), nombre con enlace a `/relojes/{slug}`, «Ref. {sku}», `Availability`, `Price`, botón «Descubrir» (enlace a la ficha) y «Mover al carrito» (`_action=to-cart`; deshabilitado con `out_of_stock`). `status = unavailable`: tarjeta atenuada solo con nombre, «Ya no está disponible» y «Quitar» (sin precio, imagen ni «Mover al carrito»).
+  - `lib/purchase/wishlist-form.ts` (puro): `parseWishlistAction(data): { kind: 'remove' | 'to-cart'; productId: string } | { error: 'invalid' }`; claves permitidas `_action`, `product_id`.
+  - `POST`: `remove` → `removeFromWishlist` → 303 `/cuenta/lista-de-deseos?quitado=1`; `to-cart` → `addToCart(api, id, 1)` y, **solo si tuvo éxito**, `removeFromWishlist` (mover, D-CP2 A; si falla el quitar, igualmente 303) → 303 `/carrito?agregado=<id>`; 409 de cart → la misma página con `cartConflictMessage` en la tarjeta (409); 422 de cart (el reloj ya no está publicado) → la misma página con 422 y «Este reloj ya no está disponible.»; 404/422 en `remove` → como éxito.
+  - Consulta `?quitado=1`: `Notice` `role="status"` «Quitamos el reloj de tu lista.».
+  - Estados: vacío (`EmptyState` «Aún no guardas relojes» + «Ver relojes»), error 503 con «Reintentar», éxito, `unavailable`. **No** se dibuja «También te gustarán» (`40:753`, H-09, D-041 P-2).
+- Criterios de aceptación:
+  - [ ] Sin sesión → 302 a `/ingresar?next=%2Fcuenta%2Flista-de-deseos`; `private, no-store`.
+  - [ ] Quitar y «Mover al carrito» funcionan sin JavaScript; tras mover, el reloj está en `/carrito` y ya no en la lista.
+  - [ ] Un reloj despublicado sigue en la lista como `unavailable` y se puede quitar.
+  - [ ] El precio es el del servidor con el original tachado si hay `original_price`; ningún importe se calcula.
+  - [ ] `product_id` no UUID, `_action` desconocida o clave extra → 400 sin llamar; `Origin` ajeno → 403; 415 con cuerpo no formulario.
+  - [ ] 360 px sin desplazamiento horizontal; axe a 1280 y 375.
+- Firmas públicas: `parseWishlistAction`; `WishlistCard` Props `{ item: WishlistItem; error?: string }`; ruta `GET|POST /cuenta/lista-de-deseos` con `_action` ∈ `remove|to-cart`.
+- Pruebas obligatorias (qa-reviewer): unitarias de `parseWishlistAction`; Container API de `WishlistCard` (disponible, agotado, bajo pedido, con promoción, `unavailable`, sin imagen); página con `fetch` simulado (vacío, 503, 409 de cart, 422, el quitar fallido tras añadir); E2E con cliente real: añadir por API → ver → «Mover al carrito» → carrito → lista vacía; un administrador despublica → `unavailable`; sin JavaScript; axe; `npm run check`; `npm run build`.
+- Diseño (frontend): Figma `40:686`, `40:699` (cabecera y `Counter Badge`), `40:704`/`40:706` (rejilla y tarjeta); `40:753` omitido. H-22: imágenes del contrato, no las de cócteles.
+- Revisión manual (el usuario): `/cuenta/lista-de-deseos` con 2 relojes guardados (desde la ficha, tras T-062, o por `/docs`): mover uno al carrito, quitar el otro, despublicar uno desde el panel.
+- Seguridad: la lista es la de la sesión (sin `user_id`); `Origin` comprobado; textos del servidor como texto.
+- Estado inicial: READY al integrar la ola 1 · Entrega: `feat(ui): pantalla de la lista de deseos (T-069)`.
+- IDs reservados: ninguno.
+- Escalar si: el usuario decide D-CP2 = B (solo añadir, sin quitar).
+
+### T-098 — Pantalla de pago `/checkout/pago/[order_id]`, `PaymentFields` y script de tarjeta
+- Objetivo: el cliente paga un pedido pendiente con el formulario de tarjeta del diseño; del navegador solo salen los 4 últimos dígitos.
+- Responsable: frontend-dev (pruebas: qa-reviewer, seguridad a fondo) · Módulo: payments (frontend, área `checkout`) · Requisitos: RF05.01, RF05.02, RF05.04, RNF02 · D-041 P-4, D-043, D-047
+- Leer: §11.3 (CP-2, CP-3, CP-4), 11.4 (RT-C11), 11.5; `payments/SPEC.md` §3, §4 (R7, R9), §7 («Consumo desde la interfaz») y §10 (CA-PAYMENTS-17); `VIEWS.md` §4.8 y H-12, H-27; `components/ui/Field.astro`; `pages/cuenta/index.astro`; `islands/{form-busy,password-toggle}.ts`; T-097, T-151, T-152.
+- Contratos aplicables: `GET /orders/{id}` (`getOrder`, T-081) y `GET` y `POST /payments/orders/{id}/attempts` (T-097).
+- Dependencias: T-081 (`getOrder`), T-097, T-151, T-152.
+- Puede modificar: `frontend/src/pages/checkout/pago/[order_id].astro`, `frontend/src/components/checkout/PaymentFields.astro`, `frontend/src/islands/card-fields.ts`, `frontend/src/lib/purchase/card.ts`, `frontend/src/components/ui/Field.astro` (**solo** hacer `name` opcional: cambio de tipo aditivo; los usos existentes no cambian).
+- Protegido: el resto de `ui/`, `components/checkout/DeliveryFields.astro` y `pages/checkout/index.astro` (T-082), `lib/api/**`, `lib/purchase/{form,messages,errors,order-status}.ts`.
+- Resultado esperado:
+  - `lib/purchase/card.ts` (puro, sin DOM): `digitsOf(raw)`, `luhnValid(pan)`, `cardLast4(pan): string | null` (13–19 dígitos y Luhn), `parseExpiry(raw, now?): { ok: true } | { ok: false; reason: 'format' | 'past' }` (`MM/AA` o `MM/AAAA`; vigente hasta el fin del mes), `cvcValid(raw)` (3 o 4 dígitos), `formatPan(raw)` (grupos de 4), `validateCard({number, expiry, cvc}, now?): { ok: true; last4: string } | { ok: false; field: 'number' | 'expiry' | 'cvc'; message: string }` (mensajes `MSG_CARD_*`).
+  - `components/checkout/PaymentFields.astro` Props `{ errors?: { number?: string; expiry?: string; cvc?: string }; showDemo?: boolean /* true */ }`: `<fieldset>` «Método de pago» con tres `Field` **sin `name` ni `form`** (`data-card="number|expiry|cvc"`, `autocomplete` `cc-number|cc-exp|cc-csc`, `inputmode="numeric"`, `spellcheck="false"`, `autocapitalize="off"`, `maxlength` 23, 7 y 4), un `<input type="hidden" name="card_last4" value="">`, un `<noscript>` con `MSG_CARD_REQUIRED`, y `Notice info` «Pago de demostración» (`MSG_DEMO_PAYMENT` y `DEMO_CARDS`) cuando `showDemo`. El `<form>` lo pone la página.
+  - `islands/card-fields.ts`: `initCardFields(root?)` sobre `form[data-card-form]`; en `submit` llama a `validateCard` con los valores de los tres campos: si es inválido, `preventDefault`, muestra el error en el campo (`aria-describedby`, `role="alert"` en el resumen) y enfoca el primero con error; si es válido, escribe `last4` en `card_last4` y **vacía los tres campos** antes de que el navegador envíe. Mientras se escribe, agrupa el número y pone la barra del vencimiento. Sin `fetch`, sin `console`, sin almacenamiento, sin eventos de analítica; se vacían también en `pagehide`.
+  - `pages/checkout/pago/[order_id].astro` (`GET|POST`): `isUuid` o `rewrite('/404')`; `getOrder` + `getOrderPayments`; 404 del pedido → `/404` (mismo para ajeno e inexistente). Según el pedido: `pagado` o posterior → 303 a `/checkout/confirmacion/{id}`; `cancelado`/`expirado` → `Notice` con enlaces a `/cuenta/pedidos/{id}` y `/relojes`; `pendiente_pago` → `h1` «Pagar pedido {number}», `Stepper` (paso 2), `OrderLineMini` por línea, `OrderSummary` (subtotal, envío, total del servidor, «IGV incluido»), cuenta atrás (`<time data-countdown data-seconds={expires_in_seconds}>`), «Te quedan {attempts_left} intentos», `PaymentFields`, `pay_key` oculto (`newKey()`, o el recibido si es UUID) y `Button` «Pagar {formatMoney(total)}» con `form-busy`. Con `can_pay = false` y `attempts_left = 0`: `Notice` `paymentConflictMessage(too_many_attempts)` sin formulario y enlace al detalle. `?motivo=` (lista blanca) abre un `Notice error` `role="alert"` con `paymentFailureMessage`.
+  - `POST` (`_action=pay`; claves permitidas `_action`, `pay_key`, `card_last4` — **cualquier otra → 400, sin llamar a la API**): `card_last4` debe cumplir `^[0-9]{4}$` (si no, 422 con `MSG_CARD_REQUIRED`, sin llamar); `payOrder`. `approved` → 303 `/checkout/confirmacion/{id}`; `rejected` → 303 `/checkout/pago/{id}?motivo=<failure_code>` (con clave nueva al renderizar); 503 `payment_gateway_unavailable` → 303 `?motivo=gateway_unavailable`; 409 `order_already_paid` → 303 a la confirmación; 409 `order_not_payable` → 303 a `/cuenta/pedidos/{id}`; 409 `too_many_attempts` → 303 a la propia pantalla (muestra el aviso); otro 5xx/red → misma página con 503 y la misma `pay_key`.
+- Criterios de aceptación:
+  - [ ] **CA-PAYMENTS-17 (RT-C11):** ninguna petición del navegador contiene el número, el vencimiento ni el CVC; los 3 campos no tienen `name` ni se envían sin JavaScript; el cuerpo del `POST` es exactamente `_action`, `pay_key`, `card_last4`.
+  - [ ] Con `4242 4242 4242 4242` → aprobado y confirmación; con `4000 0000 0000 0002` → vuelve a la pantalla con «Tu tarjeta fue rechazada…» y «Te quedan 4 intentos»; `9995`, `0069` y `0119` muestran su texto; al quinto rechazo desaparece el formulario.
+  - [ ] Doble clic y reintento con el mismo formulario envían la misma `pay_key` (un solo intento en el backend).
+  - [ ] Número con Luhn inválido, vencimiento pasado o CVC de 2 dígitos no envían nada y enfocan el campo.
+  - [ ] Pedido ajeno o inexistente → 404 idéntico; sin sesión → 302 al ingreso; `Origin` ajeno → 403; cuerpo JSON → 415.
+  - [ ] Tras enviar y volver atrás, los tres campos están vacíos.
+  - [ ] 360 px sin desplazamiento horizontal; axe a 1280 y 375 con error en cada campo.
+- Firmas públicas: `cardLast4`, `luhnValid`, `parseExpiry`, `cvcValid`, `validateCard`, `formatPan`, `digitsOf`; `PaymentFields` Props `{ errors?; showDemo? }`; `initCardFields(root?)`; ruta `GET|POST /checkout/pago/[order_id]` con `_action=pay`.
+- Pruebas obligatorias (qa-reviewer; seguridad a fondo): unitarias de `card.ts` (tarjetas de prueba `4242…4242`, `4000…0002`, `…9995`, `…0069`, `…0119`, todas con Luhn válido; números de 12 y 20 dígitos; vencimientos del mes actual y pasado; CVC); Container API de `PaymentFields` (RT-C11, sin `name`); `happy-dom` de `initCardFields` (valida, escribe `card_last4`, vacía, no envía con error, sin `fetch`); página con `fetch` simulado (cada rama de `payOrder`, el 400 por clave extra con `fetch` sin llamar, `console` espiado sin llamadas); **E2E con interceptación de red de todo el tráfico (RT-C11)**, con y sin JavaScript, doble clic, atrás del navegador, `localStorage`/`sessionStorage`/cookies; pedido sembrado por API (`placeOrder(…, {pay:false})`); aislamiento entre dos clientes; axe; `npm run check`; `npm run build`.
+- Diseño (frontend): sección «Método de pago» de Figma `43:407` (`43:413`, `43:414` campos; Geist en los campos, BRIEF §3) y resumen `43:459`; sin frame propio (H-27). Reutiliza `Field`, `Notice`, `Button`, `Stepper`, `OrderSummary`, `OrderLineMini`.
+- Revisión manual (el usuario): crear un pedido pendiente (T-082 o `/docs`) y abrir `/checkout/pago/{id}`: pagar con `4242 4242 4242 4242` (aprobado) y con `4000 0000 0000 0002` (rechazado, ver el mensaje y reintentar); abrir DevTools → Network y comprobar que el `POST` solo lleva `card_last4`.
+- Seguridad: es el paquete de seguridad del pago en la interfaz: RT-C11 y RT-C10 al pie de la letra; cero `console`, cero almacenamiento, cero analítica sobre los campos; el servidor rechaza lo inesperado.
+- Estado inicial: READY al integrar la ola 1 · Entrega: `feat(ui): pantalla de pago simulado sin datos de tarjeta en el servidor (T-098)`.
+- IDs reservados: ninguno.
+- Escalar si: el diseño exige enviar más datos de la tarjeta, o `Field` no admite `name` opcional sin cambiar su marcado.
+
+### T-083 — Mis pedidos `/cuenta/pedidos`
+- Objetivo: el cliente ve su historial, lo filtra por estado y llega a cada pedido o a «Pagar».
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: orders (frontend, área `account`) · Requisitos: RF11.01, RF12.01 · D-041 P-6, P-7
+- Leer: §11.3 (CP-7), 11.4, 11.5; `VIEWS.md` §4.10 y H-14, H-16, H-26; `orders/SPEC.md` §7 (`OrderPageOut`); `pages/admin/pedidos/index.astro` y `lib/admin/order-query.ts` (patrón de consulta con lista cerrada); `components/ui/{Chip,Badge,Pagination,Breadcrumb,EmptyState}.astro`; T-081, T-151, T-152.
+- Contratos aplicables: `GET /orders?status&page&page_size` (T-081).
+- Dependencias: T-081, T-151, T-152.
+- Puede modificar: `frontend/src/pages/cuenta/pedidos/index.astro`, `frontend/src/components/orders/{OrderCard,OrderFilters}.astro`, `frontend/src/lib/purchase/order-query.ts`.
+- Protegido: `pages/cuenta/pedidos/[order_id].astro` y `OrderProgress` (T-087), `ui/**`, `lib/api/**`, `AddressBlock` (T-152).
+- Resultado esperado:
+  - `lib/purchase/order-query.ts` (puro): `parseOrderListQuery(sp: URLSearchParams): { group: OrderGroup; page: number }` (lista blanca: `estado` por `parseGroup`, `page` entero 1…1000, `page_size` fijo 10; todo lo demás se ignora) y `orderListHref(q: { group: OrderGroup; page: number }): string` (alfabético, sin `estado=todos` ni `page=1`).
+  - Página: `Breadcrumb` (Inicio › Mi cuenta › Mis pedidos), `h1` «Mis pedidos», descripción «Historial completo de tus compras en Valmont.»; `OrderFilters` (`Chip`s como enlaces, `aria-current` en el activo, un `nav aria-label="Filtrar pedidos por estado"`); lista `<ul>` de `OrderCard`; `Pagination` (`hrefFor` = `orderListHref`); sin selector de orden (H-16).
+  - `OrderCard` Props `{ order: OrderSummary; now?: number /* ms; por defecto Date.now() del servidor */ }`: «Pedido {number}», fecha (`formatDate`), `Badge` (`customerBadge`), «{item_count} artículos», total (`Price`), `TextLink` «Ver detalle» a `/cuenta/pedidos/{id}`; si `pendiente_pago`: `<time data-countdown>` con los segundos hasta `expires_at` calculados **en el servidor** al renderizar (diferencia con la hora del servidor, nunca la del navegador) y `Button` «Pagar» a `/checkout/pago/{id}`; `expirado` con texto «Venció». **Sin miniaturas** (H-28, D-CP4 A).
+  - Estados: vacío sin filtro (`EmptyState` «Aún no tienes pedidos» + «Ver relojes»), vacío con filtro («Ningún pedido en este estado» + «Ver todos»), error 503 con «Reintentar», éxito. Página fuera de rango → 302 a la última.
+- Criterios de aceptación:
+  - [ ] Sin sesión → 302 al ingreso; `private, no-store`; `?estado=<x>` desconocido o `page=0`/`abc` se ignoran (sin 422 hacia el backend).
+  - [ ] El grupo «En proceso» consulta `status=pagado&status=en_preparacion`; «Cancelado» incluye `expirado`.
+  - [ ] Cada tarjeta enlaza a su detalle; solo `pendiente_pago` muestra «Pagar» y cuenta atrás.
+  - [ ] Las fechas salen en `America/Lima` y los importes con `formatMoney`.
+  - [ ] Un cliente solo ve sus pedidos (el listado es el de la sesión); sin `user_id` en ninguna consulta.
+  - [ ] 360 px sin desplazamiento horizontal; axe a 1280 y 375.
+- Firmas públicas: `parseOrderListQuery`, `orderListHref`; `OrderCard` Props `{ order: OrderSummary; now?: number }`; `OrderFilters` Props `{ active: OrderGroup; hrefFor: (g: OrderGroup) => string }`; ruta `GET /cuenta/pedidos?estado&page`.
+- Pruebas obligatorias (qa-reviewer): unitarias de `order-query.ts` (entradas hostiles); Container API de `OrderCard` y `OrderFilters` (cada estado, nombre largo); página con `fetch` simulado (consulta exacta por grupo, vacío, vacío con filtro, 503, `invalid_response`, fuera de rango); E2E con dos clientes y pedidos sembrados por API (pendiente, pagado, cancelado): filtros, paginación, «Pagar» solo en el pendiente, aislamiento; axe; `npm run check`; `npm run build`.
+- Diseño (frontend): Figma `54:335`, `54:347`, `54:357` (píldoras), `54:374`/`54:375` (tarjeta), `54:440`; insignias `54:380`, `54:397`, `54:413`, `54:429`. Se añade «Por pagar» (H-14).
+- Revisión manual (el usuario): `/cuenta/pedidos` con un pedido pagado, uno pendiente y uno cancelado: cambiar de filtro y pulsar «Pagar».
+- Seguridad: `status` solo de la lista blanca; sin datos de otros clientes; sin `console`.
+- Estado inicial: READY al integrar la ola 1 · Entrega: `feat(ui): mis pedidos con filtro de estado (T-083)`.
+- IDs reservados: ninguno.
+- Escalar si: el usuario decide D-CP4 = B (miniaturas: requiere cambio de contrato).
+
+### T-086 — Confirmación `/checkout/confirmacion/[order_id]`
+- Objetivo: tras pagar, el cliente ve su pedido confirmado; si no está pagado, la pantalla no dice «confirmado».
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: orders (frontend, área `checkout`) · Requisitos: RF04.01, RF05.02, RF12.01 · D-040
+- Leer: `VIEWS.md` §4.9 y H-12, H-14, H-17, H-30; `orders/SPEC.md` §7; `components/ui/{Card,DefinitionList,Notice,Button}.astro`; T-081, T-097, T-151, T-152.
+- Contratos aplicables: `GET /orders/{id}`, `GET /payments/orders/{id}/attempts` (T-081, T-097).
+- Dependencias: T-081, T-097, T-151, T-152.
+- Puede modificar: `frontend/src/pages/checkout/confirmacion/[order_id].astro`.
+- Protegido: `pages/checkout/index.astro` y `pago/**`, todo `components/**` salvo importar.
+- Resultado esperado: `isUuid` o `rewrite('/404')`; `getOrder` (404 → `/404`, indistinguible para ajeno e inexistente) y `getOrderPayments` (si falla, se omite la línea de tarjeta; nunca rompe la página). `Stepper` (paso 3). Por estado: `pagado`, `en_preparacion`, `enviado`, `listo_para_recojo`, `entregado` → bloque de éxito (`check`, `h1` «Pedido confirmado», «Número de pedido: {number}», agradecimiento) + `AddressBlock` (envío o recojo con `pickup_store`) + entrega estimada (`formatDateOnly` de `estimated_delivery_on`; si es `null`, «Te avisaremos cuando esté listo») + método de pago «Tarjeta terminada en {card_last4}» (intento `approved`) + «Total pagado» (`total`, `Price`) + `OrderLineMini` (size 50) por línea + fila de botones: `Button` «Ver mi pedido» (a `/cuenta/pedidos/{id}`) y `Button secondary` «Seguir comprando» (a `/relojes`). `pendiente_pago` → `h1` «Pedido pendiente de pago», `Notice warning` con cuenta atrás y `Button` «Pagar» a `/checkout/pago/{id}`. `cancelado` → `h1` «Pedido cancelado»; `expirado` → `h1` «Pedido vencido»; ambos con enlace a `/cuenta/pedidos/{id}` y a `/relojes`. 503 con `Notice` y «Reintentar». `noindex`.
+- Criterios de aceptación:
+  - [ ] Un pedido `pendiente_pago` nunca muestra «Pedido confirmado».
+  - [ ] Pedido de otro cliente o inexistente → el mismo 404; sin sesión → 302 al ingreso.
+  - [ ] Importes (`total`, `line_total`) y fechas tal cual del servidor; ningún cálculo.
+  - [ ] Sin la línea de tarjeta si `getOrderPayments` falla o no hay intento aprobado.
+  - [ ] 360 px sin desplazamiento horizontal; axe a 1280 y 375 (con y sin recojo).
+- Firmas públicas: ruta `GET /checkout/confirmacion/[order_id]`; sin componentes nuevos.
+- Pruebas obligatorias (qa-reviewer): página con `fetch` simulado (cada estado de pedido, recojo y envío, `estimated_delivery_on` nulo, fallo de `getOrderPayments`, 404, 503); E2E con pedidos sembrados por API (pagado por envío, pagado por recojo, pendiente, cancelado) y aislamiento entre dos clientes; axe; `npm run check`; `npm run build`.
+- Diseño (frontend): Figma `43:503`, `43:516` (bloque de éxito), `43:523` (detalles), `43:538` (artículos), `43:550` (botones; consultar una vez para confirmar rótulos, H-30).
+- Revisión manual (el usuario): tras pagar en el checkout, ver la confirmación; abrirla con un pedido pendiente (no dice «confirmado»).
+- Seguridad: el id del pedido de la ruta solo se pide con la sesión del cliente; el backend responde 404 si no es suyo.
+- Estado inicial: READY al integrar la ola 1 · Entrega: `feat(ui): confirmación del pedido (T-086)`.
+- IDs reservados: ninguno.
+- Escalar si: Figma `43:550` pide un botón que el contrato no soporta.
+
+### T-087 — Detalle de pedido `/cuenta/pedidos/[order_id]`
+- Objetivo: el cliente ve su pedido completo con el progreso, puede pagarlo si está pendiente, cancelarlo si el servidor lo permite o volver a comprar.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: orders (frontend, área `account`) · Requisitos: RF12.01, RF12.02, RF04.04, RF04.06 · D-016, D-040, D-043 P-5
+- Leer: §11.3, 11.4, 11.5; `VIEWS.md` §4.11 y H-14, H-17, H-26; `orders/SPEC.md` §7 y D-040 (P-6); `components/ui/{ConfirmDialog,Timeline,DefinitionList,Notice,Badge}.astro` y `islands/{confirm-dialog,form-busy}.ts`; `components/admin/OrderActions.astro` (uso del diálogo, patrón); T-061, T-081, T-097, T-151, T-152.
+- Contratos aplicables: `GET /orders/{id}`, `POST /orders/{id}/cancel`, `GET /payments/orders/{id}/attempts`, `POST /cart/items` (T-081, T-097, T-061).
+- Dependencias: T-061, T-081, T-097, T-151, T-152.
+- Puede modificar: `frontend/src/pages/cuenta/pedidos/[order_id].astro`, `frontend/src/components/orders/{OrderProgress,OrderActions}.astro`, `frontend/src/lib/purchase/order-actions.ts`.
+- Protegido: `pages/cuenta/pedidos/index.astro` y `OrderCard`/`OrderFilters` (T-083), `ui/Timeline.astro` (de T-143: no se toca), `pago/**`.
+- Resultado esperado:
+  - **Reutilización:** `Timeline` (T-143) es el registro de eventos de administración (con actor y nota) y no tiene pasos futuros; el progreso del cliente es de pasos fijos con «pendiente», así que se crea `OrderProgress` en lugar de modificar `Timeline` (protegido).
+  - `OrderProgress` Props `{ method: 'shipping' | 'pickup'; status: OrderStatus; history: readonly OrderHistoryEntry[] }`: pasos «Pedido creado» + `PROGRESS_STEPS[method]`; cada paso lleva la fecha (`formatDate` datetime) de su entrada del `history` y el actual `aria-current="step"` (pulso solo sin `prefers-reduced-motion`); los pasos futuros, atenuados y con texto «Pendiente». Con `cancelado` o `expirado` se pintan solo los pasos alcanzados y un paso final «Cancelado»/«Vencido» con su fecha. Figma `54:488`.
+  - `lib/purchase/order-actions.ts` (puro): `parseOrderAction(data): { kind: 'cancel' | 'rebuy' } | { error: 'invalid' }` (solo `_action`; **ninguna otra clave**) y `rebuyQuantity(q: number): number` (= `min(q, 5)`).
+  - Página: `Breadcrumb`, `h1` «Pedido {number}» con `Badge` (`customerBadge`); `OrderProgress`; columna izquierda: «Artículos» (`OrderLineMini` size 96 con precio unitario y `line_total`, y «Bajo pedido · N días» si `fulfillment = made_to_order`), «Envío» (`carrier`, `tracking_code` como texto y entrega estimada; **sin «Rastrear envío»**, H-17); columna derecha (desde 1280, apilada debajo): `OrderSummary` (subtotal, envío «Gratis» si `amount = 0`, «IGV incluido», reembolso si `refund`, total), `AddressBlock` y tarjeta «Pago» («Tarjeta terminada en {card_last4} · Pago verificado» con el intento `approved` de `getOrderPayments`; «Pago pendiente» si `pendiente_pago`; se omite si falla). **Sin «Solicitar devolución» ni factura** (H-17).
+  - `OrderActions` Props `{ order: OrderDetail; canPay: boolean; attemptsLeft: number }`: con `pendiente_pago`: `<time data-countdown>`, `Button` «Pagar» (a `/checkout/pago/{id}`, solo si `canPay`) y, si `can_cancel`, «Cancelar pedido» que abre `ConfirmDialog` (`tone="danger"`; título «¿Cancelar el pedido {number}?», texto «Liberaremos los relojes reservados. No se te ha cobrado nada.», confirmar «Cancelar pedido», volver «Volver»; formulario con `_action=cancel`). Con cualquier otro estado distinto de `pendiente_pago`: `Button secondary` «Volver a comprar» (`_action=rebuy`). **Los controles salen de `can_cancel` y de `pendiente_pago` del servidor; la interfaz no decide permisos.**
+  - `POST` (RT-C1…C4): `cancel` → `cancelOrder` → 303 `/cuenta/pedidos/{id}?cancelado=1` (la página muestra «Pedido cancelado» y el `Notice` de éxito `role="status"`); 409 `not_cancellable` → la misma página con 409 y «El pedido ya no se puede cancelar (estado: {etiqueta})»; 404 → `/404`. `rebuy` → por cada línea `addToCart(api, product_id, rebuyQuantity(quantity))` en serie, contando éxitos (un 409/422 cuenta como no añadido; `cart_full` detiene el bucle; un 401 sale a `storeErrorResponse`) → 303 `/carrito?recompra=<éxitos>-<total>`.
+  - Consulta `?cancelado=1`: `Notice` de éxito. Estados: error 503 con «Reintentar», 404 (`/404`), éxito, `pendiente_pago`, cancelado (con `refund` si existe), expirado. `noindex`.
+- Criterios de aceptación:
+  - [ ] Pedido ajeno o inexistente → 404 idéntico; sin sesión → 302 al ingreso.
+  - [ ] «Cancelar pedido» solo aparece con `can_cancel = true`; confirma en un diálogo modal con foco atrapado y `Esc`; sin JavaScript, el `<dialog open>` y el formulario siguen funcionando (patrón de `OrderActions` del backoffice).
+  - [ ] Cancelar un pendiente lo deja `cancelado` y libera el stock (comprobado por API); cancelar un pedido ya cancelado muestra el 409 sin romper.
+  - [ ] «Pagar» solo con `pendiente_pago` y `can_pay`; con 5 rechazos no se ofrece.
+  - [ ] «Volver a comprar» añade cada línea (máximo 5) y avisa «Añadimos N de M…» en `/carrito`.
+  - [ ] Ningún cuerpo de `POST` trae claves distintas de `_action` (400 si las hay); `Origin` ajeno → 403.
+  - [ ] Los importes del servidor sin cálculo; envío «Gratis» solo si `amount = 0`; 360 px sin desplazamiento horizontal; axe a 1280 y 375.
+- Firmas públicas: `parseOrderAction`, `rebuyQuantity`; `OrderProgress` Props `{ method; status; history }`; `OrderActions` Props `{ order; canPay; attemptsLeft }`; ruta `GET|POST /cuenta/pedidos/[order_id]` con `_action` ∈ `cancel|rebuy`.
+- Pruebas obligatorias (qa-reviewer): unitarias de `order-actions.ts`; Container API de `OrderProgress` (envío y recojo, cada estado, cancelado y expirado, fechas) y `OrderActions` (cada combinación de estado, `can_cancel`, `canPay`); página con `fetch` simulado (404, 409 `not_cancellable`, recompra con éxitos parciales y con `cart_full`, 503, fallo de `getOrderPayments`); E2E de **cancelar un pedido pendiente** (sembrado con `placeOrder(…, {pay:false})`): detalle → diálogo → cancelado; stock liberado por API; «Volver a comprar» tras un pagado; aislamiento entre dos clientes; axe a 1280 y 375; `npm run check`; `npm run build`.
+- Diseño (frontend): Figma `54:463`, `54:475`, `54:488` (progreso; nodo pulsante `54:497`), `54:514`, `54:516`, `54:533`, `54:547`, `54:562`, `54:570` (pago), `54:577` (botones). H-14: los pasos son los de D-040.4, no los de Figma.
+- Revisión manual (el usuario): abrir el detalle de un pedido pagado (progreso, pago), de uno pendiente (cuenta atrás, «Pagar», «Cancelar pedido») y recomprar.
+- Seguridad: la interfaz oculta controles según el servidor, pero la autorización es del backend (409/404); `note` y textos como texto; sin `console`.
+- Estado inicial: READY al integrar la ola 1 · Entrega: `feat(ui): detalle de pedido con cancelación y recompra (T-087)`.
+- IDs reservados: ninguno.
+- Escalar si: el usuario quiere cancelar pedidos pagados desde la tienda (D-016 lo reserva al administrador).
+
+#### Ola 3 — checkout y ficha
+
+### T-082 — Entrega y creación del pedido `/checkout`
+- Objetivo: desde el carrito, el cliente elige envío o recojo, escribe sus datos y la tarjeta y confirma: el pedido se crea y se paga en una sola pantalla (RNF01: carrito → checkout → confirmación = 3 pantallas).
+- Responsable: frontend-dev (pruebas: qa-reviewer, seguridad a fondo) · Módulo: orders (frontend, área `checkout`) · Requisitos: RF04.01, RF04.03, RF04.05, RF04.07, RF05.01, RNF01 · D-040, D-043 P-5, D-045, D-047
+- Leer: §11.3 (CP-3, CP-4), 11.4, 11.5; `VIEWS.md` §4.8 y H-11, H-12, H-13, H-21, H-31, H-33; `orders/SPEC.md` §4 (R2, R8, R13) y §7; `payments/SPEC.md` §7 («Consumo desde la interfaz»); `pages/checkout/pago/[order_id].astro` y `PaymentFields` (T-098); `pages/cuenta/index.astro`; `components/ui/{RadioGroup,Field,Notice,Button}.astro`; T-060, T-061, T-081, T-097, T-098, T-151, T-152.
+- Contratos aplicables: `GET /cart`, `GET /identity/me`, `POST /orders`, `POST /payments/orders/{id}/attempts` (T-061, T-081, T-097; `getProfile` de `lib/api/identity.ts`).
+- Dependencias: T-060, T-061, T-081, T-097, T-098, T-151, T-152.
+- Puede modificar: `frontend/src/pages/checkout/index.astro`, `frontend/src/components/checkout/DeliveryFields.astro`, `frontend/src/lib/purchase/checkout-form.ts`, `frontend/src/islands/delivery-toggle.ts`.
+- Protegido: `PaymentFields`, `islands/card-fields.ts`, `lib/purchase/card.ts` y `pago/**` (T-098), `pages/carrito/**` (T-060), `confirmacion/**` (T-086), `lib/api/**`, `lib/purchase/{form,messages,errors,order-status}.ts`.
+- Resultado esperado:
+  - `lib/purchase/checkout-form.ts` (puro): `parseCheckout(data: FormData): { ok: true; delivery: DeliveryInput; last4: string; orderKey: string; payKey: string } | { ok: false; values: Record<string, string>; errors: Record<string, string>; extra: string[] }`. Claves permitidas: `_action` (`confirm`), `delivery_method` (`shipping|pickup`), `recipient_name`, `phone`, `department`, `province`, `district`, `address_line`, `reference`, `order_key`, `pay_key`, `card_last4`; **cualquier otra** queda en `extra`. Valida solo formato (obligatorio, recortado, longitudes 80, 16, 40, 40, 40, 150, 150; `card_last4` `^[0-9]{4}$`; claves UUID, si no se generan nuevas); la regla de negocio es del backend. En `pickup` se descartan los campos de dirección. `values` nunca contiene `card_last4`.
+  - `components/checkout/DeliveryFields.astro` Props `{ values: Record<string, string>; errors?: Record<string, string>; method: 'shipping' | 'pickup' }`: `RadioGroup` «Método de entrega» («Envío a domicilio — gratuito» / «Recojo en tienda», con el aviso «Verás la dirección de la boutique al confirmar», H-31); nombre de quien recibe o recoge (`autocomplete="name"`), teléfono (`type="tel"`, `autocomplete="tel"`); solo en envío: departamento, provincia, distrito, dirección, referencia (opcional). Todo en español (H-21), con `Field`.
+  - `islands/delivery-toggle.ts`: `initDeliveryToggle(root?)`: con «Recojo» oculta y deshabilita los campos de dirección (mejora progresiva: sin JavaScript se ven todos y el servidor ignora los de dirección en recojo).
+  - `pages/checkout/index.astro` (`GET|POST /checkout`):
+    - `GET`: `getCart` (forma inválida o 5xx → 503). Si `selected_count = 0` o `!can_checkout` → 303 a `/carrito`. `getProfile` (si falla, se continúa): con `birth_date = null`, `Notice warning` «Necesitamos tu fecha de nacimiento para completar la compra» con enlace a `/cuenta` y «Volver al carrito», y el botón deshabilitado (el backend sigue decidiendo: el 409 se traduce igual); nombre y teléfono del perfil como valores iniciales. Muestra `h1` «Entrega y pago», `Stepper` (paso 2), `DeliveryFields`, `PaymentFields` (T-098), `order_key` y `pay_key` ocultos (`newKey()`), resumen lateral con `OrderSummary` (filas «Subtotal» = `total`, «Envío» «Gratuito», «IGV» «Incluido»; total = `total`) y `OrderLineMini` (size 60) de las líneas con `selected` (solo `name`, `image`, `quantity`, `subtotal` del servidor), `Button` «Confirmar pedido» con `form-busy`, y «Volver al carrito».
+    - `POST` (`_action=confirm`; RT-C1…C4; **claves extra → 400 sin llamar a la API**): `parseCheckout` inválido → 422 con errores por campo y `MSG_CARD_REQUIRED` si falta `card_last4` (no se crea nada). Válido → `createOrder(api, orderKey, delivery)`; luego `payOrder(api, order.id, payKey, last4)`:
+      - `approved` → 303 `/checkout/confirmacion/{id}`;
+      - `rejected` → 303 `/checkout/pago/{id}?motivo=<failure_code>`; 503 de pasarela → 303 `…?motivo=gateway_unavailable`;
+      - 409 `order_already_paid` → confirmación; 409 `order_not_payable` → `/cuenta/pedidos/{id}`; otro error de pago → 303 `/checkout/pago/{id}` (el pedido existe y se retoma allí).
+    - Errores de `createOrder` (misma página, estado real, claves conservadas, **nunca la tarjeta**): 409 con `checkoutConflictMessage` en un `Notice` `role="alert"` y enlaces (`checkout_blocked`, `insufficient_stock` y `empty_selection` → «Revisar mi carrito» a `/carrito`, y con `issues`/`product_ids` los nombres de los relojes afectados tomados del carrito; `too_many_pending_orders` → «Ver mis pedidos» a `/cuenta/pedidos?estado=por-pagar`; `birth_date_required` → «Ir a Mi cuenta» a `/cuenta`; `underage` sin enlace de arreglo; `pickup_unavailable` preselecciona envío); 422 → `deliveryFieldErrors`; `invalid_response` o 5xx → 503 con `MSG_UNAVAILABLE`.
+- Criterios de aceptación:
+  - [ ] **Compra de punta a punta:** carrito → `/checkout` → envío + `4242 4242 4242 4242` → 303 a la confirmación con el pedido `pagado`; el carrito queda sin esas líneas y el stock descontado (por API).
+  - [ ] **Rechazo:** con `4000 0000 0000 0002` el pedido queda creado y `pendiente_pago`, y el cliente llega a `/checkout/pago/{id}` con el mensaje de rechazo; ningún segundo pedido se crea al reintentar el mismo formulario (misma `order_key`).
+  - [ ] **RT-C11:** el cuerpo de `POST /checkout` solo trae las claves permitidas; la tarjeta no llega al servidor de Astro (ver tabla de 11.4); sin JavaScript no se crea ningún pedido (422).
+  - [ ] Recojo en tienda: solo nombre y teléfono; el pedido se crea con `delivery_method: pickup` y sin campos de dirección.
+  - [ ] Los 409 y 422 se traducen por `code` y `loc`; el `message` del backend no se muestra; cada 409 de `createOrder` mantiene lo escrito (menos la tarjeta) y la misma `order_key`.
+  - [ ] Sin selección o con `can_checkout = false` → 303 a `/carrito`; sin sesión → 302 al ingreso; `Origin` ajeno → 403; cuerpo JSON → 415.
+  - [ ] Doble clic: una sola creación y un solo pago (claves); el botón queda en «cargando».
+  - [ ] Ningún importe se calcula; 360 px sin desplazamiento horizontal (formulario y resumen apilados bajo 1280); axe a 1280 y 375 con errores por campo.
+- Firmas públicas: `parseCheckout`; `DeliveryFields` Props `{ values; errors?; method }`; `initDeliveryToggle(root?)`; ruta `GET|POST /checkout` con `_action=confirm`.
+- Pruebas obligatorias (qa-reviewer; seguridad a fondo): unitarias de `parseCheckout` (tabla por modalidad, claves extra, `card_last4` inválido, claves no UUID, longitudes); Container API de `DeliveryFields`; `happy-dom` del toggle; página con `fetch` simulado (cada rama de `createOrder` y de `payOrder` de arriba, **el 400 por clave extra con `fetch` sin llamar**, `console` espiado, `invalid_response`, carrito sin selección); **E2E con cliente real y la compra completa**: `createQaUser`, `makeAdult`, producto con stock (`pickStockProduct`), carrito por API → `/checkout` (envío) → `4242` → confirmación; segundo pedido por recojo con `0002` → pantalla de pago con rechazo; **interceptación de red de todo el tráfico (RT-C11)**, con y sin JavaScript, doble clic y atrás del navegador; cliente sin fecha de nacimiento → aviso; carrito con una línea agotada (administrador) → redirige; tres pedidos pendientes → `too_many_pending_orders`; aislamiento; axe; `npm run check`; `npm run build`.
+- Diseño (frontend): Figma `43:374` (página), `43:386` (stepper simplificado a 3 pasos), `43:407` (formularios `1. Dirección de entrega` y `2. Método de pago`), `43:459` (resumen). H-11: campos del contrato, no los de Figma; H-21: traducir `Ville`, `Nom`, etc., sin los datos de París.
+- Revisión manual (el usuario): con un cliente con fecha de nacimiento y un reloj en el carrito: `/checkout`, completar la entrega, pagar con `4242 4242 4242 4242` y ver la confirmación; repetir con `4000 0000 0000 0002` y ver el rechazo; DevTools → Network para comprobar que el `POST` solo lleva `card_last4`.
+- Seguridad: RT-C11 (el número y el CVC no salen del navegador) y D-045 (los 409 de edad); sin dirección ni teléfono en `console`, logs ni URL; el servidor no decide importes ni estados.
+- Estado inicial: READY al integrar la ola 2 · Entrega: `feat(ui): checkout con entrega, creación del pedido y pago (T-082)`.
+- IDs reservados: ninguno.
+- Escalar si: el diseño exige otro paso intermedio, hace falta un dato del contrato que el carrito o el pedido no traen, o `createOrder` exige la tarjeta antes de crear (hoy no).
+
+### T-062 — Acciones de compra en la ficha: «Añadir al carrito» y corazón de deseos
+- Objetivo: desde la ficha de un reloj el cliente lo añade al carrito o lo guarda en su lista de deseos; sin sesión, la acción lo lleva a ingresar y volver.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: cart y wishlist (frontend, ficha) · Requisitos: RF03.01, RF10.01, RF10.02, RF02.08 · D-039, D-041 P-1
+- Leer: §11.3 (CP-1, CP-5), 11.4, 11.5; `VIEWS.md` §4.6 (botones de acción) y H-04; `pages/relojes/[slug].astro` y `components/catalog/BuyBox.astro` (slot `actions`); `components/ui/{IconButton,Button,Notice}.astro`; T-060, T-061, T-151.
+- Contratos aplicables: `POST /cart/items`, `POST|DELETE /wishlist/items`, `GET /wishlist` (T-061).
+- Dependencias: T-060, T-061, T-151.
+- Puede modificar: `frontend/src/pages/relojes/[slug].astro`, `frontend/src/components/catalog/BuyActions.astro`, `frontend/src/lib/purchase/product-actions.ts`.
+- Protegido: `BuyBox`, `ProductCard`, `ProductGrid`, `FilterBar`, `pages/relojes/index.astro`, `SiteHeader`, `lib/api/**`.
+- Resultado esperado:
+  - `lib/purchase/product-actions.ts` (puro): `parseProductAction(data: FormData): { kind: 'cart-add' | 'wishlist-add' | 'wishlist-remove'; productId: string; back: string } | { error: 'invalid' }`; claves permitidas `_action`, `product_id`, `volver` (`volver` pasa por `safeNext`, por defecto la propia ficha). El `product_id` se **compara con el `id` del producto de la ficha** (`getProduct`): si difiere → 400 (una ficha no actúa sobre otro reloj).
+  - `BuyActions.astro` Props `{ productId: string; slug: string; availability: Availability; inWishlist: boolean; signedIn: boolean; error?: string; notice?: 'guardado' | 'quitado' }`, que se pone en el slot `actions` de `BuyBox`: un `<form method="post">` con `Button` «Añadir al carrito» (`_action=cart-add`; con `out_of_stock` queda deshabilitado con el texto «Agotado» y el precio sigue visible) y otro `<form method="post">` con `IconButton` de corazón (56 px, `pressed` = `inWishlist`, `_action=wishlist-add|wishlist-remove`, etiqueta «Guardar en lista de deseos» / «Quitar de la lista de deseos»); un `Notice` `role="alert"` para `error` y uno `role="status"` para `notice`.
+  - Página `[slug].astro`: `POST` en la propia ficha (**no** bajo la guardia de rutas): RT-C1…C3; **sin sesión** → 303 a `loginUrl` con `next` = la ficha (el middleware no protege esta ruta, la página responde) sin llamar a la API; con sesión: `cart-add` → `addToCart(api, id, 1)` → 303 `/carrito?agregado=<id>`; `wishlist-add|remove` → 303 a la ficha con `?deseos=guardado|quitado`; 409 de cart → la ficha con 409 y `cartConflictMessage`; 409 `wishlist_full` → «Tu lista de deseos está llena (máximo N). Quita alguno para guardar otro.»; 422 → «Este reloj ya no está disponible.»; 401 → `storeErrorResponse`.
+  - `GET` con sesión: `getWishlist(api)` (una llamada; si falla, el corazón se pinta sin marcar y no rompe la ficha) y `Cache-Control: private, no-store`; sin sesión conserva `public, max-age=30, stale-while-revalidate=60` y añade `Vary: Cookie`. La respuesta de un `POST` es siempre `private, no-store`.
+- Criterios de aceptación:
+  - [ ] Con sesión, «Añadir al carrito» deja el reloj en `/carrito` (cantidad suma si ya estaba) con el aviso de añadido; sin JavaScript también.
+  - [ ] Sin sesión, ambos botones llevan a `/ingresar?next=<ficha>` y tras ingresar se vuelve a la ficha; no se llama a la API.
+  - [ ] El corazón refleja la lista del servidor (`aria-pressed`) y alterna guardar y quitar; guardarlo dos veces no duplica (idempotente).
+  - [ ] Reloj agotado: botón de carrito deshabilitado, corazón activo, precio visible; reloj `on_request`: se puede añadir y la disponibilidad dice el plazo.
+  - [ ] `product_id` distinto del de la ficha, `_action` desconocida o clave extra → 400; `Origin` ajeno → 403; el `volver` externo (`//x`, `https://x`) se ignora.
+  - [ ] La ficha anónima sigue siendo cacheable (`public`) y la de un cliente nunca (`private, no-store`).
+  - [ ] 360 px sin desplazamiento horizontal; axe con y sin sesión.
+- Firmas públicas: `parseProductAction`; `BuyActions` Props `{ productId; slug; availability; inWishlist; signedIn; error?; notice? }`; ruta `POST /relojes/[slug]` con `_action` ∈ `cart-add|wishlist-add|wishlist-remove`.
+- Pruebas obligatorias (qa-reviewer): unitarias de `parseProductAction` (`volver` hostil, UUID, kind); Container API de `BuyActions` (con y sin sesión, corazón marcado, agotado, error y aviso); página con `fetch` simulado (cada rama, `product_id` ajeno, cabeceras de caché con y sin sesión, fallo de `getWishlist`); E2E con cliente real: añadir desde la ficha → carrito, guardar → `/cuenta/lista-de-deseos`, quitar; sin sesión; reloj agotado (stock 0 por administrador); axe; `npm run check`; `npm run build`.
+- Diseño (frontend): Figma `55:412` (`Action Buttons`: «Añadir al Carrito» + corazón de 56 px) y `55:400` (disponibilidad); la ficha ya está implementada (T-125).
+- Revisión manual (el usuario): `/relojes/<slug>` con y sin sesión: añadir al carrito, guardar y quitar el corazón, ver el reloj en `/cuenta/lista-de-deseos`.
+- Seguridad: el producto sale de la ficha, no del cliente; sin precios ni `user_id`; `Origin` comprobado; la ficha pública no lleva datos por usuario.
+- Estado inicial: READY al integrar la ola 2 · Entrega: `feat(ui): añadir al carrito y guardar en deseos desde la ficha (T-062)`.
+- IDs reservados: ninguno.
+- Escalar si: hace falta que el catálogo muestre el corazón en cada tarjeta (T-155, D-CP3).
+
+#### Ola 4 — verificación integral y extras
+
+### T-153 — E2E integral de la compra de punta a punta (qa-reviewer)
+- Objetivo: una suite que recorre la compra del cliente como un usuario real, contra el stack de `scripts/review-up.sh`, con evidencia `comando → resultado`.
+- Responsable: qa-reviewer (no escribe código de producción; los hallazgos se devuelven como `fix` con ID que reserve el Leader) · Módulo: ui · Requisitos: RF03, RF04, RF05, RF10, RF11, RF12, RNF01, RNF07
+- Leer: este §11; `frontend/e2e/helpers/{admin,orders-live,orders,axe,page}.ts`; `testing-and-quality-gates`.
+- Dependencias: T-060, T-062, T-069, T-082, T-083, T-086, T-087, T-098 integradas en `main`.
+- Puede modificar: `frontend/e2e/purchase-flow.spec.ts`, `frontend/e2e/purchase-security.spec.ts`, `frontend/e2e/helpers/purchase.ts`.
+- Protegido: `frontend/src/**`, `backend/**`.
+- Escenarios obligatorios (cada uno limpia sus datos con `purgeSuiteOrders` y borra a sus usuarios):
+  1. **Compra aprobada:** cliente nuevo con fecha de nacimiento (`makeAdult`) → ficha → «Añadir al carrito» → `/carrito` (cantidad +1 y −1, desmarcar y marcar viendo el total del servidor, quitar y volver a añadir) → «Ir al pago» → `/checkout` (envío) → `4242 4242 4242 4242` → confirmación (número `VAL-…`, «Pedido confirmado», «Tarjeta terminada en 4242») → `/cuenta/pedidos` (filtro «En proceso») → detalle (sin «Cancelar», progreso). Por API: stock `on_hand` −1 y `reserved` 0; el carrito sin esa línea.
+  2. **Rechazo y cancelación:** segundo pedido por recojo con `4000 0000 0000 0002` → `/checkout/pago/{id}` con el mensaje de rechazo y «Te quedan 4 intentos» → `/cuenta/pedidos?estado=por-pagar` lo muestra con cuenta atrás → detalle → «Cancelar pedido» → diálogo → `Cancelado`; `reserved` vuelve a 0; «Volver a comprar» deja el reloj en el carrito.
+  3. **Reintento:** pedido pendiente → «Pagar» → `9995`, `0069` y `0119` muestran su texto y el pedido sigue pendiente → `4242` → aprobado; con 5 rechazos aparece `too_many_attempts` y desaparece el formulario.
+  4. **Tarjeta (RT-C11):** interceptación de **toda** petición en `/checkout` y `/checkout/pago/…`, con y sin JavaScript, doble clic, atrás del navegador; el cuerpo es exactamente el permitido; ni el número ni el CVC en URL, cabeceras, cuerpos, `localStorage`, `sessionStorage` ni `document.cookie`; el `POST` de otro origen → 403.
+  5. **Errores de compra:** cliente sin fecha → aviso y 409 `birth_date_required` con enlace a `/cuenta`; línea agotada (administrador) → «Ir al pago» deshabilitado; tres pedidos pendientes → `too_many_pending_orders`; `Origin` ajeno en las 6 rutas con `POST` → 403; cuerpo JSON → 415.
+  6. **Aislamiento:** el cliente B recibe el mismo 404 en `/cuenta/pedidos/{A}`, `/checkout/pago/{A}` y `/checkout/confirmacion/{A}`; sin sesión, las 8 rutas de §11.5.1 → 302 a `/ingresar?next=…`.
+  7. **Deseos:** guardar desde la ficha → `/cuenta/lista-de-deseos` → «Mover al carrito» → carrito y lista vacía; un administrador despublica un reloj guardado → `unavailable`; sin sesión, el corazón lleva a `/ingresar?next=<ficha>`.
+  8. **Accesibilidad y responsive:** axe sin infracciones y sin desplazamiento horizontal a 1280 y 375 en carrito, checkout, pago, confirmación, mis pedidos, detalle y lista de deseos; teclado: se completa la compra sin ratón.
+- Criterios de aceptación: los 8 escenarios en verde en `npm run test:e2e` con evidencia; ningún hallazgo crítico o mayor abierto; los menores, como `fix` o riesgo aceptado en este STATUS.
+- Revisión manual (el usuario): el Leader entrega las URL de `review-up.sh`; recorrer la compra a mano (carrito, pago aprobado y rechazado, mis pedidos, cancelar).
+- Estado inicial: READY al integrar la ola 3 · Entrega: `test(ui): E2E integral de la compra del cliente (T-153)`.
+- IDs reservados: `fix` que reserve el Leader.
+- Escalar si: aparece una fuga de datos entre clientes o un dato de tarjeta fuera del navegador (CRÍTICO, al Leader de inmediato).
+
+### T-154 — Contadores de carrito y deseos en la cabecera (opcional, BACKLOG)
+- Objetivo: la bolsa y el corazón de `SiteHeader` muestran cuántos relojes hay (solo con sesión).
+- Dependencias: T-060, T-069; **D-CP3 = B** · Estado inicial: **BACKLOG** (el diseño no lo pide, G-7).
+- Puede modificar: `frontend/src/components/layout/SiteHeader.astro`, `frontend/src/layouts/StoreLayout.astro`, `frontend/src/lib/server/counts.ts`.
+- Firmas: `headerCounts(astro: Pick<AstroGlobal,'locals'>): Promise<{ cart: number; wishlist: number } | null>` (`getCart` y `getWishlist` en paralelo con 2 s de tiempo máximo; cualquier fallo → `null`, sin contador); `SiteHeader` Props `+ counts?: { cart: number; wishlist: number } | null` (`Badge kind="count"` con `aria-label` «Carrito, N relojes»; `0` no se pinta).
+- Criterios: sin sesión, sin llamadas y sin cambios visuales; con sesión, las páginas públicas pasan a `private, no-store`; el cabecera sigue funcionando si la API falla; 360 px.
+- Escalar si: el coste (dos llamadas por página con sesión) no se acepta.
+
+### T-155 — Corazón de deseos en las tarjetas del catálogo (opcional, BACKLOG)
+- Objetivo: cada `ProductCard` del catálogo, los relacionados y la portada lleva el corazón de Figma (`51:395`).
+- Dependencias: T-062, T-069; **D-CP3 = B** · Estado inicial: **BACKLOG**.
+- Puede modificar: `frontend/src/components/catalog/ProductGrid.astro`, `frontend/src/pages/relojes/index.astro` y el slot `action` de `ProductCard` (sin tocar su marcado).
+- Firmas: formulario `POST /relojes/{slug}` con `_action=wishlist-add|wishlist-remove`, `product_id` y `volver` (la propia URL del catálogo con su consulta); estado desde `getWishlist` (una llamada con sesión; `private, no-store` en el catálogo con sesión y `Vary: Cookie` sin ella).
+- Criterios: el catálogo anónimo conserva `public`; el corazón marca los guardados; sin JavaScript funciona; la tarjeta sigue siendo un solo enlace al reloj (el corazón no anida enlaces).
+- Escalar si: el usuario no acepta que el catálogo con sesión deje de cachearse.
+
+### 11.8 Decisiones que necesitan al usuario o al Leader
+
+| ID | Decide | Pregunta | Opciones | Recomendada |
+|---|---|---|---|---|
+| D-CP1 | Usuario | Cómo se implementa la compra y el pago en el navegador (cierra D-014 con evidencia) | (A) SSR con formularios `POST` y redirección 303, sin islas con `fetch`, sin ampliar `/bff` y con el pago por SSR (solo `card_last4` llega al servidor de Astro); (B) islas `Cart` y `CheckoutForm` con Preact (VIEWS §8) y `/bff` ampliado a `payments` | **A** (§11.3, CP-1 y CP-2): el token no sale del servidor, no hay superficie nueva, funciona sin JavaScript, D-014 queda en «TypeScript sin framework» y la tarjeta no pasa ni por un proxy; coste: una recarga por acción |
+| D-CP2 | Usuario | «Mover al carrito» desde la lista de deseos (D-039.1: «si se quiere, retira») | (A) añade al carrito **y** quita de la lista; (B) solo añade y el reloj sigue guardado | **A**: es lo que dice «mover» (P-WISH-1) y evita duplicar la lista con el carrito |
+| D-CP3 | Usuario | Extras que el diseño no dibuja: contadores en la cabecera (T-154) y corazón en cada tarjeta del catálogo (T-155) | (A) diferir: los accesos de la cabecera ya existen y el corazón vive en la ficha y en la lista; (B) hacerlos ya (catálogo y ficha con sesión dejan de cachearse y cada página con sesión hace 1–2 llamadas más) | **A**: no están en Figma, cuestan caché y llamadas, y la compra no los necesita |
+| D-CP4 | Usuario → backend-lead | Miniaturas en «Mis pedidos» (H-28; Figma dibuja hasta 2 por tarjeta, `GET /orders` no las trae) | (A) sin miniaturas en la tarjeta (el detalle sí las trae, D-041 P-7); (B) añadir `images` (primeras 2) a `OrderSummaryOut`: cambio compatible con `api-contract-review` y una tarea de backend | **A** en el MVP; **B** si el usuario quiere la fidelidad visual |
+| D-CP5 | Leader | Rango de IDs | Reservar **T-151…T-155** para esta pista y confirmar T-061, T-062, T-086 y T-087 de los rangos libres de cart y orders | Confirmar |
+
+**Sin bloqueos de contrato ni de diseño** (ver 11.6). El pago de demostración debe quedar señalado en la interfaz (`MSG_DEMO_PAYMENT`, R-8 de payments): el cartel y la lista `DEMO_CARDS` se **retiran antes de producción** (lista de lanzamiento, junto con el contenido de demostración de D-041 P-9).
+
+### 11.9 Riesgos de la compra
+
+- **R-C1 (pedido sin pago):** crear el pedido y pagarlo son dos llamadas; si el pago falla, el cliente deja un pedido `pendiente_pago` que retiene stock hasta 30 minutos y cuenta para el tope de 3 pedidos sin pagar. Mitigación: la pantalla de pago y «Pagar» del detalle lo retoman; vence solo (D-017) y se puede cancelar.
+- **R-C2 (clave y recarga):** las claves de idempotencia viven en el HTML de la página; volver atrás y reenviar reutiliza la misma clave y devuelve el mismo pedido y el mismo intento (comportamiento deseado). Una clave de pago de otro pedido da 409 `idempotency_key_reused` → `MSG_REQUEST_REUSED`.
+- **R-C3 (JavaScript):** sin JavaScript no se puede pagar (la tarjeta se valida y se trunca en el navegador); `MSG_CARD_REQUIRED` y el `<noscript>` lo explican. Es el precio de que la tarjeta nunca viaje.
+- **R-C4 (envío gratis, texto fijo):** el carrito y el checkout dicen «Envío gratuito» por D-040.2 porque la API del carrito no devuelve envío; si algún día hay tarifa (`shipping_amount > 0`), esos textos y `OrderSummary` deben leerla del servidor (cambio de contrato de cart).
+- **R-C5 (despliegue):** detrás de Caddy con HTTPS, sin `security.allowedDomains` todos los `POST` de la tienda darían 403 por `Origin` (N-9); es una condición de T-018, no de este plan.
+- **R-C6 (cuenta atrás):** usa los segundos del servidor al renderizar y un reloj monotónico; no recarga la página al llegar a 0 (el siguiente `GET` ya refleja `expirado`).
+- **R-C7 (`/bff`):** este plan no lo usa; su lista permitida (`cart|wishlist|orders`) queda como superficie sin consumidor y T-018 puede recortarla.
+- **R-C8 (carreras de stock):** el stock real lo decide el backend al crear el pedido; entre el carrito y «Confirmar» otro cliente puede reservar: se traduce el 409 `insufficient_stock` y se vuelve al carrito.
+
+### 11.10 Traspaso de la planificación (T-060)
+
+#### Traspaso T-060 (plan de la compra del cliente) — 2026-11-28 — frontend-lead
+1. Estado final: IN_REVIEW (solo documentación; el Leader revisa y hace el commit).
+2. Cambios: sección §11 de este STATUS con 16 paquetes (T-151, T-152, T-061, T-081, T-097, T-060, T-069, T-098, T-083, T-086, T-087, T-082, T-062, T-153 y los opcionales T-154 y T-155), contratos 11.5, reglas RT-C y decisiones D-CP1…D-CP5; avisos en los STATUS de cart, wishlist, orders y payments; filas de `tasks.md`; ajustes en `VIEWS.md`.
+3. Archivos: `docs/modules/ui/STATUS.md`, `docs/modules/{cart,wishlist,orders,payments}/STATUS.md`, `docs/agents/tasks.md`, `docs/design_ui/VIEWS.md`.
+4. Decisiones tomadas: CP-1…CP-7 (§11.3), propuestas; D-CP1…D-CP5 pendientes (§11.8).
+5. Pruebas: ninguna (documentación). Se leyó el OpenAPI del backend en marcha y se cotejó cada tipo de 11.5.3 (11.5.4).
+6. No ejecutadas: todas (no hay código).
+7. Dependencias pendientes: D-CP5 (IDs) para delegar; D-CP1 antes de la ola 2.
+8. Riesgos: R-C1…R-C8 (§11.9).
+9. Preguntas: §11.8.
+10. Documentación actualizada: este STATUS, los cuatro STATUS de módulo, `tasks.md`, `VIEWS.md`.
+11. Siguiente acción: el Leader reserva los IDs y lanza la ola 1 (T-151 ∥ T-152 ∥ T-061 ∥ T-081 ∥ T-097) con `qa-reviewer` en paralelo.
+12. Commits: ninguno — preparado. Mensaje: `docs(ui): paquetes de la compra del cliente (T-060)`.

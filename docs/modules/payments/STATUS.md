@@ -13,8 +13,8 @@
 | T-095 | Consultar los intentos (`GetOrderPayments`) y `GET /payments/orders/{id}/attempts` | backend-dev + qa-reviewer | T-094 | DONE (fbd006a) |
 | T-096 | Integración transversal y auditoría de seguridad del backend de payments | qa-reviewer (con Opus, decisions.md) | T-091…T-095 | DONE (8672a96) |
 | T-099 | fix CRÍTICO-1 de T-096: serializar los pagos con la misma `Idempotency-Key` (`lock_key`, bloqueo consultivo) y 409 con rollback si el intento choca tras cobrar | backend-dev + qa-reviewer (Opus) | T-096 | DONE (8672a96) |
-| T-097 | Cliente de API de payments (`frontend/src/lib/api/payments.ts`) y tipos | frontend-dev + qa-reviewer | T-094, T-095 integradas; contrato §7 aprobado | BACKLOG (no READY: sin contrato aprobado ni backend) |
-| T-098 | Pantalla de pago: formulario de tarjeta solo cliente, estados y reintento (la `T-082b` de la pista `ui`) | frontend-dev + qa-reviewer | T-097, T-082a (checkout y creación del pedido), T-111, componentes `ui/` (T-117…T-119) | BACKLOG (no READY: sin diseño de pago cerrado) |
+| T-097 | Cliente de API de payments (`frontend/src/lib/api/payments.ts`) y tipos (paquete vigente en `docs/modules/ui/STATUS.md` §11.7) | frontend-dev + qa-reviewer | T-094, T-095 (DONE); contrato cotejado con el OpenAPI (ui §11.5.4) | **READY** |
+| T-098 | Pantalla de pago `/checkout/pago/[order_id]`: formulario de tarjeta solo cliente, estados y reintento (la `T-082b` de la pista `ui`; paquete vigente en ui §11.7) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 (el pedido se siembra por API: ya no espera a T-082) | READY al integrar la ola 1 de ui §11 |
 
 IDs reservados del módulo: T-090–T-099. En uso: T-090–T-098; **libre: T-099** (un `fix` o una división de T-098 por frontend-lead).
 
@@ -184,6 +184,8 @@ IDs reservados del módulo: T-090–T-099. En uso: T-090–T-098; **libre: T-099
 - Estado inicial: BACKLOG. Escalar si: aparece un hallazgo crítico (stock descontado sin pago o pago sin stock, número de tarjeta persistido o registrado).
 
 ### T-097 — Cliente de API de payments (frontend)
+
+> **2026-11-28, frontend-lead (T-060):** contrato cotejado con el OpenAPI y diseño de la pantalla de pago resuelto (H-27 en `docs/modules/ui/STATUS.md` §11.6). **Paquete vigente: ui §11.7; si discrepa de este, gana §11.** **Correcciones a las firmas provisionales de abajo:** los tipos son `snake_case` como el resto de la API (`order_id`, `failure_code`, `card_last4`, `attempts_left`; no camelCase) y `payOrder` devuelve `PaymentAttempt` **sin** `created` (el `Transport` no expone si fue 201 o 200). `payOrder` valida `^[0-9]{4}$` y UUID antes de llamar.
 - Objetivo: la interfaz llama a payments solo desde `frontend/src/lib/api/payments.ts`, con tipos y errores del contrato.
 - Responsable: frontend-dev (pruebas: qa-reviewer; acepta el Leader; coordina frontend-lead) · Módulo: payments (frontend) · Requisitos: RF05.01, RF05.02 · Decisiones: D-041 (P-4, P-5)
 - Leer: SPEC §7 (contrato y "Consumo desde la interfaz"); `docs/design_ui/VIEWS.md` (checkout, H-12, P-4); `frontend/src/lib/api/` (cliente existente: errores, sesión, `orders.ts` si ya existe, T-081).
@@ -194,6 +196,8 @@ IDs reservados del módulo: T-090–T-099. En uso: T-090–T-098; **libre: T-099
 - Estado inicial: BACKLOG (no READY: sin contrato aprobado ni backend). Entrega como T-091 (mensaje `feat(ui): cliente de API de pagos (T-097)`). Escalar si: el contrato cambia o la sesión SSR (T-127) no reenvía el token.
 
 ### T-098 — Pantalla de pago (la `T-082b` de la pista `ui`)
+
+> **2026-11-28, frontend-lead (T-060):** contrato cotejado con el OpenAPI y diseño de la pantalla de pago resuelto (H-27 en `docs/modules/ui/STATUS.md` §11.6). **Paquete vigente: ui §11.7; si discrepa de este, gana §11.** **Decisión de arquitectura (CP-2):** el pago va por SSR con un `POST` de la propia página; los tres campos de tarjeta no llevan `name` y un script escribe `card_last4` en un campo oculto, así que el servidor de Astro solo recibe los 4 dígitos y **no se amplía `/bff` a payments**. La pantalla sirve para retomar un pedido pendiente (también desde el detalle, T-087); la tarjeta de la primera compra va en `/checkout` (T-082), que reutiliza `PaymentFields` de este paquete.
 - Objetivo: el cliente paga su pedido con el formulario de tarjeta del diseño, que solo existe en el navegador, y ve el resultado y los estados de error.
 - Responsable: frontend-dev (pruebas: qa-reviewer; acepta el Leader; coordina frontend-lead) · Módulo: payments (frontend) · Requisitos: RF05.01, RF05.02, RF05.04 · Decisiones: D-041 (P-4, P-5)
 - Leer: SPEC §4 (R7), §7 ("Consumo desde la interfaz") y §10 (CA-PAYMENTS-17); `docs/design_ui/VIEWS.md` (checkout `43:386`…`43:459`, confirmación `43:516`…, detalle de pedido y H-12, H-14); componentes `ui/` existentes (`Field`, `Notice`, `Button`, `Stepper`, `OrderSummary`, `PaymentFields`).

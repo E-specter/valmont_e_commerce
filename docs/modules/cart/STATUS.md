@@ -10,9 +10,11 @@
 | T-057 | Lectura del carrito (`GetCart`, lector de producto, disponibilidad y precio) y `GET /cart` | backend-dev + qa-reviewer | T-056, T-044 (inventory), T-051 (promotions) | DONE (QA APROBADO: 935 + 608) |
 | T-058 | Agregar, cambiar cantidad, seleccionar y retirar (3 rutas) | backend-dev + qa-reviewer | T-057 | DONE (QA APROBADO: 948 + 718) |
 | T-059 | Puerto para orders: `PrepareCheckout` y `RemoveCheckedOutItems` | backend-dev + qa-reviewer | T-057 | DONE (QA APROBADO: 982 + 742) |
-| T-060 | Pantalla del carrito (checkout) y cliente de API | frontend-dev + qa-reviewer | T-057, T-058, T-111 (VIEWS.md y Figma) | BACKLOG (no READY: sin diseño) |
+| T-060 | Carrito `/carrito` (paquete vigente en `docs/modules/ui/STATUS.md` §11.7; ya no "sin diseño": VIEWS §4.7) | frontend-dev + qa-reviewer | T-061, T-151, T-152 | READY al integrar la ola 1 de ui §11 |
+| T-061 | Clientes de API de cart y wishlist (`lib/api/cart.ts`, `lib/api/wishlist.ts`; ui §11.7) | frontend-dev + qa-reviewer | T-057, T-058, T-067, T-068 (DONE); contrato cotejado con el OpenAPI | **READY** |
+| T-062 | Acciones de compra en la ficha: "Añadir al carrito" y corazón de deseos (ui §11.7) | frontend-dev + qa-reviewer | T-060, T-061, T-151 | READY al integrar la ola 2 de ui §11 |
 
-IDs reservados del módulo: T-055–T-064. En uso: T-055–T-060; **libres: T-061–T-064** (correcciones `fix`, o la división de T-060 por frontend-lead). Orden: T-056 → T-057 → (T-058 ∥ T-059) → T-060. T-058 y T-059 tocan archivos distintos (ver "Puede modificar") y se pueden implementar en paralelo; se integran en ese orden.
+IDs reservados del módulo: T-055–T-064. En uso: T-055–T-062 (T-061 y T-062 son la división de T-060 por frontend-lead, 2026-11-28); **libres: T-063–T-064** (correcciones `fix`). Orden: T-056 → T-057 → (T-058 ∥ T-059) → T-060. T-058 y T-059 tocan archivos distintos (ver "Puede modificar") y se pueden implementar en paralelo; se integran en ese orden.
 
 Rutas disjuntas (D-033): quien implementa escribe solo `backend/src/**` y las migraciones indicadas; qa-reviewer escribe solo `backend/tests/**` (y, en T-060, `frontend/tests/**` y `frontend/e2e/**`). Todos los paquetes de backend siguen la skill `backend-module-implementation`, con la estructura `modules/cart/{domain.py, application.py, adapters/persistence.py, adapters/http.py}`.
 
@@ -132,6 +134,8 @@ Rutas disjuntas (D-033): quien implementa escribe solo `backend/src/**` y las mi
 - Escalar si: orders necesita otro dato en `CheckoutLine`, otro orden de bloqueos o que cart no bloquee el carrito.
 
 ### T-060 — Pantalla del carrito y cliente de API
+
+> **2026-11-28, frontend-lead (T-060):** el diseño existe (Figma `43:285`…`43:339`, `VIEWS.md` §4.7) y el contrato está cotejado con el OpenAPI. **Este paquete queda como referencia de los CA-CART; el vigente está en `docs/modules/ui/STATUS.md` §11.7 (T-060 pantalla, T-061 clientes, T-062 ficha); si discrepan, gana §11.** Cambios: formularios `POST` con SSR en lugar de isla con `/bff` (D-CP1), clientes con `t: Transport` primero y los nombres de §11.5.3 (`getCart(t)`, `addToCart(t, id, quantity?)`, …), sin Preact (D-014).
 - Objetivo: el cliente ve y edita su carrito en el área `checkout` y puede seguir a la compra solo cuando el servidor lo permite.
 - Responsable: frontend-dev (pruebas: qa-reviewer; acepta el Leader) · Módulo: cart (frontend) · Requisitos: RF03.01–RF03.07
 - Leer: SPEC §7; `docs/design_ui/DESIGN.md` (componente «precio (con promoción)»); `docs/design_ui/VIEWS.md` y los nodos de Figma que asigne frontend-lead (**aún no existen**: T-110/T-111); skill `frontend-module-implementation`; `frontend/src/lib/api/` (clientes existentes).

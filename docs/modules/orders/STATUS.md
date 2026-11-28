@@ -17,12 +17,14 @@
 | T-079 | Administración: transiciones y cancelación con reembolso simulado (`TransitionOrder`) y `POST …/transitions` | backend-dev + qa-reviewer | T-078 | DONE (9e98c42) |
 | T-080 | Integración transversal y revisión de seguridad del backend de orders | qa-reviewer (con Opus en la ronda final, decisions.md) | T-074…T-079 | DONE (dd81602) |
 | T-085 | fix: validación de `carrier`, `tracking_code` y `note` (recorte, control, surrogados) y tope de fechas del filtro de administración (hallazgos MENOR-1…3 de T-080) | backend-dev + qa-reviewer | T-080 | DONE (b8a2017) |
-| T-081 | Cliente de API de orders (`frontend/src/lib/api/orders.ts`) y tipos | frontend-dev + qa-reviewer | contrato §7 aprobado; T-074…T-079 integradas | BACKLOG (no READY: sin contrato aprobado) |
-| T-082 | Pantalla de entrega y confirmación del pedido (checkout) | frontend-dev + qa-reviewer | T-081, T-111 (VIEWS.md y Figma), T-060 | BACKLOG (no READY: sin diseño) |
-| T-083 | Mis pedidos, detalle con historial, cancelar y "volver a comprar" (account) | frontend-dev + qa-reviewer | T-081, T-111 | BACKLOG (no READY: sin diseño) |
+| T-081 | Cliente de API de orders de la tienda (`frontend/src/lib/api/orders.ts`; la administración es de T-144) | frontend-dev + qa-reviewer | T-074…T-079 (DONE); contrato cotejado con el OpenAPI (ui §11.5.4) | **READY** |
+| T-082 | Entrega y creación del pedido `/checkout` (envío o recojo, tarjeta, crear y pagar en dos llamadas; paquete vigente en `docs/modules/ui/STATUS.md` §11.7) | frontend-dev + qa-reviewer | T-060, T-061, T-081, T-097, T-098, T-151, T-152 | READY al integrar la ola 2 de ui §11 |
+| T-083 | Mis pedidos `/cuenta/pedidos` con filtro de estado (el detalle es T-087; paquete vigente en ui §11.7) | frontend-dev + qa-reviewer | T-081, T-151, T-152 | READY al integrar la ola 1 de ui §11 |
+| T-086 | Confirmación `/checkout/confirmacion/[order_id]` (ui §11.7; división de T-082) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | READY al integrar la ola 1 de ui §11 |
+| T-087 | Detalle de pedido `/cuenta/pedidos/[order_id]`: progreso, cancelar, "Pagar" y volver a comprar (ui §11.7; división de T-083) | frontend-dev + qa-reviewer | T-061, T-081, T-097, T-151, T-152 | READY al integrar la ola 1 de ui §11 |
 | T-084 | Backoffice de pedidos: **listado** `/admin/pedidos` (el detalle y las transiciones pasan a **T-146**, división de frontend-lead en T-142; ambos con paquete completo en `docs/modules/ui/STATUS.md` §10.7) | frontend-dev + qa-reviewer | T-142, T-143, T-144 (ya no T-081 ni T-111: el diseño existe, T-140, y el cliente de API es `lib/api/admin-orders.ts` de T-144) | DONE (63e5182; detalle en T-146) |
 
-IDs reservados del módulo: T-070–T-089. En uso: T-070–T-084; **libres: T-085–T-089** (correcciones `fix`, o la división de las pantallas por frontend-lead).
+IDs reservados del módulo: T-070–T-089. En uso: T-070–T-087 (T-086 y T-087 son la división de T-082 y T-083 por frontend-lead, 2026-11-28); **libres: T-088–T-089** (correcciones `fix`).
 
 **Decisiones:** D-040 resuelve las preguntas de negocio, E-1…E-3 y fija las dos modalidades de entrega (`shipping`, `pickup`).
 
@@ -297,6 +299,8 @@ Y la fila de `docs/agents/_registry.md`: `docs/modules/orders/ · Carpeta · SPE
 - Escalar si: aparece una carrera con efecto en dinero o stock, o una fuga de datos entre clientes (`CRÍTICO`, al Leader de inmediato).
 
 ### T-081 — Cliente de API de orders (BACKLOG)
+
+> **2026-11-28, frontend-lead (T-060):** el diseño existe (Figma páginas `orders` y `pay`, `VIEWS.md` §4.8–§4.11) y el contrato está cotejado con el OpenAPI. **Paquete vigente: `docs/modules/ui/STATUS.md` §11.7; si discrepa de este, gana §11.** Cambios: solo la API de la tienda (`createOrder(t, key, delivery)`, `listOrders`, `getOrder`, `cancelOrder` y los 409 tipados); la administración ya existe en `lib/api/admin-orders.ts` (T-144) y no es de T-081.
 - Objetivo: `frontend/src/lib/api/orders.ts` con tipos exactos de §7 y funciones para cada ruta, sin lógica de negocio.
 - Responsable: frontend-dev (pruebas: qa-reviewer; acepta el Leader) · Módulo: orders (frontend) · Requisitos: RF04, RF11.01, RF12, RF13.03
 - Leer: SPEC §7; `frontend/src/lib/api/` (clientes existentes, errores, sesión), skill `frontend-module-implementation`.
@@ -316,6 +320,8 @@ Y la fila de `docs/agents/_registry.md`: `docs/modules/orders/ · Carpeta · SPE
 - Escalar si: el OpenAPI real difiere de §7.
 
 ### T-082 — Pantalla de entrega y confirmación del pedido (BACKLOG)
+
+> **2026-11-28, frontend-lead (T-060):** el diseño existe (Figma páginas `orders` y `pay`, `VIEWS.md` §4.8–§4.11) y el contrato está cotejado con el OpenAPI. **Paquete vigente: `docs/modules/ui/STATUS.md` §11.7; si discrepa de este, gana §11.** Cambios: T-082 queda como `/checkout` (entrega + tarjeta, D-043 P-5: crear el pedido y pagarlo en dos llamadas); la confirmación pasa a **T-086** y la pantalla de pago de un pedido pendiente a **T-098** (payments). Formularios `POST` con SSR (D-CP1); los 409 `birth_date_required` y `underage` de D-045 se traducen aquí.
 - Objetivo: desde el carrito, el cliente elige envío a domicilio o recojo en tienda, indica sus datos y confirma el pedido (RNF01: checkout en 3 pantallas como máximo), ve el importe final del servidor y llega al pago.
 - Responsable: frontend-dev (pruebas: qa-reviewer; acepta el Leader) · Módulo: orders (frontend, área `checkout`) · Requisitos: RF04.01, RF04.03, RF04.05, RF04.07
 - Leer: SPEC §7 y §4 (R2, R8, R13); `docs/design_ui/VIEWS.md` y los nodos de Figma que asigne frontend-lead (**aún no existen**: T-110/T-111); `docs/design_ui/DESIGN.md`; skill `frontend-module-implementation`; `frontend/src/lib/api/` (T-081 y el de cart).
@@ -335,6 +341,8 @@ Y la fila de `docs/agents/_registry.md`: `docs/modules/orders/ · Carpeta · SPE
 - Escalar si: Figma exige datos que el contrato no trae (imagen o `slug` de las líneas: requeriría ampliar `CheckoutLine` de cart, cambio aditivo propuesto aparte).
 
 ### T-083 — Mis pedidos, detalle, cancelar y volver a comprar (BACKLOG)
+
+> **2026-11-28, frontend-lead (T-060):** el diseño existe (Figma páginas `orders` y `pay`, `VIEWS.md` §4.8–§4.11) y el contrato está cotejado con el OpenAPI. **Paquete vigente: `docs/modules/ui/STATUS.md` §11.7; si discrepa de este, gana §11.** Cambios: T-083 queda como el listado `/cuenta/pedidos` (grupos de estado solo de presentación, D-041 P-6, más «Por pagar»; sin miniaturas, D-CP4); el detalle, cancelar, «Pagar» y «Volver a comprar» pasan a **T-087**.
 - Objetivo: el cliente ve su historial de pedidos, el detalle con la línea de tiempo de estados, puede cancelar un pedido sin pagar y repetir una compra (D-040, P-6).
 - Responsable: frontend-dev (pruebas: qa-reviewer; acepta el Leader) · Módulo: orders (frontend, área `account`) · Requisitos: RF11.01, RF12.01, RF12.02, RF04.04
 - Leer: SPEC §7 y D-040 (P-6); `docs/design_ui/VIEWS.md` y Figma (pendientes); `frontend/src/lib/api/` (T-081 y cart: `POST /cart/items`).
