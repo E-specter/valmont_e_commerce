@@ -1,5 +1,7 @@
 # Asistente de IA — Plan v2 (para discutir con el equipo)
 
+> **SUPERADO en parte por [SPEC.md](SPEC.md) v2 (2026-11-28, D-056):** sin embeddings ni `pgvector` (se descartan las tablas de perfiles de producto, el índice HNSW y `find_similar_products`; §3.2, §4.3 y §4.5 quedan como referencia para añadirlos después, SPEC §6.7), sin «Temporadas», ZDR estricto y rol estricto, aviso por cuenta y versión. Los paquetes definitivos están en [STATUS.md](STATUS.md). Lo demás de este plan se conserva como investigación y fuentes.
+
 > Estado: **PROPUESTO** · Tarea: T-180 (plan v2, `IN_PROGRESS`, en revisión) · Base: D-055 (respuestas del usuario a D-AS1…D-AS11) · Sustituye a la SPEC v1 donde D-055 la contradice (ver §5) · Redactado: 2026-11-28 por module-coordinator · Cumplimiento y riesgos legales: [CUMPLIMIENTO.md](CUMPLIMIENTO.md)
 >
 > **No es asesoría legal.** Lo normativo de este plan y de CUMPLIMIENTO.md es un mapa técnico para llegar a la revisión del asesor del negocio, no una opinión jurídica.

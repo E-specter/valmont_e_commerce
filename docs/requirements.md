@@ -141,6 +141,12 @@
 | RF08.06 | Permitir que el usuario corrija las preferencias inferidas. | MVP | PROPUESTO |
 | RF08.07 | Si el proveedor de IA no está disponible, responder con un modo degradado sin bloquear la navegación ni la compra. | MVP | PROPUESTO |
 | RF08.08 | No inferir características sensibles ni construir perfiles personales innecesarios. | MVP | PROPUESTO |
+| RF08.10 | «Cuidado de mi reloj»: el asistente responde sobre cuidado, mantenimiento y servicio del reloj **solo** con la documentación oficial curada que aporta el negocio; no usa su conocimiento general en ese tema y, si el contenido no está documentado, lo dice. Mientras el negocio no entregue el texto, la función figura como pendiente. | MVP | APROBADO (D-056) |
+| RF08.11 | Perfil persistente y último chat: el asistente guarda en el servidor, por cliente, su perfil de gustos (confirmados, inferidos y rechazados) y su último chat; el chat se conserva 24 h desde el último mensaje, queda fuera de las copias de seguridad y puede retomarse desde otro dispositivo; los gustos inferidos caducan a los 180 días si el cliente no los confirma. | MVP | APROBADO (D-055, D-056) |
+| RF08.12 | Permitir al cliente ver, corregir, borrar y exportar sus gustos guardados por el asistente. | MVP | APROBADO (D-056) |
+| RF08.13 | Rol estricto: el asistente atiende solo temas del rubro relojero de Valmont, del contexto de compra y de la cuenta del cliente; rechaza con cortesía lo ajeno y no sale de su rol, tampoco ante instrucciones que intenten sacarlo de él (inyección de prompts). | MVP | APROBADO (D-056) |
+
+> RF08.09 no se asigna: «Temporadas» queda fuera del MVP (D-056); el número queda reservado y no se reutiliza.
 
 ### RF09 — Promociones · módulo `promotions`
 
@@ -239,6 +245,7 @@ Los umbrales son **propuestas** pendientes de validación por el usuario; no son
 
 ## Registro de cambios
 
+- **2026-11-28 — v0.6 (module-coordinator, por el Leader):** decisiones del usuario D-055 y D-056 (asistente). Nuevos: RF08.10 (cuidado solo con documentación oficial), RF08.11 (perfil persistente y último chat de 24 h), RF08.12 (ver, corregir, borrar y exportar los gustos) y RF08.13 (rol estricto). RF08.09 no se asigna (Temporadas queda fuera del MVP). Ningún ID cambia.
 - **2026-11-26 — v0.5 (claude-leader):** decisión del usuario D-041 (P-8). Nuevo: RF01.07 (fecha de nacimiento y mayoría de edad para comprar).
 - **2026-10-27 — v0.4 (claude-leader):** decisión del usuario D-023. Nuevos: RF02.08 (estados de disponibilidad), RF04.07 (pedidos bajo pedido), RF06.07 (política de venta por producto) y RN-16. RF14.01 y RF14.02 actualizados a IMPLEMENTADO tras T-021. Ningún ID cambia.
 - **2026-10-27 — v0.3 (claude-leader):** estados actualizados tras la Fase 1. IMPLEMENTADO: RF01.01 y RF01.02 (Supabase Auth, verificados E2E), RF01.05, RF01.06, RF11.02, RF13.01 y RF13.02 (backend, T-016). Ningún texto ni ID cambia.
