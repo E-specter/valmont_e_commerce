@@ -1,0 +1,151 @@
+---
+// Progreso del pedido del cliente (Figma 54:488; pasos de D-040.4, H-14). Pasos fijos con «Pendiente»; no es el Timeline del backoffice.
+import type { OrderHistoryEntry, OrderStatus } from '../../lib/api/orders';
+import { formatDate } from '../../lib/format';
+import { ORDER_STATUS_LABEL, PROGRESS_STEPS } from '../../lib/purchase/order-status';
+
+interface Props {
+  method: 'shipping' | 'pickup';
+  status: OrderStatus;
+  history: readonly OrderHistoryEntry[];
+}
+const { method, status, history } = Astro.props;
+
+const at = (s: OrderStatus): string | null => history.find((h) => h.status === s)?.at ?? null;
+const steps: { key: OrderStatus; label: string }[] = [
+  { key: 'pendiente_pago', label: 'Pedido creado' },
+  ...PROGRESS_STEPS[method].map((key) => ({ key, label: ORDER_STATUS_LABEL[key] })),
+];
+type State = 'done' | 'current' | 'todo';
+const ended = status === 'cancelado' || status === 'expirado';
+const current = steps.findIndex((s) => s.key === status);
+const items: { label: string; at: string | null; state: State }[] = ended
+  ? [
+      ...steps.filter((s) => at(s.key)).map((s) => ({ label: s.label, at: at(s.key), state: 'done' as State })),
+      { label: status === 'cancelado' ? 'Cancelado' : 'Vencido', at: at(status), state: 'current' as State },
+    ]
+  : steps.map((s, i) => ({
+      label: s.label,
+      at: at(s.key),
+      state: i < current ? 'done' : i === current ? 'current' : 'todo',
+    }));
+---
+
+<ol class="progress" aria-label="Progreso del pedido">
+  {
+    items.map((it) => (
+      <li class="step" data-state={it.state} data-ended={ended && it.state === 'current' ? '' : undefined} aria-current={it.state === 'current' ? 'step' : undefined}>
+        <span class="marker" aria-hidden="true" />
+        <span class="label">{it.label}</span>
+        <span class="when">
+          {it.state === 'todo' || !it.at ? 'Pendiente' : <time datetime={it.at}>{formatDate(it.at, 'datetime')}</time>}
+        </span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  @layer components {
+    .progress {
+      display: grid;
+      gap: var(--space-24);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .step {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--space-24) minmax(0, 1fr);
+      column-gap: var(--space-16);
+      align-items: center;
+      min-inline-size: 0;
+    }
+    .marker {
+      grid-row: span 2;
+      box-sizing: border-box;
+      inline-size: var(--space-16);
+      block-size: var(--space-16);
+      justify-self: center;
+      align-self: start;
+      margin-block: var(--space-4);
+      border: 2px solid var(--color-forest);
+      border-radius: var(--radius-pill);
+      background: var(--color-forest);
+      position: relative;
+      z-index: 1;
+    }
+    .step[data-state='current'] .marker {
+      inline-size: var(--space-24);
+      block-size: var(--space-24);
+      margin-block: 0;
+      border-color: var(--color-ink);
+      background: var(--color-yellow);
+    }
+    .step[data-state='todo'] .marker {
+      border-color: var(--stroke-strong);
+      background: var(--bg-surface);
+    }
+    .label {
+      font-family: var(--font-editorial);
+      font-size: var(--text-body-ui);
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+    .when {
+      font-size: var(--text-caption);
+      color: var(--text-secondary);
+    }
+    .step[data-state='todo'] .label {
+      color: var(--text-secondary);
+    }
+    /* Conector hacia el paso siguiente: tramo recorrido en forest, por recorrer en gris */
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      inset-block: var(--space-24) calc(-1 * var(--space-24));
+      inset-inline-start: calc(var(--space-12) - 1.5px);
+      inline-size: 3px;
+      background: var(--color-forest);
+    }
+    .step:has(+ .step[data-state='todo'])::after {
+      background: var(--stroke-soft);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .step[data-state='current']:not([data-ended]) .marker {
+        animation: progress-pulse 1.8s ease-out infinite;
+      }
+      @keyframes progress-pulse {
+        0% {
+          box-shadow: 0 0 0 0 var(--color-yellow);
+        }
+        100% {
+          box-shadow: 0 0 0 var(--space-12) transparent;
+        }
+      }
+    }
+    @media (min-width: 48rem) {
+      .progress {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+      .step {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        text-align: center;
+        row-gap: var(--space-4);
+      }
+      .marker {
+        grid-row: auto;
+      }
+      .step:not(:last-child)::after {
+        inset-block: calc(var(--space-12) - 1.5px) auto;
+        inset-inline: 50% calc(-50%);
+        inline-size: auto;
+        block-size: 3px;
+      }
+    }
+  }
+</style>

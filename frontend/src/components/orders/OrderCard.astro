@@ -1,0 +1,134 @@
+---
+// Tarjeta de «Mis pedidos» (Figma 54:375). Sin miniaturas (D-051 D-CP4 A). La cuenta atrás parte de la hora del servidor.
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Price from '../ui/Price.astro';
+import TextLink from '../ui/TextLink.astro';
+import { countdownText } from '../../islands/countdown';
+import type { OrderSummary } from '../../lib/api/orders';
+import { formatDate } from '../../lib/format';
+import { customerBadge } from '../../lib/purchase/order-status';
+
+interface Props {
+  order: OrderSummary;
+  now?: number; // ms; por defecto la hora del servidor
+}
+const MS = 1000;
+const { order, now = Date.now() } = Astro.props;
+const badge = customerBadge(order.status);
+const pending = order.status === 'pendiente_pago';
+const seconds = pending && order.expires_at ? Math.max(0, Math.floor((Date.parse(order.expires_at) - now) / MS)) : null;
+const detail = `/cuenta/pedidos/${order.id}`;
+const items = `${order.item_count} ${order.item_count === 1 ? 'artículo' : 'artículos'}`;
+---
+
+<article class="order" aria-label={`Pedido ${order.number}`}>
+  <div class="meta">
+    <h2 class="number">Pedido {order.number}</h2>
+    <p class="date">Realizado el {formatDate(order.created_at)}</p>
+    <div class="state">
+      <Badge tone={badge.tone}>{badge.label}</Badge>
+      {
+        order.status === 'expirado' && <span class="expires">Venció</span>
+      }
+      {
+        seconds !== null && (
+          <time class="expires" data-countdown data-seconds={seconds}>
+            {countdownText(seconds)}
+          </time>
+        )
+      }
+    </div>
+  </div>
+  <p class="count">{items}</p>
+  <div class="end">
+    <div class="total">
+      <span class="total-label">Total</span>
+      <Price price={order.total} size="lg" align="end" />
+    </div>
+    <div class="actions">
+      {pending && <Button href={`/checkout/pago/${order.id}`} size="sm">Pagar</Button>}
+      <TextLink href={detail} arrow>Ver detalle</TextLink>
+    </div>
+  </div>
+</article>
+
+<script>
+  import { initCountdown } from '../../islands/countdown';
+  initCountdown();
+</script>
+
+<style>
+  @layer components {
+    .order {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-16) var(--space-32);
+      padding: var(--space-24);
+      border: 1px solid var(--stroke-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      min-inline-size: 0;
+    }
+    .meta {
+      display: grid;
+      gap: var(--space-8);
+      min-inline-size: 0;
+    }
+    .number {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: var(--text-body-editorial);
+      font-weight: var(--weight-bold);
+      overflow-wrap: anywhere;
+    }
+    .date,
+    .count {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: var(--text-body-ui);
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .count {
+      color: var(--text-primary);
+    }
+    .state {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-8) var(--space-12);
+    }
+    .expires {
+      font-size: var(--text-caption);
+      color: var(--text-secondary);
+    }
+    .end {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-16) var(--space-32);
+      min-inline-size: 0;
+    }
+    .total {
+      display: grid;
+      justify-items: end;
+      gap: var(--space-4);
+    }
+    .total-label {
+      font-family: var(--font-editorial);
+      font-size: var(--text-caption);
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-8) var(--space-16);
+    }
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+// Acciones del detalle del pedido. Los controles salen de `can_cancel`, `pendiente_pago` y `canPay` del servidor.
+import Button from '../ui/Button.astro';
+import ConfirmDialog from '../ui/ConfirmDialog.astro';
+import { countdownText } from '../../islands/countdown';
+import type { OrderDetail } from '../../lib/api/orders';
+
+interface Props {
+  order: OrderDetail;
+  canPay: boolean;
+  attemptsLeft: number;
+}
+const { order, canPay, attemptsLeft } = Astro.props;
+const pending = order.status === 'pendiente_pago';
+const seconds = order.expires_in_seconds;
+const dialogId = `cancelar-${order.id}`;
+---
+
+<div class="actions">
+  {
+    pending && (
+      <>
+        {seconds !== null && (
+          <p class="expires">
+            <time data-countdown data-seconds={seconds}>{countdownText(seconds)}</time>
+          </p>
+        )}
+        {canPay && <Button href={`/checkout/pago/${order.id}`} fullWidth>Pagar</Button>}
+        {!canPay && attemptsLeft === 0 && <p class="hint">Ya no quedan intentos de pago para este pedido.</p>}
+        {order.can_cancel && (
+          <>
+            <Button type="button" variant="danger" fullWidth commandfor={dialogId} command="show-modal">Cancelar pedido</Button>
+            <ConfirmDialog
+              id={dialogId}
+              title={`¿Cancelar el pedido ${order.number}?`}
+              description="Liberaremos los relojes reservados. No se te ha cobrado nada."
+              confirmLabel="Cancelar pedido"
+              cancelLabel="Volver"
+              tone="danger"
+            >
+              <input type="hidden" name="_action" value="cancel" />
+            </ConfirmDialog>
+          </>
+        )}
+      </>
+    )
+  }
+  {
+    !pending && (
+      <form method="post" data-busy-on-submit>
+        <input type="hidden" name="_action" value="rebuy" />
+        <Button type="submit" variant="secondary" fullWidth>Volver a comprar</Button>
+      </form>
+    )
+  }
+</div>
+
+<script>
+  import { initConfirmDialog } from '../../islands/confirm-dialog';
+  import { initCountdown } from '../../islands/countdown';
+  import { initFormBusy } from '../../islands/form-busy';
+  initConfirmDialog();
+  initCountdown();
+  initFormBusy();
+  // El formulario del diálogo es de ConfirmDialog: se marca aquí, sin tocar «Volver» (method=dialog).
+  document.querySelectorAll<HTMLFormElement>('dialog form').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      const btn = (e as SubmitEvent).submitter;
+      if (!(btn instanceof HTMLButtonElement) || btn.formMethod === 'dialog') return;
+      queueMicrotask(() => {
+        form.setAttribute('aria-busy', 'true');
+        btn.setAttribute('data-loading', '');
+        btn.disabled = true;
+      });
+    });
+  });
+</script>
+
+<style>
+  @layer components {
+    .actions {
+      display: grid;
+      gap: var(--space-16);
+      min-inline-size: 0;
+    }
+    .expires,
+    .hint {
+      margin: 0;
+      font-size: var(--text-caption);
+      color: var(--text-secondary);
+    }
+  }
+</style>

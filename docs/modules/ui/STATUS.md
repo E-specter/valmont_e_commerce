@@ -694,6 +694,20 @@ export function formatDateOnly(isoDate: string): string;                        
 
 ## 8. Traspasos
 
+#### Traspaso T-083 y T-087 (mis pedidos y detalle de pedido) — 2026-11-28 — frontend-dev
+1. Estado: IN_REVIEW (pendiente de QA). Rama `c-orders` (desde f1cbd8d). Serie: T-083 y luego T-087.
+2. T-083: `lib/purchase/order-query.ts` (`parseOrderListQuery`, `orderListHref`), `components/orders/{OrderCard,OrderFilters}.astro`, `pages/cuenta/pedidos/index.astro`.
+3. T-087: `lib/purchase/order-actions.ts` (`parseOrderAction`, `rebuyQuantity`), `components/orders/{OrderProgress,OrderActions}.astro`, `pages/cuenta/pedidos/[order_id].astro`. Firmas del paquete.
+4. DISCREPANCIA: el paquete de T-083 dice «fuera de rango → 302 a la última»; el encargo del Leader dice «Esta página no existe». Implementé el segundo (`EmptyState` + «Ir a la página 1», como el listado del backoffice). Cambiar es una línea.
+5. Decisiones: `parseOrderAction` recibe `FormData` y exige exactamente la clave `_action` (una sola vez). Recompra en serie con `reduce`: 401 sale a `storeErrorResponse`; `cart_full` y errores 5xx o de red detienen el bucle; 404, 409 y 422 saltan la línea. `requireSession` va antes de `isUuid`.
+6. Decisiones de texto (no fijadas por el paquete): «Ya no quedan intentos de pago para este pedido.» (`attemptsLeft = 0` sin `canPay`); sin fila de IGV en el resumen (el contrato no lo trae); sección «Recojo» (en vez de «Envío») con solo la entrega estimada; «Precio unitario: S/ …» como `detail` de cada línea; `Notice` «Pedido cancelado» solo si `?cancelado=1` y el pedido está `cancelado`.
+7. «Pago pendiente» se muestra en `pendiente_pago` aunque `getOrderPayments` falle; con fallo, `canPay = false` (no se ofrece «Pagar»).
+8. `OrderCard`: la cuenta atrás parte de `now` del servidor; `expirado` muestra «Venció». Nombres de pedido con `overflow-wrap`; rejilla de 2 columnas desde `@media (min-width: 1280px)`.
+9. `OrderProgress`: contraste AA con `--text-secondary` en pasos futuros (sin `opacity`); pulso solo con `prefers-reduced-motion: no-preference`; conectores con `:has()`.
+10. Figma consultados (1 vez): 54:375 (tarjeta), 54:488 (progreso). No consultados (cubiertos por VIEWS §4.10-4.11 y por T-152): resto de nodos del paquete. Se descartaron las miniaturas del 54:375 (D-CP4 A).
+11. Estático: `npm run check` → 0 errors, 0 warnings, 11 hints (ajenos, en `tests/`). `grep lib/server src/components src/islands` vacío; sin `console.*`. NO EJECUTADO: pruebas ni build (D-028, D-033).
+12. Ajenos sin preparar (de QA): `frontend/tests/helpers/t083.ts`, `frontend/tests/lib/t083-order-query.test.ts`. Commits: ninguno, preparado. T-083: `feat(ui): mis pedidos (T-083)`; T-087: `feat(ui): detalle del pedido del cliente (T-087)`.
+
 #### Traspaso T-151 y T-152 (base y componentes de la compra) — 2026-11-28 — frontend-dev
 1. Estado: IN_REVIEW (pendiente de QA). Rama `t151-152` (desde e1af234). Serie: T-151 y luego T-152.
 2. T-151: `lib/server/store.ts`, `lib/purchase/{form,messages,errors,order-status}.ts`, `islands/countdown.ts`, con las firmas y textos de 11.5.2 palabra por palabra.
@@ -2089,7 +2103,7 @@ Todos: RT-1…RT-12 y RT-C1…RT-C11 aplican; skills `frontend-module-implementa
   - `lib/purchase/order-query.ts` (puro): `parseOrderListQuery(sp: URLSearchParams): { group: OrderGroup; page: number }` (lista blanca: `estado` por `parseGroup`, `page` entero 1…1000, `page_size` fijo 10; todo lo demás se ignora) y `orderListHref(q: { group: OrderGroup; page: number }): string` (alfabético, sin `estado=todos` ni `page=1`).
   - Página: `Breadcrumb` (Inicio › Mi cuenta › Mis pedidos), `h1` «Mis pedidos», descripción «Historial completo de tus compras en Valmont.»; `OrderFilters` (`Chip`s como enlaces, `aria-current` en el activo, un `nav aria-label="Filtrar pedidos por estado"`); lista `<ul>` de `OrderCard`; `Pagination` (`hrefFor` = `orderListHref`); sin selector de orden (H-16).
   - `OrderCard` Props `{ order: OrderSummary; now?: number /* ms; por defecto Date.now() del servidor */ }`: «Pedido {number}», fecha (`formatDate`), `Badge` (`customerBadge`), «{item_count} artículos», total (`Price`), `TextLink` «Ver detalle» a `/cuenta/pedidos/{id}`; si `pendiente_pago`: `<time data-countdown>` con los segundos hasta `expires_at` calculados **en el servidor** al renderizar (diferencia con la hora del servidor, nunca la del navegador) y `Button` «Pagar» a `/checkout/pago/{id}`; `expirado` con texto «Venció». **Sin miniaturas** (H-28, D-CP4 A).
-  - Estados: vacío sin filtro (`EmptyState` «Aún no tienes pedidos» + «Ver relojes»), vacío con filtro («Ningún pedido en este estado» + «Ver todos»), error 503 con «Reintentar», éxito. Página fuera de rango → 302 a la última.
+  - Estados: vacío sin filtro (`EmptyState` «Aún no tienes pedidos» + «Ver relojes»), vacío con filtro («Ningún pedido en este estado» + «Ver todos»), error 503 con «Reintentar», éxito. Página fuera de rango → «Esta página no existe» con «Ir a la página 1» (sin redirección).
 - Criterios de aceptación:
   - [ ] Sin sesión → 302 al ingreso; `private, no-store`; `?estado=<x>` desconocido o `page=0`/`abc` se ignoran (sin 422 hacia el backend).
   - [ ] El grupo «En proceso» consulta `status=pagado&status=en_preparacion`; «Cancelado» incluye `expirado`.
@@ -2149,7 +2163,7 @@ Todos: RT-1…RT-12 y RT-C1…RT-C11 aplican; skills `frontend-module-implementa
 - Criterios de aceptación:
   - [ ] Pedido ajeno o inexistente → 404 idéntico; sin sesión → 302 al ingreso.
   - [ ] «Cancelar pedido» solo aparece con `can_cancel = true`; confirma en un diálogo modal con foco atrapado y `Esc`; sin JavaScript, el `<dialog open>` y el formulario siguen funcionando (patrón de `OrderActions` del backoffice).
-  - [ ] Cancelar un pendiente lo deja `cancelado` y libera el stock (comprobado por API); cancelar un pedido ya cancelado muestra el 409 sin romper.
+  - [ ] Cancelar un pendiente lo deja `cancelado` y libera el stock (comprobado por API); cancelar un pedido ya cancelado es idempotente (200 en el backend, SPEC §4 CA-ORDERS-12): responde 303 sin error; el 409 `not_cancellable` solo aparece en un estado que no se puede cancelar (por ejemplo, un pedido pagado) y se muestra sin romper la página.
   - [ ] «Pagar» solo con `pendiente_pago` y `can_pay`; con 5 rechazos no se ofrece.
   - [ ] «Volver a comprar» añade cada línea (máximo 5) y avisa «Añadimos N de M…» en `/carrito`.
   - [ ] Ningún cuerpo de `POST` trae claves distintas de `_action` (400 si las hay); `Origin` ajeno → 403.

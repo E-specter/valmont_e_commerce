@@ -1,0 +1,27 @@
+---
+// Filtro por estado de «Mis pedidos»: enlaces (GET), sin JavaScript. D-041 P-6.
+import Chip from '../ui/Chip.astro';
+import { ORDER_GROUPS, type OrderGroup } from '../../lib/purchase/order-status';
+
+interface Props {
+  active: OrderGroup;
+  hrefFor: (g: OrderGroup) => string;
+}
+const { active, hrefFor } = Astro.props;
+---
+
+<nav class="filters" aria-label="Filtrar pedidos por estado">
+  {ORDER_GROUPS.map((g) => <Chip label={g.label} href={hrefFor(g.key)} active={g.key === active} />)}
+</nav>
+
+<style>
+  @layer components {
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-8);
+      min-inline-size: 0;
+    }
+  }
+</style>

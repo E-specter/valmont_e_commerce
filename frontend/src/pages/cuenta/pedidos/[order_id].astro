@@ -1,0 +1,279 @@
+---
+// Detalle de pedido del cliente (T-087, STATUS ui §11.7). SSR; cancelar y volver a comprar son POST de esta página (PRG).
+import StoreLayout from '../../../layouts/StoreLayout.astro';
+import PageTitle from '../../../components/layout/PageTitle.astro';
+import OrderActions from '../../../components/orders/OrderActions.astro';
+import OrderProgress from '../../../components/orders/OrderProgress.astro';
+import AddressBlock from '../../../components/orders/AddressBlock.astro';
+import OrderLineMini from '../../../components/cart/OrderLineMini.astro';
+import OrderSummary from '../../../components/cart/OrderSummary.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import Breadcrumb from '../../../components/ui/Breadcrumb.astro';
+import Button from '../../../components/ui/Button.astro';
+import Card from '../../../components/ui/Card.astro';
+import DefinitionList from '../../../components/ui/DefinitionList.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import { addToCart, cartConflict } from '../../../lib/api/cart';
+import { ApiError } from '../../../lib/api/http';
+import { cancelOrder, getOrder, notCancellable, type OrderDetail } from '../../../lib/api/orders';
+import { getOrderPayments, type OrderPayments } from '../../../lib/api/payments';
+import { formatDateOnly, formatMoney } from '../../../lib/format';
+import { MSG_ACTION_INVALID, MSG_UNAVAILABLE } from '../../../lib/purchase/messages';
+import { parseOrderAction, rebuyQuantity } from '../../../lib/purchase/order-actions';
+import { ORDER_STATUS_LABEL, customerBadge } from '../../../lib/purchase/order-status';
+import { apiFor } from '../../../lib/server/session';
+import { checkOrigin, isUuid, noStore, readForm, requireSession, seeOther, storeErrorResponse } from '../../../lib/server/store';
+
+export const prerender = false;
+
+const MSG_CANCELLED = 'Pedido cancelado';
+const MSG_NOT_CANCELLABLE = 'El pedido ya no se puede cancelar';
+const HTTP = { forbidden: 403, badRequest: 400, unsupported: 415, conflict: 409, unavailable: 503, unprocessable: 422, notFound: 404, unauthorized: 401 } as const;
+
+noStore(Astro);
+const { request, url, params } = Astro;
+const denied = requireSession(Astro);
+if (denied) return denied;
+
+const orderId = params.order_id ?? '';
+if (!isUuid(orderId)) return Astro.rewrite('/404');
+
+const api = apiFor(Astro.locals);
+const reply = (status: number) => new Response(null, { status, headers: { 'Cache-Control': 'private, no-store' } });
+let actionError: string | null = null;
+
+if (request.method === 'POST') {
+  if (!checkOrigin(request, url)) return reply(HTTP.forbidden);
+  const data = await readForm(request);
+  if (!data) return reply(HTTP.unsupported);
+  const action = parseOrderAction(data);
+  if ('error' in action) return reply(HTTP.badRequest);
+
+  try {
+    if (action.kind === 'cancel') {
+      await cancelOrder(api, orderId);
+      return seeOther(`${url.pathname}?cancelado=1`);
+    }
+    // Volver a comprar: en serie, para que `cart_full` detenga el resto y los éxitos sean exactos.
+    const source = await getOrder(api, orderId);
+    type Tally = { added: number; stop: boolean; fatal: unknown };
+    const skippable: readonly number[] = [HTTP.conflict, HTTP.unprocessable, HTTP.notFound];
+    const tally = await source.lines.reduce<Promise<Tally>>(
+      async (prev, line) => {
+        const acc = await prev;
+        if (acc.stop) return acc;
+        try {
+          await addToCart(api, line.product_id, rebuyQuantity(line.quantity));
+          return { ...acc, added: acc.added + 1 };
+        } catch (e) {
+          if (!(e instanceof ApiError)) return { ...acc, stop: true };
+          if (e.status === HTTP.unauthorized) return { ...acc, stop: true, fatal: e };
+          if (cartConflict(e)?.code === 'cart_full') return { ...acc, stop: true };
+          return skippable.includes(e.status) ? acc : { ...acc, stop: true };
+        }
+      },
+      Promise.resolve({ added: 0, stop: false, fatal: null }),
+    );
+    if (tally.fatal) {
+      const handled = await storeErrorResponse(Astro, tally.fatal);
+      if (handled) return handled;
+    }
+    return seeOther(`/carrito?recompra=${tally.added}-${source.lines.length}`);
+  } catch (e) {
+    const handled = await storeErrorResponse(Astro, e);
+    if (handled) return handled;
+    const blocked = e instanceof ApiError ? notCancellable(e) : null;
+    if (blocked) {
+      Astro.response.status = HTTP.conflict;
+      actionError = `${MSG_NOT_CANCELLABLE} (estado: ${ORDER_STATUS_LABEL[blocked.status]})`;
+    } else {
+      Astro.response.status = HTTP.unavailable;
+      actionError = e instanceof ApiError && e.status === HTTP.conflict ? MSG_ACTION_INVALID : MSG_UNAVAILABLE;
+    }
+  }
+}
+
+let order: OrderDetail | null = null;
+let payments: OrderPayments | null = null;
+try {
+  order = await getOrder(api, orderId);
+} catch (e) {
+  const handled = await storeErrorResponse(Astro, e);
+  if (handled) return handled;
+  Astro.response.status = HTTP.unavailable;
+}
+if (order) {
+  try {
+    payments = await getOrderPayments(api, orderId);
+  } catch (e) {
+    // Solo la sesión caducada interrumpe; si el servicio de pagos falla, la tarjeta «Pago» se omite.
+    if (e instanceof ApiError && e.status === HTTP.unauthorized) {
+      const handled = await storeErrorResponse(Astro, e);
+      if (handled) return handled;
+    }
+  }
+}
+
+const badge = order ? customerBadge(order.status) : null;
+const cancelled = request.method === 'GET' && url.searchParams.get('cancelado') === '1' && order?.status === 'cancelado';
+const approved = payments?.attempts.find((a) => a.status === 'approved') ?? null;
+const delivery = order?.delivery;
+const address = delivery
+  ? [delivery.address_line, delivery.district, delivery.province, delivery.department].filter((v): v is string => Boolean(v))
+  : [];
+const summaryRows = order
+  ? [
+      { label: 'Subtotal', value: order.subtotal },
+      { label: 'Envío', value: order.shipping.amount === 0 ? 'Gratis' : order.shipping },
+      ...(order.refund ? [{ label: 'Reembolso', value: order.refund.amount }] : []),
+    ]
+  : [];
+const sendTitle = delivery?.delivery_method === 'pickup' ? 'Recojo' : 'Envío';
+const sendItems =
+  order && delivery
+    ? [
+        ...(delivery.delivery_method === 'shipping'
+          ? [
+              { term: 'Transportista', description: delivery.carrier ?? 'Por asignar' },
+              { term: 'Código de seguimiento', description: delivery.tracking_code ?? 'Aún no disponible' },
+            ]
+          : []),
+        {
+          term: 'Entrega estimada',
+          description: order.estimated_delivery_on ? formatDateOnly(order.estimated_delivery_on) : 'Te avisaremos cuando esté listo',
+        },
+      ]
+    : [];
+---
+
+<StoreLayout title={order ? `Pedido ${order.number} · Valmont` : 'Pedido · Valmont'} noindex>
+  <div class="detail">
+    <Breadcrumb
+      items={[
+        { label: 'Inicio', href: '/' },
+        { label: 'Mi cuenta', href: '/cuenta' },
+        { label: 'Mis pedidos', href: '/cuenta/pedidos' },
+        { label: order ? order.number : 'Pedido' },
+      ]}
+    />
+    {
+      !order || !delivery || !badge ? (
+        <>
+          <PageTitle title="Pedido" />
+          <Notice tone="error" title="No pudimos cargar el pedido">
+            <p>{MSG_UNAVAILABLE}</p>
+            <Button slot="actions" href={url.pathname} variant="secondary" size="sm">Reintentar</Button>
+          </Notice>
+        </>
+      ) : (
+        <>
+          <PageTitle title={`Pedido ${order.number}`}>
+            <Badge slot="meta" tone={badge.tone}>{badge.label}</Badge>
+          </PageTitle>
+          {cancelled && <Notice tone="success">{MSG_CANCELLED}</Notice>}
+          {actionError && <Notice tone="error">{actionError}</Notice>}
+          <Card as="section" padding="lg" aria-label="Progreso del pedido">
+            <OrderProgress method={delivery.delivery_method} status={order.status} history={order.history} />
+          </Card>
+          <div class="columns">
+            <div class="main">
+              <Card as="section" padding="lg" aria-labelledby="articulos-title">
+                <h2 id="articulos-title" class="h2">Artículos</h2>
+                <ul class="lines">
+                  {order.lines.map((line) => (
+                    <li>
+                      <OrderLineMini
+                        name={line.name}
+                        image={line.image}
+                        quantity={line.quantity}
+                        total={line.line_total}
+                        size={96}
+                        detail={[
+                          `Precio unitario: ${formatMoney(line.unit_price)}`,
+                          line.fulfillment === 'made_to_order' && line.lead_time_days !== null
+                            ? `Bajo pedido · ${line.lead_time_days} días`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+              <Card as="section" padding="lg" aria-labelledby="envio-title">
+                <h2 id="envio-title" class="h2">{sendTitle}</h2>
+                <DefinitionList items={sendItems} />
+              </Card>
+            </div>
+            <div class="side">
+              <OrderSummary rows={summaryRows} total={order.total}>
+                <OrderActions slot="cta" order={order} canPay={payments?.can_pay ?? false} attemptsLeft={payments?.attempts_left ?? 0} />
+              </OrderSummary>
+              <Card as="section" padding="lg">
+                <AddressBlock
+                  method={delivery.delivery_method}
+                  recipient={delivery.recipient_name}
+                  phone={delivery.phone}
+                  address={address}
+                  reference={delivery.reference}
+                  store={delivery.pickup_store}
+                />
+              </Card>
+              {(approved || order.status === 'pendiente_pago') && (
+                <Card as="section" padding="lg" aria-labelledby="pago-title">
+                  <h2 id="pago-title" class="h2">Pago</h2>
+                  <p class="pay">{approved ? `Tarjeta terminada en ${approved.card_last4} · Pago verificado` : 'Pago pendiente'}</p>
+                </Card>
+              )}
+            </div>
+          </div>
+        </>
+      )
+    }
+  </div>
+</StoreLayout>
+
+<style>
+  @layer components {
+    .detail {
+      display: grid;
+      gap: var(--space-16);
+      padding-block: var(--space-16) var(--space-48);
+      min-inline-size: 0;
+    }
+    .columns,
+    .main,
+    .side {
+      display: grid;
+      gap: var(--space-24);
+      min-inline-size: 0;
+    }
+    .columns {
+      align-items: start;
+    }
+    .h2 {
+      margin: 0 0 var(--space-12);
+      font-family: var(--font-editorial);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-regular);
+      text-transform: uppercase;
+    }
+    .lines {
+      display: grid;
+      gap: var(--space-16);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .pay {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    @media (min-width: 1280px) {
+      .columns {
+        grid-template-columns: minmax(0, 1fr) 380px;
+      }
+    }
+  }
+</style>

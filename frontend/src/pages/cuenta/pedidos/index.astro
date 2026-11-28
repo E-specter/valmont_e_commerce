@@ -1,0 +1,109 @@
+---
+// Mis pedidos (T-083, STATUS ui §11.7). SSR; el listado es el de la sesión, sin user_id.
+import StoreLayout from '../../../layouts/StoreLayout.astro';
+import OrderCard from '../../../components/orders/OrderCard.astro';
+import OrderFilters from '../../../components/orders/OrderFilters.astro';
+import PageTitle from '../../../components/layout/PageTitle.astro';
+import Breadcrumb from '../../../components/ui/Breadcrumb.astro';
+import Button from '../../../components/ui/Button.astro';
+import EmptyState from '../../../components/ui/EmptyState.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import Pagination from '../../../components/ui/Pagination.astro';
+import { listOrders, type OrderSummary } from '../../../lib/api/orders';
+import type { Page } from '../../../lib/api/http';
+import { MSG_UNAVAILABLE } from '../../../lib/purchase/messages';
+import { ORDER_PAGE_SIZE, orderListHref, parseOrderListQuery } from '../../../lib/purchase/order-query';
+import { statusesOf } from '../../../lib/purchase/order-status';
+import { noStore, requireSession, storeErrorResponse } from '../../../lib/server/store';
+import { apiFor } from '../../../lib/server/session';
+
+export const prerender = false;
+
+const MSG_EMPTY = 'Aún no tienes pedidos';
+const MSG_EMPTY_HINT = 'Cuando compres un reloj, tu pedido aparecerá aquí.';
+const MSG_EMPTY_FILTERED = 'Ningún pedido en este estado';
+const MSG_EMPTY_FILTERED_HINT = 'Prueba con otro estado o revisa todos tus pedidos.';
+const MSG_NO_PAGE = 'Esta página no existe';
+const MSG_NO_PAGE_HINT = 'Tienes pedidos, pero no en esta página. Vuelve a la primera.';
+
+noStore(Astro);
+const denied = requireSession(Astro);
+if (denied) return denied;
+
+const query = parseOrderListQuery(Astro.url.searchParams);
+let result: Page<OrderSummary> | null = null;
+try {
+  result = await listOrders(apiFor(Astro.locals), { status: statusesOf(query.group), page: query.page, page_size: ORDER_PAGE_SIZE });
+} catch (e) {
+  const handled = await storeErrorResponse(Astro, e);
+  if (handled) return handled;
+  Astro.response.status = 503;
+}
+
+const now = Date.now();
+const hrefFor = (g: typeof query.group) => orderListHref({ group: g, page: 1 });
+const hrefForPage = (n: number) => orderListHref({ group: query.group, page: n });
+---
+
+<StoreLayout title="Mis pedidos · Valmont" noindex>
+  <div class="orders">
+    <Breadcrumb items={[{ label: 'Inicio', href: '/' }, { label: 'Mi cuenta', href: '/cuenta' }, { label: 'Mis pedidos' }]} />
+    <PageTitle title="Mis pedidos" description="Historial completo de tus compras en Valmont." />
+    {
+      !result ? (
+        <Notice tone="error" title="No pudimos cargar tus pedidos">
+          <p>{MSG_UNAVAILABLE}</p>
+          <Button slot="actions" href={Astro.url.pathname + Astro.url.search} variant="secondary" size="sm">Reintentar</Button>
+        </Notice>
+      ) : (
+        <>
+          <OrderFilters active={query.group} hrefFor={hrefFor} />
+          {result.items.length > 0 && (
+            <ul class="list">
+              {result.items.map((order) => (
+                <li><OrderCard order={order} now={now} /></li>
+              ))}
+            </ul>
+          )}
+          {result.items.length === 0 && result.total > 0 && (
+            <EmptyState icon="search" title={MSG_NO_PAGE} description={MSG_NO_PAGE_HINT}>
+              <Button slot="action" href={orderListHref({ group: query.group, page: 1 })} variant="secondary">Ir a la página 1</Button>
+            </EmptyState>
+          )}
+          {result.items.length === 0 && result.total === 0 && (
+            <EmptyState
+              icon="search"
+              title={query.group === 'todos' ? MSG_EMPTY : MSG_EMPTY_FILTERED}
+              description={query.group === 'todos' ? MSG_EMPTY_HINT : MSG_EMPTY_FILTERED_HINT}
+            >
+              {query.group === 'todos' ? (
+                <Button slot="action" href="/relojes">Ver relojes</Button>
+              ) : (
+                <Button slot="action" href="/cuenta/pedidos" variant="secondary">Ver todos</Button>
+              )}
+            </EmptyState>
+          )}
+          <Pagination page={result.page} pageSize={result.page_size} total={result.total} hrefFor={hrefForPage} />
+        </>
+      )
+    }
+  </div>
+</StoreLayout>
+
+<style>
+  @layer components {
+    .orders {
+      display: grid;
+      gap: var(--space-16);
+      padding-block: var(--space-16) var(--space-48);
+      min-inline-size: 0;
+    }
+    .list {
+      display: grid;
+      gap: var(--space-16);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+</style>
