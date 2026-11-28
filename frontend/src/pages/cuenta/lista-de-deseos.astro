@@ -13,6 +13,7 @@ import { flash } from '../../lib/purchase/form';
 import { MSG_ACTION_INVALID, MSG_UNAVAILABLE, cartConflictMessage } from '../../lib/purchase/messages';
 import { parseWishlistAction } from '../../lib/purchase/wishlist-form';
 import { checkOrigin, noStore, readForm, requireSession, seeOther, storeErrorResponse } from '../../lib/server/store';
+import { remember } from '../../lib/server/counts';
 import { apiFor } from '../../lib/server/session';
 
 export const prerender = false;
@@ -91,6 +92,7 @@ if (Astro.request.method === 'POST') {
 
 try {
   list = await getWishlist(api);
+  remember(Astro, { wishlist: list });
 } catch (e) {
   const out = await fail(e);
   if (out) return out;

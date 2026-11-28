@@ -40,6 +40,13 @@ function cartOnce(astro: Ctx): Promise<Cart | null> {
   return (m.cart ??= read(astro, getCart));
 }
 
+/** Siembra el memo con lo que la página ya leyó con éxito, para que la cabecera no repita la lectura. */
+export function remember(astro: Ctx, data: { cart?: Cart; wishlist?: Wishlist }): void {
+  const m = slot(astro);
+  if (data.cart) m.cart = Promise.resolve(data.cart);
+  if (data.wishlist) m.wishlist = Promise.resolve(data.wishlist);
+}
+
 /** Contadores de la cabecera: null sin sesión o si cualquiera de las dos lecturas falla. */
 export async function headerCounts(astro: Ctx): Promise<HeaderCounts | null> {
   if (!astro.locals.session) return null;

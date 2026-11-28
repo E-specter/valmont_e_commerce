@@ -21,7 +21,6 @@ vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://api.test:8000' }));
 // privacidad (sin sesión nada de /cart ni /wishlist; el catálogo público nunca lleva el Bearer). Sin middleware: aquí se prueba el layout.
 const NONE = 0;
 const ONE = 1;
-const TWO = 2;
 const OK = 200;
 const SERVER_ERROR = 500;
 const UNAUTHORIZED = 401;
@@ -133,9 +132,8 @@ describe.each(PAGES)('$name · con sesión', (p) => {
   test('UNA llamada a GET /cart y UNA a GET /wishlist por página renderizada, con el Bearer de la sesión', async () => {
     await render(p, { session: SESSION });
     expect(hits('/cart')).toBe(ONE);
-    // La ficha (T-062) lee la lista por su cuenta además de la cabecera: duplicado aceptado en el paquete (TC-3).
-    expect(hits('/wishlist')).toBeGreaterThanOrEqual(ONE);
-    expect(hits('/wishlist')).toBeLessThanOrEqual(p.path.startsWith('/relojes/') ? TWO : ONE);
+    // T-172: la ficha (T-062) lee la lista y la siembra: la cabecera ya no la repite.
+    expect(hits('/wishlist')).toBe(ONE);
     expect(privateCalls().every((c) => c.auth === `Bearer ${BEARER}`)).toBe(true);
   });
 

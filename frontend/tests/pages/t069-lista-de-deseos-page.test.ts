@@ -72,12 +72,11 @@ describe('GET · lectura de la lista', () => {
   test('una sola llamada: GET /wishlist con el Bearer de la sesión; la identidad no sale de la URL', async () => {
     const be = installStoreBackend({ wishlist: some() });
     await go({ query: '?user_id=c0ffee00-1234-4abc-8def-0123456789ab' });
-    // La página lee la lista y la cabecera (T-154) lee `/cart` y `/wishlist`: solo lecturas, el carrito una vez; nada más.
+    // T-172: la página lee la lista UNA vez y la cabecera la reutiliza; el carrito lo lee la cabecera. Solo lecturas, nada más.
     const seen = be.seen();
     expect(seen.filter((s) => s !== 'GET /cart' && s !== 'GET /wishlist')).toEqual([]);
     expect(seen.filter((s) => s === 'GET /cart')).toHaveLength(ONE);
-    expect(seen.filter((s) => s === 'GET /wishlist').length).toBeGreaterThanOrEqual(ONE);
-    expect(seen.filter((s) => s === 'GET /wishlist').length).toBeLessThanOrEqual(TWO);
+    expect(seen.filter((s) => s === 'GET /wishlist')).toHaveLength(ONE);
     expect(be.calls.every((c) => c.auth === `Bearer ${BEARER}`)).toBe(true);
     expect(be.calls.map((c) => c.url).join(' ')).not.toContain('c0ffee00');
   });

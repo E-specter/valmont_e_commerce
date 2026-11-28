@@ -1,5 +1,6 @@
 ---
 import IconButton from '../ui/IconButton.astro';
+import { loginUrl } from '../../lib/login-url';
 
 interface Props {
   productId: string;
@@ -15,7 +16,7 @@ const { productId, slug, name, saved, signedIn, back } = Astro.props;
 const label = `Guardar ${name} en la lista de deseos`;
 // Sin sesión: enlace a ingresar y volver (sin fragmento). Sin formulario ni datos por usuario.
 const next = new URL(back, Astro.url);
-const loginHref = `/ingresar?next=${encodeURIComponent(next.pathname + next.search)}`;
+const loginHref = loginUrl(next);
 ---
 
 {

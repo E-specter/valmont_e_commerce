@@ -21,6 +21,7 @@ import {
   cartConflictMessage,
 } from '../../lib/purchase/messages';
 import { checkOrigin, noStore, readForm, requireSession, seeOther, storeErrorResponse } from '../../lib/server/store';
+import { remember } from '../../lib/server/counts';
 import { apiFor } from '../../lib/server/session';
 
 export const prerender = false;
@@ -84,6 +85,7 @@ if (Astro.request.method === 'POST') {
 
 try {
   cart = await getCart(api);
+  remember(Astro, { cart });
 } catch (e) {
   const out = await fail(e);
   if (out) return out;

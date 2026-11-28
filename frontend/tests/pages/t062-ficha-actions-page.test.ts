@@ -401,9 +401,8 @@ describe('POST · ramas con sesión', () => {
       ...on('POST', '/cart/items', () => errorBody(ST.CONFLICT, 'quantity_limit', { max_quantity: FIVE })),
     });
     const { doc } = await post(act('cart-add'));
-    // La página lee la lista una vez; con sesión, la cabecera (T-154) lee la suya: como máximo dos, nunca más.
-    expect(be.wishReads().length).toBeGreaterThanOrEqual(ONE);
-    expect(be.wishReads().length).toBeLessThanOrEqual(TWO);
+    // T-172: la página lee la lista una vez y la cabecera reutiliza esa lectura: exactamente una.
+    expect(be.wishReads()).toHaveLength(ONE);
     expect(control(doc, UNSAVE)?.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -462,8 +461,7 @@ describe('GET · caché y corazón', () => {
     expect(res.status).toBe(ST.OK);
     expect(res.headers.get('cache-control')).toBe(NO_STORE);
     expect(res.headers.get('cache-control')).not.toContain('public');
-    expect(be.wishReads().length).toBeGreaterThanOrEqual(ONE); // la de la página (+ la de la cabecera de T-154, aceptada: TC-3)
-    expect(be.wishReads().length).toBeLessThanOrEqual(TWO);
+    expect(be.wishReads()).toHaveLength(ONE); // T-172: la de la página; la cabecera la reutiliza
     be.wishReads().forEach((c) => expect(c.auth).toBe(`Bearer ${BEARER}`));
     expect(be.writes()).toEqual([]);
   });
@@ -578,6 +576,6 @@ describe('GET · disponibilidad y precio', () => {
     const seen = be.seen();
     expect(seen.filter((s) => s !== 'GET /cart' && s !== 'GET /wishlist')).toEqual([`GET /catalog/products/${SLUG}`]);
     expect(seen.filter((s) => s === 'GET /cart')).toHaveLength(ONE); // cabecera (T-154)
-    expect(seen.filter((s) => s === 'GET /wishlist').length).toBeLessThanOrEqual(TWO); // página + cabecera
+    expect(seen.filter((s) => s === 'GET /wishlist')).toHaveLength(ONE); // T-172: la página siembra la lista y la cabecera no la repite
   });
 });

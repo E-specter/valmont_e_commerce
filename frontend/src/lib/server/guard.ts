@@ -16,6 +16,4 @@ export function isProtectedPath(pathname: string): boolean {
 
 export { safeNext } from '../safe-next';
 
-export function loginUrl(url: URL): string {
-  return `/ingresar?next=${encodeURIComponent(url.pathname + url.search)}`;
-}
+export { loginUrl } from '../login-url';

@@ -17,6 +17,7 @@ import { addToWishlist, getWishlist, hasProduct, removeFromWishlist, wishlistFul
 import { flash } from '../../lib/purchase/form';
 import { MSG_ACTION_INVALID, MSG_CART_FAILED, MSG_UNAVAILABLE, cartConflictMessage } from '../../lib/purchase/messages';
 import { parseProductAction } from '../../lib/purchase/product-actions';
+import { remember } from '../../lib/server/counts';
 import { apiFor } from '../../lib/server/session';
 import { checkOrigin, readForm, seeOther, storeErrorResponse } from '../../lib/server/store';
 
@@ -115,7 +116,9 @@ if (product && isPost) {
 
 if (product && signedIn) {
   try {
-    inWishlist = hasProduct(await getWishlist(apiFor(Astro.locals)), product.id);
+    const list = await getWishlist(apiFor(Astro.locals));
+    remember(Astro, { wishlist: list });
+    inWishlist = hasProduct(list, product.id);
   } catch (e) {
     // Si la lista falla, el corazón se pinta sin marcar; solo un 401 corta la ficha.
     const out = statusOf(e) === 401 ? await storeErrorResponse(Astro, e) : null;
