@@ -10,7 +10,7 @@
 | T-113 | Ampliación de la SPEC: fecha de nacimiento y mayoría de edad para comprar (§13) | module-coordinator | D-041 (P-8), RF01.07 | DONE (D-045) |
 | T-138 | identity backend: migración `0012`, dominio, `UpdateProfile`, `EnsureAdult`, `GET`/`PATCH /me` con `birth_date`, wiring | backend-dev + qa-reviewer | T-113 aprobada; P-IDENTITY-5 | DONE (026c5db) |
 | T-139 | orders: exigir la mayoría de edad al crear el pedido (cambio mínimo) | backend-dev + qa-reviewer (revisión de seguridad a fondo) | T-138 (firmas; la integración exige T-138 integrada); P-IDENTITY-4, P-IDENTITY-8 | DONE (df42025) |
-| T-158 | identity backend: migración `0013` (borrar perfiles sin usuario en Auth y FK `app.profiles.user_id → auth.users(id) ON DELETE CASCADE`) y 401 si el usuario ya no existe | backend-dev + qa-reviewer (en paralelo) | D-052.1 | READY (paquete propuesto por backend-lead; falta su aprobación) |
+| T-158 | identity backend: migración `0013` (borrar perfiles sin usuario en Auth y FK `app.profiles.user_id → auth.users(id) ON DELETE CASCADE`) y 401 si el usuario ya no existe | backend-dev + qa-reviewer (en paralelo) | D-052.1 | DONE (9aeffcb) |
 
 ## Paquetes de tarea
 
@@ -294,3 +294,4 @@
 - **R-IDENT-4 (rectificación, Ley 29733):** con la fecha fijable una vez no hay forma de corregirla desde la aplicación; hace falta el procedimiento SQL documentado (con entrada de auditoría sin el valor) o un endpoint de administración. Un error de tecleo en el registro deja al cliente sin poder comprar hasta que el administrador intervenga. Mitigación en la interfaz: pedir confirmación visible de la fecha antes de enviar.
 - **R-IDENT-5 (declarada, no verificada; texto legal):** la comprobación es una declaración. `legal.ts` debe ampliarse (conservación, no compartir con terceros ni con la IA, rectificación) y lo revisará un abogado; los menores tienen protección reforzada.
 - **R-IDENT-6 (suposiciones a confirmar):** la regla del 29 de febrero (cumple el 1 de marzo), el máximo de 120 años y Lima = UTC−5 fijo son hipótesis conservadoras; el artículo 42 del Código Civil se cita por D-041 sin consultar una fuente jurídica.
+- **T-158 (cierre):** el borrado de Auth bloqueado por un pedido o un intento de pago da SQLSTATE `23503` (`table_name` = `orders` o `payment_attempts`); `23001` solo lo lanza la precondición de la migración. La precondición «sin `REFERENCES`» no se puede probar en las BD temporales (Alembic corre como propietario).
