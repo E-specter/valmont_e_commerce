@@ -1663,7 +1663,7 @@ Estado: **READY** = se puede delegar hoy; «READY al integrar X» = se delega cu
 | T-153 | E2E integral de la compra de punta a punta (qa-reviewer; no escribe código de producción) | qa-reviewer | T-060, T-062, T-069, T-082, T-083, T-086, T-087, T-098 | DONE (ce65b31) |
 | T-154 | Contadores de carrito y deseos en la cabecera | frontend-dev + qa-reviewer | T-060, T-069, T-061, T-151; **D-CP3 = B** | DONE (28f35df) |
 | T-155 | Corazón de deseos en las tarjetas del catálogo | frontend-dev + qa-reviewer | T-062, T-154, T-069; **D-CP3 = B** | DONE (6aee8a6) |
-| T-157 | fix de pruebas E2E desactualizadas que destapó la suite completa (N-17) | qa-reviewer | T-153 | READY |
+| T-157 | fix de pruebas E2E desactualizadas que destapó la suite completa (N-17) | qa-reviewer | T-153 | DONE (fe28f7c) |
 
 IDs reservados a esta pista: T-151…T-155 (propuestos), más T-061, T-062, T-086 y T-087 de los rangos de cart y orders. Libres tras este plan: cart T-063–T-064; orders T-088–T-089.
 
@@ -2414,3 +2414,4 @@ Todos: RT-1…RT-12 y RT-C1…RT-C11 aplican; skills `frontend-module-implementa
 - **N-14 cerrada (T-153):** la suite E2E completa (2654 pruebas) se ejecutó sin otras suites activas, en unos 23 min por pasada: 2002 passed, 21 failed, 603 skipped (móvil con escritura). Precondición: `npm run build` antes de la suite (catalog-filterbar, catalog-states, home-degraded y product-detail-stub usan `dist/server/entry.mjs`).
 - **N-17 → T-157 (qa-reviewer, solo pruebas):** pruebas desactualizadas, no defectos del producto. A1: `product-detail.spec.ts:93,110` y `product-detail-stub.spec.ts` exigen 0 botones en `main`, pero T-062 añadió «Añadir al carrito» y el corazón. A2: `t126-session.spec.ts:156,211` esperan `no-store` exacto y el middleware (T-154) da `private, no-store`. A3: `t143-store-regression.spec.ts` tiene huellas caducas por T-062/T-154/T-155 (recapturar con `T143_CAPTURE=1`). N-7: `t128-register.spec.ts:469` lee el contraste en mitad de la transición de 150 ms (`expect.poll`). C2: los helpers de prueba borran el usuario de Auth sin su perfil y dejan perfiles huérfanos (702 → 757).
 - **N-18 (MENOR):** una cookie de sesión inventada hace que `@supabase/ssr` escriba un aviso con traza en la consola del servidor; la respuesta es 302 y no hay fuga.
+- **N-19 (T-157, hallazgo de backend IMPORTANTE, decisión del usuario):** `app.profiles` no tiene FK hacia `auth.users`, así que borrar un usuario de Auth deja su perfil huérfano (757 en la BD local, restos de las suites). Los helpers de QA ya borran el perfil. Propuesta: FK `user_id → auth.users(id)`, previa limpieza de los huérfanos (migración revisada con `database-migration-review`).
