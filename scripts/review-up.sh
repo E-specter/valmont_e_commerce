@@ -63,4 +63,12 @@ echo "main @ $(git log -1 --format='%h %s')"
 up http://127.0.0.1:8000/health && echo "API      http://127.0.0.1:8000/docs" || echo "API      NO RESPONDE (log: valmont-backend.log en %TEMP% o $logs)"
 up http://localhost:4321 && echo "Tienda   http://localhost:4321" || echo "Tienda   NO RESPONDE (cd frontend && npx astro dev logs)"
 echo "Studio   http://127.0.0.1:54323 (Table Editor → esquema app) · Mailpit http://127.0.0.1:54324"
-echo "Admin    admin.demo@example.com (contraseña: REVIEW_ADMIN_PASSWORD en backend/.env)"
+# T-159: credenciales locales para pruebas manuales. Solo estas dos claves de backend/.env, leídas con sed (sin `source`).
+envval() { sed -n "s/^$1=\(.*\)$/\1/p" backend/.env | tr -d '\r' | head -n1; }
+echo "Credenciales locales (backend/.env, no versionado) · http://localhost:4321/ingresar"
+printf '  %-15s%-30s%s\n' Rol Correo Contraseña
+for row in "Administrador|admin.demo@example.com|REVIEW_ADMIN_PASSWORD" "Comprador|comprador.demo@example.com|REVIEW_CUSTOMER_PASSWORD"; do
+  IFS='|' read -r rol correo clave <<<"$row"
+  pw="$(envval "$clave")"
+  printf '  %-15s%-30s%s\n' "$rol" "$correo" "${pw:-(no generada: ver aviso de review_admin)}"
+done
