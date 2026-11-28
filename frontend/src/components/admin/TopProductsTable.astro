@@ -1,0 +1,96 @@
+---
+// «Relojes más vendidos»: filas en el orden recibido. Un reloj despublicado conserva su enlace y lleva «No disponible».
+import DataTable, { type DataTableColumn } from '../ui/DataTable.astro';
+import Button from '../ui/Button.astro';
+import EmptyState from '../ui/EmptyState.astro';
+import Notice from '../ui/Notice.astro';
+import StatusPill from '../ui/StatusPill.astro';
+import ReportBlock from './ReportBlock.astro';
+import { MSG_REPORT_RETRY_HINT, MSG_REPORT_TOP_FAILED } from '../../lib/admin/messages';
+import { dayLabel } from '../../lib/admin/report-format';
+import { formatMoney } from '../../lib/format';
+import type { TopProductsReport } from '../../lib/api/admin-reports';
+
+interface Props {
+  report: TopProductsReport | null;
+  error?: boolean;
+  retryHref?: string;
+}
+const { report, error = false, retryHref = '/admin/reportes' } = Astro.props;
+
+const MSG_EMPTY = 'Sin ventas en el período';
+const columns: DataTableColumn[] = [
+  { key: 'rank', header: '#' },
+  { key: 'name', header: 'Reloj' },
+  { key: 'units', header: 'Unidades', align: 'end' },
+  { key: 'revenue', header: 'Ingresos', align: 'end' },
+];
+const items = report?.items ?? [];
+const subtitle = report
+  ? `${items.length} ${items.length === 1 ? 'reloj' : 'relojes'} con ventas · ordenado por ${report.sort === 'revenue' ? 'ingresos' : 'unidades'} · ${dayLabel(report.from)} a ${dayLabel(report.to)}`
+  : undefined;
+---
+
+<ReportBlock id="r-top-title" title="Relojes más vendidos" subtitle={subtitle}>
+  {
+    error || !report ? (
+      <Notice tone="error" title={MSG_REPORT_TOP_FAILED}>
+        <p>{MSG_REPORT_RETRY_HINT}</p>
+        <Button slot="actions" href={retryHref} variant="secondary">Reintentar</Button>
+      </Notice>
+    ) : items.length === 0 ? (
+      <EmptyState icon="watch" title={MSG_EMPTY} headingLevel={3} />
+    ) : (
+      <DataTable columns={columns} caption="Relojes más vendidos" density="lg">
+        {items.map((i) => (
+          <tr>
+            <td class="rank">{i.rank}</td>
+            <td>
+              <div class="watch">
+                <a href={`/admin/productos/${encodeURIComponent(i.product_id)}`}>{i.name}</a>
+                {i.status === 'draft' && <StatusPill label="No disponible" tone="neutral" />}
+              </div>
+              <small>{i.sku}</small>
+            </td>
+            <td data-align="end" class="units">{i.units}</td>
+            <td data-align="end">{formatMoney(i.revenue)}</td>
+          </tr>
+        ))}
+      </DataTable>
+    )
+  }
+</ReportBlock>
+
+<style>
+  @layer components {
+    .rank,
+    small {
+      color: var(--text-secondary);
+    }
+    .watch {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-8);
+    }
+    .watch a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--touch-target);
+      color: var(--color-mint);
+      font-weight: var(--weight-semibold);
+      text-decoration: underline;
+    }
+    a:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    small {
+      display: block;
+      font-size: var(--text-caption);
+    }
+    .units {
+      font-weight: var(--weight-semibold);
+    }
+  }
+</style>

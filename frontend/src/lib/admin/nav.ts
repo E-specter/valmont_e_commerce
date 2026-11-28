@@ -20,7 +20,7 @@ export const ADMIN_NAV: readonly NavEntry[] = [
   { section: 'productos', label: 'Productos', href: '/admin/productos', icon: 'watch', enabled: true },
   { section: 'inventario', label: 'Inventario', href: '/admin/inventario', icon: 'inventory', enabled: false },
   { section: 'promociones', label: 'Promociones', href: '/admin/promociones', icon: 'tag', enabled: false },
-  { section: 'reportes', label: 'Reportes', href: '/admin/reportes', icon: 'chart', enabled: false },
+  { section: 'reportes', label: 'Reportes', href: '/admin/reportes', icon: 'chart', enabled: true },
   { section: 'clientes', label: 'Clientes', href: '/admin/clientes', icon: 'users', enabled: false },
   { section: 'auditoria', label: 'Auditoría', href: '/admin/auditoria', icon: 'shield', enabled: false },
 ];

@@ -1,0 +1,79 @@
+---
+// «Pedidos por estado»: pedidos creados en el período. Cada fila enlaza al listado de pedidos con el rango del servidor.
+import DataTable, { type DataTableColumn } from '../ui/DataTable.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import Notice from '../ui/Notice.astro';
+import StatusPill from '../ui/StatusPill.astro';
+import ReportBlock from './ReportBlock.astro';
+import { MSG_REPORT_RETRY_HINT, MSG_REPORT_STATUS_FAILED } from '../../lib/admin/messages';
+import { orderPill } from '../../lib/admin/status';
+import type { OrdersByStatusReport } from '../../lib/api/admin-reports';
+
+interface Props {
+  report: OrdersByStatusReport | null;
+  error?: boolean;
+  retryHref?: string;
+}
+const { report, error = false, retryHref = '/admin/reportes' } = Astro.props;
+
+const columns: DataTableColumn[] = [
+  { key: 'status', header: 'Estado' },
+  { key: 'count', header: 'Pedidos', align: 'end' },
+  { key: 'link', header: 'Ver pedidos', hideHeader: true, width: '3.5rem' },
+];
+// Rango inclusivo, de calendario de Lima, igual que created_from/created_to de /admin/pedidos.
+const href = (status: string) =>
+  `/admin/pedidos?${new URLSearchParams({ status, created_from: report?.from ?? '', created_to: report?.to ?? '' })}`;
+---
+
+<ReportBlock id="r-status-title" title="Pedidos por estado" subtitle={report ? `Pedidos creados en el período: ${report.total}` : undefined}>
+  {
+    error || !report ? (
+      <Notice tone="error" title={MSG_REPORT_STATUS_FAILED}>
+        <p>{MSG_REPORT_RETRY_HINT}</p>
+        <Button slot="actions" href={retryHref} variant="secondary">Reintentar</Button>
+      </Notice>
+    ) : (
+      <DataTable columns={columns} caption="Pedidos por estado">
+        {report.items.map((i) => {
+          const pill = orderPill(i.status);
+          return (
+            <tr>
+              <td><StatusPill label={pill.label} tone={pill.tone} /></td>
+              <td data-align="end" class="count">{i.count}</td>
+              <td>
+                <a class="go" href={href(i.status)} aria-label={`Ver pedidos: ${pill.label}`}>
+                  <Icon name="chevron" size={20} />
+                </a>
+              </td>
+            </tr>
+          );
+        })}
+      </DataTable>
+    )
+  }
+</ReportBlock>
+
+<style>
+  @layer components {
+    .count {
+      font-weight: var(--weight-semibold);
+    }
+    .go {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: var(--touch-target);
+      min-block-size: var(--touch-target);
+      color: var(--text-primary);
+    }
+    .go:hover {
+      color: var(--color-mint);
+    }
+    .go:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+  }
+</style>

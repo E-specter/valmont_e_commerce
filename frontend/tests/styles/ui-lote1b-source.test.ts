@@ -70,7 +70,8 @@ describe('T-118 · archivos del paquete', () => {
   test('sin dependencia nueva (RT-9)', () => {
     const pkg = JSON.parse(read('package.json')) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
     // T-126 (D-042): únicas dependencias nuevas aprobadas, el par oficial de la sesión SSR.
-    const expected = ['@astrojs/node', '@supabase/ssr', '@supabase/supabase-js', 'astro'];
+    // T-167 (D-053): chart.js 4.6.1, la librería de gráficos de /admin/reportes, aprobada por el usuario.
+    const expected = ['@astrojs/node', '@supabase/ssr', '@supabase/supabase-js', 'astro', 'chart.js'];
     expect(Object.keys(pkg.dependencies).sort()).toEqual(expected);
   });
 });

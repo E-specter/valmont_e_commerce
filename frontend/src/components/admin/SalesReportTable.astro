@@ -1,0 +1,86 @@
+---
+// «Detalle por período»: la tabla equivalente del gráfico. Cifras del servidor; nada se suma aquí (RN-09).
+import DataTable, { type DataTableColumn } from '../ui/DataTable.astro';
+import Button from '../ui/Button.astro';
+import EmptyState from '../ui/EmptyState.astro';
+import Notice from '../ui/Notice.astro';
+import ReportBlock from './ReportBlock.astro';
+import { MSG_REPORT_RETRY_HINT, MSG_REPORT_SALES_FAILED } from '../../lib/admin/messages';
+import { periodLabel } from '../../lib/admin/report-format';
+import { formatMoney } from '../../lib/format';
+import type { SalesReport } from '../../lib/api/admin-reports';
+
+interface Props {
+  report: SalesReport | null;
+  error?: boolean;
+  /** Enlace de «Reintentar» (consulta saneada). */
+  retryHref?: string;
+}
+const { report, error = false, retryHref = '/admin/reportes' } = Astro.props;
+
+const MSG_EMPTY = 'Sin ventas en el período';
+const MSG_EMPTY_HINT = 'Prueba con otro rango de fechas.';
+const columns: DataTableColumn[] = [
+  { key: 'period', header: 'Período' },
+  { key: 'orders', header: 'Pedidos', align: 'end' },
+  { key: 'gross', header: 'Bruto', align: 'end' },
+  { key: 'refunded', header: 'Reembolsado', align: 'end' },
+  { key: 'net', header: 'Neto', align: 'end' },
+];
+const rows = report?.series ?? [];
+const subtitle = report ? `${rows.length} ${rows.length === 1 ? 'período' : 'períodos'} · ventas pagadas, reembolsos y neto` : undefined;
+---
+
+<ReportBlock id="r-sales-title" title="Detalle por período" subtitle={subtitle}>
+  {
+    error || !report ? (
+      <Notice tone="error" title={MSG_REPORT_SALES_FAILED}>
+        <p>{MSG_REPORT_RETRY_HINT}</p>
+        <Button slot="actions" href={retryHref} variant="secondary">Reintentar</Button>
+      </Notice>
+    ) : report.totals.orders === 0 && rows.every((p) => p.orders === 0) ? (
+      <EmptyState icon="chart" title={MSG_EMPTY} description={MSG_EMPTY_HINT} headingLevel={3} />
+    ) : (
+      <DataTable columns={columns} caption="Detalle por período">
+        {rows.map((p) => (
+          <tr class:list={[{ zero: p.orders === 0 }]}>
+            <th scope="row" class="period">{periodLabel(p.period, report.group)}</th>
+            <td data-align="end">{p.orders}</td>
+            <td data-align="end">{formatMoney(p.gross)}</td>
+            <td data-align="end">{formatMoney(p.refunded)}</td>
+            <td data-align="end">{formatMoney(p.net)}</td>
+          </tr>
+        ))}
+        <tr class="total">
+          <th scope="row" class="period">Total del período</th>
+          <td data-align="end">{report.totals.orders}</td>
+          <td data-align="end">{formatMoney(report.totals.gross)}</td>
+          <td data-align="end">{formatMoney(report.totals.refunded)}</td>
+          <td data-align="end" class="net">{formatMoney(report.totals.net)}</td>
+        </tr>
+      </DataTable>
+    )
+  }
+</ReportBlock>
+
+<style>
+  @layer components {
+    .period {
+      padding-inline: var(--space-16);
+      text-align: start;
+      font-weight: var(--weight-semibold);
+      white-space: nowrap;
+    }
+    /* Los períodos sin ventas se atenúan, no se ocultan */
+    .zero td {
+      color: var(--text-secondary);
+    }
+    .total {
+      background: var(--bg-surface-dark);
+      font-weight: var(--weight-bold);
+    }
+    .total .net {
+      color: var(--color-yellow);
+    }
+  }
+</style>

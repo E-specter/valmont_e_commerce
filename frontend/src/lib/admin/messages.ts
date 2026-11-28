@@ -23,3 +23,12 @@ export const MSG_PUBLISH_MISSING: Record<string, string> = {
   image: 'Al menos una imagen',
   lead_time_days: 'Plazo de entrega',
 };
+
+// Reportes (T-167). Los dos primeros son los mensajes de rango del servidor (SPEC reports §7).
+export const MSG_REPORT_RANGE_INVERTED = 'La fecha final debe ser igual o posterior a la inicial.';
+export const MSG_REPORT_RANGE_MAX = 'El rango máximo es de 366 días.';
+export const MSG_REPORT_RANGE_INVALID = 'Revisa las fechas del período.';
+export const MSG_REPORT_SALES_FAILED = 'No se pudieron cargar las ventas';
+export const MSG_REPORT_TOP_FAILED = 'No se pudieron cargar los relojes más vendidos';
+export const MSG_REPORT_STATUS_FAILED = 'No se pudieron cargar los pedidos por estado';
+export const MSG_REPORT_RETRY_HINT = 'Revisa tu conexión e inténtalo de nuevo. Si el problema continúa, avisa a soporte.';

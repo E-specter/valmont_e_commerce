@@ -1,0 +1,91 @@
+---
+// Filtros de /admin/reportes: formulario GET (funciona sin JavaScript). Solo viajan from, to, group y sort.
+import Button from '../ui/Button.astro';
+import Field from '../ui/Field.astro';
+import Select from '../ui/Select.astro';
+import type { ReportGroup, ReportRange, TopSort } from '../../lib/api/admin-reports';
+
+interface Props {
+  range: ReportRange;
+  group: ReportGroup;
+  sort: TopSort;
+  /** Mensaje del 422 de fechas, junto a «Hasta». */
+  error?: string;
+}
+const { range, group, sort, error } = Astro.props;
+
+const GROUPS = [
+  { value: 'day', label: 'Día' },
+  { value: 'week', label: 'Semana' },
+  { value: 'month', label: 'Mes' },
+];
+const SORTS = [
+  { value: 'units', label: 'Unidades vendidas' },
+  { value: 'revenue', label: 'Ingresos' },
+];
+---
+
+<form class="filters" method="get" action="/admin/reportes" role="search" aria-label="Filtrar reportes">
+  <div class="row">
+    <div class="date"><Field id="r-from" name="from" type="date" label="Desde" value={range.from} tone="dark" /></div>
+    <div class="date"><Field id="r-to" name="to" type="date" label="Hasta" value={range.to} error={error} tone="dark" /></div>
+    <div class="sel"><Select id="r-group" name="group" label="Agrupar por" options={GROUPS} value={group} /></div>
+    <div class="sel wide"><Select id="r-sort" name="sort" label="Ordenar el top por" options={SORTS} value={sort} /></div>
+    <div class="actions">
+      <Button type="submit">Aplicar</Button>
+      <Button href="/admin/reportes" variant="ghost">Limpiar</Button>
+    </div>
+  </div>
+  <p class="hint">Por defecto, los últimos 30 días. Rango máximo: 366 días. Las fechas son de calendario en hora de Lima.</p>
+</form>
+
+<style>
+  @layer components {
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-12);
+      padding: var(--space-16) var(--space-24);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--space-16);
+    }
+    .date,
+    .sel {
+      flex: 1 1 10rem;
+      min-inline-size: 0;
+      max-inline-size: 12.5rem;
+    }
+    .wide {
+      max-inline-size: 15rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      margin-block-start: calc(var(--space-24) + var(--space-4));
+    }
+    .hint {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+    /* Móvil: las fechas comparten fila y el resto va en una columna */
+    @media (max-width: 599px) {
+      .date {
+        flex-basis: calc(50% - var(--space-8));
+      }
+      .sel,
+      .wide {
+        flex-basis: 100%;
+        max-inline-size: none;
+      }
+    }
+  }
+</style>

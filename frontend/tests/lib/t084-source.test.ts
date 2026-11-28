@@ -126,9 +126,9 @@ describe('nav.ts · entrega acotada a una línea', () => {
     expect(ADMIN_NAV.find((e) => e.section === 'panel')?.enabled).toBe(true);
   });
 
-  test('las pantallas sin paquete en esta ola siguen «Pronto» (inventario, promociones, reportes, clientes, auditoría)', () => {
+  test('las pantallas sin paquete en esta ola siguen «Pronto» (inventario, promociones, clientes, auditoría); «Reportes» se habilitó en T-167', () => {
     const enabled = ADMIN_NAV.filter((e) => e.enabled).map((e) => e.section);
-    ['inventario', 'promociones', 'reportes', 'clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
+    ['inventario', 'promociones', 'clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
     expect(enabled.length).toBeLessThanOrEqual(FIVE);
   });
 });

@@ -1,0 +1,104 @@
+---
+// «Ventas por período»: gráfico de barras apiladas (isla con Chart.js). Oculto hasta que la isla se inicia:
+// sin JavaScript, la tabla «Detalle por período» (siempre visible) es la lectura completa.
+import { chartAriaLabel } from '../../lib/admin/report-chart';
+import { dayLabel } from '../../lib/admin/report-format';
+import type { ReportGroup, SalesPoint } from '../../lib/api/admin-reports';
+
+interface Props {
+  series: SalesPoint[];
+  group: ReportGroup;
+  from: string;
+  to: string;
+}
+const { series, group, from, to } = Astro.props;
+const GROUP_NAME: Record<ReportGroup, string> = { day: 'día', week: 'semana', month: 'mes' };
+---
+
+<figure class="chart" data-sales-chart data-series={JSON.stringify(series)} data-group={group} hidden>
+  <figcaption>
+    <strong>Ventas por período</strong>
+    <span>Del {dayLabel(from)} al {dayLabel(to)} · agrupado por {GROUP_NAME[group]} · neto y reembolsado</span>
+  </figcaption>
+  <ul class="legend" role="list">
+    <li><span class="swatch net" aria-hidden="true"></span>Neto</li>
+    <li><span class="swatch refunded" aria-hidden="true"></span>Reembolsado</li>
+    <li class="note">La barra completa equivale a las ventas brutas.</li>
+  </ul>
+  <div class="plot"><canvas role="img" aria-label={chartAriaLabel(from, to, group)}></canvas></div>
+  <p class="foot">El gráfico es un apoyo visual: la tabla «Detalle por período» de abajo contiene los mismos valores.</p>
+</figure>
+
+<style>
+  @layer components {
+    .chart {
+      display: grid;
+      gap: var(--space-12);
+      margin: 0;
+      padding: var(--space-16) var(--space-24);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+    }
+    .chart[hidden] {
+      display: none;
+    }
+    figcaption {
+      display: grid;
+      gap: var(--space-4);
+    }
+    figcaption span,
+    .foot,
+    .note {
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8) var(--space-24);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--text-caption);
+    }
+    .legend li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+    }
+    /* Relleno frente a contorno: no se distinguen solo por tono */
+    .swatch {
+      inline-size: var(--space-12);
+      block-size: var(--space-12);
+      border-radius: var(--radius-sm);
+      box-sizing: border-box;
+    }
+    .swatch.net {
+      background: var(--color-mint);
+    }
+    .swatch.refunded {
+      border: 2px solid var(--color-yellow);
+    }
+    .plot {
+      position: relative;
+      block-size: 16rem;
+      min-inline-size: 0;
+    }
+    .foot {
+      margin: 0;
+    }
+    @media (max-width: 599px) {
+      .plot {
+        block-size: 14rem;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { initSalesCharts } from '../../islands/sales-chart';
+  initSalesCharts();
+</script>

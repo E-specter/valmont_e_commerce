@@ -1,0 +1,39 @@
+---
+// Cabecera común de los bloques de reportes: h2, subtítulo y contenido (tabla, error o vacío).
+interface Props {
+  title: string;
+  subtitle?: string;
+  id: string;
+}
+const { title, subtitle, id } = Astro.props;
+---
+
+<section class="block" aria-labelledby={id}>
+  <header>
+    <h2 id={id}>{title}</h2>
+    {subtitle && <p>{subtitle}</p>}
+  </header>
+  <slot />
+</section>
+
+<style>
+  @layer components {
+    .block {
+      display: grid;
+      gap: var(--space-12);
+      min-inline-size: 0;
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+      color: var(--text-primary);
+    }
+    p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+  }
+</style>

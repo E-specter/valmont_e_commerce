@@ -1,0 +1,128 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import KpiCard from '../../components/admin/KpiCard.astro';
+import OrdersByStatusTable from '../../components/admin/OrdersByStatusTable.astro';
+import ReportFilters from '../../components/admin/ReportFilters.astro';
+import SalesChart from '../../components/admin/SalesChart.astro';
+import SalesReportTable from '../../components/admin/SalesReportTable.astro';
+import TopProductsTable from '../../components/admin/TopProductsTable.astro';
+import { MSG_REPORT_RANGE_INVALID, MSG_REPORT_RANGE_INVERTED, MSG_REPORT_RANGE_MAX } from '../../lib/admin/messages';
+import { parseReportQuery } from '../../lib/admin/report-query';
+import { ApiError } from '../../lib/api/http';
+import { getOrdersByStatus, getSalesReport, getTopProducts } from '../../lib/api/admin-reports';
+import { formatMoney } from '../../lib/format';
+import { adminErrorResponse, requireAdmin } from '../../lib/server/admin';
+
+export const prerender = false;
+
+const PATH = '/admin/reportes';
+const UNAUTHORIZED = 401;
+const FORBIDDEN = 403;
+const UNPROCESSABLE = 422;
+const KNOWN_RANGE_MESSAGES: readonly string[] = [MSG_REPORT_RANGE_INVERTED, MSG_REPORT_RANGE_MAX];
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const gate = await requireAdmin(Astro);
+if (!gate.ok) return gate.response;
+const { api, profile } = gate.ctx;
+
+// Lista blanca (from, to, group, sort): lo demás de la URL no se usa nunca.
+const { range, group, sort } = parseReportQuery(Astro.url.searchParams);
+const qs = new URLSearchParams({ ...range, group, sort }).toString();
+const retryHref = `${PATH}?${qs}`;
+
+const [sales, top, byStatus] = await Promise.allSettled([
+  getSalesReport(api, { ...range, group }),
+  getTopProducts(api, { ...range, sort }),
+  getOrdersByStatus(api, range),
+]);
+
+// 401 y 403 se relanzan (inicio de sesión y «Sin permiso»); el 422 de fechas se muestra en el campo.
+let rangeError: string | undefined;
+for (const r of [sales, top, byStatus]) {
+  if (r.status !== 'rejected') continue;
+  // Solo 401 y 403 se relanzan; un 404 degrada su bloque como un 5xx.
+  const status = r.reason instanceof ApiError ? r.reason.status : 0;
+  const handled = status === UNAUTHORIZED || status === FORBIDDEN ? await adminErrorResponse(Astro, r.reason) : null;
+  if (handled) return handled;
+  if (r.reason instanceof ApiError && r.reason.status === UNPROCESSABLE && !rangeError) {
+    const details: unknown = r.reason.details;
+    const msg = Array.isArray(details) ? (details[0] as { msg?: unknown } | undefined)?.msg : undefined;
+    rangeError = typeof msg === 'string' && KNOWN_RANGE_MESSAGES.includes(msg) ? msg : MSG_REPORT_RANGE_INVALID;
+  }
+}
+
+const salesReport = !rangeError && sales.status === 'fulfilled' ? sales.value : null;
+const topReport = !rangeError && top.status === 'fulfilled' ? top.value : null;
+const statusReport = !rangeError && byStatus.status === 'fulfilled' ? byStatus.value : null;
+const t = salesReport?.totals;
+const refundedHint = t ? `${t.refunded_orders} ${t.refunded_orders === 1 ? 'pedido' : 'pedidos'}` : undefined;
+const hasSales = Boolean(salesReport && (salesReport.totals.orders > 0 || salesReport.series.some((p) => p.orders > 0)));
+---
+
+<AdminLayout title="Reportes" section="reportes" userName={profile.full_name} description="Ventas, relojes más vendidos y pedidos por estado, en hora de Lima.">
+  <div class="reports">
+    <ReportFilters range={range} group={group} sort={sort} error={rangeError} />
+
+    {
+      !rangeError && (
+        <>
+          <div class="kpis" role="group" aria-label="Totales del período">
+            {t ? (
+              <>
+                <KpiCard label="Pedidos pagados" value={String(t.orders)} hint={`${t.refunded_orders} reembolsados`} />
+                <KpiCard label="Ventas brutas" value={formatMoney(t.gross)} hint="Antes de reembolsos" />
+                <KpiCard label="Reembolsado" value={formatMoney(t.refunded)} hint={refundedHint} />
+                <KpiCard label="Ventas netas" value={formatMoney(t.net)} hint="Bruto menos reembolsos" />
+              </>
+            ) : (
+              <>
+                <KpiCard label="Pedidos pagados" state="error" />
+                <KpiCard label="Ventas brutas" state="error" />
+                <KpiCard label="Reembolsado" state="error" />
+                <KpiCard label="Ventas netas" state="error" />
+              </>
+            )}
+          </div>
+          {salesReport && hasSales && (
+            <SalesChart series={salesReport.series} group={salesReport.group} from={salesReport.from} to={salesReport.to} />
+          )}
+          <SalesReportTable report={salesReport} error={sales.status === 'rejected'} retryHref={retryHref} />
+          <div class="pair">
+            <TopProductsTable report={topReport} error={top.status === 'rejected'} retryHref={retryHref} />
+            <OrdersByStatusTable report={statusReport} error={byStatus.status === 'rejected'} retryHref={retryHref} />
+          </div>
+        </>
+      )
+    }
+  </div>
+</AdminLayout>
+
+<style>
+  @layer components {
+    .reports {
+      display: grid;
+      gap: var(--space-24);
+      min-inline-size: 0;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+      gap: var(--space-16);
+    }
+    .pair {
+      display: grid;
+      gap: var(--space-24);
+      align-items: start;
+    }
+    .pair > :global(*) {
+      min-inline-size: 0;
+    }
+    @media (min-width: 1280px) {
+      .pair {
+        grid-template-columns: minmax(0, 1.87fr) minmax(0, 1fr);
+      }
+    }
+  }
+</style>

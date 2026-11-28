@@ -102,6 +102,7 @@ describe('navegación del backoffice', () => {
     const enabled = (s: string) => ADMIN_NAV.find((n) => n.section === s)?.enabled;
     expect(enabled('productos')).toBe(true);
     expect(enabled('panel')).toBe(true);
-    ['inventario', 'promociones', 'reportes', 'clientes', 'auditoria'].forEach((s) => expect(enabled(s), s).toBe(false));
+    ['inventario', 'promociones', 'clientes', 'auditoria'].forEach((s) => expect(enabled(s), s).toBe(false));
+    expect(enabled('reportes')).toBe(true); // T-167 habilita «Reportes»
   });
 });

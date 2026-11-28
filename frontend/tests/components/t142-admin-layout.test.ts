@@ -26,7 +26,7 @@ const NO_STORE = 'private, no-store';
 const LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Clientes', 'Auditoría'];
 const MENU_ONLY = LABELS.filter((l) => l !== 'Panel');
 // Pantallas ya entregadas del menú (cada tarea del backoffice añade su sección aquí: T-084 → pedidos). El resto sigue «Pronto» (D-B1).
-const SHIPPED = ['panel', 'pedidos', 'productos'];
+const SHIPPED = ['panel', 'pedidos', 'productos', 'reportes'];
 const SHIPPED_LABELS = LABELS.filter((l) => SHIPPED.includes(l.toLowerCase()));
 const PENDING_LABELS = LABELS.filter((l) => !SHIPPED_LABELS.includes(l));
 const PROTECTED_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Clientes', 'Auditoría', 'Pronto'];
