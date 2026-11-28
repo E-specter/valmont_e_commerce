@@ -44,6 +44,10 @@ class BirthDateLocked(Exception):
     """La fecha ya está fijada y no se puede cambiar (IDENTITY-R10)."""
 
 
+class UnknownUser(Exception):
+    """El id de usuario no existe en Auth (T-158). Sin datos en el mensaje."""
+
+
 class AgeRequirementError(Exception):
     """No se cumple la mayoría de edad. Sin fecha ni edad en el mensaje ni en los atributos."""
 

@@ -8,6 +8,7 @@ from sqlalchemy import Engine, delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from tests.cart.cart_helpers import add_auth_user
 from tests.identity.identity_helpers import make_token, use_test_auth
 from valmont.main import create_app
 from valmont.modules.identity.adapters.persistence import ProfileRow, SqlProfileRepository
@@ -30,15 +31,19 @@ def ensure_in_own_transaction(engine: Engine, user_id: UUID) -> Profile:
 
 @pytest.fixture
 def committed_user(db_engine: Engine) -> Iterator[UUID]:
-    """Usuario para pruebas que confirman transacciones reales; se borra al terminar."""
+    """Usuario de Auth y perfil para pruebas que confirman transacciones reales (T-158: la FK exige
+    el usuario); se borran al terminar."""
     user_id = uuid4()
+    with Session(db_engine) as session, session.begin():
+        add_auth_user(session, user_id)
     yield user_id
     with db_engine.begin() as connection:
         connection.execute(delete(ProfileRow).filter_by(user_id=user_id))
+        connection.execute(text("DELETE FROM auth.users WHERE id = :id"), {"id": user_id})
 
 
 def test_ensure_profile_is_idempotent_and_uses_server_defaults(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     ensure = EnsureProfile(SqlProfileRepository(db_session))
 
     first, second = ensure(user_id), ensure(user_id)
@@ -69,7 +74,7 @@ def test_two_simultaneous_first_requests_leave_one_row(
 
 
 def test_update_profile_persists_only_sent_fields(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     repo = SqlProfileRepository(db_session)
     EnsureProfile(repo)(user_id)
     prefs = Preferences("clásico", 300000, 900000, ("acero", "oro rosa"))
@@ -92,7 +97,7 @@ def test_update_profile_persists_only_sent_fields(db_session: Session) -> None:
 
 @pytest.mark.parametrize("values", [{"role": "root"}, {"preferences": []}])
 def test_profiles_table_enforces_its_checks(db_session: Session, values: dict[str, object]) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     SqlProfileRepository(db_session).add_if_absent(user_id)
 
     with pytest.raises(IntegrityError):

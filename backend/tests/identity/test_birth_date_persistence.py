@@ -11,6 +11,7 @@ from sqlalchemy import Engine, delete, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from tests.cart.cart_helpers import add_auth_user
 from tests.identity.birth_date_helpers import NOW, OTHER_BIRTH, VALID_BIRTH
 from tests.identity.identity_helpers import make_token, use_test_auth
 from valmont.main import create_app
@@ -38,11 +39,15 @@ AUDIT_COUNT = text("SELECT count(*) FROM app.audit_log")
 
 @pytest.fixture
 def committed_user(db_engine: Engine) -> Iterator[UUID]:
-    """Usuario para pruebas que confirman transacciones reales; se borra al terminar."""
+    """Usuario de Auth y perfil para pruebas que confirman transacciones reales (T-158: la FK exige
+    el usuario); se borran al terminar."""
     user_id = uuid4()
+    with Session(db_engine) as session, session.begin():
+        add_auth_user(session, user_id)
     yield user_id
     with db_engine.begin() as connection:
         connection.execute(delete(ProfileRow).filter_by(user_id=user_id))
+        connection.execute(text("DELETE FROM auth.users WHERE id = :id"), {"id": user_id})
 
 
 @pytest.fixture
@@ -70,7 +75,7 @@ def set_in_own_transaction(engine: Engine, user_id: UUID, birth: date) -> bool:
 
 
 def test_new_profile_has_null_birth_date(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     repo = SqlProfileRepository(db_session)
 
     profile = EnsureProfile(repo)(user_id)
@@ -81,7 +86,7 @@ def test_new_profile_has_null_birth_date(db_session: Session) -> None:
 def test_set_birth_date_if_unset_writes_once_and_keeps_the_first_value(
     db_session: Session,
 ) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     repo = SqlProfileRepository(db_session)
     EnsureProfile(repo)(user_id)
 
@@ -99,7 +104,7 @@ def test_set_birth_date_if_unset_on_a_missing_profile_is_false(db_session: Sessi
 
 
 def test_set_birth_date_if_unset_touches_only_that_profile(db_session: Session) -> None:
-    mine, other = uuid4(), uuid4()
+    mine, other = add_auth_user(db_session, uuid4()), add_auth_user(db_session, uuid4())
     repo = SqlProfileRepository(db_session)
     EnsureProfile(repo)(mine)
     EnsureProfile(repo)(other)
@@ -111,7 +116,7 @@ def test_set_birth_date_if_unset_touches_only_that_profile(db_session: Session) 
 
 
 def test_birth_date_round_trips_through_the_repository(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     repo = SqlProfileRepository(db_session)
     EnsureProfile(repo)(user_id)
     UpdateProfile(repo, clock=lambda: NOW)(user_id, {"birth_date": VALID_BIRTH})
@@ -124,7 +129,7 @@ def test_birth_date_round_trips_through_the_repository(db_session: Session) -> N
 
 
 def test_update_does_not_alter_birth_date(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     repo = SqlProfileRepository(db_session)
     EnsureProfile(repo)(user_id)
     repo.set_birth_date_if_unset(user_id, VALID_BIRTH)
@@ -136,7 +141,7 @@ def test_update_does_not_alter_birth_date(db_session: Session) -> None:
 
 
 def test_check_constraint_rejects_a_date_before_1900(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     EnsureProfile(SqlProfileRepository(db_session))(user_id)
 
     with pytest.raises(IntegrityError, match="birth_date_range"):
@@ -146,7 +151,7 @@ def test_check_constraint_rejects_a_date_before_1900(db_session: Session) -> Non
 
 
 def test_check_constraint_accepts_the_1900_boundary_and_null(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     EnsureProfile(SqlProfileRepository(db_session))(user_id)
 
     db_session.execute(
@@ -156,10 +161,11 @@ def test_check_constraint_accepts_the_1900_boundary_and_null(db_session: Session
 
 
 def test_check_constraint_rejects_raw_sql_too(db_session: Session) -> None:
-    with pytest.raises(IntegrityError):
+    # Con el usuario de Auth presente (T-158): el rechazo es del CHECK, no de la FK.
+    with pytest.raises(IntegrityError, match="birth_date_range"):
         db_session.execute(
             text("INSERT INTO app.profiles (user_id, birth_date) VALUES (:id, DATE '1899-12-31')"),
-            {"id": uuid4()},
+            {"id": add_auth_user(db_session, uuid4())},
         )
 
 
@@ -271,7 +277,7 @@ def test_invalid_full_name_with_valid_date_through_the_api_writes_nothing(
 
 
 def test_usecase_locked_error_through_sql_repository(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     repo = SqlProfileRepository(db_session)
     EnsureProfile(repo)(user_id)
     update_profile = UpdateProfile(repo, clock=lambda: NOW)
@@ -307,6 +313,9 @@ def test_each_user_reads_only_their_own_date_from_the_database(
     api: TestClient, db_engine: Engine
 ) -> None:
     ana, luis, other = uuid4(), uuid4(), uuid4()
+    with Session(db_engine) as session, session.begin():
+        for user in (ana, luis, other):
+            add_auth_user(session, user)
     try:
         api.patch(ME, headers=headers_for(ana), json={"birth_date": "1990-05-17"})
         api.patch(ME, headers=headers_for(luis), json={"birth_date": "1985-12-24"})
@@ -318,12 +327,17 @@ def test_each_user_reads_only_their_own_date_from_the_database(
     finally:
         with db_engine.begin() as connection:
             connection.execute(delete(ProfileRow).where(ProfileRow.user_id.in_([ana, luis, other])))
+            connection.execute(
+                text("DELETE FROM auth.users WHERE id = ANY(:ids)"), {"ids": [ana, luis, other]}
+            )
 
 
 def test_body_user_id_cannot_set_the_date_of_another_profile(
     api: TestClient, db_engine: Engine, committed_user: UUID
 ) -> None:
     victim = uuid4()
+    with Session(db_engine) as session, session.begin():
+        add_auth_user(session, victim)
     try:
         api.get(ME, headers=headers_for(victim))
 
@@ -339,6 +353,7 @@ def test_body_user_id_cannot_set_the_date_of_another_profile(
     finally:
         with db_engine.begin() as connection:
             connection.execute(delete(ProfileRow).filter_by(user_id=victim))
+            connection.execute(text("DELETE FROM auth.users WHERE id = :id"), {"id": victim})
 
 
 # --- EnsureAdult con el proveedor real (misma transacción) ---
@@ -347,7 +362,7 @@ def test_body_user_id_cannot_set_the_date_of_another_profile(
 def test_get_ensure_adult_uses_the_sql_repository_in_the_same_transaction(
     db_session: Session,
 ) -> None:
-    adult, minor, nameless = uuid4(), uuid4(), uuid4()
+    adult, minor, nameless = (add_auth_user(db_session, uuid4()) for _ in range(3))
     repo = SqlProfileRepository(db_session)
     for user in (adult, minor, nameless):
         EnsureProfile(repo)(user)
@@ -364,7 +379,7 @@ def test_get_ensure_adult_uses_the_sql_repository_in_the_same_transaction(
 
 
 def test_ensure_adult_at_midnight_of_lima_against_the_database(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     repo = SqlProfileRepository(db_session)
     EnsureProfile(repo)(user_id)
     repo.set_birth_date_if_unset(user_id, date(2008, 11, 28))
@@ -376,7 +391,7 @@ def test_ensure_adult_at_midnight_of_lima_against_the_database(db_session: Sessi
 
 
 def test_profiles_count_is_unchanged_by_birth_date_writes(db_session: Session) -> None:
-    user_id = uuid4()
+    user_id = add_auth_user(db_session, uuid4())
     repo = SqlProfileRepository(db_session)
     EnsureProfile(repo)(user_id)
     repo.set_birth_date_if_unset(user_id, VALID_BIRTH)

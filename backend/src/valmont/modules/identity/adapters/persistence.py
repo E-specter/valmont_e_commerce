@@ -4,12 +4,34 @@ from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, Date, DateTime, Text, false, func, select, text, update
+from sqlalchemy import (
+    CheckConstraint,
+    Column,
+    Date,
+    DateTime,
+    ForeignKey,
+    MetaData,
+    Table,
+    Text,
+    Uuid,
+    false,
+    func,
+    select,
+    text,
+    update,
+)
 from sqlalchemy.dialects.postgresql import JSONB, insert
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from valmont.modules.identity.domain import Preferences, Profile, Role
+from valmont.modules.identity.domain import Preferences, Profile, Role, UnknownUser
 from valmont.shared.db import Base
+
+# Solo referencia para la FK: auth.users es de Supabase Auth y no se migra aquí.
+# MetaData aparte: en Base.metadata, alembic check propondría crear auth.users.
+_AUTH_USERS = Table("users", MetaData(), Column("id", Uuid, primary_key=True), schema="auth")
+
+_USER_FK = "fk_profiles_user_id_users"
 
 
 class ProfileRow(Base):
@@ -22,7 +44,9 @@ class ProfileRow(Base):
         CheckConstraint("birth_date >= DATE '1900-01-01'", name="birth_date_range"),
     )
 
-    user_id: Mapped[UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey(_AUTH_USERS.c.id, ondelete="CASCADE"), primary_key=True
+    )
     role: Mapped[str] = mapped_column(Text, server_default="customer")
     full_name: Mapped[str | None] = mapped_column(Text)
     phone: Mapped[str | None] = mapped_column(Text)
@@ -57,7 +81,12 @@ class SqlProfileRepository:
 
     def add_if_absent(self, user_id: UUID) -> None:
         stmt = insert(ProfileRow).values(user_id=user_id)
-        self._session.execute(stmt.on_conflict_do_nothing(index_elements=["user_id"]))
+        try:
+            self._session.execute(stmt.on_conflict_do_nothing(index_elements=["user_id"]))
+        except IntegrityError as exc:
+            if getattr(getattr(exc.orig, "diag", None), "constraint_name", None) == _USER_FK:
+                raise UnknownUser from None
+            raise
 
     def get(self, user_id: UUID) -> Profile:
         return _to_domain(

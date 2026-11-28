@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import URL, Engine, create_engine, make_url
+from sqlalchemy import URL, Engine, create_engine, make_url, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,13 @@ from valmont.shared.config import get_settings
 DB_HINT = "Arranca Supabase: npm run db:start"
 TEMP_INFIX = "_tmp_"
 MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
+# T-158: la 0013 apunta a auth.users, que en estas BD no existe (no hay Supabase Auth). Un stub con
+# solo `id` basta para la FK; el rol de migraciones lo crea y es su dueño, igual que en producción
+# el chequeo de la FK corre con sus privilegios (valmont_app no necesita nada sobre auth).
+AUTH_STUB = (
+    "CREATE SCHEMA IF NOT EXISTS auth",
+    "CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY)",
+)
 
 
 def _admin_engine(url: URL) -> Engine:
@@ -35,6 +42,16 @@ def _base_test_url() -> URL:
     if not (url.database or "").endswith("_test"):
         pytest.fail("TEST_DATABASE_URL debe apuntar a una BD *_test.", pytrace=False)
     return url
+
+
+def _create_auth_stub(url: str) -> None:
+    engine = create_engine(url)
+    try:
+        with engine.begin() as connection:
+            for statement in AUTH_STUB:
+                connection.execute(text(statement))
+    finally:
+        engine.dispose()
 
 
 @contextmanager
@@ -63,6 +80,7 @@ def _temporary_database(kind: str) -> Iterator[Config]:
                 config.attributes["database_url"] = base.set(database=name).render_as_string(
                     hide_password=False
                 )
+                _create_auth_stub(config.attributes["database_url"])
                 command.upgrade(config, "head")
                 yield config
             finally:

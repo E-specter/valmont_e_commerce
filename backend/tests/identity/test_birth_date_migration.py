@@ -65,6 +65,7 @@ def test_downgrade_to_0011_drops_column_and_check_and_upgrade_restores_them_with
 ) -> None:
     user_id = uuid4()
     with migration_engine.begin() as connection:
+        connection.execute(text("INSERT INTO auth.users (id) VALUES (:id)"), {"id": user_id})
         connection.execute(
             text("INSERT INTO app.profiles (user_id, birth_date) VALUES (:id, :birth)"),
             {"id": user_id, "birth": date(1990, 5, 17)},
@@ -101,6 +102,7 @@ def test_downgrade_to_0011_drops_column_and_check_and_upgrade_restores_them_with
             connection.execute(
                 text("DELETE FROM app.profiles WHERE user_id = :id"), {"id": user_id}
             )
+            connection.execute(text("DELETE FROM auth.users WHERE id = :id"), {"id": user_id})
 
 
 def test_upgrade_from_0011_keeps_existing_profiles_null(
@@ -111,6 +113,7 @@ def test_upgrade_from_0011_keeps_existing_profiles_null(
     try:
         with migration_engine.begin() as connection:
             for user in old:
+                connection.execute(text("INSERT INTO auth.users (id) VALUES (:id)"), {"id": user})
                 connection.execute(
                     text("INSERT INTO app.profiles (user_id) VALUES (:id)"), {"id": user}
                 )
@@ -130,3 +133,4 @@ def test_upgrade_from_0011_keeps_existing_profiles_null(
             connection.execute(
                 text("DELETE FROM app.profiles WHERE user_id = ANY(:ids)"), {"ids": old}
             )
+            connection.execute(text("DELETE FROM auth.users WHERE id = ANY(:ids)"), {"ids": old})

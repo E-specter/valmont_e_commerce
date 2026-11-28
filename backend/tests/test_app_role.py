@@ -7,6 +7,7 @@ from sqlalchemy import Connection, Engine, TextClause, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
+from tests.cart.cart_helpers import add_auth_user
 from tests.orders.orders_db_helpers import (
     insert_delivery_row,
     insert_history_row,
@@ -108,6 +109,13 @@ def insert_product(session: Session) -> UUID:
 
 def privileges(connection: Connection | Session, query: TextClause) -> dict[str, set[str]]:
     return {name: set(granted or ()) for name, granted in connection.execute(query)}
+
+
+def seed_auth_user(session: Session, user: UUID) -> None:
+    """T-158: valmont_app no tiene permiso sobre auth; lo siembra el rol propietario."""
+    session.execute(text("RESET ROLE"))
+    add_auth_user(session, user)
+    session.execute(text("SET LOCAL ROLE valmont_app"))
 
 
 @pytest.fixture
@@ -233,6 +241,7 @@ def test_app_role_writes_and_reads_the_profile_birth_date(app_session: Session) 
     # T-138 (CA-IDENTITY-17): la columna nueva cae bajo el CRUD ya concedido sobre profiles (el mapa
     # no cambia); la fijación atómica y el CHECK de rango funcionan con el rol de la aplicación.
     params = {"user": uuid4()}
+    seed_auth_user(app_session, params["user"])
     app_session.execute(text("INSERT INTO app.profiles (user_id) VALUES (:user)"), params)
     read = text("SELECT birth_date FROM app.profiles WHERE user_id = :user")
     assert app_session.scalar(read, params) is None
@@ -251,10 +260,52 @@ def test_app_role_writes_and_reads_the_profile_birth_date(app_session: Session) 
         )
 
 
+def test_app_role_creates_a_profile_for_an_existing_auth_user_without_any_grant_on_auth(
+    app_session: Session,
+) -> None:
+    # T-158 / F5: el chequeo de la FK corre con los privilegios del dueño de auth.users; valmont_app
+    # no necesita USAGE ni REFERENCES (no se concede nada nuevo) y el mapa de privilegios no cambia.
+    user = uuid4()
+    seed_auth_user(app_session, user)
+    seen = text(
+        "SELECT has_schema_privilege('valmont_app', 'auth', 'USAGE'),"
+        " has_table_privilege('valmont_app', 'auth.users', 'REFERENCES'),"
+        " has_table_privilege('valmont_app', 'auth.users', 'SELECT')"
+    )
+
+    app_session.execute(text("INSERT INTO app.profiles (user_id) VALUES (:user)"), {"user": user})
+
+    assert (
+        app_session.scalar(
+            text("SELECT count(*) FROM app.profiles WHERE user_id = :u"), {"u": user}
+        )
+        == 1
+    )
+    app_session.execute(text("RESET ROLE"))  # resolver 'auth.users' por nombre exige USAGE
+    assert app_session.execute(seen).one() == (False, False, False)
+
+
+def test_app_role_cannot_create_a_profile_for_an_unknown_user_nor_touch_auth(
+    app_session: Session,
+) -> None:
+    # La FK rechaza al usuario inexistente con 23503 (no con "permission denied"), y el rol de la
+    # aplicación sigue sin poder leer ni borrar en auth.
+    with pytest.raises(DBAPIError, match="fk_profiles_user_id_users") as error:
+        with app_session.begin_nested():
+            app_session.execute(
+                text("INSERT INTO app.profiles (user_id) VALUES (:user)"), {"user": uuid4()}
+            )
+    assert error.value.orig.sqlstate == "23503"
+    for statement in ("SELECT id FROM auth.users", "DELETE FROM auth.users"):
+        with pytest.raises(DBAPIError, match="permission denied"), app_session.begin_nested():
+            app_session.execute(text(statement))
+
+
 def test_app_role_manages_carts_and_their_items(app_session: Session) -> None:
     # T-056: CRUD sobre carts y cart_items; los topes de R3 son del dominio, no de los permisos.
     product = insert_product(app_session)
     params = {"product": product, "user": uuid4(), "cart": uuid4()}
+    seed_auth_user(app_session, params["user"])
     for statement in (
         "INSERT INTO app.profiles (user_id) VALUES (:user)",
         "INSERT INTO app.carts (id, user_id) VALUES (:cart, :user)",
@@ -278,6 +329,7 @@ def test_app_role_adds_reads_and_removes_wishlist_items_but_cannot_update_them(
     # T-066: SELECT, INSERT y DELETE sobre wishlist_items; la fila nunca se modifica (SPEC §6).
     product = insert_product(app_session)
     params = {"product": product, "user": uuid4()}
+    seed_auth_user(app_session, params["user"])
     for statement in (
         "INSERT INTO app.profiles (user_id) VALUES (:user)",
         "INSERT INTO app.wishlist_items (id, user_id, product_id)"
@@ -304,6 +356,7 @@ def test_app_role_creates_reads_and_updates_orders_and_their_delivery(
     # sin permiso sobre su secuencia; lo escrito se lee con el mismo rol.
     product = insert_product(app_session)
     user = uuid4()
+    seed_auth_user(app_session, user)
     app_session.execute(text("INSERT INTO app.profiles (user_id) VALUES (:user)"), {"user": user})
     order = insert_order_row(app_session, user)
     insert_line_row(app_session, order, product)
@@ -349,6 +402,7 @@ def test_app_role_is_denied_what_orders_never_do(app_session: Session, statement
     # CA-ORDERS-20: sin UPDATE ni DELETE sobre el historial y las líneas; nada de orders se borra.
     # Hay una fila que casa: si el permiso no lo frenara, la sentencia la tocaría.
     user = uuid4()
+    seed_auth_user(app_session, user)
     app_session.execute(text("INSERT INTO app.profiles (user_id) VALUES (:user)"), {"user": user})
     order = insert_order_row(app_session, user)
     insert_line_row(app_session, order, insert_product(app_session))
@@ -417,6 +471,7 @@ def test_app_role_inserts_and_reads_payment_attempts_without_any_sequence(
     # T-093 / CA-PAYMENTS-15: SELECT e INSERT sobre payment_attempts; la tabla no tiene secuencia
     # (el id es un uuid de la aplicación), así que no hay nada más que conceder.
     user = uuid4()
+    seed_auth_user(app_session, user)
     app_session.execute(text("INSERT INTO app.profiles (user_id) VALUES (:user)"), {"user": user})
     order = insert_order_row(app_session, user)
     approved = insert_attempt_row(app_session, order, user)
@@ -458,6 +513,7 @@ def test_app_role_is_denied_changes_to_payment_attempts(
     # CA-PAYMENTS-15: la tabla es de solo inserción para valmont_app. Hay una fila que casa: si
     # el permiso no lo frenara, la sentencia la tocaría.
     user = uuid4()
+    seed_auth_user(app_session, user)
     app_session.execute(text("INSERT INTO app.profiles (user_id) VALUES (:user)"), {"user": user})
     order = insert_order_row(app_session, user)
     insert_attempt_row(app_session, order, user)

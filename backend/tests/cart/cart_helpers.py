@@ -11,8 +11,16 @@ from sqlalchemy import event, text
 from sqlalchemy.orm import Session
 
 
+def add_auth_user(session: Session, user_id: UUID) -> UUID:
+    """Usuario en el auth.users mínimo de las BD de pruebas (T-158); la FK de profiles lo exige."""
+    session.execute(
+        text("INSERT INTO auth.users (id) VALUES (:id) ON CONFLICT DO NOTHING"), {"id": user_id}
+    )
+    return user_id
+
+
 def add_profile(session: Session) -> UUID:
-    user_id = uuid4()
+    user_id = add_auth_user(session, uuid4())
     session.execute(text("INSERT INTO app.profiles (user_id) VALUES (:id)"), {"id": user_id})
     return user_id
 

@@ -24,6 +24,7 @@ from valmont.modules.identity.domain import (
     Preferences,
     Profile,
     Role,
+    UnknownUser,
     normalize_full_name,
     normalize_phone,
     normalize_privacy_version,
@@ -52,7 +53,10 @@ def current_profile(
 ) -> Profile:
     if credentials is None:  # sin cabecera o sin esquema Bearer
         raise unauthenticated()
-    return EnsureProfile(repo)(verify_token(credentials.credentials).user_id)
+    try:
+        return EnsureProfile(repo)(verify_token(credentials.credentials).user_id)
+    except UnknownUser:  # token válido de un usuario ya borrado de Auth (T-158)
+        raise unauthenticated() from None
 
 
 def current_user(profile: Annotated[Profile, Depends(current_profile)]) -> CurrentUser:
