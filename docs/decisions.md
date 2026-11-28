@@ -58,6 +58,7 @@
 | D-049 | 2026-11-27 | Backoffice: menú con módulos «Pronto», tema por contexto, KPI derivados (endpoint de resumen después), solo transiciones válidas, fechas absolutas en Lima, importes como la tienda, reordenar con arrastre y botones | APROBADA |
 | D-050 | 2026-11-27 | Backoffice por SSR sin proxy, listado de productos ya, admin local para QA y revisión (ficha aceptada), cliente por id abreviado en el MVP, rango T-142…T-149 | APROBADA |
 | D-051 | 2026-11-28 | Compra del cliente por SSR con formularios (sin Preact ni /bff de pagos), mover al carrito añade y quita, contadores de cabecera y corazón en tarjetas ya, sin miniaturas en Mis pedidos | APROBADA |
+| D-052 | 2026-11-28 | Perfiles: borrar los huérfanos y añadir la FK hacia auth.users (T-158); siguiente pista: reportes (T-160…T-169); sin corazón en relacionados ni contadores en páginas prerenderizadas | APROBADA |
 
 ---
 
@@ -592,4 +593,12 @@
   4. **D-CP4 = A:** el listado de «Mis pedidos» no lleva miniaturas; las imágenes se ven en el detalle.
 - **Decisión del Leader (D-CP5):** se reservan T-151…T-155; T-061, T-062, T-086 y T-087 salen de los rangos libres de cart y orders.
 - **Consecuencias:** ola 1 READY (T-151, T-152, T-061, T-081, T-097); T-154 y T-155 pasan de opcionales a planificados (sus paquetes se completan antes de lanzarlos).
+
+### D-052 — Perfiles sin FK, siguiente pista y extras de la compra (APROBADA, 2026-11-28)
+- **Contexto:** cierre de la compra del cliente (T-153, T-157). QA encontró que `app.profiles` no tiene FK hacia `auth.users` (N-19 del STATUS de ui): borrar un usuario de Auth deja su perfil huérfano; hay 757 en la BD local, restos de las suites.
+- **Decisiones del usuario (todas las recomendadas):**
+  1. **N-19 = A:** una migración revisada con `database-migration-review` borra los perfiles sin usuario en Auth y añade la FK `app.profiles.user_id → auth.users(id) ON DELETE CASCADE`. Los pedidos mantienen su `RESTRICT`: no se puede borrar de Auth a un cliente con pedidos. Tarea **T-158** (identity, backend). La limpieza es destructiva y queda aprobada para estos huérfanos.
+  2. **Siguiente pista = reportes** (RF07, módulo `reports`): SPEC y contrato primero (cierra H-B1 del backoffice); IDs **T-160…T-169**.
+  3. **D-W1 = A:** el corazón de deseos no se añade a «relacionados» de la ficha (T-156 queda sin reservar). **D-W2 = A:** `/nosotros`, `/privacidad` y `/terminos` siguen prerenderizadas, sin contadores.
+- **Consecuencias:** T-158 READY cuando backend-lead apruebe su paquete; reports pasa de BACKLOG a SPECIFICATION.
 
