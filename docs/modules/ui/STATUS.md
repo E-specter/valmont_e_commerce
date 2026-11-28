@@ -1609,8 +1609,8 @@ Estado: **READY** = se puede delegar hoy; «READY al integrar X» = se delega cu
 
 | ID | Título | Rol | Depende de | Estado |
 |---|---|---|---|---|
-| T-151 | Base de servidor y de textos de la compra: `lib/server/store.ts`, `lib/purchase/*`, isla de cuenta atrás | frontend-dev + qa-reviewer | T-126 (DONE) | **READY** |
-| T-152 | Componentes compartidos: `Stepper`, `QuantityStepper`, `OrderSummary`, `OrderLineMini`, `AddressBlock` | frontend-dev + qa-reviewer | T-117, T-118 (DONE) | **READY** |
+| T-151 | Base de servidor y de textos de la compra: `lib/server/store.ts`, `lib/purchase/*`, isla de cuenta atrás | frontend-dev + qa-reviewer | T-126 (DONE) | DONE (0d079d3) |
+| T-152 | Componentes compartidos: `Stepper`, `QuantityStepper`, `OrderSummary`, `OrderLineMini`, `AddressBlock` | frontend-dev + qa-reviewer | T-117, T-118 (DONE) | DONE (0d079d3) |
 | T-061 | Clientes de API de cart y wishlist (`lib/api/cart.ts`, `lib/api/wishlist.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
 | T-081 | Cliente de API de orders de la tienda (`lib/api/orders.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
 | T-097 | Cliente de API de payments (`lib/api/payments.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
