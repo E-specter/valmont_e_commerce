@@ -1,0 +1,227 @@
+---
+// Confirmación del pedido (T-086). Solo dice «confirmado» si el servidor lo da por pagado.
+import StoreLayout from '../../../layouts/StoreLayout.astro';
+import OrderLineMini from '../../../components/cart/OrderLineMini.astro';
+import AddressBlock from '../../../components/orders/AddressBlock.astro';
+import PageTitle from '../../../components/layout/PageTitle.astro';
+import Button from '../../../components/ui/Button.astro';
+import Card from '../../../components/ui/Card.astro';
+import DefinitionList from '../../../components/ui/DefinitionList.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import Price from '../../../components/ui/Price.astro';
+import Stepper from '../../../components/ui/Stepper.astro';
+import TextLink from '../../../components/ui/TextLink.astro';
+import { getOrder, type OrderDetail } from '../../../lib/api/orders';
+import { getOrderPayments } from '../../../lib/api/payments';
+import { formatDateOnly } from '../../../lib/format';
+import { CHECKOUT_STEPS, MSG_UNAVAILABLE } from '../../../lib/purchase/messages';
+import { apiFor } from '../../../lib/server/session';
+import { isUuid, noStore, requireSession, storeErrorResponse } from '../../../lib/server/store';
+
+export const prerender = false;
+
+const HTTP_UNAVAILABLE = 503;
+const PAID = ['pagado', 'en_preparacion', 'enviado', 'listo_para_recojo', 'entregado'];
+
+noStore(Astro);
+const orderId = Astro.params.order_id ?? '';
+if (!isUuid(orderId)) return Astro.rewrite('/404');
+const noSession = requireSession(Astro);
+if (noSession) return noSession;
+
+const api = apiFor(Astro.locals);
+let order: OrderDetail | null = null;
+try {
+  order = await getOrder(api, orderId);
+} catch (e) {
+  const out = await storeErrorResponse(Astro, e);
+  if (out) return out;
+  Astro.response.status = HTTP_UNAVAILABLE;
+}
+
+const paid = order !== null && PAID.includes(order.status);
+// Si falla, se omite la línea de tarjeta; nunca rompe la página.
+const last4 = paid
+  ? await getOrderPayments(api, orderId)
+      .then((p) => p.attempts.find((a) => a.status === 'approved')?.card_last4 ?? null)
+      .catch(() => null)
+  : null;
+
+const detailUrl = `/cuenta/pedidos/${orderId}`;
+const d = order?.delivery;
+const details = order
+  ? [
+      {
+        term: 'Entrega estimada',
+        description: order.estimated_delivery_on ? formatDateOnly(order.estimated_delivery_on) : 'Te avisaremos cuando esté listo',
+      },
+      ...(last4 ? [{ term: 'Método de pago', description: `Tarjeta terminada en ${last4}` }] : []),
+    ]
+  : [];
+const title =
+  order?.status === 'pendiente_pago' ? 'Pedido pendiente de pago' : order?.status === 'cancelado' ? 'Pedido cancelado' : 'Pedido vencido';
+---
+
+<StoreLayout title="Confirmación del pedido · Valmont" noindex>
+  <div class="done">
+    {
+      !order ? (
+        <Notice tone="error" title="No pudimos cargar tu pedido">
+          <p>{MSG_UNAVAILABLE}</p>
+          <Button slot="actions" href={Astro.url.pathname} variant="secondary">
+            Reintentar
+          </Button>
+        </Notice>
+      ) : paid && d ? (
+        <>
+          <Stepper steps={CHECKOUT_STEPS} current={3} />
+          <section class="success">
+            <span class="success__icon" aria-hidden="true"><Icon name="check" size={32} /></span>
+            <PageTitle title="Pedido confirmado" align="center" />
+            <p class="success__number">Número de pedido: {order.number}</p>
+            <p>Gracias por tu compra. Te avisaremos de cada novedad de tu pedido.</p>
+          </section>
+          <Card padding="lg">
+            <div class="details">
+              <AddressBlock
+                method={d.delivery_method}
+                recipient={d.recipient_name}
+                phone={d.phone}
+                address={[d.address_line, d.district, d.province, d.department].filter((x): x is string => Boolean(x))}
+                reference={d.reference}
+                store={d.pickup_store}
+              />
+              <section>
+                <h2 class="h2">Resumen</h2>
+                <DefinitionList items={details} />
+                <p class="total"><span>Total pagado</span> <Price price={order.total} size="lg" /></p>
+              </section>
+            </div>
+          </Card>
+          <section aria-labelledby="done-items">
+            <h2 id="done-items" class="h2">Artículos</h2>
+            <ul class="lines">
+              {order.lines.map((l) => (
+                <li>
+                  <OrderLineMini name={l.name} image={l.image} quantity={l.quantity} total={l.line_total} size={50} />
+                </li>
+              ))}
+            </ul>
+          </section>
+          <div class="actions">
+            <Button href={detailUrl}>Ver mi pedido</Button>
+            <Button href="/relojes" variant="secondary">Seguir comprando</Button>
+          </div>
+        </>
+      ) : order.status === 'pendiente_pago' ? (
+        <>
+          <PageTitle title={title} />
+          <Notice tone="warning" title={`Pedido ${order.number}`}>
+            <p>
+              Aún no registramos el pago.{' '}
+              {order.expires_in_seconds !== null && (
+                <time data-countdown data-seconds={order.expires_in_seconds}>Pago pendiente</time>
+              )}
+            </p>
+            <Button slot="actions" href={`/checkout/pago/${orderId}`}>Pagar</Button>
+          </Notice>
+        </>
+      ) : (
+        <>
+          <PageTitle title={title} />
+          <Notice tone="warning" title={`Pedido ${order.number}`}>
+            <p>Este pedido no se completó.</p>
+            <div slot="actions" class="links">
+              <TextLink href={detailUrl} arrow>Ver mi pedido</TextLink>
+              <TextLink href="/relojes" arrow>Seguir comprando</TextLink>
+            </div>
+          </Notice>
+        </>
+      )
+    }
+  </div>
+</StoreLayout>
+
+<script>
+  import { initCountdown } from '../../../islands/countdown';
+  initCountdown();
+</script>
+
+<style>
+  @layer components {
+    .done {
+      display: grid;
+      gap: var(--space-32);
+      padding-block-end: var(--space-48);
+    }
+    .done > :global(*) {
+      min-inline-size: 0;
+    }
+    .success {
+      display: grid;
+      justify-items: center;
+      gap: var(--space-8);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .success p {
+      margin: 0;
+    }
+    .success__icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--touch-target);
+      block-size: var(--touch-target);
+      border-radius: var(--radius-pill);
+      background: var(--color-forest);
+      color: var(--color-ivory);
+    }
+    .success__number {
+      font-weight: var(--weight-bold);
+    }
+    .details {
+      display: grid;
+      gap: var(--space-32);
+    }
+    .details > :global(*) {
+      min-inline-size: 0;
+    }
+    @media (min-width: 64rem) {
+      .details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .h2 {
+      margin: 0 0 var(--space-16);
+      font-family: var(--font-editorial);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-regular);
+      line-height: var(--leading-h3);
+      letter-spacing: var(--tracking-h3);
+      text-transform: uppercase;
+    }
+    .total {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-8);
+      margin: var(--space-16) 0 0;
+      font-weight: var(--weight-bold);
+    }
+    .lines {
+      display: grid;
+      gap: var(--space-16);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .actions,
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-16);
+    }
+  }
+</style>

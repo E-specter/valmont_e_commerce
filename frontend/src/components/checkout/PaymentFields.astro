@@ -1,0 +1,125 @@
+---
+// Datos de tarjeta (RT-C11): los tres campos NO llevan `name` ni `form`, así que el navegador nunca los envía.
+// El script de `islands/card-fields.ts` valida, escribe los 4 últimos dígitos en `card_last4` y vacía los campos.
+import Field from '../ui/Field.astro';
+import Notice from '../ui/Notice.astro';
+import { DEMO_CARDS, MSG_CARD_REQUIRED, MSG_DEMO_PAYMENT } from '../../lib/purchase/messages';
+
+interface Props {
+  errors?: { number?: string; expiry?: string; cvc?: string };
+  showDemo?: boolean;
+}
+const { errors = {}, showDemo = true } = Astro.props;
+// Atributos que Field reenvía tal cual al <input>.
+const secret = { spellcheck: 'false', autocapitalize: 'off', inputmode: 'numeric' };
+const summary = errors.number ?? errors.expiry ?? errors.cvc;
+---
+
+<fieldset class="payment" data-card-fields>
+  <legend class="legend">Método de pago</legend>
+  <noscript><p class="nojs">{MSG_CARD_REQUIRED}</p></noscript>
+  <p class="summary" id="card-summary" data-card-summary role="alert" hidden={!summary}>{summary}</p>
+  <Field
+    id="card-number"
+    label="Número de tarjeta"
+    placeholder="1234 5678 9012 3456"
+    autocomplete="cc-number"
+    maxlength={23}
+    error={errors.number}
+    data-card="number"
+    {...secret}
+  />
+  <div class="pair">
+    <Field
+      id="card-expiry"
+      label="Vencimiento"
+      placeholder="MM/AA"
+      autocomplete="cc-exp"
+      maxlength={7}
+      error={errors.expiry}
+      data-card="expiry"
+      {...secret}
+    />
+    <Field
+      id="card-cvc"
+      label="Código de seguridad"
+      placeholder="123"
+      autocomplete="cc-csc"
+      maxlength={4}
+      error={errors.cvc}
+      data-card="cvc"
+      {...secret}
+    />
+  </div>
+  <input type="hidden" name="card_last4" value="" data-card-last4 />
+  {
+    showDemo && (
+      <Notice tone="info" title="Pago de demostración">
+        <p>{MSG_DEMO_PAYMENT}</p>
+        <ul class="demo">
+          {DEMO_CARDS.map((c) => (
+            <li>
+              <span class="digits">…{c.last4}</span> {c.result}
+            </li>
+          ))}
+        </ul>
+      </Notice>
+    )
+  }
+</fieldset>
+
+<script>
+  import { initCardFields } from '../../islands/card-fields';
+  initCardFields();
+</script>
+
+<style>
+  @layer components {
+    .payment {
+      display: grid;
+      gap: var(--space-16);
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .legend {
+      padding: 0;
+      margin-block-end: var(--space-8);
+      font-family: var(--font-editorial);
+      font-size: var(--text-h3);
+      line-height: var(--leading-h3);
+      letter-spacing: var(--tracking-h3);
+      text-transform: uppercase;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-16);
+    }
+    .pair > :global(*) {
+      min-inline-size: 0;
+    }
+    .nojs,
+    .summary {
+      margin: 0;
+      color: var(--color-red-strong);
+      font-weight: var(--weight-medium);
+      overflow-wrap: anywhere;
+    }
+    .summary[hidden] {
+      display: none;
+    }
+    .demo {
+      display: grid;
+      gap: var(--space-4);
+      margin: var(--space-8) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .digits {
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--weight-bold);
+    }
+  }
+</style>

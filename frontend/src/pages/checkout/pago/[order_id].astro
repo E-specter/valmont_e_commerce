@@ -1,0 +1,282 @@
+---
+// Pagar un pedido pendiente (T-098). RT-C11: del navegador solo llegan `_action`, `pay_key` y `card_last4`;
+// el número, el vencimiento y el CVC no tienen `name` y nunca salen del navegador.
+import StoreLayout from '../../../layouts/StoreLayout.astro';
+import PaymentFields from '../../../components/checkout/PaymentFields.astro';
+import OrderLineMini from '../../../components/cart/OrderLineMini.astro';
+import OrderSummary from '../../../components/cart/OrderSummary.astro';
+import PageTitle from '../../../components/layout/PageTitle.astro';
+import Button from '../../../components/ui/Button.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import Stepper from '../../../components/ui/Stepper.astro';
+import TextLink from '../../../components/ui/TextLink.astro';
+import { ApiError } from '../../../lib/api/http';
+import { getOrder, type OrderDetail } from '../../../lib/api/orders';
+import {
+  gatewayUnavailable,
+  getOrderPayments,
+  paymentConflict,
+  payOrder,
+  type OrderPayments,
+} from '../../../lib/api/payments';
+import { formatMoney } from '../../../lib/format';
+import { flash, pickFields } from '../../../lib/purchase/form';
+import {
+  CHECKOUT_STEPS,
+  MSG_ACTION_INVALID,
+  MSG_CARD_REQUIRED,
+  MSG_REQUEST_REUSED,
+  MSG_UNAVAILABLE,
+  paymentConflictMessage,
+  paymentFailureMessage,
+} from '../../../lib/purchase/messages';
+import { apiFor } from '../../../lib/server/session';
+import { checkOrigin, isUuid, newKey, noStore, readForm, requireSession, seeOther, storeErrorResponse } from '../../../lib/server/store';
+
+export const prerender = false;
+
+const HTTP_BAD_REQUEST = 400;
+const HTTP_FORBIDDEN = 403;
+const HTTP_UNSUPPORTED = 415;
+const HTTP_CONFLICT = 409;
+const HTTP_UNPROCESSABLE = 422;
+const HTTP_UNAVAILABLE = 503;
+const ALLOWED = ['_action', 'pay_key', 'card_last4'] as const;
+const MOTIVOS = ['card_declined', 'insufficient_funds', 'expired_card', 'order_expired', 'gateway_unavailable'] as const;
+const PAID_STATUSES = ['pagado', 'en_preparacion', 'enviado', 'listo_para_recojo', 'entregado'];
+// Últimos 4 dígitos: '4242' sí; '42424242' y 'abcd' no.
+// Probar: https://regex101.com/?regex=%5E%5B0-9%5D%7B4%7D%24
+const LAST4 = /^[0-9]{4}$/;
+
+noStore(Astro);
+const { request, url, locals, params } = Astro;
+const orderId = params.order_id ?? '';
+if (!isUuid(orderId)) return Astro.rewrite('/404');
+
+const selfUrl = `/checkout/pago/${orderId}`;
+const confirmUrl = `/checkout/confirmacion/${orderId}`;
+const detailUrl = `/cuenta/pedidos/${orderId}`;
+const isPost = request.method === 'POST';
+
+const noSession = requireSession(Astro);
+if (noSession) return noSession;
+
+// Entrada cerrada antes de llamar a nada (RT-C1, RT-C2, RT-C3).
+let payKey = newKey();
+let sentLast4 = '';
+if (isPost) {
+  if (!checkOrigin(request, url)) return new Response(null, { status: HTTP_FORBIDDEN });
+  const form = await readForm(request);
+  if (!form) return new Response(null, { status: HTTP_UNSUPPORTED, headers: { 'Cache-Control': 'private, no-store' } });
+  const { values, extra } = pickFields(form, ALLOWED);
+  if (extra.length > 0 || values._action !== 'pay') {
+    return new Response(null, { status: HTTP_BAD_REQUEST, headers: { 'Cache-Control': 'private, no-store' } });
+  }
+  if (isUuid(values.pay_key)) payKey = values.pay_key;
+  sentLast4 = values.card_last4;
+}
+
+const api = apiFor(locals);
+let order: OrderDetail | null = null;
+let payments: OrderPayments | null = null;
+let notice = '';
+let loadFailed = false;
+try {
+  [order, payments] = await Promise.all([getOrder(api, orderId), getOrderPayments(api, orderId)]);
+} catch (e) {
+  const out = await storeErrorResponse(Astro, e);
+  if (out) return out;
+  loadFailed = true;
+  Astro.response.status = HTTP_UNAVAILABLE;
+}
+
+if (order && PAID_STATUSES.includes(order.status)) return seeOther(confirmUrl);
+
+const payable = order !== null && order.status === 'pendiente_pago' && payments !== null && payments.can_pay;
+if (isPost && payable && order) {
+  if (!LAST4.test(sentLast4)) {
+    Astro.response.status = HTTP_UNPROCESSABLE;
+    notice = MSG_CARD_REQUIRED;
+  } else {
+    try {
+      const attempt = await payOrder(api, orderId, payKey, sentLast4);
+      return seeOther(attempt.status === 'approved' ? confirmUrl : `${selfUrl}?motivo=${attempt.failure_code}`);
+    } catch (e) {
+      const out = await storeErrorResponse(Astro, e);
+      if (out) return out;
+      const conflict = e instanceof ApiError ? paymentConflict(e) : null;
+      if (e instanceof ApiError && gatewayUnavailable(e)) return seeOther(`${selfUrl}?motivo=gateway_unavailable`);
+      if (conflict?.code === 'order_already_paid') return seeOther(confirmUrl);
+      if (conflict?.code === 'order_not_payable') return seeOther(detailUrl);
+      if (conflict?.code === 'too_many_attempts') return seeOther(selfUrl);
+      if (conflict?.code === 'idempotency_key_reused') {
+        Astro.response.status = HTTP_CONFLICT;
+        notice = MSG_REQUEST_REUSED;
+        payKey = newKey();
+      } else if (e instanceof ApiError && e.status === HTTP_UNPROCESSABLE) {
+        Astro.response.status = HTTP_UNPROCESSABLE;
+        notice = MSG_ACTION_INVALID;
+      } else {
+        Astro.response.status = HTTP_UNAVAILABLE; // misma `pay_key`: el reintento no duplica el cobro
+        notice = MSG_UNAVAILABLE;
+      }
+    }
+  }
+}
+
+const motivo = isPost ? null : flash(url.searchParams, 'motivo', MOTIVOS);
+const left = payments?.attempts_left ?? 0;
+const rejected = payments?.attempts.filter((a) => a.status === 'rejected').length ?? 0;
+const closedMessage =
+  order?.status === 'pendiente_pago' && payments && !payments.can_pay
+    ? left === 0
+      ? paymentConflictMessage({ code: 'too_many_attempts', max: rejected })
+      : paymentConflictMessage({ code: 'order_not_payable' })
+    : '';
+const shipping = order?.shipping.amount === 0 ? 'Gratis' : order?.shipping;
+---
+
+<StoreLayout title="Pagar pedido · Valmont" noindex>
+  <div class="pay">
+    {
+      loadFailed || !order ? (
+        <Notice tone="error" title="No pudimos cargar tu pedido">
+          <p>{MSG_UNAVAILABLE}</p>
+          <Button slot="actions" href={selfUrl} variant="secondary">
+            Reintentar
+          </Button>
+        </Notice>
+      ) : order.status !== 'pendiente_pago' ? (
+        <>
+          <PageTitle title={order.status === 'expirado' ? 'Pedido vencido' : 'Pedido cancelado'} />
+          <Notice tone="warning" title={`Pedido ${order.number}`}>
+            <p>Este pedido ya no se puede pagar.</p>
+            <div slot="actions" class="links">
+              <TextLink href={detailUrl} arrow>Ver mi pedido</TextLink>
+              <TextLink href="/relojes" arrow>Seguir comprando</TextLink>
+            </div>
+          </Notice>
+        </>
+      ) : (
+        <>
+          <PageTitle title={`Pagar pedido ${order.number}`} />
+          <Stepper steps={CHECKOUT_STEPS} current={2} />
+          {motivo && <Notice tone="error" title="No se completó el pago"><p>{paymentFailureMessage(motivo)}</p></Notice>}
+          {notice && <Notice tone="error" title="No se completó el pago"><p>{notice}</p></Notice>}
+          {closedMessage && (
+            <Notice tone="warning" title="No puedes pagar este pedido">
+              <p>{closedMessage}</p>
+              <div slot="actions" class="links">
+                <TextLink href={detailUrl} arrow>Ver mi pedido</TextLink>
+              </div>
+            </Notice>
+          )}
+          <form method="post" action={selfUrl} class="pay__grid" data-card-form data-busy-on-submit novalidate>
+            <div class="pay__main">
+              <ul class="lines">
+                {order.lines.map((l) => (
+                  <li>
+                    <OrderLineMini name={l.name} image={l.image} quantity={l.quantity} total={l.line_total} size={50} />
+                  </li>
+                ))}
+              </ul>
+              {payable && (
+                <>
+                  <p class="attempts">
+                    {left === 1 ? 'Te queda 1 intento.' : `Te quedan ${left} intentos.`}
+                    {order.expires_in_seconds !== null && (
+                      <>
+                        {' '}
+                        <time data-countdown data-seconds={order.expires_in_seconds}>
+                          {order.expires_in_seconds > 0 ? 'Pago pendiente' : 'Venció'}
+                        </time>
+                      </>
+                    )}
+                  </p>
+                  <PaymentFields />
+                  <input type="hidden" name="_action" value="pay" />
+                  <input type="hidden" name="pay_key" value={payKey} />
+                </>
+              )}
+            </div>
+            <OrderSummary
+              rows={[
+                { label: 'Subtotal', value: order.subtotal },
+                { label: 'Envío', value: shipping ?? '' },
+                { label: 'Impuestos', value: 'IGV incluido' },
+              ]}
+              total={order.total}
+            >
+              <Fragment slot="cta">
+                {payable && (
+                  <Button type="submit" variant="primary" size="lg" fullWidth>
+                    Pagar {formatMoney(order.total)}
+                  </Button>
+                )}
+              </Fragment>
+            </OrderSummary>
+          </form>
+        </>
+      )
+    }
+  </div>
+</StoreLayout>
+
+<script>
+  import { initCardFields } from '../../../islands/card-fields';
+  import { initCountdown } from '../../../islands/countdown';
+  import { initFormBusy } from '../../../islands/form-busy';
+  // El de tarjeta primero: si valida mal, `preventDefault` evita que el botón quede «cargando».
+  initCardFields();
+  initFormBusy();
+  initCountdown();
+  // Atrás del navegador con la página en caché: se recarga para tener campos vacíos y una clave nueva.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) location.reload();
+  });
+</script>
+
+<style>
+  @layer components {
+    .pay {
+      display: grid;
+      gap: var(--space-24);
+      padding-block-end: var(--space-48);
+    }
+    .pay > :global(*) {
+      min-inline-size: 0;
+    }
+    .pay__grid {
+      display: grid;
+      gap: var(--space-32);
+      align-items: start;
+    }
+    .pay__main {
+      display: grid;
+      gap: var(--space-24);
+      min-inline-size: 0;
+    }
+    @media (min-width: 80rem) {
+      .pay__grid {
+        grid-template-columns: minmax(0, 1fr) 23.75rem;
+      }
+    }
+    .lines {
+      display: grid;
+      gap: var(--space-16);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .attempts {
+      margin: 0;
+      font-weight: var(--weight-medium);
+      overflow-wrap: anywhere;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8) var(--space-24);
+    }
+  }
+</style>

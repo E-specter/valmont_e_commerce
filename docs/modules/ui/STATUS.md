@@ -694,6 +694,16 @@ export function formatDateOnly(isoDate: string): string;                        
 
 ## 8. Traspasos
 
+### Traspaso T-098 y T-086 · frontend-dev · IN_REVIEW
+1. Hecho: `lib/purchase/card.ts`, `components/checkout/PaymentFields.astro`, `islands/card-fields.ts`, `pages/checkout/pago/[order_id].astro` (T-098); `pages/checkout/confirmacion/[order_id].astro` (T-086); `Field` con `name` opcional.
+2. RT-C11: los 3 campos sin `name` ni `form`; `card_last4` oculto; el script lo escribe y vacia los campos (tambien en `pagehide`; `pageshow` persistido recarga). `POST` solo `_action|pay_key|card_last4` (otra clave, 400 antes de llamar a la API).
+3. Resultados: aprobado 303 confirmacion; rechazado 303 `?motivo=` con clave nueva; 0119 `?motivo=gateway_unavailable`; 409 por rama; otro 5xx 503 con la misma `pay_key`; `idempotency_key_reused` 409 con clave nueva.
+4. Confirmacion: solo pagado o posterior dice «confirmado»; pendiente muestra Notice y «Pagar»; `getOrderPayments` fallido omite la tarjeta.
+5. Figma: solo `43:550` (rotulos: primario «Ver mi pedido»; el secundario dibujado en frances, H-21, se usa «Seguir comprando»). El resto, de VIEWS/BRIEF.
+6. Estatico: `npm run check` -> 0 errors, 0 warnings, 11 hints (todos en `tests/`, ajenos). NO EJECUTADO: pruebas y build (D-033). Sin `console`, sin `lib/server` en components/islands (grep vacio).
+7. Notas: la confirmacion usa `Fragment slot` y el pago usa `Promise.all` de getOrder y getOrderPayments (un fallo = 503).
+12. Commits: ninguno. T-098 preparado (5 archivos); T-086 sin preparar (`frontend/src/pages/checkout/confirmacion/[order_id].astro`) para no mezclar commits.
+
 #### Traspaso T-083 y T-087 (mis pedidos y detalle de pedido) — 2026-11-28 — frontend-dev
 1. Estado: IN_REVIEW (pendiente de QA). Rama `c-orders` (desde f1cbd8d). Serie: T-083 y luego T-087.
 2. T-083: `lib/purchase/order-query.ts` (`parseOrderListQuery`, `orderListHref`), `components/orders/{OrderCard,OrderFilters}.astro`, `pages/cuenta/pedidos/index.astro`.
