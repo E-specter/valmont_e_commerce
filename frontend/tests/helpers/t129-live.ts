@@ -1,6 +1,6 @@
 // T-129 · usuarios de prueba `qa-t129-*` contra el Supabase local y el backend reales. Las claves viven solo en memoria.
 // Solo se borra lo que se creó aquí; nunca se tocan otros usuarios (ni cliente.demo@example.com).
-import { cookieHeader, sessionCookies, signIn, type CookiePair, type LiveEnv } from './supabase-live';
+import { cookieHeader, dropQaProfile, sessionCookies, signIn, type CookiePair, type LiveEnv } from './supabase-live';
 
 export const API = process.env.API_BASE_URL ?? 'http://127.0.0.1:8000';
 export const QA_PHRASE = 'Qa-T129-Valmont-2026!';
@@ -58,6 +58,7 @@ export async function createActor(env: LiveEnv, tag: string, preset: Preset = {}
 
 export async function deleteActor(env: LiveEnv, actor: Actor | undefined): Promise<void> {
   if (!actor?.id) return;
+  dropQaProfile(actor.id);
   const res = await fetch(`${env.url}/auth/v1/admin/users/${actor.id}`, {
     method: 'DELETE',
     headers: { apikey: env.service, authorization: `Bearer ${env.service}` },

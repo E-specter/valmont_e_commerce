@@ -1,6 +1,6 @@
 // T-127 · usuarios de prueba `qa-t127-*` contra el Supabase local (API de administración). Las claves viven solo en memoria.
 // Solo se borra lo que se creó aquí.
-import type { LiveEnv } from './supabase-live';
+import { dropQaProfile, type LiveEnv } from './supabase-live';
 
 export const QA_PHRASE = 'Qa-T127-Valmont-2026!';
 export const NOT_THE_PHRASE = 'Zx9-Incorrecta-Qa127!';
@@ -33,6 +33,7 @@ export async function createQaUser(env: LiveEnv, tag: string, confirmed = true):
 }
 
 export async function deleteQaUser(env: LiveEnv, user: QaUser): Promise<void> {
+  dropQaProfile(user.id);
   await admin(env, `/auth/v1/admin/users/${user.id}`, { method: 'DELETE' }).catch(() => undefined);
 }
 

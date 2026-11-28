@@ -113,6 +113,13 @@ const landedOn = (page: Page, path: string) =>
   }, { timeout: LANDING_TIMEOUT }).toBe(`${BASE}${path}`);
 
 /** Color de fondo opaco más cercano (sube por los ancestros hasta encontrar uno con alfa 1). */
+/** Espera a que el valor calculado deje de cambiar (dos lecturas seguidas iguales, más largas que la transición de 150 ms) y lo devuelve. */
+async function settled(read: () => Promise<string>): Promise<string> {
+  let last: string | undefined;
+  await expect.poll(async () => { const now = await read(); const same = now === last; last = now; return same; }, { intervals: [200], timeout: 5_000 }).toBe(true);
+  return last ?? '';
+}
+
 const opaqueBackground = (loc: Locator): Promise<string> =>
   loc.evaluate((el) => {
     let node: Element | null = el;
@@ -465,12 +472,14 @@ test.describe('registro · contraste de la casilla sobre forest', () => {
 
     // Marcada: el relleno sigue distinguiéndose del fondo y la marca se ve sobre el relleno.
     await control.check();
-    const filled = await control.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const filled = await settled(() => control.evaluate((el) => getComputedStyle(el).backgroundColor));
     expect(contrast(filled, panel), `relleno ${filled} sobre ${panel}`).toBeGreaterThanOrEqual(MIN_UI_CONTRAST);
-    const mark = await label.evaluate((el) => {
-      const svg = el.querySelector('.control svg');
-      return svg ? getComputedStyle(svg).color : '';
-    });
+    const mark = await settled(() =>
+      label.evaluate((el) => {
+        const svg = el.querySelector('.control svg');
+        return svg ? getComputedStyle(svg).color : '';
+      }),
+    );
     if (mark) expect(contrast(mark, filled), `marca ${mark} sobre ${filled}`).toBeGreaterThanOrEqual(MIN_UI_CONTRAST);
 
     // Con error: el mensaje bajo la casilla se lee sobre forest.
@@ -481,7 +490,7 @@ test.describe('registro · contraste de la casilla sobre forest', () => {
     const errColor = await err.evaluate((el) => getComputedStyle(el).color);
     const errBg = await opaqueBackground(err);
     expect(contrast(errColor, errBg), `error ${errColor} sobre ${errBg}`).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
-    const errBorder = await termsBox(page).evaluate((el) => getComputedStyle(el).borderTopColor);
+    const errBorder = await settled(() => termsBox(page).evaluate((el) => getComputedStyle(el).borderTopColor));
     expect(contrast(errBorder, await opaqueBackground(label)), `borde con error ${errBorder}`).toBeGreaterThanOrEqual(MIN_UI_CONTRAST);
   });
 

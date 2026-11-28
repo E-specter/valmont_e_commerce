@@ -29,3 +29,23 @@ export async function openFilters(page: Page): Promise<void> {
   const summary = details.locator('summary').first();
   if ((await summary.isVisible()) && !(await details.evaluate((d) => (d as HTMLDetailsElement).open))) await summary.click();
 }
+
+/** Nombres accesibles permitidos en los botones de la ficha desde T-062: comprar (o «Agotado», deshabilitado) y el corazón de deseos. */
+const FICHA_BUTTONS = ['Añadir al carrito', 'Agotado', 'Guardar en lista de deseos', 'Quitar de la lista de deseos'];
+
+/**
+ * T-157 · la ficha solo puede tener los botones de T-062 (a lo sumo uno de compra y un corazón) y ningún control de stock o cantidad:
+ * cualquier otro botón, un campo numérico o un spinbutton hace fallar la prueba.
+ */
+export async function expectOnlyT062Buttons(page: Page): Promise<void> {
+  const names = await page
+    .locator('main button')
+    .evaluateAll((els) => els.map((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').trim()));
+  const unexpected = names.filter((n) => !FICHA_BUTTONS.includes(n));
+  if (unexpected.length > 0) throw new Error(`botones no permitidos en la ficha: ${JSON.stringify(unexpected)}`);
+  const buy = names.filter((n) => n === 'Añadir al carrito' || n === 'Agotado');
+  const hearts = names.filter((n) => n.endsWith('lista de deseos'));
+  if (buy.length > 1 || hearts.length > 1) throw new Error(`botones repetidos en la ficha: ${JSON.stringify(names)}`);
+  const quantityControls = await page.locator('main input[type="number"], main [role="spinbutton"], main input[name="quantity"], main input[name="stock"]').count();
+  if (quantityControls > 0) throw new Error('la ficha no debe tener controles de cantidad ni de stock');
+}

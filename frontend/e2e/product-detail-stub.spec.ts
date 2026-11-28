@@ -1,6 +1,6 @@
 import { expect, test as base, type Page, type Response } from '@playwright/test';
 import { expectNoA11yViolations } from './helpers/axe';
-import { collectConsoleErrors } from './helpers/page';
+import { collectConsoleErrors, expectOnlyT062Buttons } from './helpers/page';
 import { formatMoney } from '../src/lib/format';
 import { product, rawGet, startStub, startSite, pen, type Detail, type Site, type Stub } from './helpers/product-stub';
 import { sequence } from './helpers/ui-a';
@@ -563,10 +563,10 @@ test.describe('estructura de la ficha', () => {
     ]);
   });
 
-  test('BuyBox sin botones de compra ni deseos (el slot `actions` llega con T-060) y con el asesor', async ({ page, env }) => {
+  test('BuyBox solo con los botones de T-062 (compra y deseos), sin controles de stock, y con el asesor', async ({ page, env }) => {
     publish(env, 'sin-botones');
     await open(page, env, 'sin-botones');
-    expect(await page.locator('main button').count()).toBe(NONE);
+    await expectOnlyT062Buttons(page);
     await expect(page.getByRole('link', { name: ADVISOR_LINK })).toHaveAttribute('href', '/nosotros#contacto');
     await expect(page.getByText('IGV incluido')).toBeVisible();
   });

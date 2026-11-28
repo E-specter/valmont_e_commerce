@@ -1,6 +1,6 @@
 // T-126 · ayudantes para las pruebas contra el Supabase local real (E2E y servidor de producción).
 // Las claves salen del entorno o de `npx supabase status -o env`; viven solo en memoria: nunca se escriben ni se imprimen.
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServerClient } from '@supabase/ssr';
@@ -52,7 +52,25 @@ export async function createUser(env: LiveEnv, tag: string): Promise<LiveUser> {
   return { id: u.id, email, secret: QA_CREDENTIAL };
 }
 
+// UUID estricto: es lo único que se interpola en el SQL de `dropQaProfile`.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * Borra la fila de `app.profiles` de un usuario de pruebas (correo `qa-t<N>-…`) ANTES de borrarlo de Auth: el perfil no cae en cascada (no hay FK a
+ * `auth.users`) y, si no, queda huérfano (T-157, C2). Solo actúa sobre correos `qa-t<N>-`; silencioso sin Docker o si el perfil tiene pedidos (RESTRICT).
+ */
+export function dropQaProfile(userId: string): void {
+  if (!UUID.test(userId)) return;
+  const sql = `DELETE FROM app.profiles WHERE user_id = '${userId}' AND user_id IN (SELECT id FROM auth.users WHERE email ~ '^qa-t[0-9]+-')`;
+  try {
+    execFileSync('docker', ['exec', 'supabase_db_valmont', 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At', '-c', sql], { stdio: 'ignore', timeout: 30_000 });
+  } catch {
+    // sin Docker o con pedidos: se sigue con el borrado en Auth
+  }
+}
+
 export async function deleteUser(env: LiveEnv, user: LiveUser): Promise<void> {
+  dropQaProfile(user.id);
   await api(env, `/auth/v1/admin/users/${user.id}`, { method: 'DELETE', key: env.service }).catch(() => undefined);
 }
 

@@ -153,7 +153,8 @@ test.describe('con sesión real', () => {
     const direct = await fetch(`${API}/api/v1/cart`, { headers: { authorization: `Bearer ${access}` } });
     expect(direct.status).toBe(200);
     expect(await proxied.json()).toEqual(await direct.json());
-    expect(proxied.headers()['cache-control']).toBe('no-store');
+    expect(proxied.headers()['cache-control']).toMatch(/no-store/);
+    expect(proxied.headers()['cache-control']).toMatch(/private/);
     expect(proxied.headers()['set-cookie']).toBeUndefined();
     const text = await proxied.text();
     expect(text).not.toContain(access);
@@ -208,7 +209,8 @@ test.describe('con sesión real', () => {
     const body = await res.json();
     expect(body.error.code).toBeTruthy();
     expect(res.headers()['set-cookie']).toBeUndefined();
-    expect(res.headers()['cache-control']).toBe('no-store');
+    expect(res.headers()['cache-control']).toMatch(/no-store/);
+    expect(res.headers()['cache-control']).toMatch(/private/);
   });
 
   test('límites del cuerpo: 415 (no JSON), 413 (> 16 KiB), 400 (JSON inválido)', async ({ request }) => {

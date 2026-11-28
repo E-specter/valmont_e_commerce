@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { expectNoA11yViolations } from './helpers/axe';
-import { collectConsoleErrors } from './helpers/page';
+import { collectConsoleErrors, expectOnlyT062Buttons } from './helpers/page';
 import { rawGet, type Detail } from './helpers/product-stub';
 import { sequence } from './helpers/ui-a';
 import { formatMoney } from '../src/lib/format';
@@ -90,7 +90,7 @@ test.describe('ficha con la semilla real', () => {
     ]);
   });
 
-  test('BuyBox: colección, Ref., precio con promoción del servidor, IGV incluido, bajo pedido con plazo y asesor; sin botones ni stock', async ({ page, request }) => {
+  test('BuyBox: colección, Ref., precio con promoción del servidor, IGV incluido, bajo pedido con plazo y asesor; solo los botones de T-062 y sin stock', async ({ page, request }) => {
     const data = await api(request, SEED.promoOnRequest);
     await open(page, SEED.promoOnRequest);
     const box = main(page);
@@ -103,17 +103,17 @@ test.describe('ficha con la semilla real', () => {
     await expect(box).toContainText('IGV incluido');
     await expect(box).toContainText(`entrega estimada en ${data.availability.lead_time_days} días`);
     await expect(page.getByRole('link', { name: 'Consultar con un asesor' })).toHaveAttribute('href', '/nosotros#contacto');
-    expect(await page.locator('main button').count()).toBe(NONE);
+    await expectOnlyT062Buttons(page);
     expect(await page.content()).not.toContain('stock_quantity');
   });
 
-  test('agotado: precio visible y aviso "Agotado", sin botón', async ({ page, request }) => {
+  test('agotado: precio visible y aviso "Agotado", con el botón de compra «Agotado» y el corazón (T-062)', async ({ page, request }) => {
     const data = await api(request, SEED.soldOut);
     expect(data.availability.status).toBe('out_of_stock');
     await open(page, SEED.soldOut);
     await expect(main(page)).toContainText('Agotado');
     await expect(main(page)).toContainText(digits(data.price));
-    expect(await page.locator('main button').count()).toBe(NONE);
+    await expectOnlyT062Buttons(page);
   });
 
   test('bajo pedido con plazo, en stock y pocas unidades: etiquetas de D-023 sin cantidades', async ({ page, request }) => {

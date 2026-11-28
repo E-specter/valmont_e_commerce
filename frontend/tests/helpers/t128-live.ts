@@ -1,6 +1,6 @@
 // T-128 + T-131 · ayudantes del E2E contra el Supabase local real. Las claves viven solo en memoria.
 // Solo se crean y borran usuarios `qa-t128-*` que registra esta suite.
-import type { LiveEnv } from './supabase-live';
+import { dropQaProfile, type LiveEnv } from './supabase-live';
 
 export const QA_PHRASE = 'Qa-T128-Valmont-2026!';
 const RADIX = 36;
@@ -32,6 +32,7 @@ export async function findUser(env: LiveEnv, email: string): Promise<AdminUser |
 export async function deleteByEmail(env: LiveEnv, email: string): Promise<boolean> {
   const user = await findUser(env, email);
   if (!user) return false;
+  dropQaProfile(user.id);
   await admin(env, `/auth/v1/admin/users/${user.id}`, { method: 'DELETE' });
   if (await findUser(env, email)) throw new Error(`No se pudo borrar el usuario de prueba ${email}`);
   return true;
