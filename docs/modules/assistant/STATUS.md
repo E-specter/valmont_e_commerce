@@ -15,7 +15,7 @@
 | T-185 | Endpoints `/api/v1/assistant/*` y cableado | backend-dev + qa | T-181…T-184, T-197 | BACKLOG |
 | T-186 | Verificación transversal del backend (seguridad, memoria, ZDR) | qa-reviewer | T-182…T-185, T-197 | BACKLOG |
 | T-187 | Figma: widget, aviso, botones, «Mis gustos», retomar chat, estados | frontend-lead | contrato §7 | READY |
-| T-188 | Cliente de API, almacén local y ruta SSR `bff/assistant/[...path]` | frontend-dev + qa | contrato §7 | READY |
+| T-188 | Cliente de API, almacén local y ruta SSR `bff/assistant/[...path]` | frontend-dev + qa | contrato §7 | DONE (a0d0884) |
 | T-189 | Widget TypeScript sin framework e inclusión en `StoreLayout` | frontend-dev + qa | T-187 aprobada, T-188 | BACKLOG |
 | T-190 | Entradas desde Mi cuenta y la ficha | frontend-dev + qa | T-189 | BACKLOG |
 | T-191 | E2E con el proveedor simulado | qa-reviewer | T-185, T-189, T-190, T-194, T-198 | BACKLOG |
@@ -498,3 +498,4 @@ H-V1 (herramientas + `json_schema`; ya es el plan B) · H-V2 (cambio de modelo e
 - **Riesgo (isla):** el widget es la isla más grande del sitio; T-189 mide su tamaño (D-014).
 - **Riesgo (sin ID de reserva):** T-180…T-199 están todos asignados; una corrección posterior necesita un ID nuevo del Leader.
 - **Legal (no es asesoría):** el usuario informa que su asesor dio el visto bueno al flujo (D-056); siguen siendo suyas la inscripción del banco de datos, los contratos con OpenRouter, el procedimiento de incidentes de 48 h y el texto final del aviso (CUMPLIMIENTO.md §7).
+- **T-188 (a0d0884):** pendiente de integración para T-189/T-190: llamar a `clearAllAssistantStorage()` al cerrar sesión. Observaciones aceptadas: espejo en memoria entre pestañas y longitudes de R11 sin acotar en el cliente.
