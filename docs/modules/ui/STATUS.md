@@ -1659,7 +1659,7 @@ Estado: **READY** = se puede delegar hoy; «READY al integrar X» = se delega cu
 | T-086 | Confirmación `/checkout/confirmacion/[order_id]` | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | DONE (9c2f0b2) |
 | T-087 | Detalle de pedido `/cuenta/pedidos/[order_id]`: progreso, cancelar, «Pagar» y volver a comprar | frontend-dev + qa-reviewer | T-061, T-081, T-097, T-151, T-152 | DONE (f7d5fed) |
 | T-082 | Entrega y creación del pedido `/checkout`: envío o recojo, tarjeta, crear el pedido y pagarlo en dos llamadas | frontend-dev + qa-reviewer | T-060, T-061, T-081, T-097, T-098, T-151, T-152 | READY al integrar la ola 2 |
-| T-062 | Acciones de compra en la ficha: «Añadir al carrito» y corazón de deseos | frontend-dev + qa-reviewer | T-060, T-061, T-151 | READY al integrar la ola 2 |
+| T-062 | Acciones de compra en la ficha: «Añadir al carrito» y corazón de deseos | frontend-dev + qa-reviewer | T-060, T-061, T-151 | DONE (ea54cc9) |
 | T-153 | E2E integral de la compra de punta a punta (qa-reviewer; no escribe código de producción) | qa-reviewer | T-060, T-062, T-069, T-082, T-083, T-086, T-087, T-098 | READY al integrar la ola 3 |
 | T-154 | Contadores de carrito y deseos en la cabecera | frontend-dev + qa-reviewer | T-060, T-069, T-061, T-151; **D-CP3 = B** | READY (paralela a T-062; el diseño no lo pide, G-7) |
 | T-155 | Corazón de deseos en las tarjetas del catálogo | frontend-dev + qa-reviewer | T-062, T-154, T-069; **D-CP3 = B** | READY al integrar T-062 y T-154 |
