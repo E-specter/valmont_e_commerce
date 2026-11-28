@@ -1,7 +1,8 @@
 from functools import cache
 from typing import Literal
+from urllib.parse import urlparse
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,6 +26,29 @@ class Settings(BaseSettings):
     pickup_store_name: str | None = None
     pickup_store_address: str | None = None
     pickup_store_hours: str | None = None
+    # Asistente (SPEC §8.1). La clave solo se lee del entorno; los modelos son configuración.
+    openrouter_api_key: SecretStr | None = None
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    assistant_provider: Literal["off", "openrouter", "fake"] = "off"
+    assistant_model: str = "anthropic/claude-haiku-5.5"
+    assistant_fallback_model: str | None = "anthropic/claude-sonnet-5.5"
+    assistant_max_tokens: int = Field(1024, gt=0, le=1024)
+    assistant_request_timeout_s: float = Field(20, gt=0)
+    assistant_daily_budget_usd: float = Field(5.0, ge=0)
+    assistant_user_per_min: int = Field(10, gt=0)
+    assistant_user_per_day: int = Field(100, gt=0)
+    assistant_global_per_min: int = Field(60, gt=0)
+    # USD por millón de tokens (provider.max_price de OpenRouter). None = sin tope.
+    assistant_max_price_prompt: float | None = Field(None, ge=0)
+    assistant_max_price_completion: float | None = Field(None, ge=0)
+
+    @model_validator(mode="after")
+    def _https_base_url(self) -> Settings:
+        url = self.openrouter_base_url
+        local = url.startswith("http://") and urlparse(url).hostname in ("localhost", "127.0.0.1")
+        if not url.startswith("https://") and not (local and self.environment != "prod"):
+            raise ValueError("OPENROUTER_BASE_URL debe ser https://")
+        return self
 
 
 @cache

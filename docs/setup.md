@@ -130,6 +130,13 @@ Cada componente tendrá un `.env.example` sin valores reales cuando aparezca la 
 | context7 | plugin (D-035), OAuth | Documentación de FastAPI, SQLAlchemy, Alembic, Pydantic y Astro |
 | GitHub MCP | desactivado en el proyecto | Falla con HTTP 400 (cabecera de autorización) |
 
+## Clave de OpenRouter (asistente)
+
+- Pon `OPENROUTER_API_KEY` solo en `backend/.env` (ignorado por Git; nunca en `docs/`, commits ni `frontend/`) y `ASSISTANT_PROVIDER=openrouter`. Sin clave o con `off`, el asistente responde en modo degradado.
+- En OpenRouter: ponle a la clave un **tope de gasto** y activa el ZDR de la cuenta (el backend ya exige `zdr` en cada solicitud y falla cerrado).
+- `ASSISTANT_PROVIDER=fake` usa un modelo determinista sin red (pruebas y E2E); se niega a arrancar con `ENVIRONMENT=prod`.
+- Modelos, tiempos, límites y topes: `ASSISTANT_*` (lista comentada en `backend/.env.example`; SPEC del asistente §8.1).
+
 ## Limpieza automática de Storage (producción)
 
 > **Requisito (QA de T-018j):** `docker compose -f deploy/compose.yml exec` lee `deploy/.env` para interpolar, y `generate-env.sh` lo crea con permisos 0600 para quien lo ejecutó. El usuario del servicio (`valmont`) debe poder leerlo: genéralo con ese usuario, o usa `chown valmont deploy/.env`, o un grupo con `chmod 640`. Si no, el servicio fallará al probarlo.
