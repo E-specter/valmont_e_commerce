@@ -148,7 +148,7 @@ test.describe('acceso al backoffice', () => {
     expect(new URL(page.url()).pathname).toBe('/admin');
     await expect(page.getByRole('heading', { level: 1, name: 'Panel' })).toBeVisible();
     await Promise.all(Object.values(KPI).map((label) => expect(kpi(page, label)).toBeVisible()));
-    await expect(kpi(page, KPI.sales)).toContainText('Sin contrato');
+    await expect(kpi(page, KPI.sales)).not.toContainText('Sin contrato');
   });
 
   test('el cliente que ingresa SIN next sigue yendo a /cuenta y no ve ningún enlace al backoffice', async ({ page }) => {
@@ -257,7 +257,7 @@ test.describe('seguridad del panel', () => {
 
 // --- datos reales ----------------------------------------------------------------------------------------------
 test.describe('datos reales: un pedido pagado y productos con stock bajo y agotado', () => {
-  test('los KPI muestran los totales de la API; «Ventas del período» está pending', async ({ page }) => {
+  test('los KPI muestran los totales de la API; «Ventas del período» ya no está pending (T-168: dato o «No disponible» si el backend aún no tiene reportes)', async ({ page }) => {
     const { before, after } = await openPanel(page, admin);
     expectBetween(Number(await value(page, KPI.toPrepare)), before.pagado, after.pagado);
     expectBetween(Number(await value(page, KPI.pendingPayment)), before.pendiente, after.pendiente);
@@ -265,8 +265,8 @@ test.describe('datos reales: un pedido pagado y productos con stock bajo y agota
     expect(before.pagado, 'el pedido sembrado cuenta como «por preparar»').toBeGreaterThanOrEqual(ONE);
     expect(before.low, 'el producto sembrado cuenta como stock bajo').toBeGreaterThanOrEqual(ONE);
     expect(before.out, 'el producto sembrado cuenta como agotado').toBeGreaterThanOrEqual(ONE);
-    await expect(kpi(page, KPI.sales)).toHaveAttribute('data-state', 'pending');
-    await expect(kpi(page, KPI.sales)).toContainText('Sin contrato');
+    await expect(kpi(page, KPI.sales)).toHaveAttribute('data-state', /^(data|error)$/);
+    await expect(kpi(page, KPI.sales)).not.toContainText('Sin contrato');
   });
 
   test('«Pedidos por preparar»: las filas son las que devuelve la API, en su orden, con enlace al detalle', async ({ page }) => {

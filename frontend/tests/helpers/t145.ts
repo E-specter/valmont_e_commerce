@@ -12,6 +12,9 @@ export { BACKEND_MSG, apiError, money, pageOf, summary };
 export const ORDERS_PATH = '/api/v1/orders/admin';
 export const STOCK_PATH = '/api/v1/inventory/admin/stock';
 export const ME_PATH = '/api/v1/identity/me';
+/** T-168: la quinta llamada del panel (reports SPEC §7). Ruta relativa al transporte y ruta absoluta del `fetch`. */
+export const REPORTS_PATH = '/api/v1/reports/sales';
+export const REPORTS_ROUTE = '/reports/sales';
 
 const T_PREPARE = 137;
 const T_PENDING = 41;
@@ -20,6 +23,29 @@ const T_OUT = 8;
 /** Totales reales distintos entre sí y de la longitud de las listas, para que ninguno se confunda con un conteo de filas. */
 export const TOTALS = { toPrepare: T_PREPARE, pendingPayment: T_PENDING, lowStock: T_LOW, outOfStock: T_OUT } as const;
 export const KPI_LABELS = { toPrepare: 'Por preparar', pendingPayment: 'Pendientes de pago', lowStock: 'Stock bajo', sales: 'Ventas del período' } as const;
+
+const N_ORDERS = 17;
+const N_REFUNDED = 3;
+const C_GROSS = 9_999_900;
+const C_REFUNDED = 1_111_100;
+const C_NET = 2_468_000;
+/**
+ * Reporte de ventas del servidor. `gross`, `refunded` y `net` son DELIBERADAMENTE incoherentes (net ≠ gross − refunded):
+ * si la página calculara algo, se notaría. Lo que debe verse es `net` tal cual (D-R5).
+ */
+export const SALES = { orders: N_ORDERS, refunded_orders: N_REFUNDED, gross: money(C_GROSS), refunded: money(C_REFUNDED), net: money(C_NET), from: '2026-10-30', to: '2026-11-28' } as const;
+export const salesBody = (over: { totals?: Record<string, unknown>; [k: string]: unknown } = {}): Record<string, unknown> => {
+  const { totals, ...rest } = over;
+  return {
+    from: SALES.from,
+    to: SALES.to,
+    group: 'month',
+    timezone: 'America/Lima',
+    totals: { orders: SALES.orders, refunded_orders: SALES.refunded_orders, gross: SALES.gross, refunded: SALES.refunded, net: SALES.net, ...totals },
+    series: [{ period: '2026-10-01', orders: SALES.orders, gross: SALES.gross, refunded: SALES.refunded, net: SALES.net }],
+    ...rest,
+  };
+};
 
 export const PREPARE_ROWS = 5;
 export const PENDING_ROWS = 1;
@@ -76,8 +102,10 @@ type Options = {
   me?: () => Reply;
   /** Qué responde cada llamada de datos (un valor se serializa como JSON 200; una `Response` se usa tal cual; una excepción simula la red caída). */
   replies?: Replies;
-  /** Las 4 llamadas de datos esperan a que las 4 estén en vuelo antes de responder (prueba de paralelismo). */
+  /** Las 5 llamadas de datos (4 listados + reportes) esperan a que las 5 estén en vuelo antes de responder (prueba de paralelismo). */
   barrier?: boolean;
+  /** Qué responde `GET /reports/sales` (por defecto, un reporte sano; un valor se serializa como JSON 200; una `Response` se usa tal cual; una excepción simula la red caída). */
+  sales?: () => unknown;
 };
 
 /** `fetch` falso del panel. Registra método, URL, Bearer, parámetros y cuerpo de cada llamada. */
@@ -87,7 +115,8 @@ export function installPanelBackend(opts: Options = {}) {
   const meBody: Omit<ProfileJson, 'role'> & { role: unknown } = { ...profile({ user_id: USER_ID }), role: 'role' in opts ? opts.role : 'admin' };
   let inFlight = 0;
   let release!: () => void;
-  const all4 = new Promise<void>((r) => (release = r));
+  const allIn = new Promise<void>((r) => (release = r));
+  const IN_FLIGHT = KEYS.length + 1;
   const fetchMock = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
     const seen: Seen = {
@@ -99,9 +128,15 @@ export function installPanelBackend(opts: Options = {}) {
     };
     calls.push(seen);
     if (url.pathname === ME_PATH) return opts.me ? opts.me() : json(meBody);
+    if (url.pathname === REPORTS_PATH) {
+      if (opts.barrier && ++inFlight === IN_FLIGHT) release();
+      if (opts.barrier) await allIn;
+      const out = opts.sales ? opts.sales() : salesBody();
+      return out instanceof Response ? out : json(out);
+    }
     if (url.pathname === ORDERS_PATH || url.pathname === STOCK_PATH) {
-      if (opts.barrier && ++inFlight === KEYS.length) release();
-      if (opts.barrier) await all4;
+      if (opts.barrier && ++inFlight === IN_FLIGHT) release();
+      if (opts.barrier) await allIn;
       const key = seen.params.status as Key;
       const custom = opts.replies?.[key];
       const out = custom ? custom() : base[key];
@@ -115,7 +150,9 @@ export function installPanelBackend(opts: Options = {}) {
     fetchMock,
     data: (): Seen[] => calls.filter((c) => c.url.pathname === ORDERS_PATH || c.url.pathname === STOCK_PATH),
     me: (): Seen[] => calls.filter((c) => c.url.pathname === ME_PATH),
-    others: (): Seen[] => calls.filter((c) => ![ME_PATH, ORDERS_PATH, STOCK_PATH].includes(c.url.pathname)),
+    /** Las llamadas a `GET /reports/sales` (T-168). */
+    reports: (): Seen[] => calls.filter((c) => c.url.pathname === REPORTS_PATH),
+    others: (): Seen[] => calls.filter((c) => ![ME_PATH, ORDERS_PATH, STOCK_PATH, REPORTS_PATH].includes(c.url.pathname)),
   };
 }
 
@@ -136,4 +173,5 @@ export const kpi = (scope: ParentNode, label: string): Element | undefined =>
   [...scope.querySelectorAll('.kpi')].find((k) => text(k.querySelector('.label')) === label);
 export const kpiValue = (scope: ParentNode, label: string): string => text(kpi(scope, label)?.querySelector('.value'));
 export const kpiState = (scope: ParentNode, label: string): string | null | undefined => kpi(scope, label)?.getAttribute('data-state');
+export const kpiHint = (scope: ParentNode, label: string): string => text(kpi(scope, label)?.querySelector('.hint'));
 export const errorKpis = (scope: ParentNode): Element[] => [...scope.querySelectorAll('.kpi[data-state="error"]')];

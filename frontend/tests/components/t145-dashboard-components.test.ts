@@ -6,7 +6,7 @@ import DashboardStock from '../../src/components/admin/DashboardStock.astro';
 import type { Count, DashboardData } from '../../src/lib/admin/dashboard';
 import { formatDateTimeNumeric, formatMoney } from '../../src/lib/format';
 import { AT_LIMA, AT_UTC, HOSTILE, ORDER_ID, OTHER_USER, manyOrders, summary } from '../helpers/t084';
-import { KPI_LABELS, TOTALS, errorKpis, kpi, kpiState, kpiValue, lowStockItems, money, ordersToPrepare, stockItem } from '../helpers/t145';
+import { KPI_LABELS, SALES, TOTALS, errorKpis, kpi, kpiState, kpiValue, lowStockItems, money, ordersToPrepare, stockItem } from '../helpers/t145';
 import { text, ui } from '../helpers/ui';
 
 // T-145 · Container API de los cuatro componentes del panel (firmas de STATUS ui §10.7 T-145). Sin red.
@@ -29,6 +29,7 @@ const BAD: Count = { ok: false };
 const good = (total: number): Count => ({ ok: true, total });
 
 const data = (over: Partial<DashboardData> = {}): DashboardData => ({
+  sales: { ok: true, net: SALES.net, orders: SALES.orders, from: SALES.from, to: SALES.to },
   toPrepare: good(TOTALS.toPrepare),
   pendingPayment: good(TOTALS.pendingPayment),
   lowStock: good(TOTALS.lowStock),
@@ -68,14 +69,12 @@ describe('DashboardKpis', () => {
     });
   });
 
-  test('«Ventas del período» está en pending: «Sin contrato», borde discontinuo (data-state) y aria-label completo; sin valor ni enlace', async () => {
+  test('«Ventas del período» ya no está pending (T-168, H-B1): es un dato con su valor y enlace', async () => {
     const b = await ui(DashboardKpis, { data: data() });
     const sales = kpi(b, KPI_LABELS.sales);
     expect(sales, 'falta la tarjeta «Ventas del período»').toBeDefined();
-    expect(sales?.getAttribute('data-state')).toBe('pending');
-    expect(text(sales?.querySelector('.value'))).toBe('Sin contrato');
-    expect(sales?.getAttribute('aria-label')).toBe(`${KPI_LABELS.sales}: Sin contrato`);
-    expect(sales?.tagName.toLowerCase()).not.toBe('a');
+    expect(sales?.getAttribute('data-state')).toBe('data');
+    expect(text(b)).not.toContain('Sin contrato');
   });
 
   test.each([
@@ -93,11 +92,11 @@ describe('DashboardKpis', () => {
     others.forEach((l) => expect(kpiState(b, l), l).toBe('data'));
   });
 
-  test('con las cuatro llamadas caídas: ninguna cifra y «Ventas del período» sigue pending', async () => {
+  test('con las cuatro llamadas de listados caídas: ninguna de sus cifras y «Ventas del período» (otra llamada) sigue como dato', async () => {
     const b = await ui(DashboardKpis, { data: data({ toPrepare: BAD, pendingPayment: BAD, lowStock: BAD, outOfStock: BAD, ordersToPrepare: null, lowStockItems: null }) });
     [TOTALS.toPrepare, TOTALS.pendingPayment, TOTALS.lowStock].forEach((n) => expect(text(b)).not.toContain(String(n)));
-    expect(kpiState(b, KPI_LABELS.sales)).toBe('pending');
-    expect(errorKpis(b).length).toBeGreaterThanOrEqual(FOUR - ONE);
+    expect(kpiState(b, KPI_LABELS.sales)).toBe('data');
+    expect(errorKpis(b)).toHaveLength(FOUR - ONE);
   });
 
   test('no inventa cifras: el HTML no contiene un total que no sea el recibido', async () => {

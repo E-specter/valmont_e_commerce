@@ -110,14 +110,14 @@ describe('GET /admin · con la API sana', () => {
     expect(res.headers.get('cache-control')).toBe(NO_STORE);
   });
 
-  test('los KPI muestran el `total` de cada listado y «Ventas del período» está pending con «Sin contrato»', async () => {
+  test('los KPI muestran el `total` de cada listado y «Ventas del período» ya no está pending: es un dato (T-168)', async () => {
     installPanelBackend();
     const { doc } = await get();
     expect(kpiValue(doc, KPI_LABELS.toPrepare)).toBe(String(TOTALS.toPrepare));
     expect(kpiValue(doc, KPI_LABELS.pendingPayment)).toBe(String(TOTALS.pendingPayment));
     expect(kpiValue(doc, KPI_LABELS.lowStock)).toBe(String(TOTALS.lowStock));
-    expect(kpiState(doc, KPI_LABELS.sales)).toBe('pending');
-    expect(text(kpi(doc, KPI_LABELS.sales)?.querySelector('.value'))).toBe('Sin contrato');
+    expect(kpiState(doc, KPI_LABELS.sales)).toBe('data');
+    expect(text(doc.body)).not.toContain('Sin contrato');
     expect(errorKpis(doc)).toHaveLength(NONE);
   });
 
@@ -207,10 +207,12 @@ describe('GET /admin · con la API sana', () => {
 });
 
 describe('GET /admin · las llamadas al backend', () => {
-  test('pide /identity/me y exactamente 4 GET de datos con sus consultas exactas, todas con el Bearer de la sesión', async () => {
+  test('pide /identity/me, exactamente 4 GET de listados con sus consultas exactas y 1 de reportes, todas con el Bearer de la sesión', async () => {
     const be = installPanelBackend();
     await get();
     expect(be.me()).toHaveLength(ONE);
+    expect(be.reports()).toHaveLength(ONE);
+    expect(be.calls).toHaveLength(ONE + EXPECTED_SIGNATURES.length + ONE);
     expect(be.data().map(signature).sort()).toEqual([...EXPECTED_SIGNATURES].sort());
     expect(be.calls.every((c) => c.auth === `Bearer ${BEARER}`)).toBe(true);
     expect(be.calls.every((c) => c.method === 'GET')).toBe(true);
@@ -223,16 +225,16 @@ describe('GET /admin · las llamadas al backend', () => {
     expect(be.calls[NONE].url.pathname).toBe('/api/v1/identity/me');
   });
 
-  test('las 4 llamadas de datos salen a la vez (ninguna espera a otra)', async () => {
+  test('las 5 llamadas de datos (4 listados y reportes) salen a la vez (ninguna espera a otra)', async () => {
     installPanelBackend({ barrier: true });
     const { res } = await get();
     expect(res.status).toBe(OK);
   }, TIMEOUT_MS);
 
-  test('ninguna llamada a reportes ni a otros recursos; «Ventas del período» no llama a la API', async () => {
+  test('ninguna llamada a otros recursos; reportes se pide una sola vez (T-168 lo prueba a fondo)', async () => {
     const be = installPanelBackend();
     await get();
-    expect(be.calls.some((c) => c.url.pathname.includes('report'))).toBe(false);
+    expect(be.calls.filter((c) => c.url.pathname.includes('report'))).toHaveLength(ONE);
     expect(be.data()).toHaveLength(EXPECTED_SIGNATURES.length);
   });
 
@@ -314,7 +316,7 @@ describe('GET /admin · un fallo parcial degrada solo su bloque (la página resp
       DATA_LABELS.forEach((l) => expect(kpiState(doc, l), l).toBe('data'));
       expect(errorKpis(doc).length).toBeLessThanOrEqual(ONE);
     }
-    expect(kpiState(doc, KPI_LABELS.sales)).toBe('pending');
+    expect(kpiState(doc, KPI_LABELS.sales)).toBe('data');
   });
 
   test('«pagado» falla: el bloque de pedidos muestra el error con «Reintentar» (a la propia página) y no dice «Nada por preparar»; el stock sigue', async () => {

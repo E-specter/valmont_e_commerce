@@ -79,7 +79,7 @@ describe('capas y privacidad (RT-B6, RT-B7, RT-B9)', () => {
     COMPONENTS.forEach((f) => expect(hasAny(code(f), ['user_id', 'phone', 'address_line', 'reference']), f).toEqual([]));
   });
 
-  test('«Ventas del período» no llama a la API: sin referencias a reportes en la capa de datos ni en la página', () => {
+  test('la capa de datos y la página no arman la ruta de reportes a mano (T-168: se usa getSalesReport de lib/api)', () => {
     [LIB, PAGE].forEach((f) => expect(code(f).toLowerCase(), f).not.toContain('/reports'));
   });
 });

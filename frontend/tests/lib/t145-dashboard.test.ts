@@ -2,12 +2,13 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { loadDashboard, type Count, type DashboardData } from '../../src/lib/admin/dashboard';
 import { ApiError } from '../../src/lib/api/http';
 import { cleanQuery, recorder, ST, type Req } from '../helpers/t144';
-import { LOW_ROWS, OUT_ROWS, PENDING_ROWS, PREPARE_ROWS, TOTALS, lowStockItems, ordersToPrepare, outItems, pageOf, summary } from '../helpers/t145';
+import { LOW_ROWS, OUT_ROWS, PENDING_ROWS, PREPARE_ROWS, REPORTS_ROUTE, TOTALS, lowStockItems, ordersToPrepare, outItems, pageOf, salesBody, summary } from '../helpers/t145';
 
 // T-145 · lib/admin/dashboard.ts: `loadDashboard(t)` con un transporte simulado (sin red). Contrato: STATUS ui §10.7 T-145 y D-B3 A (KPI derivados de los listados).
 const ORDERS = '/orders/admin';
 const STOCK = '/inventory/admin/stock';
 const FOUR = 4;
+const FIVE = 5;
 const NONE = 0;
 const ONE = 1;
 const TIMEOUT_MS = 3000;
@@ -26,7 +27,9 @@ const healthy = (): Record<Key, unknown> => ({
 });
 
 /** Transporte que responde con lo sano salvo lo que se pise por clave; `throw` simula el fallo de esa llamada. */
-const backend = (over: Partial<Record<Key, () => unknown>> = {}) => recorder((req) => (over[keyOf(req)] ? over[keyOf(req)]!() : healthy()[keyOf(req)]));
+// T-168: la quinta llamada (reportes) responde sana aquí; su comportamiento se prueba en t168-dashboard-sales.test.ts.
+const backend = (over: Partial<Record<Key, () => unknown>> = {}) =>
+  recorder((req) => (req.path === REPORTS_ROUTE ? salesBody() : over[keyOf(req)] ? over[keyOf(req)]!() : healthy()[keyOf(req)]));
 const failing = (e: unknown) => () => {
   throw e;
 };
@@ -42,12 +45,15 @@ const BAD: Count = { ok: false };
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('loadDashboard · las 4 llamadas y sus consultas exactas', () => {
-  test('hace exactamente 4 GET sin cuerpo: pedidos pagado (5), pedidos pendiente_pago (1), stock low_stock (4) y stock out_of_stock (1)', async () => {
-    const { transport, seen } = backend();
+describe('loadDashboard · las 4 llamadas de listados (más la de reportes, T-168) y sus consultas exactas', () => {
+  test('hace 5 GET sin cuerpo: los 4 listados (pedidos pagado (5), pendiente_pago (1), stock low_stock (4) y out_of_stock (1)) y un GET de reportes', async () => {
+    const { transport, seen: all } = backend();
     await loadDashboard(transport);
+    expect(all).toHaveLength(FIVE);
+    expect(all.filter((r) => r.path === REPORTS_ROUTE)).toHaveLength(ONE);
+    const seen = all.filter((r) => r.path !== REPORTS_ROUTE);
     expect(seen).toHaveLength(FOUR);
-    expect(seen.every((r) => r.method === 'GET' && r.body === undefined)).toBe(true);
+    expect(all.every((r) => r.method === 'GET' && r.body === undefined)).toBe(true);
     const sent = seen.map((r) => `${r.path}|${JSON.stringify(Object.fromEntries(Object.entries(cleanQuery(r.query)).sort()))}`).sort();
     expect(sent).toEqual(
       [
@@ -59,25 +65,27 @@ describe('loadDashboard · las 4 llamadas y sus consultas exactas', () => {
     );
   });
 
-  test('ninguna consulta lleva q, page, fechas ni claves ajenas; no toca otras rutas (ni reportes)', async () => {
-    const { transport, seen } = backend();
+  test('ninguna consulta de listado lleva q, page, fechas ni claves ajenas; no toca otras rutas que pedidos, stock y reportes', async () => {
+    const { transport, seen: all } = backend();
     await loadDashboard(transport);
+    expect(new Set(all.map((r) => r.path))).toEqual(new Set([ORDERS, STOCK, REPORTS_ROUTE]));
+    const seen = all.filter((r) => r.path !== REPORTS_ROUTE);
     seen.forEach((r) => expect(Object.keys(cleanQuery(r.query)).sort()).toEqual(['page_size', 'status']));
     expect(new Set(seen.map((r) => r.path))).toEqual(new Set([ORDERS, STOCK]));
   });
 
-  test('las 4 salen a la vez (Promise.allSettled): ninguna espera a que otra termine', async () => {
+  test('las 5 salen a la vez (Promise.allSettled): ninguna espera a que otra termine', async () => {
     let inFlight = NONE;
     let release!: () => void;
     const all4 = new Promise<void>((r) => (release = r));
     const t = recorder().transport;
     const barrier = (async <T>(req: Req): Promise<T> => {
-      if (++inFlight === FOUR) release();
+      if (++inFlight === FIVE) release();
       await all4; // si fueran en serie, la primera nunca volvería: la prueba caduca
-      return t<T>(req);
+      return (req.path === REPORTS_ROUTE ? salesBody() : t<T>(req)) as T;
     }) as typeof t;
     await expect(loadDashboard(barrier)).resolves.toBeDefined();
-    expect(inFlight).toBe(FOUR);
+    expect(inFlight).toBe(FIVE);
   }, TIMEOUT_MS);
 
   test('con la API sana: cada Count lleva el `total` del listado (no la longitud de la página) y las listas llegan en el orden recibido', async () => {
