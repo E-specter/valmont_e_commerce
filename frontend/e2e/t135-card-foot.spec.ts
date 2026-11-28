@@ -254,9 +254,11 @@ test.describe('T-135 · Availability, enlace extendido y contenido de la tarjeta
   test('en /relojes, pulsar en el pie (zona del precio) de la primera tarjeta navega a su ficha', async ({ page }) => {
     await openAt(page, '/relojes', WIDTH_DESKTOP);
     const first = page.locator('main article.product-card').first();
-    const href = await first.locator('a').first().getAttribute('href');
+    // T-155: sin sesión la tarjeta lleva además el corazón como enlace a ingresar; el enlace al reloj sigue siendo uno solo.
+    const link = first.locator('a[href^="/relojes/"]');
+    const href = await link.first().getAttribute('href');
     expect(href).toContain('/relojes/');
-    await expect(first.locator('a')).toHaveCount(ONE);
+    await expect(link).toHaveCount(ONE);
     // El enlace extendido cubre el precio: se pulsa con el ratón en sus coordenadas (Playwright rechaza el clic directo porque el <a> intercepta).
     await first.locator('.foot .price').scrollIntoViewIfNeeded();
     const box = await first.locator('.foot .price').boundingBox();
@@ -274,7 +276,7 @@ test.describe('T-135 · Availability, enlace extendido y contenido de la tarjeta
     expect(n).toBeGreaterThan(ONE);
     const texts = await cards.evaluateAll((els) =>
       els.map((a) => ({
-        link: a.querySelector('a')?.textContent?.trim() ?? '',
+        link: a.querySelector('a[href^="/relojes/"]')?.textContent?.trim() ?? '', // T-155: el corazón anónimo es otro <a> (a /ingresar)
         name: a.querySelector('.name')?.textContent?.trim() ?? '',
         av: (a.querySelector('.availability') as HTMLElement | null)?.innerText.trim() ?? '',
       })),

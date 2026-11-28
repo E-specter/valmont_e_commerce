@@ -15,6 +15,8 @@ import { featured } from '../../data/featured';
 import { serverTransport } from '../../lib/api/server';
 import { ApiError, type Page } from '../../lib/api/http';
 import { getAttributes, listCategories, listProducts, type ProductSummary } from '../../lib/api/catalog';
+import { wishlistOnce } from '../../lib/server/counts';
+import type { Wishlist } from '../../lib/api/wishlist';
 import { activeChips, catalogHref, parseCatalogQuery, PAGE_SIZE } from '../../lib/catalog/query';
 
 export const prerender = false;
@@ -23,15 +25,23 @@ const { query, filters, invalid } = parseCatalogQuery(Astro.url.searchParams);
 const rangeError = query.price_min_soles !== undefined && query.price_max_soles !== undefined && query.price_min_soles > query.price_max_soles;
 const retryHref = Astro.url.pathname + Astro.url.search;
 
+const signedIn = Boolean(Astro.locals.session);
 let result: Page<ProductSummary> | null = null;
 let categories: Awaited<ReturnType<typeof listCategories>> = [];
 let attrs: Awaited<ReturnType<typeof getAttributes>> = { movements: [], case_materials: [] };
+let wishlist: Wishlist | null = null;
 let failure: 'validation' | 'unavailable' | null = null;
 
 if (!rangeError) {
   const t = serverTransport(); // catálogo público: sin sesión ni datos por usuario
   try {
-    [result, categories, attrs] = await Promise.all([listProducts(t, filters), listCategories(t), getAttributes(t)]);
+    // La lista se lee una sola vez por petición (la cabecera la comparte) y solo con sesión.
+    [result, categories, attrs, wishlist] = await Promise.all([
+      listProducts(t, filters),
+      listCategories(t),
+      getAttributes(t),
+      signedIn ? wishlistOnce(Astro) : null,
+    ]);
   } catch (e) {
     failure = e instanceof ApiError && e.status === 422 ? 'validation' : 'unavailable';
   }
@@ -57,6 +67,11 @@ const crumbs = [
   ...(categoryName ? [{ label: categoryName }] : []),
 ];
 const total = result?.total;
+// Si la lista falla no se pintan corazones: uno apagado sería falso.
+const hearts =
+  result && (!signedIn || wishlist)
+    ? { signedIn, saved: new Set(wishlist?.items.map((i) => i.product_id)), back: catalogHref(query) }
+    : undefined;
 ---
 
 <StoreLayout title="Relojes | Valmont" description="Explora los relojes mecánicos de Valmont: filtra por colección, movimiento, material y precio.">
@@ -104,7 +119,7 @@ const total = result?.total;
         </EmptyState>
       )
     }
-    {result && result.items.length > 0 && <ProductGrid products={result.items} label="Relojes" headingLevel={2} />}
+    {result && result.items.length > 0 && <ProductGrid products={result.items} label="Relojes" headingLevel={2} hearts={hearts} />}
     {
       result && (<Pagination page={result.page} pageSize={result.page_size} total={result.total} hrefFor={(n) => catalogHref({ ...query, page: n })} />)
     }

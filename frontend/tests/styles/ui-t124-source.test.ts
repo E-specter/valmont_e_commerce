@@ -25,6 +25,10 @@ const hexLike = (src: string): string[] =>
     .filter(Boolean);
 const COLOR_FUNCTIONS = ['rgb(', 'rgba(', 'hsl(', 'hsla(', 'hwb(', 'lab(', 'lch(', 'oklab(', 'oklch(', 'color('];
 
+// Lectura de la lista solo con sesión: "signedIn ? wishlistOnce(Astro) : null" casa; "wishlistOnce(Astro)" suelto no.
+// Probar: https://regex101.com/?flavor=javascript&regex=signedIn%5Cs*%5C%3F%5Cs*wishlistOnce%5C(Astro%5C)%5Cs*%3A%5Cs*null&flags=
+const SESSION_GATED_READ = /signedIn\s*\?\s*wishlistOnce\(Astro\)\s*:\s*null/;
+
 describe('T-124 · estilos (RT-1)', () => {
   test.each(STYLED)('%s: ningún #hex en su <style>', (file) => {
     expect(hexLike(styleOf(read(file)))).toEqual([]);
@@ -94,10 +98,15 @@ describe('T-124 · seguridad y capas', () => {
     expect(src.includes('stale-while-revalidate=60')).toBe(true);
   });
 
-  test('la página no usa el token ni la sesión (catálogo público, sin datos por usuario)', () => {
+  // T-155: la página lee la sesión SOLO para el corazón de deseos (vía `wishlistOnce`); el catálogo sigue siendo público y sin token.
+  test('la página no maneja el token y el catálogo usa el transporte público; la sesión solo decide el corazón (T-155)', () => {
     const src = read(PAGE);
     expect(src.includes('accessToken')).toBe(false);
-    expect(src.includes('locals.session')).toBe(false);
+    expect(src.includes('apiFor')).toBe(false);
+    expect(src.includes('serverTransport()')).toBe(true);
+    expect(src.includes('wishlistOnce(Astro)')).toBe(true);
+    // La lectura de la lista va condicionada a la sesión: sin sesión no se llama a /wishlist.
+    expect(src).toMatch(SESSION_GATED_READ);
   });
 
   test('query.ts no importa nada de servidor ni de la red', () => {

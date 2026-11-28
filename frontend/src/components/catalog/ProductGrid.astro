@@ -1,5 +1,6 @@
 ---
 import ProductCard from './ProductCard.astro';
+import WishlistHeart from './WishlistHeart.astro';
 import type { ProductSummary } from '../../lib/api/catalog';
 
 interface Props {
@@ -7,16 +8,32 @@ interface Props {
   variant?: 'store' | 'related' | 'wishlist' | 'compact';
   label: string;
   headingLevel?: 2 | 3 | 4;
+  /** Corazón de deseos en cada tarjeta; sin esta prop no se pinta. */
+  hearts?: { signedIn: boolean; saved: ReadonlySet<string>; back: string };
 }
-const { products, variant = 'store', label, headingLevel } = Astro.props;
+const { products, variant = 'store', label, headingLevel, hearts } = Astro.props;
 ---
 
 <div class="product-grid" data-variant={variant}>
   <ul aria-label={label}>
     {
       products.map((product, i) => (
-        <li>
-          <ProductCard product={product} variant={variant} headingLevel={headingLevel} priority={i < 3 && variant === 'store'} />
+        <li id={`reloj-${product.slug}`}>
+          {hearts ? (
+            <ProductCard product={product} variant={variant} headingLevel={headingLevel} priority={i < 3 && variant === 'store'}>
+              <WishlistHeart
+                slot="action"
+                productId={product.id}
+                slug={product.slug}
+                name={product.name}
+                saved={hearts.saved.has(product.id)}
+                signedIn={hearts.signedIn}
+                back={`${hearts.back}#reloj-${product.slug}`}
+              />
+            </ProductCard>
+          ) : (
+            <ProductCard product={product} variant={variant} headingLevel={headingLevel} priority={i < 3 && variant === 'store'} />
+          )}
         </li>
       ))
     }

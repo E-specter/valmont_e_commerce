@@ -1,0 +1,40 @@
+---
+import IconButton from '../ui/IconButton.astro';
+
+interface Props {
+  productId: string;
+  slug: string;
+  name: string;
+  saved: boolean;
+  signedIn: boolean;
+  /** Ruta interna del catálogo (con consulta y `#reloj-<slug>`) a la que se vuelve. */
+  back: string;
+}
+const { productId, slug, name, saved, signedIn, back } = Astro.props;
+// Etiqueta constante: el estado lo da `aria-pressed`; el nombre distingue los botones repetidos.
+const label = `Guardar ${name} en la lista de deseos`;
+// Sin sesión: enlace a ingresar y volver (sin fragmento). Sin formulario ni datos por usuario.
+const next = new URL(back, Astro.url);
+const loginHref = `/ingresar?next=${encodeURIComponent(next.pathname + next.search)}`;
+---
+
+{
+  signedIn ? (
+    <form method="post" action={`/relojes/${encodeURIComponent(slug)}`} class="heart">
+      <input type="hidden" name="_action" value={saved ? 'wishlist-remove' : 'wishlist-add'} />
+      <input type="hidden" name="product_id" value={productId} />
+      <input type="hidden" name="volver" value={back} />
+      <IconButton type="submit" icon="heart" size={32} label={label} pressed={saved} />
+    </form>
+  ) : (
+    <IconButton href={loginHref} icon="heart" size={32} label={label} />
+  )
+}
+
+<style>
+  @layer components {
+    .heart {
+      margin: 0;
+    }
+  }
+</style>
