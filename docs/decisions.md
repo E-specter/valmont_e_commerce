@@ -62,6 +62,7 @@
 | D-053 | 2026-11-28 | Reportes: reembolso al período de pago, top por unidades con orden por ingresos, rango 366 días (30 por defecto), gráfico con librería, KPI de 30 días, sin CSV, despublicados como «No disponible», diseño en Figma | APROBADA |
 | D-054 | 2026-11-28 | Credenciales locales de revisión (admin y comprador) en backend/.env, mostradas en una tabla al final de review-up.sh | APROBADA |
 | D-055 | 2026-11-28 | Asistente: replanteo con agente interno (OpenRouter, memoria y perfil en el sistema, búsqueda vectorial), httpx, perfil + último chat 24 h en servidor, todo con sesión, widget en casi todas las páginas, Figma, TypeScript, aviso y botones rápidos, evaluación opt-in, cumplimiento Perú → EE. UU. → ISO | APROBADA (plan v2 pendiente) |
+| D-056 | 2026-11-28 | Asistente plan v2: ideas de Hermes Agent sin instalarlo, ZDR estricto y rol estricto del asistente, sin embeddings en el MVP, chat 24 h desde el último mensaje, sin «Temporadas», cuidado solo con documentación oficial, lanzador sin sesión, inferidos 180 días, aviso por cuenta y versión, modelos de OpenRouter por configuración | APROBADA |
 
 ---
 
@@ -640,4 +641,21 @@
 - **Riesgos (indicaciones del usuario):** documentar las implicancias con la configuración completa de OpenRouter; cumplimiento **mínimo el de Perú** (Ley 29733 y su reglamento) y después **EE. UU.** y la normativa internacional (**ISO** principalmente); la revisión de varios procesos (límites en memoria) se acepta; OpenRouter no impide usar modelos de Anthropic.
 - **Decisiones del Leader (sobre la SPEC v1, siguen vigentes si el plan v2 las mantiene):** E-A1 (fábricas `build_*` de catalog, orders e identity, excepción (9) de `modules.md` §3), E-A2 (`optional_user`, que con D-AS5 puede no hacer falta), E-A3 (pedido por número entre los 50 más recientes), E-A4 (configuración en `shared/config.py`), E-A5 (ruta SSR propia `bff/assistant/messages`).
 - **Consecuencias:** T-180 vuelve a IN_PROGRESS para el plan v2; ningún paquete de implementación arranca hasta que el usuario apruebe el plan v2.
+
+### D-056 — Asistente: decisiones del plan v2 (APROBADA, 2026-11-28)
+- **Contexto:** `docs/modules/assistant/PLAN-v2.md` §11 y `CUMPLIMIENTO.md` (T-180).
+- **Decisiones del usuario:**
+  1. **D-V1 = A («integrando Hermes»):** se toman las ideas de Hermes Agent (memoria persistente, perfil del cliente, habilidades) **sin instalar su framework** (D-055.2: `httpx`, sin dependencias nuevas). Si el usuario quisiera instalar Hermes Agent, se reabre D-AS2.
+  2. **D-V2 = A:** **ZDR estricto** con cualquier proveedor de OpenRouter, más un **rol estricto del asistente**: solo temas del rubro (relojería Valmont), del contexto de compra y de la cuenta del cliente; rechaza con cortesía lo ajeno y no sale de su rol.
+  3. **D-V3 = D:** **sin embeddings en el MVP**; sin `pgvector`. Las recomendaciones usan filtros en SQL y la búsqueda de texto de catalog; el perfil de producto es estructurado. (H-V3 comprobado: la imagen local trae `vector` 0.8.2 por si se añade después.)
+  4. **D-V4 = A:** último chat 24 h desde el último mensaje y fuera de los respaldos.
+  5. **D-V5 = C:** «Temporadas» fuera del MVP.
+  6. **D-V6 = A:** «Cuidado de mi reloj» responde **solo con documentación oficial** curada y aportada por el negocio; el asistente no usa su conocimiento general en ese tema y, si no está documentado, lo dice.
+  7. **D-V7 = A:** sin sesión, el widget muestra «Ingresa para usar el asistente» sin llamar al backend.
+  8. **D-V9 = A:** los gustos inferidos caducan a los 180 días; confirmados y rechazados se conservan hasta que el cliente los borre.
+  9. **D-V10 = A:** aviso «Entendido» una vez por cuenta y versión del texto, guardado como evidencia.
+  10. **D-V11:** cualquier modelo disponible en OpenRouter, **por configuración**; arranque con Haiku 5.5 y respaldo Sonnet 5.5 si cumplen ZDR; el definitivo lo decide la evaluación real (T-192).
+- **Decisiones del Leader:** D-V8 = A (no se guarda vector del cliente; sin embeddings ya no aplica), D-V12 = A (nuevos RF08 en `requirements.md`), D-V13 (mantener E-A1, E-A3, E-A4, E-A5; E-A2 desaparece), D-V14 (sin `pgvector` ya no hay migración de extensión).
+- **Acciones del usuario fuera del código:** cuenta de OpenRouter con crédito y tope de gasto por clave; texto oficial de la guía de cuidado; revisión legal del flujo transfronterizo y del banco de datos ante la ANPD (CUMPLIMIENTO.md).
+- **Consecuencias:** SPEC v2 y paquetes definitivos en T-180; luego la ola 1.
 
