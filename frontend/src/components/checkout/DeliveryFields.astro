@@ -1,0 +1,106 @@
+---
+// Entrega del checkout (H-11, H-21, H-31). Los campos de dirección viven en un `fieldset`: con «Recojo» la isla
+// `delivery-toggle` lo oculta y deshabilita (un `fieldset` deshabilitado no envía nada). Sin JavaScript se ven todos.
+import Field from '../ui/Field.astro';
+import RadioGroup from '../ui/RadioGroup.astro';
+
+interface Props {
+  values: Record<string, string>;
+  errors?: Record<string, string>;
+  method: 'shipping' | 'pickup';
+}
+const { values, errors = {}, method } = Astro.props;
+const pickup = method === 'pickup';
+const METHODS = [
+  { value: 'shipping', label: 'Envío a domicilio — gratuito' },
+  { value: 'pickup', label: 'Recojo en tienda', hint: 'Verás la dirección de la boutique al confirmar' },
+];
+const v = (k: string): string => values[k] ?? '';
+---
+
+<section class="delivery" data-delivery>
+  <h2 class="heading">1. Datos de entrega</h2>
+  <RadioGroup name="delivery_method" legend="Método de entrega" options={METHODS} value={method} error={errors.delivery_method} required />
+  <Field
+    id="recipient-name"
+    name="recipient_name"
+    label={pickup ? 'Nombre de quien recoge' : 'Nombre de quien recibe'}
+    value={v('recipient_name')}
+    autocomplete="name"
+    maxlength={80}
+    error={errors.recipient_name}
+    required
+  />
+  <Field
+    id="phone"
+    name="phone"
+    type="tel"
+    label="Teléfono"
+    value={v('phone')}
+    autocomplete="tel"
+    maxlength={16}
+    error={errors.phone}
+    required
+  />
+  <fieldset class="address" data-address-fields disabled={pickup} hidden={pickup}>
+    <legend>Dirección de envío</legend>
+    <Field id="department" name="department" label="Departamento" value={v('department')} autocomplete="address-level1" maxlength={40} error={errors.department} required />
+    <div class="pair">
+      <Field id="province" name="province" label="Provincia" value={v('province')} autocomplete="address-level2" maxlength={40} error={errors.province} required />
+      <Field id="district" name="district" label="Distrito" value={v('district')} autocomplete="address-level3" maxlength={40} error={errors.district} required />
+    </div>
+    <Field id="address-line" name="address_line" label="Dirección" value={v('address_line')} autocomplete="street-address" maxlength={150} error={errors.address_line} required />
+    <Field id="reference" name="reference" label="Referencia (opcional)" value={v('reference')} maxlength={150} error={errors.reference} />
+  </fieldset>
+</section>
+
+<style>
+  @layer components {
+    .delivery {
+      display: grid;
+      gap: var(--space-16);
+      min-inline-size: 0;
+    }
+    .heading {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-regular);
+      line-height: var(--leading-h3);
+      letter-spacing: var(--tracking-h3);
+      text-transform: uppercase;
+    }
+    .address {
+      display: grid;
+      gap: var(--space-16);
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .address[hidden] {
+      display: none;
+    }
+    legend {
+      padding: 0;
+      margin-block-end: var(--space-8);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-bold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-16);
+    }
+    .pair > :global(*) {
+      min-inline-size: 0;
+    }
+    @media (max-width: 30rem) {
+      .pair {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  }
+</style>

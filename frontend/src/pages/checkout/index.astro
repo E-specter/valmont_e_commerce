@@ -1,0 +1,308 @@
+---
+// Entrega y creación del pedido (T-082). RT-C11: del navegador solo llegan las claves de `CHECKOUT_KEYS`; el número,
+// el vencimiento y el CVC no tienen `name` y nunca salen del navegador. Crear y pagar son dos llamadas con claves propias.
+import StoreLayout from '../../layouts/StoreLayout.astro';
+import DeliveryFields from '../../components/checkout/DeliveryFields.astro';
+import PaymentFields from '../../components/checkout/PaymentFields.astro';
+import OrderLineMini from '../../components/cart/OrderLineMini.astro';
+import OrderSummary from '../../components/cart/OrderSummary.astro';
+import PageTitle from '../../components/layout/PageTitle.astro';
+import Button from '../../components/ui/Button.astro';
+import Notice from '../../components/ui/Notice.astro';
+import Stepper from '../../components/ui/Stepper.astro';
+import TextLink from '../../components/ui/TextLink.astro';
+import { getCart, type Cart } from '../../lib/api/cart';
+import { ApiError } from '../../lib/api/http';
+import { getProfile } from '../../lib/api/identity';
+import { checkoutConflict, createOrder } from '../../lib/api/orders';
+import { gatewayUnavailable, paymentConflict, payOrder } from '../../lib/api/payments';
+import { parseCheckout } from '../../lib/purchase/checkout-form';
+import { deliveryFieldErrors } from '../../lib/purchase/errors';
+import {
+  CHECKOUT_STEPS,
+  MSG_ACTION_INVALID,
+  MSG_FORM_INVALID,
+  MSG_UNAVAILABLE,
+  checkoutConflictMessage,
+} from '../../lib/purchase/messages';
+import { apiFor } from '../../lib/server/session';
+import { checkOrigin, newKey, noStore, readForm, requireSession, seeOther, storeErrorResponse } from '../../lib/server/store';
+
+export const prerender = false;
+
+const HTTP_UNAUTHORIZED = 401;
+const HTTP_FORBIDDEN = 403;
+const HTTP_BAD_REQUEST = 400;
+const HTTP_UNSUPPORTED = 415;
+const HTTP_CONFLICT = 409;
+const HTTP_UNPROCESSABLE = 422;
+const HTTP_UNAVAILABLE = 503;
+const BARE = { 'Cache-Control': 'private, no-store' };
+const CART_LINK = { href: '/carrito', label: 'Revisar mi carrito' };
+const CONFLICT_LINK: Record<string, { href: string; label: string }> = {
+  checkout_blocked: CART_LINK,
+  insufficient_stock: CART_LINK,
+  empty_selection: CART_LINK,
+  too_many_pending_orders: { href: '/cuenta/pedidos?estado=por-pagar', label: 'Ver mis pedidos' },
+  birth_date_required: { href: '/cuenta', label: 'Ir a Mi cuenta' },
+};
+
+noStore(Astro);
+const { request, url, locals } = Astro;
+const isPost = request.method === 'POST';
+
+// Entrada cerrada antes de llamar a nada (RT-C1, RT-C2, RT-C3).
+let form: FormData | null = null;
+if (isPost) {
+  if (!checkOrigin(request, url)) return new Response(null, { status: HTTP_FORBIDDEN, headers: BARE });
+  form = await readForm(request);
+  if (!form) return new Response(null, { status: HTTP_UNSUPPORTED, headers: BARE });
+}
+const noSession = requireSession(Astro);
+if (noSession) return noSession;
+
+const api = apiFor(locals);
+let values: Record<string, string> = {};
+let errors: Record<string, string> = {};
+let notice = '';
+let conflictCode = '';
+let affected: string[] = [];
+let orderKey = newKey();
+let payKey = newKey();
+let method: 'shipping' | 'pickup' = 'shipping';
+const confirmed = form ? parseCheckout(form) : null;
+if (confirmed && !confirmed.ok && confirmed.extra.length > 0) {
+  return new Response(null, { status: HTTP_BAD_REQUEST, headers: BARE });
+}
+
+// Un fallo del pago no pierde el pedido: se retoma en su pantalla de pago.
+async function pay(orderId: string, last4: string, key: string): Promise<Response> {
+  const confirmUrl = `/checkout/confirmacion/${orderId}`;
+  const payUrl = `/checkout/pago/${orderId}`;
+  try {
+    const attempt = await payOrder(api, orderId, key, last4);
+    return seeOther(attempt.status === 'approved' ? confirmUrl : `${payUrl}?motivo=${attempt.failure_code}`);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === HTTP_UNAUTHORIZED) {
+      const out = await storeErrorResponse(Astro, e);
+      if (out) return out;
+    }
+    if (e instanceof ApiError && gatewayUnavailable(e)) return seeOther(`${payUrl}?motivo=gateway_unavailable`);
+    const conflict = e instanceof ApiError ? paymentConflict(e) : null;
+    if (conflict?.code === 'order_already_paid') return seeOther(confirmUrl);
+    if (conflict?.code === 'order_not_payable') return seeOther(`/cuenta/pedidos/${orderId}`);
+    return seeOther(payUrl);
+  }
+}
+
+if (confirmed && !confirmed.ok) {
+  ({ values, errors } = confirmed);
+  orderKey = values.order_key;
+  payKey = values.pay_key;
+  method = values.delivery_method === 'pickup' ? 'pickup' : 'shipping';
+  Astro.response.status = HTTP_UNPROCESSABLE;
+  notice = MSG_FORM_INVALID;
+} else if (confirmed?.ok) {
+  const { delivery, last4 } = confirmed;
+  ({ orderKey, payKey } = confirmed);
+  method = delivery.delivery_method;
+  values = Object.fromEntries(Object.entries(delivery).map(([k, v]) => [k, String(v ?? '')]));
+  try {
+    const order = await createOrder(api, orderKey, delivery);
+    return await pay(order.id, last4, payKey);
+  } catch (e) {
+    const out = await storeErrorResponse(Astro, e);
+    if (out) return out;
+    const conflict = e instanceof ApiError ? checkoutConflict(e) : null;
+    if (e instanceof ApiError && e.status === HTTP_CONFLICT) {
+      Astro.response.status = HTTP_CONFLICT;
+      notice = conflict ? checkoutConflictMessage(conflict) : MSG_ACTION_INVALID;
+      conflictCode = conflict?.code ?? '';
+      affected =
+        conflict?.code === 'checkout_blocked'
+          ? conflict.issues.map((i) => i.product_id)
+          : conflict?.code === 'insufficient_stock'
+            ? conflict.product_ids
+            : [];
+      if (conflict?.code === 'pickup_unavailable') {
+        method = 'shipping';
+        values = { recipient_name: values.recipient_name, phone: values.phone };
+      }
+    } else if (e instanceof ApiError && e.status === HTTP_UNPROCESSABLE) {
+      Astro.response.status = HTTP_UNPROCESSABLE;
+      errors = deliveryFieldErrors(e);
+      notice = MSG_FORM_INVALID;
+    } else {
+      Astro.response.status = HTTP_UNAVAILABLE;
+      notice = MSG_UNAVAILABLE;
+    }
+  }
+}
+
+// Estado real del carrito y del perfil (si el perfil falla, se continúa: el backend decide).
+let cart: Cart | null = null;
+let loadFailed = false;
+const [cartResult, profile] = await Promise.all([
+  getCart(api).then(
+    (c) => ({ cart: c as Cart | null, error: null as unknown }),
+    (error: unknown) => ({ cart: null as Cart | null, error }),
+  ),
+  getProfile(api).catch(() => null),
+]);
+if (cartResult.error) {
+  const out = await storeErrorResponse(Astro, cartResult.error);
+  if (out) return out;
+  loadFailed = true;
+  Astro.response.status = HTTP_UNAVAILABLE;
+} else {
+  cart = cartResult.cart;
+}
+if (!isPost && cart && (cart.selected_count === 0 || !cart.can_checkout)) return seeOther('/carrito');
+
+if (!isPost && profile) {
+  values = { recipient_name: profile.full_name ?? '', phone: profile.phone ?? '' };
+}
+const birthMissing = profile !== null && profile.birth_date === null;
+const selected = cart?.items.filter((i) => i.selected) ?? [];
+const affectedNames = (cart?.items ?? []).filter((i) => affected.includes(i.product_id)).map((i) => i.name);
+const link = CONFLICT_LINK[conflictCode];
+const cardErrors = errors.card_last4 ? { number: errors.card_last4 } : {};
+---
+
+<StoreLayout title="Entrega y pago · Valmont" noindex>
+  <div class="checkout">
+    <PageTitle title="Entrega y pago" />
+    <Stepper steps={CHECKOUT_STEPS} current={2} />
+    {
+      loadFailed || !cart ? (
+        <Notice tone="error" title="No pudimos cargar tu carrito">
+          <p>{MSG_UNAVAILABLE}</p>
+          <Button slot="actions" href="/checkout" variant="secondary">
+            Reintentar
+          </Button>
+        </Notice>
+      ) : (
+        <>
+          {birthMissing && (
+            <Notice tone="warning" title="Necesitamos tu fecha de nacimiento para completar la compra">
+              <div slot="actions" class="links">
+                <TextLink href="/cuenta" arrow>Ir a Mi cuenta</TextLink>
+                <TextLink href="/carrito" class="back-link">Volver al carrito</TextLink>
+              </div>
+            </Notice>
+          )}
+          {notice && (
+            <Notice tone="error" title="No se creó tu pedido">
+              <p>{notice}</p>
+              {affectedNames.length > 0 && <p>Relojes afectados: {affectedNames.join(', ')}.</p>}
+              {link && (
+                <div slot="actions" class="links">
+                  <TextLink href={link.href} arrow>{link.label}</TextLink>
+                </div>
+              )}
+            </Notice>
+          )}
+          <form method="post" action="/checkout" class="checkout__grid" data-card-form data-busy-on-submit novalidate>
+            <div class="checkout__main">
+              <DeliveryFields values={values} errors={errors} method={method} />
+              <PaymentFields errors={cardErrors} />
+              <input type="hidden" name="_action" value="confirm" />
+              <input type="hidden" name="order_key" value={orderKey} />
+              <input type="hidden" name="pay_key" value={payKey} />
+            </div>
+            <aside class="checkout__side">
+              <ul class="lines" aria-label="Relojes de tu pedido">
+                {selected.map((l) => (
+                  <li>
+                    <OrderLineMini name={l.name} image={l.image} quantity={l.quantity} total={l.subtotal} size={60} />
+                  </li>
+                ))}
+              </ul>
+              <OrderSummary
+                rows={[
+                  { label: 'Subtotal', value: cart.total },
+                  { label: 'Envío', value: 'Gratuito' },
+                  { label: 'IGV', value: 'Incluido' },
+                ]}
+                total={cart.total}
+              >
+                <Fragment slot="cta">
+                  <Button type="submit" variant="primary" size="lg" fullWidth disabled={birthMissing}>
+                    Confirmar pedido
+                  </Button>
+                  <p class="back"><TextLink href="/carrito" class="back-link">Volver al carrito</TextLink></p>
+                </Fragment>
+              </OrderSummary>
+            </aside>
+          </form>
+        </>
+      )
+    }
+  </div>
+</StoreLayout>
+
+<script>
+  import { initCardFields } from '../../islands/card-fields';
+  import { initDeliveryToggle } from '../../islands/delivery-toggle';
+  import { initFormBusy } from '../../islands/form-busy';
+  // El de tarjeta primero: si valida mal, `preventDefault` evita que el botón quede «cargando».
+  initCardFields();
+  initDeliveryToggle();
+  initFormBusy();
+  // Atrás del navegador con la página en caché: se recarga para tener campos vacíos y claves nuevas.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) location.reload();
+  });
+</script>
+
+<style>
+  @layer components {
+    .checkout {
+      display: grid;
+      gap: var(--space-24);
+      min-inline-size: 0;
+      padding-block-end: var(--space-48);
+    }
+    .checkout > :global(*) {
+      min-inline-size: 0;
+    }
+    .checkout__grid {
+      display: grid;
+      gap: var(--space-32);
+      align-items: start;
+      min-inline-size: 0;
+    }
+    @media (min-width: 1280px) {
+      .checkout__grid {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      }
+    }
+    .checkout__main,
+    .checkout__side {
+      display: grid;
+      gap: var(--space-24);
+      min-inline-size: 0;
+    }
+    .lines {
+      display: grid;
+      gap: var(--space-16);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8) var(--space-24);
+    }
+    .checkout :global(.back-link) {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--touch-target);
+    }
+    .back {
+      margin: var(--space-12) 0 0;
+      text-align: center;
+    }
+  }
+</style>
