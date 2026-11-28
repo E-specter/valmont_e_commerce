@@ -14,18 +14,7 @@ export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));
 }
 
-/** Solo rutas internas ('/x'): no '//x', no con '\', sin esquema ni caracteres de control. Si no, `fallback`. */
-export function safeNext(raw: string | null | undefined, fallback = '/'): string {
-  if (typeof raw !== 'string' || !raw.startsWith('/') || raw.startsWith('//')) return fallback;
-  // Rechaza '\' y caracteres de control: "/a\b" y "/a<LF>b" fallan; "/a/b" pasa.
-  if (/[\\\u0000-\u001f\u007f]/.test(raw)) return fallback;
-  try {
-    if (new URL(raw, 'http://internal.invalid').origin !== 'http://internal.invalid') return fallback;
-  } catch {
-    return fallback;
-  }
-  return raw;
-}
+export { safeNext } from '../safe-next';
 
 export function loginUrl(url: URL): string {
   return `/ingresar?next=${encodeURIComponent(url.pathname + url.search)}`;

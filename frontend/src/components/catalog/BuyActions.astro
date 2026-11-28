@@ -1,0 +1,66 @@
+---
+import Button from '../ui/Button.astro';
+import IconButton from '../ui/IconButton.astro';
+import Notice from '../ui/Notice.astro';
+import type { Availability } from '../ui/availability';
+
+interface Props {
+  productId: string;
+  slug: string;
+  availability: Availability;
+  inWishlist: boolean;
+  signedIn: boolean;
+  error?: string;
+  notice?: 'guardado' | 'quitado';
+}
+const { productId, slug, availability, inWishlist, signedIn, error, notice } = Astro.props;
+const back = `/relojes/${encodeURIComponent(slug)}`;
+const soldOut = availability.status === 'out_of_stock';
+const heartLabel = inWishlist ? 'Quitar de la lista de deseos' : 'Guardar en lista de deseos';
+const NOTICE_TEXT = { guardado: 'Guardamos este reloj en tu lista de deseos.', quitado: 'Quitamos este reloj de tu lista de deseos.' };
+---
+
+<div class="buy-actions" data-signed-in={signedIn ? '' : undefined}>
+  {error && <Notice tone="error">{error}</Notice>}
+  {notice && <Notice tone="success">{NOTICE_TEXT[notice]}</Notice>}
+  <div class="row">
+    <form method="post" class="cart">
+      <input type="hidden" name="_action" value="cart-add" />
+      <input type="hidden" name="product_id" value={productId} />
+      <input type="hidden" name="volver" value={back} />
+      <Button type="submit" size="lg" fullWidth disabled={soldOut}>{soldOut ? 'Agotado' : 'Añadir al carrito'}</Button>
+    </form>
+    <form method="post" class="heart">
+      <input type="hidden" name="_action" value={inWishlist ? 'wishlist-remove' : 'wishlist-add'} />
+      <input type="hidden" name="product_id" value={productId} />
+      <input type="hidden" name="volver" value={back} />
+      <IconButton type="submit" icon="heart" size={56} label={heartLabel} pressed={inWishlist} />
+    </form>
+  </div>
+</div>
+
+<style>
+  @layer components {
+    .buy-actions {
+      display: grid;
+      gap: var(--space-12);
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+      min-inline-size: 0;
+    }
+    .cart {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      margin: 0;
+    }
+    .heart {
+      flex: none;
+      margin: 0;
+    }
+  }
+</style>

@@ -4,6 +4,7 @@ import Breadcrumb from '../../components/ui/Breadcrumb.astro';
 import Button from '../../components/ui/Button.astro';
 import DefinitionList from '../../components/ui/DefinitionList.astro';
 import Notice from '../../components/ui/Notice.astro';
+import BuyActions from '../../components/catalog/BuyActions.astro';
 import BuyBox from '../../components/catalog/BuyBox.astro';
 import ProductGallery from '../../components/catalog/ProductGallery.astro';
 import ProductGrid from '../../components/catalog/ProductGrid.astro';
@@ -11,6 +12,13 @@ import { specRows } from '../../components/catalog/spec-rows';
 import { getProduct, type ProductDetail } from '../../lib/api/catalog';
 import { ApiError } from '../../lib/api/http';
 import { serverTransport } from '../../lib/api/server';
+import { addToCart, cartConflict } from '../../lib/api/cart';
+import { addToWishlist, getWishlist, hasProduct, removeFromWishlist, wishlistFull } from '../../lib/api/wishlist';
+import { flash } from '../../lib/purchase/form';
+import { MSG_ACTION_INVALID, MSG_CART_FAILED, MSG_UNAVAILABLE, cartConflictMessage } from '../../lib/purchase/messages';
+import { parseProductAction } from '../../lib/purchase/product-actions';
+import { apiFor } from '../../lib/server/session';
+import { checkOrigin, readForm, seeOther, storeErrorResponse } from '../../lib/server/store';
 
 export const prerender = false;
 
@@ -27,9 +35,94 @@ try {
   Astro.response.headers.set('Cache-Control', 'no-store');
 }
 
+const MSG_GONE = 'Este reloj ya no está disponible.';
+const BARE = { 'Cache-Control': 'private, no-store' };
+const signedIn = Boolean(Astro.locals.session);
+const isPost = Astro.request.method === 'POST';
+const statusOf = (e: unknown) => (e instanceof ApiError ? e.status : 0);
+let actionError: string | undefined;
+let inWishlist = false;
+
 if (product) {
-  Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+  // La respuesta a un POST y la ficha de un cliente nunca se cachean; la anónima sí (y varía por cookie).
+  if (isPost || signedIn) Astro.response.headers.set('Cache-Control', 'private, no-store');
+  else {
+    Astro.response.headers.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+    Astro.response.headers.append('Vary', 'Cookie');
+  }
 }
+
+if (product && isPost) {
+  // RT-C1: Origin; RT-C2: solo formularios; RT-C3: lista cerrada y reloj de esta ficha.
+  if (!checkOrigin(Astro.request, Astro.url)) return new Response(null, { status: 403, headers: BARE });
+  const data = await readForm(Astro.request);
+  if (!data) return new Response(null, { status: 415, headers: BARE });
+  const action = parseProductAction(data, Astro.url.pathname);
+  if ('error' in action || action.productId !== product.id) {
+    Astro.response.status = 400;
+    actionError = MSG_ACTION_INVALID;
+  } else if (!signedIn) {
+    return seeOther(`/ingresar?next=${encodeURIComponent(Astro.url.pathname)}`);
+  } else {
+    const api = apiFor(Astro.locals);
+    const flashTo = (value: string) => {
+      const to = new URL(action.back, Astro.url);
+      // Otra ruta (p. ej. el catálogo): `volver` tal cual, con su consulta y fragmento.
+      if (to.pathname !== Astro.url.pathname) return seeOther(action.back);
+      to.searchParams.set('deseos', value);
+      return seeOther(to.pathname + to.search);
+    };
+    try {
+      if (action.kind === 'cart-add') {
+        await addToCart(api, product.id, 1);
+        return seeOther(`/carrito?agregado=${product.id}`);
+      }
+      if (action.kind === 'wishlist-add') {
+        await addToWishlist(api, product.id);
+        return flashTo('guardado');
+      }
+      try {
+        await removeFromWishlist(api, product.id);
+      } catch (e) {
+        // 404 y 422 equivalen a «ya no está en la lista».
+        if (statusOf(e) !== 404 && statusOf(e) !== 422) throw e;
+      }
+      return flashTo('quitado');
+    } catch (e) {
+      const out = statusOf(e) === 401 ? await storeErrorResponse(Astro, e) : null;
+      if (out) return out;
+      const conflict = e instanceof ApiError && action.kind === 'cart-add' ? cartConflict(e) : null;
+      const full = e instanceof ApiError && action.kind === 'wishlist-add' ? wishlistFull(e) : null;
+      if (conflict) {
+        Astro.response.status = 409;
+        actionError = cartConflictMessage(conflict);
+      } else if (full) {
+        Astro.response.status = 409;
+        actionError = `Tu lista de deseos está llena (máximo ${full.max_items}). Quita alguno para guardar otro.`;
+      } else if (statusOf(e) === 409) {
+        Astro.response.status = 409;
+        actionError = action.kind === 'cart-add' ? MSG_CART_FAILED : MSG_ACTION_INVALID;
+      } else if (statusOf(e) === 422) {
+        Astro.response.status = 422;
+        actionError = MSG_GONE;
+      } else {
+        Astro.response.status = 503;
+        actionError = MSG_UNAVAILABLE;
+      }
+    }
+  }
+}
+
+if (product && signedIn) {
+  try {
+    inWishlist = hasProduct(await getWishlist(apiFor(Astro.locals)), product.id);
+  } catch (e) {
+    // Si la lista falla, el corazón se pinta sin marcar; solo un 401 corta la ficha.
+    const out = statusOf(e) === 401 ? await storeErrorResponse(Astro, e) : null;
+    if (out) return out;
+  }
+}
+const savedFlash = !isPost ? (flash(Astro.url.searchParams, 'deseos', ['guardado', 'quitado']) as 'guardado' | 'quitado' | null) : null;
 const images = product ? (product.images?.length ? product.images : [product.main_image]) : [];
 const description = product?.description.replace(/\s+/g, ' ').trim().slice(0, 155);
 ---
@@ -51,7 +144,18 @@ const description = product?.description.replace(/\s+/g, ' ').trim().slice(0, 15
         />
         <div class="hero">
           <ProductGallery images={images} productName={product.name} />
-          <BuyBox product={product} />
+          <BuyBox product={product}>
+            <BuyActions
+              slot="actions"
+              productId={product.id}
+              slug={slug}
+              availability={product.availability}
+              inWishlist={inWishlist}
+              signedIn={signedIn}
+              error={actionError}
+              notice={savedFlash ?? undefined}
+            />
+          </BuyBox>
         </div>
         <section class="specs" aria-labelledby="specs-title">
           <h2 id="specs-title" class="section-title">Especificaciones</h2>
