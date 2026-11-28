@@ -1652,8 +1652,8 @@ Estado: **READY** = se puede delegar hoy; «READY al integrar X» = se delega cu
 | T-061 | Clientes de API de cart y wishlist (`lib/api/cart.ts`, `lib/api/wishlist.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
 | T-081 | Cliente de API de orders de la tienda (`lib/api/orders.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
 | T-097 | Cliente de API de payments (`lib/api/payments.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
-| T-060 | Carrito `/carrito` | frontend-dev + qa-reviewer | T-061, T-151, T-152 | READY al integrar la ola 1 |
-| T-069 | Lista de deseos `/cuenta/lista-de-deseos` | frontend-dev + qa-reviewer | T-061, T-151 | READY al integrar la ola 1 |
+| T-060 | Carrito `/carrito` | frontend-dev + qa-reviewer | T-061, T-151, T-152 | DONE (81cd14b) |
+| T-069 | Lista de deseos `/cuenta/lista-de-deseos` | frontend-dev + qa-reviewer | T-061, T-151 | DONE (81cd14b) |
 | T-098 | Pantalla de pago `/checkout/pago/[order_id]`, `PaymentFields` y script de tarjeta (solo `card_last4` sale del navegador) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | DONE (9c2f0b2) |
 | T-083 | Mis pedidos `/cuenta/pedidos` | frontend-dev + qa-reviewer | T-081, T-151, T-152 | DONE (f7d5fed) |
 | T-086 | Confirmación `/checkout/confirmacion/[order_id]` | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | DONE (9c2f0b2) |
@@ -2349,3 +2349,4 @@ Todos: RT-1…RT-12 y RT-C1…RT-C11 aplican; skills `frontend-module-implementa
 11. Siguiente acción: el Leader reserva los IDs y lanza la ola 1 (T-151 ∥ T-152 ∥ T-061 ∥ T-081 ∥ T-097) con `qa-reviewer` en paralelo.
 12. Commits: ninguno — preparado. Mensaje: `docs(ui): paquetes de la compra del cliente (T-060)`.
 - **N-13 (D-051):** D-CP1 A, D-CP2 A, **D-CP3 B** (T-154 y T-155 dejan de ser opcionales: se completan sus paquetes y se hacen tras el flujo principal), D-CP4 A, D-CP5 IDs T-151…T-155 confirmados.
+- **N-14 (ola 2 de la compra):** el E2E completo de toda la suite no se pudo cerrar dos veces con varias QA en paralelo (memoria y datos compartidos; una prueba de T-060 publicaba un producto de 120 caracteres que rompía otras suites, ya corregido). Se ejecuta en la ventana de T-153, sin otras suites activas.
