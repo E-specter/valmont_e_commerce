@@ -657,5 +657,6 @@
   10. **D-V11:** cualquier modelo disponible en OpenRouter, **por configuración**; arranque con Haiku 5.5 y respaldo Sonnet 5.5 si cumplen ZDR; el definitivo lo decide la evaluación real (T-192).
 - **Decisiones del Leader:** D-V8 = A (no se guarda vector del cliente; sin embeddings ya no aplica), D-V12 = A (nuevos RF08 en `requirements.md`), D-V13 (mantener E-A1, E-A3, E-A4, E-A5; E-A2 desaparece), D-V14 (sin `pgvector` ya no hay migración de extensión).
 - **Acciones del usuario fuera del código:** cuenta de OpenRouter con crédito y tope de gasto por clave; texto oficial de la guía de cuidado; revisión legal del flujo transfronterizo y del banco de datos ante la ANPD (CUMPLIMIENTO.md).
+- **Estado de las acciones del usuario (2026-11-28):** el usuario **tiene cuenta de OpenRouter** y su **asesor legal dio el visto bueno**. Pendiente: añadir él mismo `OPENROUTER_API_KEY` en `backend/.env` (nunca en el chat, `docs/` ni commits) con tope de gasto por clave antes de T-183/T-192, y aportar el texto oficial de la guía de cuidado.
 - **Consecuencias:** SPEC v2 y paquetes definitivos en T-180; luego la ola 1.
 
