@@ -1,5 +1,5 @@
 # reports — Estado
-> Fase: 5 (adelantada por D-052.2) · Estado del módulo: SPECIFICATION (SPEC y paquetes propuestos; contrato §7 sin aprobar; D-R1…D-R8 sin contestar) · Última actualización: 2026-11-28 module-coordinator (T-160)
+> Fase: 5 (adelantada por D-052.2) · Estado del módulo: DONE (T-160…T-169 integradas) · Última actualización: 2026-11-28 module-coordinator (T-160)
 
 ## Plan
 
@@ -16,7 +16,7 @@ IDs reservados del módulo: **T-160–T-169** (D-052.2). En uso: los diez. Libre
 | T-166 | Cliente de API de reportes y utilidades de la pantalla (`admin-reports.ts`, `report-query.ts`, `report-format.ts`) | frontend-dev + qa-reviewer | contrato §7 aprobado (no necesita el backend; se coteja con el OpenAPI de T-163) | DONE (049a6a0) |
 | T-167 | Pantalla `/admin/reportes` y activación del menú «Reportes» | frontend-dev + qa-reviewer | T-165 aprobada por el usuario, T-166 | DONE (fc08000) |
 | T-168 | KPI «Ventas del período» del panel `/admin` (cierra H-B1) | frontend-dev + qa-reviewer | T-166, T-163 | DONE (0f84459) |
-| T-169 | E2E de reportes: pantalla, KPI, menú, 401, 403 y axe | qa-reviewer | T-163, T-167, T-168 | READY |
+| T-169 | E2E de reportes: pantalla, KPI, menú, 401, 403 y axe | qa-reviewer | T-163, T-167, T-168 | DONE (f6a87f5) |
 
 **Decisiones propias del módulo:** D-R1…D-R8 al usuario y E-1, E-2 y H-3 al Leader y backend-lead (SPEC §12 y §Decisiones de este STATUS). **Pendientes de registrar por el Leader** al aprobar: la excepción (8) en `docs/modules.md` §3 y una decisión (D-053) con las respuestas del usuario.
 
@@ -311,3 +311,4 @@ Ola 4   T-169
 - **T-163 (cierre):** riesgos menores aceptados: Pydantic admite fechas laxas (`20261128`, `2026-11-28T00:00:00`) con el rango validado; los 404/405 de fuera de las rutas y el 500 llevan solo `no-store`; `InvalidReportPeriod` siempre se señala en `to`.
 - **T-167 (cierre):** un 404 de una llamada de reportes degrada solo su bloque (decisión del Leader); sin skeleton porque la página es SSR completa; importes con `formatMoney` del sitio (sin `.00` en enteros), como la tienda.
 - **T-164 (cierre, APROBADO):** R11 cuadra; sin hallazgos bloqueantes ni importantes. Mejoras menores para una tarea posterior: (1) abrir la transacción de reports con `SET TRANSACTION READ ONLY` como defensa en profundidad (`valmont_app` necesita escribir en orders, order_lines y products para sus propios módulos, así que el rol no puede ser de solo lectura); (2) tipar las columnas de importe del `table()` ligero de `reports/adapters/persistence.py` como `BigInteger`, igual que la BD.
+- **T-169 (cierre, APROBADO):** pantalla = API cifra por cifra con datos reales; suite E2E completa en verde tras corregir `t142-admin` (esperaba «Pronto» en Reportes). Riesgo conocido R-3: en un stack compartido, cualquier lectura de pedidos marca los pendientes vencidos de todos; la no escritura de reports la prueba T-164.

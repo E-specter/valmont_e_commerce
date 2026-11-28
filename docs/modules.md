@@ -49,7 +49,7 @@ La lógica de negocio crítica vive solo en el backend. El frontend presenta y o
 | `wishlist` | Lista de deseos | RF10 | identity, catalog, inventory, promotions | 4 | SPECIFICATION (T-065, D-039) |
 | `orders` | Pedidos, entrega, estados y seguimiento | RF04, RF11.01, RF12, RF13.03 | identity, cart, inventory, promotions, audit | 4 | SPECIFICATION (T-070, D-040) |
 | `payments` | Intentos y resultados de pago simulados | RF05 | orders, audit, identity | 4 | SPECIFICATION (T-090, D-043) |
-| `reports` | Reportes de ventas, productos y pedidos | RF07 | orders, catalog | 5 | SPECIFICATION (D-053, ola 1 en curso) |
+| `reports` | Reportes de ventas, productos y pedidos | RF07 | orders, catalog | 5 | DONE (T-160…T-169, D-053) |
 | `assistant` | Asistente de IA con tres modos y herramientas autorizadas | RF08, RF11.03 | catalog, inventory, orders, identity | 6 | BACKLOG |
 
 **Administración** no es un módulo backend: cada módulo expone sus casos de uso administrativos protegidos por rol (RF13.02), y el frontend los agrupa en el área `backoffice`.
