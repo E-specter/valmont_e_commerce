@@ -40,3 +40,36 @@ def test_migrations_go_down_to_base_and_up_again(
     command.upgrade(migration_config, "head")
     with migration_engine.connect() as connection:
         assert connection.scalars(VERSION).all() == [head]
+
+
+def test_orders_has_the_reports_indexes_at_head(db_session: Session) -> None:
+    """T-162 (0014): `ix_orders_paid_at` es parcial (solo pedidos pagados) y `ix_orders_created_at`
+    es completo; las consultas de reports dependen de ellos."""
+    rows = db_session.execute(
+        text(
+            "SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'app'"
+            " AND tablename = 'orders'"
+            " AND indexname IN ('ix_orders_paid_at', 'ix_orders_created_at')"
+        )
+    ).all()
+
+    definitions = dict(rows)
+    assert "(paid_at) WHERE (paid_at IS NOT NULL)" in definitions["ix_orders_paid_at"]
+    assert definitions["ix_orders_created_at"].endswith("USING btree (created_at)")
+
+
+def test_the_reports_indexes_go_away_when_going_down_to_0013_and_return(
+    migration_config: Config, migration_engine: Engine
+) -> None:
+    query = text(
+        "SELECT count(*) FROM pg_indexes WHERE schemaname = 'app'"
+        " AND indexname IN ('ix_orders_paid_at', 'ix_orders_created_at')"
+    )
+    command.downgrade(migration_config, "0013")
+    try:
+        with migration_engine.connect() as connection:
+            assert connection.scalar(query) == 0
+    finally:
+        command.upgrade(migration_config, "head")
+    with migration_engine.connect() as connection:
+        assert connection.scalar(query) == 2

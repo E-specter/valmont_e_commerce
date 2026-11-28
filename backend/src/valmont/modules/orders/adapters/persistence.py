@@ -81,6 +81,8 @@ class OrderRow(Base):
             "expires_at",
             postgresql_where=text("status = 'pendiente_pago'"),
         ),
+        Index("ix_orders_paid_at", "paid_at", postgresql_where=text("paid_at IS NOT NULL")),
+        Index("ix_orders_created_at", "created_at"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
