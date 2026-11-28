@@ -28,7 +28,7 @@ const FOREST_DEEP = 'rgb(0, 26, 11)';
 const IVORY = 'rgb(255, 253, 228)';
 const ADMIN_LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Clientes', 'Auditoría'];
 // Pantallas ya entregadas del menú: cada tarea del backoffice añade la suya (T-084 → Pedidos). El resto sigue «Pronto» (D-B1).
-const SHIPPED = ['Panel', 'Pedidos', 'Productos'];
+const SHIPPED = ['Panel', 'Pedidos', 'Productos', 'Reportes']; // T-167 habilitó «Reportes»; el resto sigue con «Pronto» (D-B1)
 const SOON = ADMIN_LABELS.filter((l) => !SHIPPED.includes(l));
 const MENU_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Clientes', 'Auditoría', 'Pronto'];
 const WIDTHS = [1280, 1440];
@@ -358,7 +358,7 @@ test.describe('backoffice · administrador', () => {
     await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1);
   });
 
-  ['Reportes', 'Clientes', 'Auditoría'].forEach((label) =>
+  ['Clientes', 'Auditoría'].forEach((label) =>
   test(`«${label}» muestra «Pronto», no es enlace, no navega y no recibe el foco (D-B1)`, async ({ page }) => {
     await openLayout(page, admin!);
     const item = nav(page).locator('li', { hasText: label });
