@@ -61,6 +61,7 @@
 | D-052 | 2026-11-28 | Perfiles: borrar los huérfanos y añadir la FK hacia auth.users (T-158); siguiente pista: reportes (T-160…T-169); sin corazón en relacionados ni contadores en páginas prerenderizadas | APROBADA |
 | D-053 | 2026-11-28 | Reportes: reembolso al período de pago, top por unidades con orden por ingresos, rango 366 días (30 por defecto), gráfico con librería, KPI de 30 días, sin CSV, despublicados como «No disponible», diseño en Figma | APROBADA |
 | D-054 | 2026-11-28 | Credenciales locales de revisión (admin y comprador) en backend/.env, mostradas en una tabla al final de review-up.sh | APROBADA |
+| D-055 | 2026-11-28 | Asistente: replanteo con agente interno (OpenRouter, memoria y perfil en el sistema, búsqueda vectorial), httpx, perfil + último chat 24 h en servidor, todo con sesión, widget en casi todas las páginas, Figma, TypeScript, aviso y botones rápidos, evaluación opt-in, cumplimiento Perú → EE. UU. → ISO | APROBADA (plan v2 pendiente) |
 
 ---
 
@@ -621,4 +622,22 @@
 
 ### D-054 — Credenciales locales de revisión (APROBADA, 2026-11-28)
 - **Decisión del usuario:** `backend/.env` (no versionado) guarda las contraseñas de `admin.demo@example.com` (`REVIEW_ADMIN_PASSWORD`) y `comprador.demo@example.com` (`REVIEW_CUSTOMER_PASSWORD`, cliente adulto); `scripts/review-up.sh` las muestra en una tabla al final de cada arranque para las pruebas manuales. Sustituye la regla de T-150 de no imprimir la contraseña. Siguen sin ir a `docs/`, commits ni logs, y la `service_role` nunca se imprime. Tarea **T-159**.
+
+### D-055 — Asistente de IA: respuestas a D-AS1…D-AS11 y replanteo (APROBADA con plan v2 pendiente, 2026-11-28)
+- **Contexto:** SPEC v1 del asistente (T-180, `docs/modules/assistant/SPEC.md` y su STATUS).
+- **Decisiones del usuario:**
+  1. **D-AS1 (replanteo):** en lugar de un modelo sin estado, un **agente interno pequeño y específico** (inspirado en sistemas tipo «Hermes») que vive dentro del sistema: **OpenRouter** como pasarela para gestionar varios modelos (incluidos los de Anthropic), **memoria e información relevante del cliente almacenadas en el sistema** y **datos vectoriales en la BD** para las recomendaciones. Se pide un **plan v2** que cubra todos los requisitos con esta propuesta, para replantearlo después con el equipo.
+  2. **D-AS2:** `httpx` (ya en el proyecto), **sin dependencias nuevas** (el usuario escribió «A», pero eligió explícitamente `httpx`, que era la opción B; con OpenRouter, API REST, es lo natural).
+  3. **D-AS3 (variante de B):** todo el historial en el navegador; en el servidor, el **modelo de perfil del cliente y sus gustos** y el **último chat durante 24 h** (para retomarlo desde otro dispositivo). El modelado contempla el **perfil del cliente** y el **perfil del producto**.
+  4. **D-AS4 = A:** respuesta completa, para verificar la información antes de mostrarla.
+  5. **D-AS5:** **todo el asistente con sesión** (recomendaciones personalizadas, asesoría y asistencia técnica), por la filosofía de exclusividad; el catálogo y las recomendaciones generales ya son públicos en la web.
+  6. **D-AS6 = A** (visitante no aplica por D-AS5; cliente 10/min y 100/día, global 60/min, presupuesto diario), **con el control de costes de OpenRouter** para mantener coste y calidad acotados.
+  7. **D-AS7 = C, con matiz:** el widget en casi todas las páginas, **incluido el checkout**; **no** en ingreso ni registro (y, por coherencia, no en `/admin`, que es otro contexto).
+  8. **D-AS8 = A:** diseño en Figma antes de implementar.
+  9. **D-AS9 = B:** isla en TypeScript sin framework (D-014 sigue sin framework).
+  10. **D-AS10:** aviso con «Entendido» antes del primer mensaje, y en el primer mensaje **botones de inicio rápido**: «Catálogo», «Mis pedidos», «Mis gustos», «Temporadas», «Cuidado de mi reloj», «Información de [producto en pantalla]», etc., con una UI/UX pulida.
+  11. **D-AS11 = A:** evaluación con el modelo real opt-in, para verificar que funciona.
+- **Riesgos (indicaciones del usuario):** documentar las implicancias con la configuración completa de OpenRouter; cumplimiento **mínimo el de Perú** (Ley 29733 y su reglamento) y después **EE. UU.** y la normativa internacional (**ISO** principalmente); la revisión de varios procesos (límites en memoria) se acepta; OpenRouter no impide usar modelos de Anthropic.
+- **Decisiones del Leader (sobre la SPEC v1, siguen vigentes si el plan v2 las mantiene):** E-A1 (fábricas `build_*` de catalog, orders e identity, excepción (9) de `modules.md` §3), E-A2 (`optional_user`, que con D-AS5 puede no hacer falta), E-A3 (pedido por número entre los 50 más recientes), E-A4 (configuración en `shared/config.py`), E-A5 (ruta SSR propia `bff/assistant/messages`).
+- **Consecuencias:** T-180 vuelve a IN_PROGRESS para el plan v2; ningún paquete de implementación arranca hasta que el usuario apruebe el plan v2.
 
