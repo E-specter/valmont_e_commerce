@@ -21,7 +21,7 @@ import {
   type ProductImage,
 } from '../../../lib/api/admin-catalog';
 import { ApiError } from '../../../lib/api/http';
-import { MSG_LAST_IMAGE, MSG_STORAGE_UNAVAILABLE, MSG_UNAVAILABLE } from '../../../lib/admin/messages';
+import { MSG_LAST_IMAGE, MSG_PUBLISH_MISSING, MSG_STORAGE_UNAVAILABLE, MSG_UNAVAILABLE } from '../../../lib/admin/messages';
 import {
   diffProduct,
   readProductForm,
@@ -99,6 +99,15 @@ const images: ProductImage[] = p.images;
 let values = toProductValues(product);
 let errors: ProductFormErrors = {};
 let missing: string[] = [];
+
+// Códigos de `details.missing` del 409 publish_requirements_unmet; null si el error es otro.
+function unmetRequirements(e: unknown): string[] | null {
+  if (!(e instanceof ApiError) || e.code !== PUBLISH_UNMET) return null;
+  const list = (e.details as { missing?: unknown } | null)?.missing;
+  if (!Array.isArray(list)) return null;
+  const known = list.filter((m): m is string => typeof m === 'string' && Object.hasOwn(MSG_PUBLISH_MISSING, m));
+  return known.length > 0 ? known : null;
+}
 let panelError: string | undefined;
 let imageErrors: ImageErrors = {};
 let imageAlt = '';
@@ -226,7 +235,10 @@ if (isPost && contentLength > MAX_BODY_BYTES) {
       } catch (e) {
         const early = await adminErrorResponse(Astro, e);
         if (early) return early;
-        errors = saveErrors(e) ?? { form: MSG_UNAVAILABLE };
+        // N-11: un producto publicado al que se le quita un requisito devuelve el mismo 409 que publicar.
+        const unmet = unmetRequirements(e);
+        if (unmet) missing = unmet;
+        else errors = saveErrors(e) ?? { form: MSG_UNAVAILABLE };
         Astro.response.status = statusOf(e);
       }
     }
@@ -237,8 +249,8 @@ if (isPost && contentLength > MAX_BODY_BYTES) {
     } catch (e) {
       const early = await adminErrorResponse(Astro, e);
       if (early) return early;
-      const list = e instanceof ApiError && e.code === PUBLISH_UNMET ? (e.details as { missing?: unknown } | null)?.missing : null;
-      if (Array.isArray(list)) missing = list.filter((m): m is string => typeof m === 'string');
+      const unmet = unmetRequirements(e);
+      if (unmet) missing = unmet;
       else panelError = saveErrors(e)?.form ?? MSG_UNAVAILABLE;
       Astro.response.status = statusOf(e);
     }

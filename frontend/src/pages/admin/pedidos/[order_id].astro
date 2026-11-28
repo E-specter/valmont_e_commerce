@@ -14,7 +14,7 @@ import Timeline from '../../../components/ui/Timeline.astro';
 import { ApiError } from '../../../lib/api/http';
 import { getAdminOrder, transitionOrder, type AdminOrderDetail, type TransitionTarget } from '../../../lib/api/admin-orders';
 import { fieldErrors } from '../../../lib/admin/errors';
-import { MSG_FIELD_INVALID, MSG_NOTE_REQUIRED, MSG_UNAVAILABLE } from '../../../lib/admin/messages';
+import { MSG_FIELD_INVALID, MSG_NOTE_REQUIRED, MSG_STATE_CHANGED, MSG_UNAVAILABLE } from '../../../lib/admin/messages';
 import { parseOrderQuery, orderQueryString } from '../../../lib/admin/order-query';
 import { orderPill, ORDER_STATUS_LABEL } from '../../../lib/admin/status';
 import { formatDateOnly, formatDateTimeNumeric } from '../../../lib/format';
@@ -24,7 +24,6 @@ export const prerender = false;
 
 const NO_STORE = 'private, no-store';
 const MSG_UPDATED = 'Pedido actualizado';
-const MSG_STATE_NOW = 'El estado del pedido cambió: se muestra el estado actual.';
 const MSG_BAD_ACTION = 'No se reconoce la acción solicitada.';
 const TARGETS: readonly string[] = ['en_preparacion', 'enviado', 'listo_para_recojo', 'entregado', 'cancelado'];
 const ACTOR: Record<string, string> = { customer: 'Cliente', admin: 'Administrador', system: 'Sistema' };
@@ -163,7 +162,7 @@ const meta = order
       <div class="detail">
         <div class="status-row">{pill && <StatusPill label={pill.label} tone={pill.tone} />}</div>
         {updated && <Notice tone="success">{MSG_UPDATED}</Notice>}
-        {stateChanged && <Notice tone="warning">{MSG_STATE_NOW}</Notice>}
+        {stateChanged && <Notice tone="warning">{MSG_STATE_CHANGED}</Notice>}
         <div class="columns">
           <div class="main">
             <Card as="section" aria-labelledby="articulos-title">

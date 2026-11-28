@@ -2,7 +2,7 @@
 // secretos. Módulo neutro: importable desde componentes y desde el servidor.
 export const MSG_FORBIDDEN = 'No tienes permiso para esta acción.';
 export const MSG_UNAVAILABLE = 'No está disponible por ahora. Inténtalo de nuevo en unos minutos.';
-export const MSG_STATE_CHANGED = 'El pedido cambió de estado. Revisa su estado actual antes de continuar.';
+export const MSG_STATE_CHANGED = 'El estado del pedido cambió: se muestra el estado actual.';
 export const MSG_NOTE_REQUIRED = 'Escribe el motivo de la cancelación.';
 export const MSG_FIELD_REQUIRED = 'Completa este campo.';
 export const MSG_FIELD_INVALID = 'El valor no es válido.';

@@ -5,6 +5,7 @@ import NotFound from '../../src/pages/404.astro';
 import NoAccess from '../../src/pages/admin/sin-permiso.astro';
 import Unavailable from '../../src/pages/admin/no-disponible.astro';
 import OrderPage from '../../src/pages/admin/pedidos/[order_id].astro';
+import { MSG_STATE_CHANGED } from '../../src/lib/admin/messages';
 import { orderQueryString, parseOrderQuery } from '../../src/lib/admin/order-query';
 import { ORDER_STATUS_LABEL } from '../../src/lib/admin/status';
 import { formatDateTimeNumeric } from '../../src/lib/format';
@@ -671,7 +672,8 @@ describe('POST · errores del backend', () => {
     expect(buttons(doc)).toEqual(expect.arrayContaining(['Marcar como enviado']));
     expect(buttons(doc)).not.toContain('Preparar pedido');
     const warning = doc.querySelector('[data-tone="warning"]');
-    expect(flat(text(warning))).toContain('El estado del pedido cambió: se muestra el estado actual');
+    expect(flat(text(warning))).toContain('El estado del pedido cambió: se muestra el estado actual.');
+    expect(flat(text(warning))).toContain(MSG_STATE_CHANGED);
     expect(posts(be)).toHaveLength(ONE);
     expect(be.orderGets().length).toBeGreaterThanOrEqual(ONE);
     expect(be.state.history).toHaveLength(TWO);
