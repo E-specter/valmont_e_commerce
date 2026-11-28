@@ -1,0 +1,181 @@
+---
+import StoreLayout from '../../layouts/StoreLayout.astro';
+import WishlistCard from '../../components/wishlist/WishlistCard.astro';
+import PageTitle from '../../components/layout/PageTitle.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Button from '../../components/ui/Button.astro';
+import EmptyState from '../../components/ui/EmptyState.astro';
+import Notice from '../../components/ui/Notice.astro';
+import { addToCart, cartConflict } from '../../lib/api/cart';
+import { ApiError } from '../../lib/api/http';
+import { getWishlist, removeFromWishlist, type Wishlist } from '../../lib/api/wishlist';
+import { flash } from '../../lib/purchase/form';
+import { MSG_ACTION_INVALID, MSG_UNAVAILABLE, cartConflictMessage } from '../../lib/purchase/messages';
+import { parseWishlistAction } from '../../lib/purchase/wishlist-form';
+import { checkOrigin, noStore, readForm, requireSession, seeOther, storeErrorResponse } from '../../lib/server/store';
+import { apiFor } from '../../lib/server/session';
+
+export const prerender = false;
+
+const MSG_GONE = 'Este reloj ya no está disponible.';
+const PATH = '/cuenta/lista-de-deseos';
+const BARE = { 'Cache-Control': 'private, no-store' };
+
+noStore(Astro);
+const guard = requireSession(Astro);
+if (guard) return guard;
+
+const api = apiFor(Astro.locals);
+const fail = (e: unknown) => storeErrorResponse(Astro, e);
+const statusOf = (e: unknown) => (e instanceof ApiError ? e.status : 0);
+
+let list: Wishlist | null = null;
+let loadFailed = false;
+let formError: string | null = null;
+const itemErrors: Record<string, string> = {};
+
+if (Astro.request.method === 'POST') {
+  // RT-C1: Origin; RT-C2: solo formularios.
+  if (!checkOrigin(Astro.request, Astro.url)) return new Response(null, { status: 403, headers: BARE });
+  const data = await readForm(Astro.request);
+  if (!data) return new Response(null, { status: 415, headers: BARE });
+  const action = parseWishlistAction(data);
+  if ('error' in action) {
+    Astro.response.status = 400;
+    formError = MSG_ACTION_INVALID;
+  } else if (action.kind === 'remove') {
+    try {
+      await removeFromWishlist(api, action.productId);
+    } catch (e) {
+      // 404 y 422 equivalen a «ya no está»; 401 y los fallos de red no.
+      if (statusOf(e) !== 404 && statusOf(e) !== 422) {
+        const out = await fail(e);
+        if (out) return out;
+        Astro.response.status = 503;
+        formError = MSG_UNAVAILABLE;
+      }
+    }
+    if (!formError) return seeOther(`${PATH}?quitado=1`);
+  } else {
+    let added = false;
+    try {
+      await addToCart(api, action.productId, 1);
+      added = true;
+    } catch (e) {
+      const out = await fail(e);
+      if (out) return out;
+      const conflict = e instanceof ApiError ? cartConflict(e) : null;
+      if (conflict) {
+        Astro.response.status = 409;
+        itemErrors[action.productId] = cartConflictMessage(conflict);
+      } else if (statusOf(e) === 422) {
+        Astro.response.status = 422;
+        itemErrors[action.productId] = MSG_GONE;
+      } else {
+        Astro.response.status = 503;
+        formError = MSG_UNAVAILABLE;
+      }
+    }
+    if (added) {
+      // D-CP2 A: mover = añadir y quitar. Si el quitar falla el reloj ya está en el carrito: se redirige igual.
+      try {
+        await removeFromWishlist(api, action.productId);
+      } catch (e) {
+        const out = statusOf(e) === 401 ? await fail(e) : null;
+        if (out) return out;
+      }
+      return seeOther(`/carrito?agregado=${action.productId}`);
+    }
+  }
+}
+
+try {
+  list = await getWishlist(api);
+} catch (e) {
+  const out = await fail(e);
+  if (out) return out;
+  loadFailed = true;
+  Astro.response.status = 503;
+}
+
+const removed = Astro.request.method === 'GET' && flash(Astro.url.searchParams, 'quitado', ['1']) === '1';
+const items = list?.items ?? [];
+const atCap = list !== null && list.item_count >= list.max_items;
+---
+
+<StoreLayout title="Lista de deseos · Valmont" noindex>
+  <div class="wishlist">
+    <PageTitle title="Lista de deseos" kicker="Mi cuenta" align="center">
+      {
+        list && items.length > 0 && (
+          <Fragment slot="meta">
+            <Badge kind="count">
+              {`${list.item_count} ${list.item_count === 1 ? 'reloj guardado' : 'relojes guardados'}`}
+            </Badge>
+            {atCap && <span class="wishlist__cap">Tope de {list.max_items}</span>}
+          </Fragment>
+        )
+      }
+    </PageTitle>
+
+    {removed && <Notice tone="success">Quitamos el reloj de tu lista.</Notice>}
+    {formError && <Notice tone="error">{formError}</Notice>}
+
+    {
+      loadFailed || !list ? (
+        <Notice tone="error" title="No pudimos cargar tu lista">
+          <p>{MSG_UNAVAILABLE}</p>
+          <Button slot="actions" href={PATH} variant="secondary">
+            Reintentar
+          </Button>
+        </Notice>
+      ) : items.length === 0 ? (
+        <EmptyState title="Aún no guardas relojes" icon="heart">
+          <Button slot="action" href="/relojes">
+            Ver relojes
+          </Button>
+        </EmptyState>
+      ) : (
+        <ul class="wishlist__grid">
+          {items.map((item) => (
+            <WishlistCard item={item} error={itemErrors[item.product_id]} />
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</StoreLayout>
+
+<style>
+  @layer components {
+    .wishlist {
+      display: grid;
+      gap: var(--space-24);
+      min-inline-size: 0;
+      padding-block-end: var(--space-48);
+    }
+    .wishlist__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-24);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    @media (min-width: 50rem) {
+      .wishlist__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 80rem) {
+      .wishlist__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .wishlist__cap {
+      font-family: var(--font-ui);
+      font-size: var(--text-body-ui);
+      color: var(--text-secondary);
+    }
+  }
+</style>

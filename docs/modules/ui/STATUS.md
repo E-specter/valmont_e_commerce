@@ -694,6 +694,20 @@ export function formatDateOnly(isoDate: string): string;                        
 
 ## 8. Traspasos
 
+#### Traspaso T-060 y T-069 (carrito y lista de deseos) — 2026-11-28 — frontend-dev
+1. Estado: IN_REVIEW (pendiente de QA). Rama `c-cart` (desde f1cbd8d). Serie: T-060 y luego T-069.
+2. T-060: `pages/carrito/index.astro`, `cart/CartLine.astro`, `lib/purchase/cart-form.ts` (`parseCartAction`, y `isId`, UUID puro reutilizado por T-069).
+3. T-069: `pages/cuenta/lista-de-deseos.astro`, `wishlist/WishlistCard.astro`, `lib/purchase/wishlist-form.ts` (importa `isId` de `cart-form`).
+4. Figma consultado una vez: `43:306` (líneas) y `40:706` (tarjeta). Resto (`43:285/297/339`, `40:686/699/704`) cubierto por T-152, `PageTitle`, `Badge` y VIEWS.
+5. Desviación: `CartLine` usa un `<form>` por control (selección, cantidad, quitar), cada uno con `_action` y `product_id`: un solo formulario no puede llevar tres `_action` sin JS; el `QuantityStepper` no reenvía el atributo `form`. Firmas y rutas intactas.
+6. Texto de `on_request`: lo da `Availability` («Bajo pedido, entrega estimada en N días»; coma en vez de «·»); `ui/` es protegido.
+7. Sin prerender; `noStore`; 302/303 a `/ingresar`, 403 Origin, 415, 400 sin llamar, 401 `endSession`, 404 de línea o de quitar como éxito, 409 con `cartConflictMessage`, 422 `MSG_ACTION_INVALID` (carrito) o «Este reloj ya no está disponible.» (mover), resto 503.
+8. Mover: `addToCart` y, solo si tuvo éxito, `removeFromWishlist`; si el quitar falla, 303 igual (salvo 401).
+9. Estático: `npm run check → 0 errors, 0 warnings, 11 hints`. NO EJECUTADO: pruebas, build (D-033).
+10. Riesgos: no verificado en navegador (360/375 px, axe); `min-inline-size: 0` y `overflow-wrap` aplicados. Falta que QA decida si exige un solo `<form>` por línea.
+11. Commits: ninguno — preparado. T-060: `frontend/src/pages/carrito/index.astro`, `components/cart/CartLine.astro`, `lib/purchase/cart-form.ts` · `feat(ui): carrito de la tienda (T-060)`. T-069: `pages/cuenta/lista-de-deseos.astro`, `components/wishlist/WishlistCard.astro`, `lib/purchase/wishlist-form.ts` · `feat(ui): lista de deseos (T-069)`.
+12. Ajena sin preparar: `frontend/tests/helpers/t060.ts` (no es mía).
+
 ### Traspaso T-098 y T-086 · frontend-dev · IN_REVIEW
 1. Hecho: `lib/purchase/card.ts`, `components/checkout/PaymentFields.astro`, `islands/card-fields.ts`, `pages/checkout/pago/[order_id].astro` (T-098); `pages/checkout/confirmacion/[order_id].astro` (T-086); `Field` con `name` opcional.
 2. RT-C11: los 3 campos sin `name` ni `form`; `card_last4` oculto; el script lo escribe y vacia los campos (tambien en `pagehide`; `pageshow` persistido recarga). `POST` solo `_action|pay_key|card_last4` (otra clave, 400 antes de llamar a la API).

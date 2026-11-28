@@ -1,0 +1,155 @@
+---
+import type { WishlistItem } from '../../lib/api/wishlist';
+import Availability from '../ui/Availability.astro';
+import Button from '../ui/Button.astro';
+import Card from '../ui/Card.astro';
+import IconButton from '../ui/IconButton.astro';
+import Notice from '../ui/Notice.astro';
+import Price from '../ui/Price.astro';
+
+interface Props {
+  item: WishlistItem;
+  error?: string;
+}
+// Solo pinta lo del servidor (RN-09). Cada acción es su propio formulario POST: funciona sin JavaScript.
+const { item, error } = Astro.props;
+const gone = item.status === 'unavailable';
+const soldOut = item.availability?.status === 'out_of_stock';
+---
+
+<Card as="li" class="wish" data-status={item.status} padding="sm">
+  {
+    gone ? (
+      <div class="wish__gone">
+        <p class="wish__name">{item.name}</p>
+        <p class="wish__msg">Ya no está disponible</p>
+        {error && <Notice tone="warning">{error}</Notice>}
+        <form method="post">
+          <input type="hidden" name="_action" value="remove" />
+          <input type="hidden" name="product_id" value={item.product_id} />
+          <Button type="submit" variant="secondary" size="sm">
+            Quitar<span class="sr-only"> {item.name} de la lista de deseos</span>
+          </Button>
+        </form>
+      </div>
+    ) : (
+      <>
+        <div class="wish__media">
+          {item.image ? (
+            <img src={item.image.url} alt={item.image.alt} width="320" height="400" loading="lazy" decoding="async" />
+          ) : (
+            <span class="no-image" role="img" aria-label={`Sin imagen de ${item.name}`} />
+          )}
+          <form method="post" class="wish__heart">
+            <input type="hidden" name="_action" value="remove" />
+            <input type="hidden" name="product_id" value={item.product_id} />
+            <IconButton icon="heart" label="Quitar de la lista de deseos" type="submit" pressed />
+          </form>
+        </div>
+        <div class="wish__info">
+          <p class="wish__name">
+            <a href={`/relojes/${item.slug}`}>{item.name}</a>
+          </p>
+          {item.sku && <p class="wish__ref">Ref. {item.sku}</p>}
+          {item.availability && <Availability availability={item.availability} />}
+          {item.unit_price && (
+            <Price price={item.unit_price} originalPrice={item.original_price} discountAmount={item.discount_amount} size="lg" />
+          )}
+          {error && <Notice tone="warning">{error}</Notice>}
+        </div>
+        <div class="wish__actions">
+          <Button href={`/relojes/${item.slug}`} variant="secondary" fullWidth>
+            Descubrir<span class="sr-only"> {item.name}</span>
+          </Button>
+          <form method="post">
+            <input type="hidden" name="_action" value="to-cart" />
+            <input type="hidden" name="product_id" value={item.product_id} />
+            <Button type="submit" fullWidth disabled={soldOut}>
+              Mover al carrito
+            </Button>
+          </form>
+        </div>
+      </>
+    )
+  }
+</Card>
+
+<style>
+  @layer components {
+    .wish {
+      display: grid;
+      align-content: start;
+      gap: var(--space-16);
+      min-inline-size: 0;
+      list-style: none;
+    }
+    .wish[data-status='unavailable'] {
+      border-style: dashed;
+      background: transparent;
+    }
+    .wish__media {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: clip;
+      border-radius: var(--radius-sm);
+      background: var(--color-mint);
+    }
+    .wish__media img,
+    .no-image {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+    .wish__heart {
+      position: absolute;
+      inset-block-start: var(--space-16);
+      inset-inline-end: var(--space-16);
+      margin: 0;
+    }
+    .wish__info,
+    .wish__gone {
+      display: grid;
+      gap: var(--space-8);
+      justify-items: start;
+      min-inline-size: 0;
+      padding-inline: var(--space-8);
+    }
+    .wish__name {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: var(--text-h3);
+      line-height: var(--leading-h3);
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+    .wish__name a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .wish__name a:hover {
+      text-decoration: underline;
+    }
+    .wish__ref,
+    .wish__msg {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: var(--text-body-editorial);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+    .wish__actions {
+      display: grid;
+      gap: var(--space-8);
+      padding-inline: var(--space-8);
+      padding-block-end: var(--space-8);
+    }
+    .wish__actions form,
+    .wish__gone form {
+      margin: 0;
+    }
+  }
+</style>

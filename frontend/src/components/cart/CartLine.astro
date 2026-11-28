@@ -1,0 +1,231 @@
+---
+import type { CartItem } from '../../lib/api/cart';
+import { formatMoney } from '../../lib/format';
+import Availability from '../ui/Availability.astro';
+import Icon from '../ui/Icon.astro';
+import Notice from '../ui/Notice.astro';
+import Price from '../ui/Price.astro';
+import QuantityStepper from '../ui/QuantityStepper.astro';
+
+interface Props {
+  line: CartItem;
+  error?: string;
+}
+// Solo pinta lo del servidor (RN-09). Cada control es su propio formulario POST: funciona sin JavaScript.
+const { line, error } = Astro.props;
+const gone = line.status === 'unavailable';
+const canEdit = line.status === 'ok' || line.status === 'insufficient_stock';
+const NOTICE: Record<string, string> = {
+  insufficient_stock: `Solo quedan ${line.max_quantity} unidades. Ajusta la cantidad o quítalo.`,
+  out_of_stock: 'Agotado por ahora. Quítalo o desmárcalo para continuar.',
+  unavailable: 'Este reloj ya no está disponible.',
+};
+const notice = NOTICE[line.status];
+---
+
+<li id={`linea-${line.product_id}`} tabindex="-1" class="line" data-status={line.status}>
+  {error && <Notice tone="warning" class="line__error">{error}</Notice>}
+  {notice && <Notice tone={gone ? 'error' : 'warning'} class="line__error">{notice}</Notice>}
+  <div class="line__row">
+    {
+      !gone && (
+        <form method="post" class="line__select">
+          <input type="hidden" name="_action" value="select" />
+          <input type="hidden" name="product_id" value={line.product_id} />
+          <button
+            type="submit"
+            role="checkbox"
+            aria-checked={line.selected ? "true" : "false"}
+            name="selected"
+            value={String(!line.selected)}
+            class="check"
+          >
+            <Icon name="check" size={20} />
+            <span class="sr-only">Incluir {line.name} en el pedido</span>
+          </button>
+        </form>
+      )
+    }
+    {
+      !gone && (
+        <a class="line__thumb" href={`/relojes/${line.slug}`} tabindex="-1" aria-hidden="true">
+          {line.image ? (
+            <img src={line.image.url} alt="" width="140" height="140" loading="lazy" decoding="async" />
+          ) : (
+            <span class="no-image" />
+          )}
+        </a>
+      )
+    }
+    <div class="line__body">
+      <p class="line__name">{gone ? line.name : <a href={`/relojes/${line.slug}`}>{line.name}</a>}</p>
+      {line.sku && <p class="line__ref">Ref. {line.sku}</p>}
+      {!gone && line.availability && <Availability availability={line.availability} />}
+      {
+        !gone && line.unit_price && (
+          <Price price={line.unit_price} originalPrice={line.original_price} discountAmount={line.discount_amount} size="sm" />
+        )
+      }
+      <form method="post" class="line__remove">
+        <input type="hidden" name="_action" value="remove" />
+        <input type="hidden" name="product_id" value={line.product_id} />
+        <button type="submit" class="remove">Quitar<span class="sr-only"> {line.name} del carrito</span></button>
+      </form>
+    </div>
+    {
+      canEdit && (
+        <form method="post" class="line__qty">
+          <input type="hidden" name="_action" value="qty" />
+          <input type="hidden" name="product_id" value={line.product_id} />
+          <QuantityStepper quantity={line.quantity} max={line.max_quantity} label={`Cantidad de ${line.name}`} />
+        </form>
+      )
+    }
+    {
+      !gone && line.subtotal && (
+        <p class="line__subtotal">
+          <span class="line__subtotal-label">Subtotal</span>
+          <span class="line__subtotal-value">{formatMoney(line.subtotal)}</span>
+        </p>
+      )
+    }
+  </div>
+</li>
+
+<style>
+  @layer components {
+    .line {
+      display: grid;
+      gap: var(--space-12);
+      min-inline-size: 0;
+      padding: var(--space-16);
+      border: 1px solid var(--stroke-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      scroll-margin-block-start: var(--space-24);
+    }
+    .line:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .line__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-16) var(--space-24);
+      min-inline-size: 0;
+    }
+    .line__thumb {
+      flex: none;
+      inline-size: 140px;
+      block-size: 140px;
+      overflow: clip;
+      border-radius: var(--radius-sm);
+      background: var(--color-mint);
+    }
+    .line__thumb img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+    .no-image {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      background: var(--color-mint);
+    }
+    .line__body {
+      display: grid;
+      flex: 1 1 14rem;
+      gap: var(--space-8);
+      justify-items: start;
+      min-inline-size: 0;
+    }
+    .line__name {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: var(--text-h3);
+      line-height: var(--leading-h3);
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+    .line__name a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .line__name a:hover {
+      text-decoration: underline;
+    }
+    .line__ref {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: var(--text-body-editorial);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+    .line__qty,
+    .line__select {
+      margin: 0;
+    }
+    .check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--touch-target);
+      block-size: var(--touch-target);
+      padding: 0;
+      border: 1.5px solid var(--color-forest);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: transparent;
+      cursor: pointer;
+    }
+    .check[aria-checked='true'] {
+      background: var(--color-forest);
+      color: var(--color-ivory);
+    }
+    .check:focus-visible,
+    .remove:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .line__remove {
+      margin: 0;
+    }
+    .remove {
+      min-block-size: var(--touch-target);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--text-primary);
+      font-family: var(--font-editorial);
+      font-size: var(--text-body-editorial);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .line__subtotal {
+      display: grid;
+      margin: 0;
+      min-inline-size: 7.5rem;
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+    .line__subtotal-label {
+      font-family: var(--font-ui);
+      font-size: var(--text-caption);
+      color: var(--text-secondary);
+    }
+    .line__subtotal-value {
+      font-family: var(--font-editorial);
+      font-size: var(--text-h3);
+      line-height: var(--leading-h3);
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

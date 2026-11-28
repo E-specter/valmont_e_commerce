@@ -1,0 +1,227 @@
+---
+import StoreLayout from '../../layouts/StoreLayout.astro';
+import CartLine from '../../components/cart/CartLine.astro';
+import OrderSummary from '../../components/cart/OrderSummary.astro';
+import PageTitle from '../../components/layout/PageTitle.astro';
+import Button from '../../components/ui/Button.astro';
+import EmptyState from '../../components/ui/EmptyState.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Notice from '../../components/ui/Notice.astro';
+import Stepper from '../../components/ui/Stepper.astro';
+import TextLink from '../../components/ui/TextLink.astro';
+import { ApiError } from '../../lib/api/http';
+import { cartConflict, getCart, removeFromCart, updateCartItem, type Cart } from '../../lib/api/cart';
+import { parseCartAction } from '../../lib/purchase/cart-form';
+import { flashUuid } from '../../lib/purchase/form';
+import {
+  CHECKOUT_STEPS,
+  MSG_ACTION_INVALID,
+  MSG_CART_FAILED,
+  MSG_UNAVAILABLE,
+  cartConflictMessage,
+} from '../../lib/purchase/messages';
+import { checkOrigin, noStore, readForm, requireSession, seeOther, storeErrorResponse } from '../../lib/server/store';
+import { apiFor } from '../../lib/server/session';
+
+export const prerender = false;
+
+noStore(Astro);
+const guard = requireSession(Astro);
+if (guard) return guard;
+
+const api = apiFor(Astro.locals);
+const fail = (e: unknown) => storeErrorResponse(Astro, e);
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const REBUY = /^(\d{1,3})-(\d{1,3})$/;
+const BARE = { 'Cache-Control': 'private, no-store' };
+
+let cart: Cart | null = null;
+let loadFailed = false;
+let formError: string | null = null;
+const lineErrors: Record<string, string> = {};
+
+if (Astro.request.method === 'POST') {
+  // RT-C1: Origin; RT-C2: solo formularios.
+  if (!checkOrigin(Astro.request, Astro.url)) return new Response(null, { status: 403, headers: BARE });
+  const data = await readForm(Astro.request);
+  if (!data) return new Response(null, { status: 415, headers: BARE });
+  const action = parseCartAction(data);
+  if ('error' in action) {
+    Astro.response.status = 400;
+    formError = MSG_ACTION_INVALID;
+  } else {
+    try {
+      if (action.kind === 'remove') await removeFromCart(api, action.productId);
+      else
+        await updateCartItem(
+          api,
+          action.productId,
+          action.kind === 'qty' ? { quantity: action.quantity } : { selected: action.selected },
+        );
+      return seeOther(action.kind === 'remove' ? '/carrito' : `/carrito#linea-${action.productId}`);
+    } catch (e) {
+      // Un 404 de la línea ya no tiene nada que corregir: se trata como éxito.
+      if (e instanceof ApiError && e.status === 404) return seeOther('/carrito');
+      const out = await fail(e);
+      if (out) return out;
+      const conflict = e instanceof ApiError ? cartConflict(e) : null;
+      if (conflict) {
+        Astro.response.status = 409;
+        lineErrors[action.productId] = cartConflictMessage(conflict);
+      } else if (e instanceof ApiError && e.status === 409) {
+        Astro.response.status = 409;
+        formError = MSG_CART_FAILED;
+      } else if (e instanceof ApiError && e.status === 422) {
+        Astro.response.status = 422;
+        formError = MSG_ACTION_INVALID;
+      } else {
+        Astro.response.status = 503;
+        formError = MSG_UNAVAILABLE;
+      }
+    }
+  }
+}
+
+try {
+  cart = await getCart(api);
+} catch (e) {
+  const out = await fail(e);
+  if (out) return out;
+  loadFailed = true;
+  Astro.response.status = 503;
+}
+
+const isGet = Astro.request.method === 'GET';
+const params = Astro.url.searchParams;
+const addedId = isGet ? flashUuid(params, 'agregado') : null;
+const addedLine = cart?.items.find((i) => i.product_id === addedId) ?? null;
+const rebuy = isGet ? REBUY.exec(params.get('recompra') ?? '') : null;
+const items = cart?.items ?? [];
+const help = !cart
+  ? ''
+  : cart.selected_count === 0
+    ? 'Selecciona al menos un reloj.'
+    : !cart.can_checkout
+      ? 'Hay relojes seleccionados que no se pueden comprar.'
+      : '';
+const counts =
+  cart && items.length > 0
+    ? `${plural(cart.item_count, 'reloj', 'relojes')} · ${plural(cart.selected_count, 'seleccionado', 'seleccionados')}`
+    : undefined;
+---
+
+<StoreLayout title="Tu carrito · Valmont" noindex>
+  <div class="cart">
+    <PageTitle title="Tu carrito" description={counts} />
+    <Stepper steps={CHECKOUT_STEPS} current={1} />
+
+    {addedLine && <Notice tone="success">Añadimos {addedLine.name} a tu carrito.</Notice>}
+    {
+      rebuy && (
+        <Notice tone="success">
+          Añadimos {rebuy[1]} de {rebuy[2]} relojes de tu pedido anterior; el resto ya no está disponible o supera el máximo.
+        </Notice>
+      )
+    }
+    {formError && <Notice tone="error">{formError}</Notice>}
+
+    {
+      loadFailed || !cart ? (
+        <Notice tone="error" title="No pudimos cargar tu carrito">
+          <p>{MSG_UNAVAILABLE}</p>
+          <Button slot="actions" href="/carrito" variant="secondary">
+            Reintentar
+          </Button>
+        </Notice>
+      ) : items.length === 0 ? (
+        <EmptyState title="Tu carrito está vacío" icon="shopping-bag">
+          <Button slot="action" href="/relojes">
+            Ver relojes
+          </Button>
+        </EmptyState>
+      ) : (
+        <div class="cart__grid">
+          <div class="cart__main">
+            <ul class="cart__lines">
+              {items.map((line) => (
+                <CartLine line={line} error={lineErrors[line.product_id]} />
+              ))}
+            </ul>
+            <TextLink href="/relojes">
+              <Icon name="arrow-left" size={16} /> Seguir comprando
+            </TextLink>
+          </div>
+          <aside class="cart__side">
+            <OrderSummary
+              rows={[
+                { label: 'Subtotal', value: cart.total },
+                { label: 'Envío', value: 'Gratuito' },
+                { label: 'IGV', value: 'Incluido' },
+              ]}
+              total={cart.total}
+            >
+              <Fragment slot="cta">
+                <Button href="/checkout" size="lg" fullWidth disabled={!cart.can_checkout}>
+                  Ir al pago
+                </Button>
+                {help && <p class="cart__help">{help}</p>}
+              </Fragment>
+              <p slot="foot" class="cart__secure">
+                <Icon name="lock" size={16} /> Pago 100 % seguro y protegido
+              </p>
+            </OrderSummary>
+          </aside>
+        </div>
+      )
+    }
+  </div>
+</StoreLayout>
+
+<style>
+  @layer components {
+    .cart {
+      display: grid;
+      gap: var(--space-24);
+      min-inline-size: 0;
+      padding-block-end: var(--space-48);
+    }
+    .cart__grid {
+      display: grid;
+      gap: var(--space-32);
+      align-items: start;
+      min-inline-size: 0;
+    }
+    @media (min-width: 1280px) {
+      .cart__grid {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      }
+    }
+    .cart__main {
+      display: grid;
+      gap: var(--space-24);
+      min-inline-size: 0;
+    }
+    .cart__lines {
+      display: grid;
+      gap: var(--space-16);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .cart__help,
+    .cart__secure {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-8);
+      margin: var(--space-12) 0 0;
+      text-align: center;
+      font-family: var(--font-ui);
+      font-size: var(--text-body-ui);
+      color: var(--text-secondary);
+    }
+    .cart__secure {
+      margin: 0;
+    }
+  }
+</style>
