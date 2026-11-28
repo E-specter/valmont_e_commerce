@@ -11,7 +11,7 @@
 | T-181 | Dominio y agente: modos, rol estricto, gustos, `submit_reply`, puertos, `AnswerMessage`, `MemoryService` | backend-dev + qa | aprobación de la SPEC | DONE (5adc32a) |
 | T-182 | Herramientas de lectura, tarjetas, degradado, guía de cuidado (cargador) y fábricas de catalog y orders | backend-dev + qa | T-181 | BACKLOG |
 | T-183 | Cliente OpenRouter con `httpx` (ZDR, respaldo, coste), modelo simulado, configuración y secretos | backend-dev + qa | T-181 | BACKLOG |
-| T-184 | Límites por usuario y globales (memoria) y circuito | backend-dev + qa | T-181 | BACKLOG |
+| T-184 | Límites por usuario y globales (memoria) y circuito | backend-dev + qa | T-181 | DONE (df09cc7) |
 | T-185 | Endpoints `/api/v1/assistant/*` y cableado | backend-dev + qa | T-181…T-184, T-197 | BACKLOG |
 | T-186 | Verificación transversal del backend (seguridad, memoria, ZDR) | qa-reviewer | T-182…T-185, T-197 | BACKLOG |
 | T-187 | Figma: widget, aviso, botones, «Mis gustos», retomar chat, estados | frontend-lead | contrato §7 | READY |
@@ -500,3 +500,4 @@ H-V1 (herramientas + `json_schema`; ya es el plan B) · H-V2 (cambio de modelo e
 - **Legal (no es asesoría):** el usuario informa que su asesor dio el visto bueno al flujo (D-056); siguen siendo suyas la inscripción del banco de datos, los contratos con OpenRouter, el procedimiento de incidentes de 48 h y el texto final del aviso (CUMPLIMIENTO.md §7).
 - **T-188 (a0d0884):** pendiente de integración para T-189/T-190: llamar a `clearAllAssistantStorage()` al cerrar sesión. Observaciones aceptadas: espejo en memoria entre pestañas y longitudes de R11 sin acotar en el cliente.
 - **T-181 (5adc32a) — contrato de los resultados de herramientas para T-182** (lo asume el dominio; T-182 debe cumplirlo y probarlo): `get_catalog_filters` → `{"categories":[{slug,name}]}`; `list_my_orders` → `{"orders":[{number,status,total_text}]}` (filtro `status` = array de ≤ 8 `OrderStatus`); `get_product_details` → `{"product":{...}}` o campos planos con `name`, `price_text`, `availability{status,lead_time_days}` y `description`, y `is_error=True` si no existe; `get_care_guide` → `found=false` si el tema no está documentado. El ejecutor de T-182 valida además con `fullmatch` y rechaza campos extra (defensa doble con `validate_tool_args`). Supuestos aceptados: `is_care_question` es una red de seguridad (lo mide CA-33); los importes que escribe el cliente no respaldan cifras del modelo (R3, anti precio falso).
+- **T-184 (df09cc7):** menores aceptados: un `record(False)` tardío con el circuito abierto puede alargar el plazo de 30 s; el contador diario crece con los usuarios distintos del día y se purga al cambiar de día. Límites en memoria por proceso (H-A2): revisar al desplegar con varias réplicas.
