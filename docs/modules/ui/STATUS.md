@@ -1600,9 +1600,9 @@ Estado: **READY** = se puede delegar hoy; «READY al integrar X» = se delega cu
 |---|---|---|---|---|
 | T-151 | Base de servidor y de textos de la compra: `lib/server/store.ts`, `lib/purchase/*`, isla de cuenta atrás | frontend-dev + qa-reviewer | T-126 (DONE) | **READY** |
 | T-152 | Componentes compartidos: `Stepper`, `QuantityStepper`, `OrderSummary`, `OrderLineMini`, `AddressBlock` | frontend-dev + qa-reviewer | T-117, T-118 (DONE) | **READY** |
-| T-061 | Clientes de API de cart y wishlist (`lib/api/cart.ts`, `lib/api/wishlist.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | **READY** |
-| T-081 | Cliente de API de orders de la tienda (`lib/api/orders.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | **READY** |
-| T-097 | Cliente de API de payments (`lib/api/payments.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | **READY** |
+| T-061 | Clientes de API de cart y wishlist (`lib/api/cart.ts`, `lib/api/wishlist.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
+| T-081 | Cliente de API de orders de la tienda (`lib/api/orders.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
+| T-097 | Cliente de API de payments (`lib/api/payments.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
 | T-060 | Carrito `/carrito` | frontend-dev + qa-reviewer | T-061, T-151, T-152 | READY al integrar la ola 1 |
 | T-069 | Lista de deseos `/cuenta/lista-de-deseos` | frontend-dev + qa-reviewer | T-061, T-151 | READY al integrar la ola 1 |
 | T-098 | Pantalla de pago `/checkout/pago/[order_id]`, `PaymentFields` y script de tarjeta (solo `card_last4` sale del navegador) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | READY al integrar la ola 1 |
