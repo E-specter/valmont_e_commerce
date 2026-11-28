@@ -10,6 +10,7 @@ import {
 } from '../helpers/t083';
 import { pickupDeliveryOut, shippingDeliveryOut, attemptBody, orderLine } from '../helpers/purchase-api';
 import { text } from '../helpers/ui';
+import { pageCalls } from '../helpers/t154';
 
 vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://api.test:8000' }));
 
@@ -86,7 +87,7 @@ describe('GET · pedido pendiente de pago', () => {
   test('lee el pedido y sus pagos con el Bearer de la sesión; ninguna escritura ni user_id en la consulta', async () => {
     const be = serving(pending());
     await get();
-    expect(be.calls.map((c) => `${c.method} ${c.path}`).sort()).toEqual([`GET /orders/${orderId}`, `GET /payments/orders/${orderId}/attempts`].sort());
+    expect(pageCalls(be.calls).map((c) => `${c.method} ${c.path}`).sort()).toEqual([`GET /orders/${orderId}`, `GET /payments/orders/${orderId}/attempts`].sort());
     be.calls.forEach((c) => {
       expect(c.auth).toBe(`Bearer ${BEARER}`);
       expect([...c.query.keys()]).toEqual([]);
@@ -367,7 +368,7 @@ describe('GET · aislamiento (IDOR) y entradas', () => {
       expect((await get({}, id)).res.status, `GET ${id}`).toBe(ST.NOT_FOUND);
       expect((await post({}, {}, id)).res.status, `POST ${id}`).toBe(ST.NOT_FOUND);
     });
-    expect(be.calls).toHaveLength(NONE);
+    expect(pageCalls(be.calls)).toHaveLength(NONE);
   });
 
   test('un UUID en mayúsculas es válido y se consulta', async () => {

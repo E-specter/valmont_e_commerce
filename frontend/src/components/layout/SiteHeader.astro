@@ -1,4 +1,5 @@
 ---
+import Badge from '../ui/Badge.astro';
 import Checkerboard from '../ui/Checkerboard.astro';
 import IconButton from '../ui/IconButton.astro';
 import Wordmark from '../ui/Wordmark.astro';
@@ -7,9 +8,18 @@ import { SITE } from '../../lib/site';
 interface Props {
   variant?: 'full' | 'compact';
   currentPath?: string;
+  counts?: { cart: number; wishlist: number } | null;
 }
-const { variant = 'full', currentPath = Astro.url.pathname } = Astro.props;
+const { variant = 'full', currentPath = Astro.url.pathname, counts } = Astro.props;
 const full = variant === 'full';
+
+const cartN = counts?.cart ?? 0;
+const wishN = counts?.wishlist ?? 0;
+const shown = (n: number) => (n > 99 ? '99+' : String(n));
+// El número va en el nombre accesible; con 0 o sin contadores el nombre es el de siempre.
+const cartLabel = cartN > 0 ? `Carrito, ${cartN} ${cartN === 1 ? 'reloj' : 'relojes'}` : 'Carrito';
+const wishLabel =
+  wishN > 0 ? `Lista de deseos, ${wishN} ${wishN === 1 ? 'reloj guardado' : 'relojes guardados'}` : 'Lista de deseos';
 
 const path = currentPath.replace(/(.)\/$/, '$1');
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
@@ -36,8 +46,14 @@ const accessCurrent = (href: string) =>
       full ? (
         <>
           <div class="site-header__actions">
-            <IconButton variant="plain" icon="heart" label="Lista de deseos" href="/cuenta/lista-de-deseos" aria-current={accessCurrent('/cuenta/lista-de-deseos')} />
-            <IconButton variant="plain" icon="shopping-bag" label="Carrito" href="/carrito" aria-current={accessCurrent('/carrito')} />
+            <span class="site-header__access">
+              <IconButton variant="plain" icon="heart" label={wishLabel} href="/cuenta/lista-de-deseos" aria-current={accessCurrent('/cuenta/lista-de-deseos')} />
+              {wishN > 0 && <Badge kind="count" tone="yellow" aria-hidden="true">{shown(wishN)}</Badge>}
+            </span>
+            <span class="site-header__access">
+              <IconButton variant="plain" icon="shopping-bag" label={cartLabel} href="/carrito" aria-current={accessCurrent('/carrito')} />
+              {cartN > 0 && <Badge kind="count" tone="yellow" aria-hidden="true">{shown(cartN)}</Badge>}
+            </span>
             <IconButton variant="plain" icon="user" label="Mi cuenta" href="/cuenta" aria-current={accessCurrent('/cuenta')} />
             <IconButton class="site-header__open" variant="outline" icon="menu" label="Abrir menú" popovertarget="menu-principal" />
           </div>
@@ -127,6 +143,19 @@ const accessCurrent = (href: string) =>
     .site-header__actions {
       display: flex;
       align-items: center;
+    }
+    .site-header__access {
+      position: relative;
+      display: inline-flex;
+    }
+    /* Esquina superior derecha, dentro del botón de 44 px: no lo desplaza ni lo agranda */
+    .site-header__access :global(.badge[data-kind='count']) {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      min-inline-size: 1.25rem;
+      padding: var(--space-4);
+      pointer-events: none;
     }
     .site-header :global(.iconbtn[aria-current='page']) {
       background: var(--color-ink);

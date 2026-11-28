@@ -40,13 +40,25 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const response = await next();
   // Rutas privadas, o cookies renovadas/borradas: nunca en cachés compartidas.
-  if (protectedRoute || [...cookies.headers()].length > 0) {
+  // Con sesión, la cabecera lleva datos del cliente (T-154): también pisa el `public` de portada, catálogo y ficha.
+  if (protectedRoute || locals.session || [...cookies.headers()].length > 0) {
     const out = new Response(response.body, response);
     out.headers.set('Cache-Control', NO_STORE);
     return out;
   }
+  // Anónimo: una caché no debe servir esta página, sin contadores, a quien ya tiene sesión.
+  const cc = (response.headers.get('Cache-Control') ?? '').toLowerCase();
+  if (!cc.includes('no-store') && !cc.includes('private') && !varyHasCookie(response)) {
+    const out = new Response(response.body, response);
+    out.headers.append('Vary', 'Cookie');
+    return out;
+  }
   return response;
 });
+
+function varyHasCookie(response: Response): boolean {
+  return (response.headers.get('Vary') ?? '').split(',').some((v) => ['cookie', '*'].includes(v.trim().toLowerCase()));
+}
 
 /** Rutas cuyo trabajo es la sesión: sin configuración responden 500 genérico (el resto del sitio sigue). */
 function needsAuth(pathname: string): boolean {

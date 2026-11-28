@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 import { orderDetailBody, orderLine, pickupDeliveryOut, shippingDeliveryOut, money, type Json } from './purchase-api';
 import { API_BASE, ORDER_ID } from './t144';
 import { BEARER, SESSION, json } from './t129';
+import { pageCalls } from './t154';
 
 export { API_BASE, BEARER, ORDER_ID, SESSION, json, money, orderDetailBody, orderLine, pickupDeliveryOut, shippingDeliveryOut };
 export type { Json };
@@ -156,7 +157,7 @@ export function installPayBackend(
     fetchMock,
     payPosts: (): Call[] => calls.filter((c) => c.method === 'POST' && c.url.includes('/payments/')),
     posts: (): Call[] => calls.filter((c) => c.method === 'POST'),
-    beyondMe: (): Call[] => calls.filter((c) => c.url !== ME_URL),
+    beyondMe: (): Call[] => pageCalls(calls).filter((c) => c.url !== ME_URL), // sin las lecturas de la cabecera (T-154)
   };
 }
 

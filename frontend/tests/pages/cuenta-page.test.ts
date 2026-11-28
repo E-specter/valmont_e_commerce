@@ -11,6 +11,7 @@ import {
   type Call,
 } from '../helpers/t129';
 import { text } from '../helpers/ui';
+import { pageCalls } from '../helpers/t154';
 
 vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://api.test:8000' }));
 
@@ -111,8 +112,10 @@ describe('GET /cuenta', () => {
   test('pide el perfil con UNA sola GET /identity/me y el Bearer de la sesión; ninguna otra llamada ni query', async () => {
     const backend = installBackend();
     await cuenta();
-    expect(backend.calls).toHaveLength(ONE);
-    expect(backend.calls[NONE]).toMatchObject({ method: 'GET', url: 'http://api.test:8000/api/v1/identity/me', auth: `Bearer ${BEARER}` });
+    // Con sesión, la cabecera hace además sus dos lecturas (T-154): se separan para afirmar solo lo que la página pide.
+    const own = pageCalls(backend.calls);
+    expect(own).toHaveLength(ONE);
+    expect(own[NONE]).toMatchObject({ method: 'GET', url: 'http://api.test:8000/api/v1/identity/me', auth: `Bearer ${BEARER}` });
   });
 
   test('respuesta privada: nunca una caché pública', async () => {
@@ -132,7 +135,7 @@ describe('GET /cuenta', () => {
   test('los parámetros de la URL no viajan al backend (la identidad es la del token)', async () => {
     const backend = installBackend();
     await cuenta({ query: `?user_id=${USER_ID}&id=1&birth_date=${BIRTH}` });
-    expect(backend.calls.map((c) => c.url)).toEqual(['http://api.test:8000/api/v1/identity/me']);
+    expect(pageCalls(backend.calls).map((c) => c.url)).toEqual(['http://api.test:8000/api/v1/identity/me']);
   });
 
   test('no se muestra el rol, el user_id ni otros datos internos del perfil', async () => {

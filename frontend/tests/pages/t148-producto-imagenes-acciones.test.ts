@@ -11,6 +11,7 @@ import { RE_BACKEND_ENGLISH, RE_RETRY } from '../helpers/t148-re';
 import { catalogBackend, serialize, setEntries, valueOf, type Entry } from '../helpers/t147';
 import { COOKIE, entriesOf, openPage, supabaseMock, withAction, type SupabaseMock } from '../helpers/t147-pages';
 import { text } from '../helpers/ui';
+import { pageCalls } from '../helpers/t154';
 
 vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://api.test:8000' }));
 
@@ -110,7 +111,7 @@ describe('GET con imágenes', () => {
     const be = imagesBackend();
     const { res } = await open({}, 'no-es-un-uuid');
     expect(res.status).toBe(ST.NOT_FOUND);
-    expect(be.calls).toHaveLength(NONE);
+    expect(pageCalls(be.calls)).toHaveLength(NONE);
   });
 });
 
@@ -647,7 +648,7 @@ describe('seguridad común de las acciones de imagen (RT-B1, RT-B2, RT-B8)', () 
       const { res } = await open({ method: 'POST', ...base }, '../../orders');
       expect(res.status, name).toBe(ST.NOT_FOUND);
     }, Promise.resolve());
-    expect(be.calls).toHaveLength(NONE);
+    expect(pageCalls(be.calls)).toHaveLength(NONE);
   });
 
   test('ninguna respuesta de error repite el cuerpo del cliente: ni el alt tecleado en un campo oculto ni un id', async () => {

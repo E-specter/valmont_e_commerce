@@ -108,7 +108,7 @@ describe('POST · seguridad de entrada', () => {
     expect(res.status).toBe(ST.BAD_REQUEST);
     expect(res.headers.get('cache-control')).toBe(NO_STORE);
     expect(be.writes()).toEqual([]);
-    expect(be.calls.some((c) => c.url.includes('/cart'))).toBe(false);
+    expect(be.storeActions().some((c) => c.url.includes('/cart'))).toBe(false); // la cabecera (T-154) lee GET /cart: no cuenta como acción
     expect(leaked(html)).toEqual([]);
     expect(isGone(doc)).toBe(false);
     expect(alertOf(doc)).toBe(MSG_ACTION_INVALID);
@@ -401,7 +401,9 @@ describe('POST · ramas con sesión', () => {
       ...on('POST', '/cart/items', () => errorBody(ST.CONFLICT, 'quantity_limit', { max_quantity: FIVE })),
     });
     const { doc } = await post(act('cart-add'));
-    expect(be.wishReads()).toHaveLength(ONE);
+    // La página lee la lista una vez; con sesión, la cabecera (T-154) lee la suya: como máximo dos, nunca más.
+    expect(be.wishReads().length).toBeGreaterThanOrEqual(ONE);
+    expect(be.wishReads().length).toBeLessThanOrEqual(TWO);
     expect(control(doc, UNSAVE)?.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -421,14 +423,14 @@ describe('POST · fallos del catálogo', () => {
       expect(html).toContain('No pudimos cargar este reloj');
       expect(leaked(html)).toEqual([]);
     });
-    expect(be.store()).toEqual([]);
+    expect(be.storeActions()).toEqual([]);
   });
 
   test('un reloj que no existe → 404 y ninguna acción', async () => {
     const be = installFicha();
     const { res } = await post(act('cart-add'), { slug: 'no-existe' });
     expect(res.status).toBe(ST.NOT_FOUND);
-    expect(be.store()).toEqual([]);
+    expect(be.storeActions()).toEqual([]);
   });
 });
 
@@ -460,8 +462,9 @@ describe('GET · caché y corazón', () => {
     expect(res.status).toBe(ST.OK);
     expect(res.headers.get('cache-control')).toBe(NO_STORE);
     expect(res.headers.get('cache-control')).not.toContain('public');
-    expect(be.wishReads()).toHaveLength(ONE);
-    expect(be.wishReads()[NONE].auth).toBe(`Bearer ${BEARER}`);
+    expect(be.wishReads().length).toBeGreaterThanOrEqual(ONE); // la de la página (+ la de la cabecera de T-154, aceptada: TC-3)
+    expect(be.wishReads().length).toBeLessThanOrEqual(TWO);
+    be.wishReads().forEach((c) => expect(c.auth).toBe(`Bearer ${BEARER}`));
     expect(be.writes()).toEqual([]);
   });
 
@@ -572,6 +575,9 @@ describe('GET · disponibilidad y precio', () => {
   test('la ficha por GET con sesión llama a lo mínimo: producto y lista, nada más', async () => {
     const be = installFicha();
     await go();
-    expect(be.seen()).toEqual([`GET /catalog/products/${SLUG}`, 'GET /wishlist']);
+    const seen = be.seen();
+    expect(seen.filter((s) => s !== 'GET /cart' && s !== 'GET /wishlist')).toEqual([`GET /catalog/products/${SLUG}`]);
+    expect(seen.filter((s) => s === 'GET /cart')).toHaveLength(ONE); // cabecera (T-154)
+    expect(seen.filter((s) => s === 'GET /wishlist').length).toBeLessThanOrEqual(TWO); // página + cabecera
   });
 });

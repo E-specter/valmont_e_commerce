@@ -10,6 +10,7 @@ import {
   type Init, type Json, type SupabaseMock,
 } from '../helpers/t083';
 import { text } from '../helpers/ui';
+import { pageCalls } from '../helpers/t154';
 
 vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://api.test:8000' }));
 
@@ -93,7 +94,7 @@ describe('GET /cuenta/pedidos · con datos', () => {
   test('UNA sola GET /orders con el Bearer de la sesión, page_size=10 y solo claves de la lista blanca; ninguna escritura ni otra llamada', async () => {
     const be = installStoreBackend((c) => (isList(c) ? page(manyCards(ONE)) : undefined));
     await get();
-    expect(be.calls).toHaveLength(ONE);
+    expect(pageCalls(be.calls)).toHaveLength(ONE);
     expect(be.calls[NONE].method).toBe('GET');
     expect(be.calls[NONE].auth).toBe(`Bearer ${BEARER}`);
     expect(be.calls[NONE].query.get('page_size')).toBe(String(PAGE_SIZE));

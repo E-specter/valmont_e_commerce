@@ -5,6 +5,7 @@ import { parseHtml } from '../helpers/render';
 import { HTTP } from '../helpers/t127';
 import { API, BEARER, NO_STORE, ORIGIN, SESSION, installBackend, json, profile } from '../helpers/t129';
 import { text } from '../helpers/ui';
+import { pageCalls } from '../helpers/t154';
 
 vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://api.test:8000' }));
 
@@ -83,7 +84,7 @@ describe('/cuenta · administrador (rol = admin en /identity/me)', () => {
   test('el rol sale de GET /identity/me: una sola llamada, con el Bearer de la sesión y sin parámetros', async () => {
     const be = installBackend({ role: 'admin' });
     await cuenta();
-    expect(be.calls.map((c) => `${c.method} ${c.url}`)).toEqual([`GET ${API}`]);
+    expect(pageCalls(be.calls).map((c) => `${c.method} ${c.url}`)).toEqual([`GET ${API}`]);
     expect(be.calls[NONE].auth).toBe(`Bearer ${BEARER}`);
   });
 

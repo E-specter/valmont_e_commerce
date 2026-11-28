@@ -10,6 +10,7 @@ import { detail } from './product-detail';
 import { parseHtml } from './render';
 import { json } from './t146';
 import { API_BASE, BEARER, FOREIGN_ORIGINS, ID_A, ID_B, NO_STORE, ORIGIN, SESSION, ST, cartItem, expectInternalLocation, flat, locationOf, recompute, soles, submission, supabaseMock, text, wishlistItem, wishlistOf, type Call, type Json, type Sb } from './t060';
+import { pageCalls } from './t154';
 
 export { API_BASE, BEARER, FOREIGN_ORIGINS, ID_A, ID_B, NO_STORE, ORIGIN, SESSION, ST, json, cartItem, expectInternalLocation, flat, locationOf, soles, submission, supabaseMock, text, wishlistItem, wishlistOf };
 export type { Call, Json, Sb };
@@ -91,7 +92,9 @@ export function installFicha(opts: FichaOpts = {}) {
         const rel = c.url.replace(API_BASE, '');
         return rel.startsWith('/cart') || rel.startsWith('/wishlist');
       }),
-    /** Lecturas de `/wishlist`. */
+    /** Llamadas a `/cart` o `/wishlist` que no son las dos lecturas de la cabecera (T-154): las acciones y lecturas de la página. */
+    storeActions: (): Call[] => pageCalls(calls.filter((c) => { const rel = c.url.replace(API_BASE, ''); return rel.startsWith('/cart') || rel.startsWith('/wishlist'); })),
+    /** Lecturas de `/wishlist` (la de la página y, con sesión, la de la cabecera de T-154). */
     wishReads: (): Call[] => calls.filter((c) => c.method === 'GET' && c.url.replace(API_BASE, '') === '/wishlist'),
   };
 }

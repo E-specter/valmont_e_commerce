@@ -10,6 +10,7 @@ import {
 import { cacheOk, confirmPath, detailPath, follow, hiddenValue, location, mainText, payPath, renderRoute, soles, supabaseMock, type Init } from '../helpers/t098-page';
 import { flat } from '../helpers/t146';
 import { text } from '../helpers/ui';
+import { pageCalls } from '../helpers/t154';
 
 vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://api.test:8000' }));
 
@@ -58,7 +59,7 @@ const noLeak = (html: string): string[] => LEAK_WORDS.filter((w) => html.include
 const form = (doc: Document): Element | null => doc.querySelector('form[data-card-form]');
 const payButton = (doc: Document): Element | null => form(doc)?.querySelector('button[type="submit"]') ?? null;
 const isUuid = (v: string): boolean => v.length === TWO * TWO * TWO * TWO * TWO + FOUR && v.split('-').length === FOUR + ONE;
-const beyondMeUrls = (calls: Call[]): string[] => calls.filter((c) => !c.url.endsWith('/identity/me')).map((c) => `${c.method} ${c.url}`);
+const beyondMeUrls = (calls: Call[]): string[] => pageCalls(calls).filter((c) => !c.url.endsWith('/identity/me')).map((c) => `${c.method} ${c.url}`);
 
 describe('GET · pedido pendiente de pago', () => {
   test('200: h1 con el número, paso 2 del Stepper, un solo h1, noindex y no-store', async () => {

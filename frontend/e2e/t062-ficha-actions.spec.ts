@@ -433,6 +433,7 @@ test.describe('corazón de deseos (con sesión)', () => {
 // --- agotado --------------------------------------------------------------------------------------------------------
 test.describe('reloj agotado (stock 0 por el administrador)', () => {
   test.afterEach(async () => {
+    if (!P.b) return; // en el proyecto móvil (pruebas omitidas) `beforeAll` no creó los datos
     await setStock(P.b.id, STOCK);
   });
 

@@ -154,10 +154,11 @@ describe('con sesión válida', () => {
     expect(JSON.stringify([...res.headers.entries()])).not.toContain(BEARER_VALUE);
   });
 
-  test('ruta pública con cookie válida: locals.session se resuelve y la respuesta no se vuelve privada sin motivo', async () => {
+  // T-154 (TC-1): con sesión la cabecera lleva datos del cliente, así que ya no se conserva el `public` de la página.
+  test('ruta pública con cookie válida: locals.session se resuelve y la respuesta pasa a private, no-store (T-154)', async () => {
     const { res, locals } = await run('/relojes', { cookie: COOKIE, next: () => new Response('x', { headers: { 'cache-control': 'public, max-age=30' } }) });
     expect(locals.session).toMatchObject({ userId: 'user-1' });
-    expect(res.headers.get('cache-control')).toBe('public, max-age=30');
+    expect(res.headers.get('cache-control')).toBe('private, no-store');
   });
 
   test('cookies renovadas o borradas por la librería → la respuesta nunca va a cachés compartidas', async () => {

@@ -90,9 +90,16 @@ describe('el navegador no guarda ni lee la sesión', () => {
 });
 
 describe('el código de cliente no toca la sesión', () => {
-  test('islas, componentes, layouts y browser.ts no importan Supabase, lib/server ni astro:env', () => {
-    const bad = CLIENT_SIDE.filter((f) => /@supabase|lib\/server|\.\.\/server\/|astro:env|astro:middleware/.test(code(read(f)))).map(rel);
+  // T-154: la única excepción es el layout de la tienda, que se renderiza en el servidor y llama a `headerCounts` (lib/server/counts).
+  const COUNTS_IMPORT = "import { headerCounts } from '../lib/server/counts';";
+  test('islas, componentes, layouts y browser.ts no importan Supabase, lib/server ni astro:env (salvo StoreLayout → counts, T-154)', () => {
+    const bad = CLIENT_SIDE.filter((f) => /@supabase|lib\/server|\.\.\/server\/|astro:env|astro:middleware/.test(code(read(f)).replace(COUNTS_IMPORT, ''))).map(rel);
     expect(bad).toEqual([]);
+  });
+
+  test('la excepción de T-154 es exacta: solo StoreLayout importa `counts`, y ningún componente ni isla', () => {
+    const importers = CLIENT_SIDE.filter((f) => /lib\/server\/counts/.test(code(read(f)))).map(rel);
+    expect(importers).toEqual(['src/layouts/StoreLayout.astro']);
   });
 
   test('ningún componente, isla ni layout nombra el token (accessToken, access_token, Authorization, Bearer)', () => {

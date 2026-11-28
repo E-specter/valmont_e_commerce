@@ -190,7 +190,12 @@ describe('GET · carrito listo para pagar', () => {
   test('solo llama a GET /cart y GET /identity/me, con el Bearer de la sesión; nunca escribe', async () => {
     const be = installCheckoutBackend();
     await get();
-    expect(be.seen().sort()).toEqual(['GET /cart', 'GET /identity/me']);
+    // La página lee el carrito y el perfil; la cabecera (T-154) añade sus lecturas de `/cart` y `/wishlist`: solo lecturas, la lista una vez.
+    const seen = be.seen();
+    expect(seen.filter((c) => c !== 'GET /cart' && c !== 'GET /wishlist').sort()).toEqual(['GET /identity/me']);
+    expect(seen.filter((c) => c === 'GET /cart').length).toBeGreaterThanOrEqual(1);
+    expect(seen.filter((c) => c === 'GET /cart').length).toBeLessThanOrEqual(2);
+    expect(seen.filter((c) => c === 'GET /wishlist').length).toBeLessThanOrEqual(1);
     expect(be.calls.every((c) => c.auth === `Bearer ${BEARER}`)).toBe(true);
     expect(nonReadCalls(be)).toBe(NONE);
   });

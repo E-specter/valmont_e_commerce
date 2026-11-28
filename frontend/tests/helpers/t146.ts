@@ -7,6 +7,7 @@ import { API_BASE, CRED, ORDER_ID } from './t144';
 
 export { API_BASE };
 import { BEARER, SESSION, json, profile, type ProfileJson } from './t129';
+import { pageCalls } from './t154';
 
 export { BEARER, CRED, ORDER_ID, SESSION, json, profile };
 export const ORIGIN = 'http://localhost:4321';
@@ -257,7 +258,7 @@ export function installOrderBackend(
     posts: (): Call[] => calls.filter((c) => c.method === 'POST'),
     orderGets: (): Call[] => calls.filter((c) => c.method === 'GET' && c.url.includes('/orders/')),
     /** Cualquier llamada que no sea `/identity/me`. */
-    beyondMe: (): Call[] => calls.filter((c) => c.url !== ME_URL),
+    beyondMe: (): Call[] => pageCalls(calls).filter((c) => c.url !== ME_URL), // sin las lecturas de la cabecera (T-154)
   };
 }
 
