@@ -1,4 +1,6 @@
 # assistant — Especificación
+
+> **AVISO (2026-11-28): SPEC v1, SUSTITUIDA en lo que D-055 contradice** (proveedor, dependencia `anthropic`, visitante sin sesión, «sin estado en el servidor», Preact, aviso por pestaña, ausencia de tablas). Se conserva como base: herramientas de lectura (§5.3), R1–R5, R8–R9, R11, R13–R15 y E-A1, E-A3…E-A5 siguen vigentes en el plan v2. Plan vigente en revisión: [PLAN-v2.md](PLAN-v2.md) y [CUMPLIMIENTO.md](CUMPLIMIENTO.md).
 > Estado: PROPUESTO (contrato §7 pendiente de backend-lead y frontend-lead; alcance y decisiones D-AS1…D-AS11 pendientes del usuario, ver STATUS §Decisiones) · Requisitos: RF08.01, RF08.02, RF08.03, RF08.04, RF08.05, RF08.06, RF08.07, RF08.08, RF11.03 · Reglas: RN-14, RNF02, RNF07, RNF09, RNF10, RNF11 · Decisiones: D-014, D-015, D-032, D-033, D-041, D-045, D-050, D-051, D-053 · Dueño: module-coordinator (T-180) · Última actualización: 2026-11-28 module-coordinator
 
 ## 1. Problema y alcance

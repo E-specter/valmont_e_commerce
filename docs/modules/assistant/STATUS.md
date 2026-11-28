@@ -1,13 +1,68 @@
 # assistant — Estado
-> Fase: 6 · Estado del módulo: SPECIFICATION (T-180 en IN_REVIEW; nada implementado) · Última actualización: 2026-11-28 module-coordinator (T-180)
+> Fase: 6 · Estado del módulo: SPECIFICATION (**T-180 IN_PROGRESS: plan v2 en revisión**; la SPEC v1 queda sustituida donde D-055 la contradice; nada implementado) · Última actualización: 2026-11-28 module-coordinator (T-180)
 
-## Plan
+## Plan v2 (D-055) — vigente en revisión
+
+> **La SPEC v1 y los paquetes T-181…T-194 de abajo quedan SUSTITUIDOS en lo que D-055 contradice** (proveedor, dependencias, sesión, memoria, retención, widget, cumplimiento). Se conservan como base; la lista de qué se conserva y qué cambia está en `PLAN-v2.md` §10. No se borran. La SPEC v2 se redacta **después** de que el usuario resuelva las decisiones de abajo; hasta entonces **ningún paquete de implementación arranca** (D-055).
+> Documentos del plan v2: [PLAN-v2.md](PLAN-v2.md) (arquitectura, datos, coste, olas, decisiones) · [CUMPLIMIENTO.md](CUMPLIMIENTO.md) (Perú, EE. UU., ISO, OpenRouter, riesgos, lista del usuario).
+
+| ID | Título (v2) | Rol | Frente a la v1 | Estado |
+|---|---|---|---|---|
+| T-180 | SPEC v1 + plan v2 | module-coordinator | — | **IN_PROGRESS (plan v2 en revisión)** |
+| T-181 | Dominio y agente (modos, recetas, perfil de gustos, bucle, puertos) | backend-dev + qa | Conservada, ampliada | BLOCKED (aprobación del plan v2) |
+| T-182 | Herramientas de lectura, lectores y fábricas (sin `optional_user`) | backend-dev + qa | Conservada | BACKLOG |
+| T-183 | Cliente OpenRouter con `httpx` (chat, embeddings, `provider`, `models`, coste), simulado, secretos | backend-dev + qa | **Sustituida** (v1: SDK Anthropic) | BACKLOG (cuenta de OpenRouter) |
+| T-184 | Límites, presupuesto en BD y circuito | backend-dev + qa | Conservada, ampliada | BACKLOG |
+| T-185 | Endpoints de mensajes, último chat y gustos | backend-dev + qa | Conservada, ampliada | BACKLOG |
+| T-186 | Verificación transversal backend (seguridad y memoria) | qa-reviewer | Conservada, ampliada | BACKLOG |
+| T-187 | Figma: widget, aviso, botones rápidos, «Mis gustos», retomar chat | frontend-lead | Conservada, ampliada | BACKLOG |
+| T-188 | Cliente de API, estado local y ruta SSR `bff/assistant/*` (sesión obligatoria) | frontend-dev + qa | Conservada, ampliada | BACKLOG |
+| T-189 | Widget en TypeScript sin framework e inclusión en layouts | frontend-dev + qa | **Cambia** (v1: Preact) | BACKLOG |
+| T-190 | Entradas desde Mi cuenta y ficha; botones rápidos | frontend-dev + qa | Conservada | BACKLOG |
+| T-191 | E2E con proveedor simulado | qa-reviewer | Conservada, ampliada | BACKLOG |
+| T-192 | Evaluación con el modelo real por OpenRouter (opt-in) | qa-reviewer | Conservada | BACKLOG |
+| T-193 | Auditoría final de seguridad con Opus (OWASP LLM01…10, memoria) | qa-reviewer (Opus) | Conservada, ampliada | BACKLOG |
+| T-194 | Aviso de privacidad y `/privacidad` (OpenRouter, retención 24 h, gustos) | frontend-dev + qa | Conservada, ampliada | BACKLOG (revisión legal) |
+| **T-195** | Migración Alembic: `vector`, 4 tablas, índices, grants + ficha Docker (D-011) | backend-dev + qa | **Nueva** | BACKLOG (puerta Docker) |
+| **T-196** | Perfil del producto, embeddings y `find_similar_products` | backend-dev + qa | **Nueva** | BACKLOG |
+| **T-197** | Memoria del cliente en servidor: gustos, último chat 24 h, purga y temporizador | backend-dev + qa | **Nueva** | BACKLOG |
+| **T-198** | UI «Mis gustos» y «retomar tu último chat» | frontend-dev + qa | **Nueva** | BACKLOG |
+| T-199 | Reserva para correcciones | — | — | LIBRE |
+
+**Olas v2:** `0` T-180 → aprobación y cuenta de OpenRouter · `1` T-181 ∥ T-187 ∥ T-195* ∥ T-194 (borrador) · `2` T-182 ∥ T-183 ∥ T-184 ∥ T-188 ∥ T-196 ∥ T-197 · `3` T-185 ∥ T-189 · `4` T-186 ∥ T-190 ∥ T-198 · `5` T-191 ∥ T-192 · `6` T-193 (Opus). (*espera a la confirmación de la puerta Docker.)
+
+### Decisiones v2 (tabla para el usuario y el equipo; opciones y motivos en `PLAN-v2.md` §11)
+
+| ID | Decide | Pregunta | Recomendada |
+|---|---|---|---|
+| D-V1 | Usuario | ¿«Tipo Hermes» = Hermes Agent (ideas, sin instalar) o los modelos Hermes? | Hermes Agent: ideas de §6, sin instalarlo |
+| D-V2 | Usuario | ZDR estricto o solo `data_collection: deny` | ZDR estricto (una sola ruta para Anthropic con salida estructurada: Vertex) |
+| D-V3 | Usuario + backend-lead | Modelo de embeddings y dimensión | `openai/text-embedding-3-small`, 1536, comparar con `baai/bge-m3` en T-196 |
+| D-V4 | Usuario | Chat de 24 h desde el último mensaje; respaldos | Desde el último mensaje; chat fuera de los respaldos |
+| D-V5 | Usuario | «Temporadas»: qué es y de dónde salen los datos | Quitar en el MVP; mejora posterior con atributo en catalog |
+| D-V6 | Usuario | «Cuidado de mi reloj»: guía curada o conocimiento del modelo | Guía curada del negocio |
+| D-V7 | Usuario | Sin sesión: ¿lanzador visible? | Lanzador con «Ingresa para usar el asistente» |
+| D-V8 | Backend-lead | ¿Vector del cliente guardado? | No: se calcula al vuelo |
+| D-V9 | Usuario | Caducidad de gustos inferidos | 180 días |
+| D-V10 | Usuario | Aviso «Entendido» una vez por cuenta con versión | Por cuenta y versión |
+| D-V11 | Usuario | Modelo principal y respaldo | Haiku 5.5 + Sonnet 5.5 |
+| D-V12 | Leader | Nuevos RF08.09…RF08.12 (temporadas, cuidado, perfil persistente, borrado y exportación) | Registrarlos con `actualizar-requerimientos-rf` |
+| D-V13 | Leader + backend-lead | Excepción (9) de `modules.md` §3 y E-A1, E-A3…E-A5 de la v1; **E-A2 (`optional_user`) desaparece** | Mantener |
+| D-V14 | Leader + usuario | Puerta Docker: migración con `pgvector` en dev y `valmont_test` | Solo con la ficha de T-195 confirmada |
+| D-V15 | Usuario | Cuenta de OpenRouter, crédito y tope de gasto antes de T-183 y T-192 | Obligatorio |
+| H-V1…H-V3 | T-183 · T-183 · T-195 | Herramientas + salida estructurada en Vertex; conmutación `models` a mitad de bucle; `vector` en la imagen de Supabase | Hipótesis en `PLAN-v2.md` §11 |
+
+**Lo que sigue vigente de la v1 (D-055):** E-A1 (fábricas `build_*`), E-A3 (pedido por número entre los 50 más recientes), E-A4 (configuración en `shared/config.py`), E-A5 (ruta SSR propia); D-AS4 (respuesta completa), D-AS6 (límites del cliente), D-AS8 (Figma), D-AS11 (evaluación opt-in). **Sustituidas por D-055:** D-AS1 (modelo sin estado en Anthropic), D-AS2 (SDK `anthropic`), D-AS3 (A), D-AS5 (visitante), D-AS7 (A), D-AS9 (Preact), D-AS10 (aviso por pestaña).
+
+---
+
+## Plan (v1 — SUSTITUIDO en lo que D-055 contradice; se conserva como base)
 
 IDs reservados del módulo: **T-180–T-199**. En uso: T-180…T-194. Libres: T-195…T-199 (correcciones posteriores; piden ID al Leader).
 
 | ID | Título | Rol | Depende de | Estado |
 |---|---|---|---|---|
-| T-180 | SPEC de assistant y descomposición en paquetes | module-coordinator | RF08, RF11.03, RNF10, RN-14, D-014, D-032 | IN_REVIEW |
+| T-180 | SPEC de assistant y descomposición en paquetes (v1; **plan v2 en `PLAN-v2.md`**) | module-coordinator | RF08, RF11.03, RNF10, RN-14, D-014, D-032, D-055 | IN_PROGRESS (plan v2 en revisión) |
 | T-181 | Dominio y casos de uso: modos, preferencias, saneado, comprobación de cifras, `AnswerMessage` y puertos | backend-dev + qa-reviewer | T-180 aprobada; D-AS5 y D-AS6 contestadas | BLOCKED (aprobación y decisiones) |
 | T-182 | Herramientas de lectura, lectores de tarjetas, de preferencias y de modo degradado, fábricas de catalog/orders/identity y `optional_user` | backend-dev + qa-reviewer | T-181; E-A1, E-A2, E-A3 | BACKLOG |
 | T-183 | Proveedor: puerto `LanguageModel`, adaptador Anthropic, modelo simulado determinista, configuración, secretos y dependencia `anthropic` | backend-dev + qa-reviewer | T-181; D-AS1, D-AS2 | BACKLOG |
@@ -40,7 +95,9 @@ Ola 6   T-193 (Opus)
 - **Sin migraciones:** el módulo no tiene tablas (SPEC §6).
 - **Filas para `docs/agents/tasks.md`:** ya añadidas en esta rama (T-180…T-194).
 
-## Decisiones que necesitan al usuario o al Leader
+## Decisiones que necesitan al usuario o al Leader (v1; respondidas y replanteadas en D-055)
+
+> **SUSTITUIDAS por D-055 y el plan v2** (ver arriba la tabla de decisiones v2).
 
 > Cada una se pregunta al usuario con sus opciones. Todas llevan la recomendación de module-coordinator; los argumentos están en la SPEC §1, §4, §7 y §12. Costes: SPEC §7.4 (hipótesis de 6 mensajes por conversación; se recalibra con `usage` real en T-192).
 
@@ -66,7 +123,9 @@ Ola 6   T-193 (Opus)
 
 **Cómo se cierra H-20 y P-1:** T-187 deja un solo `ChatWidget` en Figma y `VIEWS.md` (§ChatWidget, H-20 → resuelta, P-1 según D-AS7); T-189 lo implementa y lo incluye en los layouts.
 
-## Paquetes de tarea
+## Paquetes de tarea (v1)
+
+> **v1: sustituidos o ampliados por el plan v2** (`PLAN-v2.md` §10). Sirven de base para los paquetes v2, que se redactarán con firmas cerradas cuando el usuario apruebe el plan.
 
 ### T-181 — Dominio y casos de uso de assistant
 - Objetivo: la lógica del asistente (modos, preferencias, saneado, comprobación de cifras, bucle de herramientas, modo degradado) existe sin BD, red ni HTTP y queda cubierta por pruebas unitarias con un modelo y un ejecutor falsos.
@@ -373,6 +432,18 @@ Ola 6   T-193 (Opus)
 - Escalar si: el asesor legal exige un consentimiento distinto del «Entendido».
 
 ## Traspasos
+
+#### Traspaso T-180 (plan v2) — 2026-11-28 — module-coordinator
+1. Estado final: IN_PROGRESS (plan v2 en revisión por el usuario y el equipo; nada implementado ni probado).
+2. Cambios: `PLAN-v2.md` y `CUMPLIMIENTO.md` nuevos; este STATUS (plan v2, decisiones D-V1…D-V15, v1 marcada como sustituida); aviso inicial en `SPEC.md`.
+3. Archivos modificados: `docs/modules/assistant/PLAN-v2.md`, `CUMPLIMIENTO.md`, `STATUS.md`, `SPEC.md` (solo el aviso).
+4. Decisiones tomadas: ninguna; se proponen D-V1…D-V15 y H-V1…H-V3.
+5. Verificación: consulta a documentación oficial (OpenRouter, Supabase, pgvector, normativa) el 2026-11-28; las URL y lo SIN VERIFICAR están en `PLAN-v2.md` §13 y `CUMPLIMIENTO.md` §8–§9. No hay pruebas de código.
+6. No ejecutado: código, migraciones, Docker, llamadas con clave a OpenRouter.
+7. Pendiente: respuestas a §11 del plan; revisión legal; cuenta de OpenRouter con tope de gasto; confirmación de la puerta Docker (D-011) para `pgvector`.
+8. Riesgos: ver `CUMPLIMIENTO.md` §6.
+9. Siguiente acción: el Leader presenta §11 al usuario, registra la decisión (y RF08.09…12 con `actualizar-requerimientos-rf`) y pide la SPEC v2.
+10. Commits: ninguno — preparado en la rama `a-plan2`; mensaje propuesto `docs(assistant): plan v2 del asistente y cumplimiento (T-180)`.
 
 #### Traspaso T-180 — 2026-11-28 — module-coordinator
 1. Estado final: IN_REVIEW (SPEC y plan escritos; nada implementado ni probado).
