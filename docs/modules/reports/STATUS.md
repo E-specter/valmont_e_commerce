@@ -9,7 +9,7 @@ IDs reservados del módulo: **T-160–T-169** (D-052.2). En uso: los diez. Libre
 |---|---|---|---|---|
 | T-160 | SPEC de reports y descomposición en paquetes | module-coordinator | RF07, D-015, D-016, D-052 | IN_REVIEW |
 | T-161 | Dominio y casos de uso: periodos, bloques, serie densa, `GetSalesReport`, `GetTopProducts`, `GetOrdersByStatus` y puertos | backend-dev + qa-reviewer | T-160 aprobada; E-1 registrada por el Leader; D-R1, D-R2, D-R3 | DONE (205cbcf) |
-| T-162 | Migración de los dos índices y `SqlReportsReadModel` (las tres consultas SQL) | backend-dev + qa-reviewer | T-161 | READY (T-161 integrada) |
+| T-162 | Migración de los dos índices y `SqlReportsReadModel` (las tres consultas SQL) | backend-dev + qa-reviewer | T-161 | DONE (893b022) |
 | T-163 | Endpoints `GET /api/v1/reports/{sales,top-products,orders-by-status}`, esquemas, `require_admin`, `no-store` y registro en `main.py` | backend-dev + qa-reviewer | T-161 (T-162 para la integración real) | READY (T-161 integrada) |
 | T-164 | Verificación transversal del backend: integración con BD real, límites de Lima, seguridad, no-escritura y rendimiento | qa-reviewer | T-162, T-163 | BACKLOG |
 | T-165 | Diseño en Figma de `/admin/reportes` y del KPI «Ventas del período» (D-046) y actualización de `VIEWS.md` | frontend-lead | contrato §7 de la SPEC; D-R4, D-R8 | DONE (aprobado por el usuario, D-053) |
@@ -306,3 +306,4 @@ Ola 4   T-169
 - D-R1 = A · D-R2 = A · D-R3 = A · **D-R4 = C** (librería de gráficos, «bien elaborada»: la elige frontend-lead en T-165, accesible con tabla equivalente, versión fijada, sin CDN, solo en `/admin/reportes`; sustituye al SVG propio de B en T-167) · D-R5 = A · D-R6 = A · **D-R7 = A con «No disponible»** (un despublicado sigue con esa etiqueta; un borrado definitivo desaparece, hoy imposible por la FK `RESTRICT` de `order_lines.product_id`) · D-R8 = A.
 - Leader: E-1 aprobada (excepción (8) en `modules.md` §3), E-2 aprobada (migración **0014**, tras la 0013 de T-158), H-3 aprobada.
 - **Aprobación del usuario (2026-11-28, D-R8):** frames de Reportes `bo/06…` y `bo/02b-panel-ventas` aprobados; dependencia `chart.js@4.6.1` (versión exacta, MIT) aprobada para T-167.
+- **T-162 (cierre):** `alembic check` no compara la condición de un índice parcial (límite de Alembic); la cubren la prueba de `pg_indexes` y la del modelo `OrderRow`. El desempate final por `product_id` no se puede provocar con datos reales (`uq_products_sku`).
