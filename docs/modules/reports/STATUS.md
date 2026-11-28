@@ -12,10 +12,10 @@ IDs reservados del módulo: **T-160–T-169** (D-052.2). En uso: los diez. Libre
 | T-162 | Migración de los dos índices y `SqlReportsReadModel` (las tres consultas SQL) | backend-dev + qa-reviewer | T-161 | READY (T-161 integrada) |
 | T-163 | Endpoints `GET /api/v1/reports/{sales,top-products,orders-by-status}`, esquemas, `require_admin`, `no-store` y registro en `main.py` | backend-dev + qa-reviewer | T-161 (T-162 para la integración real) | READY (T-161 integrada) |
 | T-164 | Verificación transversal del backend: integración con BD real, límites de Lima, seguridad, no-escritura y rendimiento | qa-reviewer | T-162, T-163 | BACKLOG |
-| T-165 | Diseño en Figma de `/admin/reportes` y del KPI «Ventas del período» (D-046) y actualización de `VIEWS.md` | frontend-lead | contrato §7 de la SPEC; D-R4, D-R8 | IN_REVIEW (frames en Figma y `VIEWS.md` §12.8 listos; falta la aprobación escrita del usuario, D-R8) |
+| T-165 | Diseño en Figma de `/admin/reportes` y del KPI «Ventas del período» (D-046) y actualización de `VIEWS.md` | frontend-lead | contrato §7 de la SPEC; D-R4, D-R8 | DONE (aprobado por el usuario, D-053) |
 | T-166 | Cliente de API de reportes y utilidades de la pantalla (`admin-reports.ts`, `report-query.ts`, `report-format.ts`) | frontend-dev + qa-reviewer | contrato §7 aprobado (no necesita el backend; se coteja con el OpenAPI de T-163) | DONE (049a6a0) |
-| T-167 | Pantalla `/admin/reportes` y activación del menú «Reportes» | frontend-dev + qa-reviewer | T-165 aprobada por el usuario, T-166 | BACKLOG |
-| T-168 | KPI «Ventas del período» del panel `/admin` (cierra H-B1) | frontend-dev + qa-reviewer | T-166, T-163 | BACKLOG |
+| T-167 | Pantalla `/admin/reportes` y activación del menú «Reportes» | frontend-dev + qa-reviewer | T-165 aprobada por el usuario, T-166 | READY |
+| T-168 | KPI «Ventas del período» del panel `/admin` (cierra H-B1) | frontend-dev + qa-reviewer | T-166, T-163 | READY |
 | T-169 | E2E de reportes: pantalla, KPI, menú, 401, 403 y axe | qa-reviewer | T-163, T-167, T-168 | BACKLOG |
 
 **Decisiones propias del módulo:** D-R1…D-R8 al usuario y E-1, E-2 y H-3 al Leader y backend-lead (SPEC §12 y §Decisiones de este STATUS). **Pendientes de registrar por el Leader** al aprobar: la excepción (8) en `docs/modules.md` §3 y una decisión (D-053) con las respuestas del usuario.
@@ -305,4 +305,4 @@ Ola 4   T-169
 ## Respuestas del usuario (D-053, 2026-11-28)
 - D-R1 = A · D-R2 = A · D-R3 = A · **D-R4 = C** (librería de gráficos, «bien elaborada»: la elige frontend-lead en T-165, accesible con tabla equivalente, versión fijada, sin CDN, solo en `/admin/reportes`; sustituye al SVG propio de B en T-167) · D-R5 = A · D-R6 = A · **D-R7 = A con «No disponible»** (un despublicado sigue con esa etiqueta; un borrado definitivo desaparece, hoy imposible por la FK `RESTRICT` de `order_lines.product_id`) · D-R8 = A.
 - Leader: E-1 aprobada (excepción (8) en `modules.md` §3), E-2 aprobada (migración **0014**, tras la 0013 de T-158), H-3 aprobada.
-
+- **Aprobación del usuario (2026-11-28, D-R8):** frames de Reportes `bo/06…` y `bo/02b-panel-ventas` aprobados; dependencia `chart.js@4.6.1` (versión exacta, MIT) aprobada para T-167.

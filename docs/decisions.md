@@ -617,6 +617,7 @@
   8. **D-R8 = A:** frontend-lead diseña `/admin/reportes` y el KPI en Figma y el usuario los aprueba antes de implementar.
 - **Decisiones del Leader:** **E-1** (reports lee en SQL solo las columnas fijadas de `orders`, `order_lines` y `products`: excepción (8) de `modules.md` §3); **E-2** (índices `ix_orders_paid_at` parcial e `ix_orders_created_at` en una migración propia de T-162, la **0014**, después de la 0013 de T-158); **H-3** (un `pendiente_pago` vencido cuenta como `expirado` sin escribir, D-017).
 - **Consecuencias:** T-161, T-165 y T-166 pasan a READY; T-167 depende de la librería elegida en T-165.
+- **Aprobación del diseño (2026-11-28):** el usuario aprueba los frames de T-165 (`bo/06…`, `bo/02b-panel-ventas`) y la dependencia **`chart.js@4.6.1`** (exacta, MIT; solo en `/admin/reportes`).
 
 ### D-054 — Credenciales locales de revisión (APROBADA, 2026-11-28)
 - **Decisión del usuario:** `backend/.env` (no versionado) guarda las contraseñas de `admin.demo@example.com` (`REVIEW_ADMIN_PASSWORD`) y `comprador.demo@example.com` (`REVIEW_CUSTOMER_PASSWORD`, cliente adulto); `scripts/review-up.sh` las muestra en una tabla al final de cada arranque para las pruebas manuales. Sustituye la regla de T-150 de no imprimir la contraseña. Siguen sin ir a `docs/`, commits ni logs, y la `service_role` nunca se imprime. Tarea **T-159**.
