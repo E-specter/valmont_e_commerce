@@ -1,0 +1,79 @@
+// Historial local del widget (SPEC §11.6): solo en el navegador, una clave por cuenta (`account_tag`).
+// Sin localStorage, o si se llena la cuota, sigue en memoria. No guarda identidad ni secretos.
+import { isProductCard } from '../api/assistant';
+import type { StoredMessage } from './types';
+
+export const MAX_LOCAL_MESSAGES = 200;
+const PREFIX = 'valmont.assistant.';
+const TAG = /^[A-Za-z0-9]{1,64}$/; // el servidor envía 16 hex; cualquier otra cosa no se usa de clave
+
+const memory = new Map<string, string>();
+const keyOf = (tag: string): string | null => (typeof tag === 'string' && TAG.test(tag) ? `${PREFIX}v1.${tag}` : null);
+
+const isMessage = (m: unknown): m is StoredMessage => {
+  if (typeof m !== 'object' || m === null) return false;
+  const r = m as Record<string, unknown>;
+  return (
+    (r.role === 'user' || r.role === 'assistant') &&
+    typeof r.content === 'string' &&
+    typeof r.at === 'string' &&
+    Array.isArray(r.cards) &&
+    r.cards.every(isProductCard)
+  );
+};
+
+export function loadHistory(tag: string): StoredMessage[] {
+  const key = keyOf(tag);
+  if (!key) return [];
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(key) ?? memory.get(key) ?? null;
+  } catch {
+    raw = memory.get(key) ?? null;
+  }
+  if (raw === null) return [];
+  try {
+    const data: unknown = JSON.parse(raw);
+    return Array.isArray(data) ? data.filter(isMessage).slice(-MAX_LOCAL_MESSAGES) : [];
+  } catch {
+    return []; // JSON corrupto: se empieza de cero
+  }
+}
+
+export function saveHistory(tag: string, messages: StoredMessage[]): void {
+  const key = keyOf(tag);
+  if (!key) return;
+  const raw = JSON.stringify(
+    messages.slice(-MAX_LOCAL_MESSAGES).map(({ role, content, at, cards }) => ({ role, content, at, cards })),
+  );
+  memory.set(key, raw);
+  try {
+    localStorage.setItem(key, raw);
+  } catch {
+    /* cuota o almacenamiento bloqueado: queda en memoria */
+  }
+}
+
+export function clearHistory(tag: string): void {
+  const key = keyOf(tag);
+  if (!key) return;
+  memory.delete(key);
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+/** Al cerrar sesión: borra todas las claves `valmont.assistant.*` de cualquier cuenta. */
+export function clearAllAssistantStorage(): void {
+  memory.clear();
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(PREFIX)) localStorage.removeItem(k);
+    }
+  } catch {
+    /* sin almacenamiento */
+  }
+}

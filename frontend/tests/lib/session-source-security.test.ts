@@ -13,7 +13,7 @@ const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(jo
 const rel = (f: string) => relative(FRONTEND, f).replaceAll('\\', '/');
 const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 const SOURCES = walk(SRC).filter((f) => /\.(ts|js|mjs|astro|css)$/.test(f));
-const SESSION_FILES = ['src/middleware.ts', 'src/lib/server/supabase.ts', 'src/lib/server/session.ts', 'src/lib/server/guard.ts', 'src/pages/bff/[...path].ts', 'src/pages/auth/callback.ts', 'src/pages/salir.ts', 'src/lib/api/browser.ts'];
+const SESSION_FILES = ['src/middleware.ts', 'src/lib/server/supabase.ts', 'src/lib/server/session.ts', 'src/lib/server/guard.ts', 'src/pages/bff/[...path].ts', 'src/pages/bff/assistant/[...path].ts', 'src/pages/auth/callback.ts', 'src/pages/salir.ts', 'src/lib/api/browser.ts'];
 const CLIENT_SIDE = SOURCES.filter((f) => /src[\\/](islands|components|layouts)[\\/]/.test(f) || /lib[\\/]api[\\/]browser\.ts$/.test(f));
 
 // T-150 · review-up.sh lee la service_role en memoria para crear el administrador local y se la pasa SOLO al proceso hijo.
@@ -72,9 +72,10 @@ function reviewScriptViolations(script: string): string[] {
 }
 
 describe('el navegador no guarda ni lee la sesión', () => {
-  test('ningún archivo de src/ usa localStorage, sessionStorage, indexedDB ni document.cookie', () => {
+  // T-188: única excepción, el historial local del asistente (solo localStorage, sin identidad; sus pruebas, en t188-*).
+  test('ningún archivo de src/ usa localStorage, sessionStorage, indexedDB ni document.cookie (salvo el almacén del asistente)', () => {
     const bad = SOURCES.filter((f) => /\b(localStorage|sessionStorage|indexedDB)\b|document\.cookie/.test(code(read(f)))).map(rel);
-    expect(bad).toEqual([]);
+    expect(bad).toEqual(['src/lib/assistant/store.ts']);
   });
 
   test('ninguna variable PUBLIC_* en src/, astro.config.mjs ni .env.example', () => {
@@ -205,15 +206,16 @@ describe('el proxy y las rutas de sesión', () => {
     expect(c).toMatch(/prerender\s*=\s*false/);
   });
 
-  test.each(['src/pages/bff/[...path].ts', 'src/pages/auth/callback.ts', 'src/pages/salir.ts'])('%s: prerender = false (nunca estático)', (f) => {
+  test.each(['src/pages/bff/[...path].ts', 'src/pages/bff/assistant/[...path].ts', 'src/pages/auth/callback.ts', 'src/pages/salir.ts'])('%s: prerender = false (nunca estático)', (f) => {
     expect(code(read(join(FRONTEND, f)))).toMatch(/export const prerender\s*=\s*false/);
   });
 
-  test('el único fetch( del servidor hacia el backend desde pages/ es el del proxy, con destino fijo API_BASE_URL', () => {
+  // T-188: además del proxy genérico, la ruta propia del asistente (bff/assistant) es el único otro fetch( de pages/.
+  test('los únicos fetch( del servidor hacia el backend desde pages/ son los de los proxies /bff, con destino fijo API_BASE_URL', () => {
     const pages = walk(join(SRC, 'pages')).filter((f) => /\.(ts|astro)$/.test(f));
     const withFetch = pages.filter((f) => /\bfetch\s*\(/.test(code(read(f)))).map(rel);
-    expect(withFetch).toEqual(['src/pages/bff/[...path].ts']);
-    expect(code(read(join(SRC, 'pages/bff/[...path].ts')))).toMatch(/API_BASE_URL/);
+    expect([...withFetch].sort()).toEqual(['src/pages/bff/[...path].ts', 'src/pages/bff/assistant/[...path].ts']);
+    for (const f of withFetch) expect(code(read(join(FRONTEND, f)))).toMatch(/API_BASE_URL/);
   });
 
   test('la configuración no habilita CORS ni desactiva checkOrigin', () => {
