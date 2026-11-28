@@ -13,7 +13,7 @@ IDs reservados del módulo: **T-160–T-169** (D-052.2). En uso: los diez. Libre
 | T-163 | Endpoints `GET /api/v1/reports/{sales,top-products,orders-by-status}`, esquemas, `require_admin`, `no-store` y registro en `main.py` | backend-dev + qa-reviewer | T-161 (T-162 para la integración real) | BACKLOG |
 | T-164 | Verificación transversal del backend: integración con BD real, límites de Lima, seguridad, no-escritura y rendimiento | qa-reviewer | T-162, T-163 | BACKLOG |
 | T-165 | Diseño en Figma de `/admin/reportes` y del KPI «Ventas del período» (D-046) y actualización de `VIEWS.md` | frontend-lead | contrato §7 de la SPEC; D-R4, D-R8 | READY (D-053) |
-| T-166 | Cliente de API de reportes y utilidades de la pantalla (`admin-reports.ts`, `report-query.ts`, `report-format.ts`) | frontend-dev + qa-reviewer | contrato §7 aprobado (no necesita el backend; se coteja con el OpenAPI de T-163) | READY (D-053) |
+| T-166 | Cliente de API de reportes y utilidades de la pantalla (`admin-reports.ts`, `report-query.ts`, `report-format.ts`) | frontend-dev + qa-reviewer | contrato §7 aprobado (no necesita el backend; se coteja con el OpenAPI de T-163) | DONE (049a6a0) |
 | T-167 | Pantalla `/admin/reportes` y activación del menú «Reportes» | frontend-dev + qa-reviewer | T-165 aprobada por el usuario, T-166 | BACKLOG |
 | T-168 | KPI «Ventas del período» del panel `/admin` (cierra H-B1) | frontend-dev + qa-reviewer | T-166, T-163 | BACKLOG |
 | T-169 | E2E de reportes: pantalla, KPI, menú, 401, 403 y axe | qa-reviewer | T-163, T-167, T-168 | BACKLOG |
