@@ -34,6 +34,16 @@ pytestmark = pytest.mark.integration
 PAID = utc(2026, 11, 10, 15)
 WINDOW = period(date(2026, 11, 1), date(2026, 11, 30))
 SECRETS = ("Zulema Quispe UNICO", "+51999000111", "Calle Secreta 4321")
+READ_ONLY_SQL = "SET LOCAL transaction_read_only = on"  # T-170: abre cada consulta de reports
+
+
+def reads(seen: list[tuple[str, Any]], calls: int = 1) -> list[tuple[str, Any]]:
+    """Las consultas sin el SET de solo lectura, que debe preceder a cada una (T-170)."""
+    assert [s for s, _ in seen[::2]] == [READ_ONLY_SQL] * calls, seen
+    assert len(seen) == 2 * calls
+    return seen[1::2]
+
+
 FORBIDDEN_COLUMNS = (
     "user_id", "recipient", "phone", "address", "deliveries", "email", "note", "idempotency",
     "reference", "tracking", "carrier",
@@ -125,8 +135,8 @@ def test_each_method_sends_exactly_one_statement(rsession: Session, name: str) -
     with captured_with_params(rsession) as seen:
         RUNNERS[name](SqlReportsReadModel(rsession))
 
-    assert len(seen) == 1
-    assert re.match(r"\s*(SELECT|WITH)\b", seen[0][0], re.IGNORECASE)
+    ((statement, _),) = reads(seen)  # el SET de solo lectura y una sola consulta
+    assert re.match(r"\s*(SELECT|WITH)\b", statement, re.IGNORECASE)
 
 
 def test_the_clock_sends_one_select(rsession: Session) -> None:
@@ -147,7 +157,7 @@ def test_group_and_sort_values_are_bound_not_interpolated(
         read_model.top_products(WINDOW, 7, TopSort.REVENUE)
         read_model.top_products(WINDOW, 7, TopSort.UNITS)
 
-    (sales_sql, sales_params), *tops = seen
+    (sales_sql, sales_params), *tops = reads(seen, calls=3)
     assert group.value in sales_params.values()  # el grupo viaja como parámetro
     assert f"'{group.value}'" not in sales_sql.lower()
     for statement, params in tops:
@@ -254,7 +264,7 @@ def test_explain_uses_the_new_index_for_a_week_in_a_three_year_table(
         result = CALLS[name](SqlReportsReadModel(volume))
 
     assert result  # la semana de junio de 2025 tiene datos
-    plan = plan_of(volume, *seen[0])
+    plan = plan_of(volume, *reads(seen)[0])
     assert f'"Index Name": "{EXPECTED_INDEX[name]}"' in plan, plan
 
 
