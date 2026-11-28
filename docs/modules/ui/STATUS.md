@@ -1640,9 +1640,9 @@ Estado: **READY** = se puede delegar hoy; «READY al integrar X» = se delega cu
 | T-097 | Cliente de API de payments (`lib/api/payments.ts`) | frontend-dev + qa-reviewer | T-120 (DONE); contrato cotejado | DONE (33b0e8d) |
 | T-060 | Carrito `/carrito` | frontend-dev + qa-reviewer | T-061, T-151, T-152 | READY al integrar la ola 1 |
 | T-069 | Lista de deseos `/cuenta/lista-de-deseos` | frontend-dev + qa-reviewer | T-061, T-151 | READY al integrar la ola 1 |
-| T-098 | Pantalla de pago `/checkout/pago/[order_id]`, `PaymentFields` y script de tarjeta (solo `card_last4` sale del navegador) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | READY al integrar la ola 1 |
+| T-098 | Pantalla de pago `/checkout/pago/[order_id]`, `PaymentFields` y script de tarjeta (solo `card_last4` sale del navegador) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | DONE (9c2f0b2) |
 | T-083 | Mis pedidos `/cuenta/pedidos` | frontend-dev + qa-reviewer | T-081, T-151, T-152 | DONE (f7d5fed) |
-| T-086 | Confirmación `/checkout/confirmacion/[order_id]` | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | READY al integrar la ola 1 |
+| T-086 | Confirmación `/checkout/confirmacion/[order_id]` | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | DONE (9c2f0b2) |
 | T-087 | Detalle de pedido `/cuenta/pedidos/[order_id]`: progreso, cancelar, «Pagar» y volver a comprar | frontend-dev + qa-reviewer | T-061, T-081, T-097, T-151, T-152 | DONE (f7d5fed) |
 | T-082 | Entrega y creación del pedido `/checkout`: envío o recojo, tarjeta, crear el pedido y pagarlo en dos llamadas | frontend-dev + qa-reviewer | T-060, T-061, T-081, T-097, T-098, T-151, T-152 | READY al integrar la ola 2 |
 | T-062 | Acciones de compra en la ficha: «Añadir al carrito» y corazón de deseos | frontend-dev + qa-reviewer | T-060, T-061, T-151 | READY al integrar la ola 2 |
