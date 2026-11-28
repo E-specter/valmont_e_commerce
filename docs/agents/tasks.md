@@ -81,6 +81,16 @@
 | T-153 | E2E integral de la compra de punta a punta (carrito → checkout → pago 4242 y rechazo 0002 → mis pedidos → cancelar) y seguridad de la tarjeta | ui | qa-reviewer | RF03, RF04, RF05, RF10, RF11, RF12 | docs/modules/ui/STATUS.md §11.7 | READY al integrar la ola 3 | ID propuesto (D-CP5) |
 | T-154 | Contadores de carrito y deseos en la cabecera | ui | frontend-dev + qa-reviewer | D-041 P-1 | docs/modules/ui/STATUS.md §11.7 | BACKLOG | opcional; solo si D-CP3 = B |
 | T-155 | Corazón de deseos en las tarjetas del catálogo | ui, catalog | frontend-dev + qa-reviewer | RF10.01 | docs/modules/ui/STATUS.md §11.7 | BACKLOG | opcional; solo si D-CP3 = B |
+| T-160 | SPEC de reports y descomposición en paquetes | reports | module-coordinator (revisa claude-leader) | RF07.01–04, D-052 | docs/modules/reports/SPEC.md, STATUS.md | IN_REVIEW | contrato §7 y D-R1…D-R8 pendientes de aprobación |
+| T-161 | Reports: dominio y casos de uso (periodos, bloques, serie densa, top, estados) | backend | backend-dev + qa-reviewer | RF07.01–04, D-015, D-016 | docs/modules/reports/STATUS.md | BLOCKED | SPEC aprobada, E-1 (excepción 8 de modules.md) y D-R1…D-R3 |
+| T-162 | Reports: migración de índices y `SqlReportsReadModel` | backend | backend-dev + qa-reviewer | RF07.01–04 | docs/modules/reports/STATUS.md | BACKLOG | READY al integrar T-161; migración con database-migration-review |
+| T-163 | Reports: endpoints `GET /api/v1/reports/*` | backend | backend-dev + qa-reviewer | RF07.01–04 | docs/modules/reports/STATUS.md | BACKLOG | READY al integrar T-161; en paralelo con T-162 |
+| T-164 | Reports: verificación transversal del backend (BD real, Lima, seguridad, rendimiento) | backend | qa-reviewer | RF07, RNF03, RNF10 | docs/modules/reports/STATUS.md | BACKLOG | tras T-162 y T-163 |
+| T-165 | Diseño en Figma de `/admin/reportes` y del KPI de ventas (D-046) | ui, diseño | frontend-lead | RF07, D-R4, D-R8 | docs/modules/reports/STATUS.md, docs/design_ui/VIEWS.md §12 | BLOCKED | D-R4 y D-R8; el archivo de Figma no tiene frame de Reportes |
+| T-166 | Reports: cliente de API y utilidades del backoffice (`admin-reports.ts`) | ui | frontend-dev + qa-reviewer | RF07.01–03 | docs/modules/reports/STATUS.md | BACKLOG | READY al aprobar el contrato §7 |
+| T-167 | Reports: pantalla `/admin/reportes` y menú sin «Pronto» | ui | frontend-dev + qa-reviewer | RF07.01–04, D-049 | docs/modules/reports/STATUS.md | BACKLOG | tras T-165 aprobada, T-166 |
+| T-168 | Reports: KPI «Ventas del período» del panel (cierra H-B1) | ui | frontend-dev + qa-reviewer | RF07.01, D-R5 | docs/modules/reports/STATUS.md | BACKLOG | tras T-166 y T-163; T-141 sigue en BACKLOG |
+| T-169 | Reports: E2E de pantalla, KPI, menú, 401, 403 y axe | ui | qa-reviewer | RF07, RNF07 | docs/modules/reports/STATUS.md | BACKLOG | tras T-163, T-167 y T-168 |
 
 **Rangos reservados para la Fase 2** (PROTOCOL §6): audit T-020–T-024 · catalog T-025–T-039 · inventory T-040–T-049 · promotions T-050–T-054 · cart T-055–T-064 · wishlist T-065–T-069 · orders T-070–T-089 · payments T-090–T-099 · hito M1 de lanzamiento T-100–T-104 · ui (pista de frontend) T-116–T-139 · backoffice T-140–T-150 · compra del cliente T-151–T-155 (propuesto, D-CP5; usa además T-061, T-062 de cart y T-086, T-087 de orders).
 
