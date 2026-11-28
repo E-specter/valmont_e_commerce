@@ -1662,7 +1662,7 @@ Estado: **READY** = se puede delegar hoy; «READY al integrar X» = se delega cu
 | T-062 | Acciones de compra en la ficha: «Añadir al carrito» y corazón de deseos | frontend-dev + qa-reviewer | T-060, T-061, T-151 | DONE (ea54cc9) |
 | T-153 | E2E integral de la compra de punta a punta (qa-reviewer; no escribe código de producción) | qa-reviewer | T-060, T-062, T-069, T-082, T-083, T-086, T-087, T-098 | READY al integrar la ola 3 |
 | T-154 | Contadores de carrito y deseos en la cabecera | frontend-dev + qa-reviewer | T-060, T-069, T-061, T-151; **D-CP3 = B** | DONE (28f35df) |
-| T-155 | Corazón de deseos en las tarjetas del catálogo | frontend-dev + qa-reviewer | T-062, T-154, T-069; **D-CP3 = B** | READY al integrar T-062 y T-154 |
+| T-155 | Corazón de deseos en las tarjetas del catálogo | frontend-dev + qa-reviewer | T-062, T-154, T-069; **D-CP3 = B** | DONE (6aee8a6) |
 
 IDs reservados a esta pista: T-151…T-155 (propuestos), más T-061, T-062, T-086 y T-087 de los rangos de cart y orders. Libres tras este plan: cart T-063–T-064; orders T-088–T-089.
 
@@ -2409,3 +2409,4 @@ Todos: RT-1…RT-12 y RT-C1…RT-C11 aplican; skills `frontend-module-implementa
 - **N-13 (D-051):** D-CP1 A, D-CP2 A, **D-CP3 B** (T-154 y T-155 dejan de ser opcionales: se completan sus paquetes y se hacen tras el flujo principal), D-CP4 A, D-CP5 IDs T-151…T-155 confirmados.
 - **N-14 (ola 2 de la compra):** el E2E completo de toda la suite no se pudo cerrar dos veces con varias QA en paralelo (memoria y datos compartidos; una prueba de T-060 publicaba un producto de 120 caracteres que rompía otras suites, ya corregido). Se ejecuta en la ventana de T-153, sin otras suites activas.
 - **N-15 (T-154, MENOR aceptado):** con sesión, `/carrito`, `/cuenta/lista-de-deseos` y la ficha leen `/cart` o `/wishlist` dos veces (la página y la cabecera), porque las páginas no usan el memo de `counts.ts`. Mejora futura: que lo reutilicen. Las páginas prerenderizadas (`/nosotros`, `/privacidad`, `/terminos`) no muestran contadores (D-W2 = A por defecto).
+- **N-16 (T-155, MENOR aceptado):** `WishlistHeart` duplica en una línea `loginUrl` de `lib/server/guard.ts` (los componentes no importan `lib/server`); una prueba fija que ambos coinciden. Mejora futura: moverlo a un módulo puro como `lib/safe-next.ts`. El corazón en «relacionados» de la ficha queda fuera (D-W1 = A por defecto).
