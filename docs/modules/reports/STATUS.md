@@ -8,9 +8,9 @@ IDs reservados del módulo: **T-160–T-169** (D-052.2). En uso: los diez. Libre
 | ID | Título | Rol | Depende de | Estado |
 |---|---|---|---|---|
 | T-160 | SPEC de reports y descomposición en paquetes | module-coordinator | RF07, D-015, D-016, D-052 | IN_REVIEW |
-| T-161 | Dominio y casos de uso: periodos, bloques, serie densa, `GetSalesReport`, `GetTopProducts`, `GetOrdersByStatus` y puertos | backend-dev + qa-reviewer | T-160 aprobada; E-1 registrada por el Leader; D-R1, D-R2, D-R3 | READY (D-053) |
-| T-162 | Migración de los dos índices y `SqlReportsReadModel` (las tres consultas SQL) | backend-dev + qa-reviewer | T-161 | BACKLOG |
-| T-163 | Endpoints `GET /api/v1/reports/{sales,top-products,orders-by-status}`, esquemas, `require_admin`, `no-store` y registro en `main.py` | backend-dev + qa-reviewer | T-161 (T-162 para la integración real) | BACKLOG |
+| T-161 | Dominio y casos de uso: periodos, bloques, serie densa, `GetSalesReport`, `GetTopProducts`, `GetOrdersByStatus` y puertos | backend-dev + qa-reviewer | T-160 aprobada; E-1 registrada por el Leader; D-R1, D-R2, D-R3 | DONE (205cbcf) |
+| T-162 | Migración de los dos índices y `SqlReportsReadModel` (las tres consultas SQL) | backend-dev + qa-reviewer | T-161 | READY (T-161 integrada) |
+| T-163 | Endpoints `GET /api/v1/reports/{sales,top-products,orders-by-status}`, esquemas, `require_admin`, `no-store` y registro en `main.py` | backend-dev + qa-reviewer | T-161 (T-162 para la integración real) | READY (T-161 integrada) |
 | T-164 | Verificación transversal del backend: integración con BD real, límites de Lima, seguridad, no-escritura y rendimiento | qa-reviewer | T-162, T-163 | BACKLOG |
 | T-165 | Diseño en Figma de `/admin/reportes` y del KPI «Ventas del período» (D-046) y actualización de `VIEWS.md` | frontend-lead | contrato §7 de la SPEC; D-R4, D-R8 | READY (D-053) |
 | T-166 | Cliente de API de reportes y utilidades de la pantalla (`admin-reports.ts`, `report-query.ts`, `report-format.ts`) | frontend-dev + qa-reviewer | contrato §7 aprobado (no necesita el backend; se coteja con el OpenAPI de T-163) | DONE (049a6a0) |
