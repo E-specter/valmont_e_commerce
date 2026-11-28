@@ -1,0 +1,2509 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Valmont API",
+  "version": "0.1.0",
+  "note": "Copia recortada de /openapi.json (2026-11-28): solo cart, wishlist, orders de la tienda y payments (T-061, T-081, T-097)."
+ },
+ "paths": {
+  "/api/v1/cart": {
+   "get": {
+    "tags": [
+     "cart"
+    ],
+    "summary": "Read Cart",
+    "operationId": "read_cart_api_v1_cart_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CartOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/cart/items": {
+   "post": {
+    "tags": [
+     "cart"
+    ],
+    "summary": "Add Item",
+    "operationId": "add_item_api_v1_cart_items_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CartItemIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CartOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`quantity_limit`, `out_of_stock`, `insufficient_stock` o `cart_full`.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/cart/items/{product_id}": {
+   "patch": {
+    "tags": [
+     "cart"
+    ],
+    "summary": "Update Item",
+    "operationId": "update_item_api_v1_cart_items__product_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Product Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CartItemUpdateIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CartOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`quantity_limit`, `out_of_stock`, `insufficient_stock` o `cart_full`.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "cart"
+    ],
+    "summary": "Remove Item",
+    "operationId": "remove_item_api_v1_cart_items__product_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Product Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CartOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/wishlist": {
+   "get": {
+    "tags": [
+     "wishlist"
+    ],
+    "summary": "Read Wishlist",
+    "operationId": "read_wishlist_api_v1_wishlist_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WishlistOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/wishlist/items": {
+   "post": {
+    "tags": [
+     "wishlist"
+    ],
+    "summary": "Add Item",
+    "operationId": "add_item_api_v1_wishlist_items_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WishlistItemIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WishlistOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`wishlist_full`: la lista alcanzó el tope.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/wishlist/items/{product_id}": {
+   "delete": {
+    "tags": [
+     "wishlist"
+    ],
+    "summary": "Remove Item",
+    "operationId": "remove_item_api_v1_wishlist_items__product_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Product Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WishlistOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/orders": {
+   "post": {
+    "tags": [
+     "orders"
+    ],
+    "summary": "Create Order",
+    "operationId": "create_order_api_v1_orders_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "idempotency-key",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 36,
+       "maxLength": 36,
+       "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+       "title": "Idempotency-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateOrderIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Repite la clave: el pedido original.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderDetailOut"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`empty_selection`, `checkout_blocked`, `insufficient_stock`, `too_many_pending_orders`, `pickup_unavailable`, `idempotency_conflict`, `birth_date_required` o `underage`. `details`: `issues` (checkout_blocked), `product_ids` (insufficient_stock), `max` (too_many_pending_orders); sin `details` en los demás.",
+      "content": {
+       "application/json": {
+        "examples": {
+         "empty_selection": {
+          "value": {
+           "error": {
+            "code": "empty_selection",
+            "message": "No hay artículos seleccionados."
+           }
+          }
+         },
+         "checkout_blocked": {
+          "value": {
+           "error": {
+            "code": "checkout_blocked",
+            "message": "Hay artículos que no se pueden comprar.",
+            "details": {
+             "issues": [
+              {
+               "product_id": "00000000-0000-0000-0000-000000000001",
+               "status": "out_of_stock"
+              }
+             ]
+            }
+           }
+          }
+         },
+         "insufficient_stock": {
+          "value": {
+           "error": {
+            "code": "insufficient_stock",
+            "message": "Otro cliente reservó antes las unidades.",
+            "details": {
+             "product_ids": [
+              "00000000-0000-0000-0000-000000000001"
+             ]
+            }
+           }
+          }
+         },
+         "too_many_pending_orders": {
+          "value": {
+           "error": {
+            "code": "too_many_pending_orders",
+            "message": "Tienes demasiados pedidos pendientes de pago.",
+            "details": {
+             "max": 3
+            }
+           }
+          }
+         },
+         "pickup_unavailable": {
+          "value": {
+           "error": {
+            "code": "pickup_unavailable",
+            "message": "El recojo en tienda no está disponible."
+           }
+          }
+         },
+         "idempotency_conflict": {
+          "value": {
+           "error": {
+            "code": "idempotency_conflict",
+            "message": "Solicitud en curso; reintente."
+           }
+          }
+         },
+         "birth_date_required": {
+          "value": {
+           "error": {
+            "code": "birth_date_required",
+            "message": "Indica tu fecha de nacimiento para comprar."
+           }
+          }
+         },
+         "underage": {
+          "value": {
+           "error": {
+            "code": "underage",
+            "message": "Debes tener 18 años cumplidos para comprar."
+           }
+          }
+         }
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "orders"
+    ],
+    "summary": "List My Orders",
+    "operationId": "list_my_orders_api_v1_orders_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/OrderStatus"
+         },
+         "maxItems": 8
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 50,
+       "minimum": 1,
+       "default": 20,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderPageOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/orders/{order_id}": {
+   "get": {
+    "tags": [
+     "orders"
+    ],
+    "summary": "Get My Order",
+    "operationId": "get_my_order_api_v1_orders__order_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Order Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/orders/{order_id}/cancel": {
+   "post": {
+    "tags": [
+     "orders"
+    ],
+    "summary": "Cancel My Order",
+    "operationId": "cancel_my_order_api_v1_orders__order_id__cancel_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Order Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`not_cancellable`; `details`: `status` actual del pedido.",
+      "content": {
+       "application/json": {
+        "examples": {
+         "not_cancellable": {
+          "value": {
+           "error": {
+            "code": "not_cancellable",
+            "message": "El pedido no se puede cancelar.",
+            "details": {
+             "status": "pagado"
+            }
+           }
+          }
+         }
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/payments/orders/{order_id}/attempts": {
+   "post": {
+    "tags": [
+     "payments"
+    ],
+    "summary": "Pay Order",
+    "operationId": "pay_order_api_v1_payments_orders__order_id__attempts_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Order Id"
+      }
+     },
+     {
+      "name": "idempotency-key",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 36,
+       "maxLength": 36,
+       "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$",
+       "title": "Idempotency-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PayOrderIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Repite la clave: el intento original.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaymentAttemptOut"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PaymentAttemptOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`order_not_payable` (`details`: `status`), `order_already_paid`, `too_many_attempts` (`details`: `max`) o `idempotency_key_reused`.",
+      "content": {
+       "application/json": {
+        "examples": {
+         "order_not_payable": {
+          "value": {
+           "error": {
+            "code": "order_not_payable",
+            "message": "El pedido no se puede pagar.",
+            "details": {
+             "status": "expirado"
+            }
+           }
+          }
+         },
+         "order_already_paid": {
+          "value": {
+           "error": {
+            "code": "order_already_paid",
+            "message": "El pedido ya está pagado."
+           }
+          }
+         },
+         "too_many_attempts": {
+          "value": {
+           "error": {
+            "code": "too_many_attempts",
+            "message": "Se alcanzó el máximo de intentos rechazados.",
+            "details": {
+             "max": 5
+            }
+           }
+          }
+         },
+         "idempotency_key_reused": {
+          "value": {
+           "error": {
+            "code": "idempotency_key_reused",
+            "message": "La clave pertenece a otro pedido."
+           }
+          }
+         }
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`payment_gateway_unavailable` (sin intento; reintente con la misma clave) o `auth_unavailable`.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "payments"
+    ],
+    "summary": "List Order Attempts",
+    "operationId": "list_order_attempts_api_v1_payments_orders__order_id__attempts_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Order Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OrderPaymentsOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ActorKind": {
+    "type": "string",
+    "enum": [
+     "customer",
+     "admin",
+     "system"
+    ],
+    "title": "ActorKind"
+   },
+   "AttemptStatus": {
+    "type": "string",
+    "enum": [
+     "approved",
+     "rejected"
+    ],
+    "title": "AttemptStatus"
+   },
+   "CartAvailabilityOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "in_stock",
+       "low_stock",
+       "out_of_stock",
+       "on_request"
+      ],
+      "title": "Status"
+     },
+     "lead_time_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lead Time Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "lead_time_days"
+    ],
+    "title": "CartAvailabilityOut"
+   },
+   "CartImageOut": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "alt": {
+      "type": "string",
+      "title": "Alt"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url",
+     "alt"
+    ],
+    "title": "CartImageOut"
+   },
+   "CartItemIn": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "quantity": {
+      "type": "integer",
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Quantity",
+      "default": 1
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "product_id"
+    ],
+    "title": "CartItemIn"
+   },
+   "CartItemOut": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "sku": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sku"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "image": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CartImageOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "quantity": {
+      "type": "integer",
+      "title": "Quantity"
+     },
+     "selected": {
+      "type": "boolean",
+      "title": "Selected"
+     },
+     "status": {
+      "$ref": "#/components/schemas/CartLineStatus"
+     },
+     "availability": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CartAvailabilityOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "max_quantity": {
+      "type": "integer",
+      "title": "Max Quantity"
+     },
+     "unit_price": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "original_price": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "discount_amount": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "subtotal": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "product_id",
+     "sku",
+     "slug",
+     "name",
+     "image",
+     "quantity",
+     "selected",
+     "status",
+     "availability",
+     "max_quantity",
+     "unit_price",
+     "original_price",
+     "discount_amount",
+     "subtotal"
+    ],
+    "title": "CartItemOut"
+   },
+   "CartItemUpdateIn": {
+    "properties": {
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 5,
+        "minimum": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "selected": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Selected"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "CartItemUpdateIn"
+   },
+   "CartLineStatus": {
+    "type": "string",
+    "enum": [
+     "ok",
+     "insufficient_stock",
+     "out_of_stock",
+     "unavailable"
+    ],
+    "title": "CartLineStatus"
+   },
+   "CartOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CartItemOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "item_count": {
+      "type": "integer",
+      "title": "Item Count"
+     },
+     "selected_count": {
+      "type": "integer",
+      "title": "Selected Count"
+     },
+     "total": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "can_checkout": {
+      "type": "boolean",
+      "title": "Can Checkout"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "item_count",
+     "selected_count",
+     "total",
+     "can_checkout"
+    ],
+    "title": "CartOut"
+   },
+   "CreateOrderIn": {
+    "properties": {
+     "delivery": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/ShippingIn"
+       },
+       {
+        "$ref": "#/components/schemas/PickupIn"
+       }
+      ],
+      "title": "Delivery",
+      "discriminator": {
+       "propertyName": "delivery_method",
+       "mapping": {
+        "pickup": "#/components/schemas/PickupIn",
+        "shipping": "#/components/schemas/ShippingIn"
+       }
+      }
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "delivery"
+    ],
+    "title": "CreateOrderIn"
+   },
+   "DeliveryMethod": {
+    "type": "string",
+    "enum": [
+     "shipping",
+     "pickup"
+    ],
+    "title": "DeliveryMethod"
+   },
+   "DeliveryOut": {
+    "properties": {
+     "delivery_method": {
+      "$ref": "#/components/schemas/DeliveryMethod"
+     },
+     "recipient_name": {
+      "type": "string",
+      "title": "Recipient Name"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "department": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Department"
+     },
+     "province": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Province"
+     },
+     "district": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "District"
+     },
+     "address_line": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address Line"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     },
+     "pickup_store": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PickupStoreOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "carrier": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Carrier"
+     },
+     "tracking_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tracking Code"
+     },
+     "shipped_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shipped At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "delivery_method",
+     "recipient_name",
+     "phone",
+     "department",
+     "province",
+     "district",
+     "address_line",
+     "reference",
+     "pickup_store",
+     "carrier",
+     "tracking_code",
+     "shipped_at"
+    ],
+    "title": "DeliveryOut"
+   },
+   "ErrorBody": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {
+      "title": "Details"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "ErrorBody"
+   },
+   "ErrorOut": {
+    "properties": {
+     "error": {
+      "$ref": "#/components/schemas/ErrorBody"
+     }
+    },
+    "type": "object",
+    "required": [
+     "error"
+    ],
+    "title": "ErrorOut",
+    "description": "Formato común de error (modules.md §4.4), para declararlo en el OpenAPI."
+   },
+   "FailureCode": {
+    "type": "string",
+    "enum": [
+     "card_declined",
+     "insufficient_funds",
+     "expired_card",
+     "order_expired"
+    ],
+    "title": "FailureCode"
+   },
+   "Fulfillment": {
+    "type": "string",
+    "enum": [
+     "stock",
+     "made_to_order"
+    ],
+    "title": "Fulfillment"
+   },
+   "HistoryEntryOut": {
+    "properties": {
+     "from_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/OrderStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "actor": {
+      "$ref": "#/components/schemas/ActorKind"
+     }
+    },
+    "type": "object",
+    "required": [
+     "from_status",
+     "status",
+     "at",
+     "actor"
+    ],
+    "title": "HistoryEntryOut"
+   },
+   "Money-Output": {
+    "properties": {
+     "amount": {
+      "type": "integer",
+      "minimum": 0,
+      "title": "Amount"
+     },
+     "currency": {
+      "type": "string",
+      "const": "PEN",
+      "title": "Currency",
+      "default": "PEN"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "amount",
+     "currency"
+    ],
+    "title": "Money",
+    "description": "Dinero en la API: céntimos enteros (sin float) y una sola moneda en el MVP."
+   },
+   "OrderDetailOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     },
+     "total": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "item_count": {
+      "type": "integer",
+      "title": "Item Count"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     },
+     "estimated_delivery_on": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estimated Delivery On"
+     },
+     "paid_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paid At"
+     },
+     "expires_in_seconds": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires In Seconds"
+     },
+     "subtotal": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "shipping": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/OrderLineOut"
+      },
+      "type": "array",
+      "title": "Lines"
+     },
+     "delivery": {
+      "$ref": "#/components/schemas/DeliveryOut"
+     },
+     "refund": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RefundOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/HistoryEntryOut"
+      },
+      "type": "array",
+      "title": "History"
+     },
+     "can_cancel": {
+      "type": "boolean",
+      "title": "Can Cancel"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "number",
+     "status",
+     "total",
+     "item_count",
+     "created_at",
+     "expires_at",
+     "estimated_delivery_on",
+     "paid_at",
+     "expires_in_seconds",
+     "subtotal",
+     "shipping",
+     "lines",
+     "delivery",
+     "refund",
+     "history",
+     "can_cancel"
+    ],
+    "title": "OrderDetailOut"
+   },
+   "OrderImageOut": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "alt": {
+      "type": "string",
+      "title": "Alt"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url",
+     "alt"
+    ],
+    "title": "OrderImageOut"
+   },
+   "OrderLineOut": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "sku": {
+      "type": "string",
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "image": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/OrderImageOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "quantity": {
+      "type": "integer",
+      "title": "Quantity"
+     },
+     "list_price": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "unit_price": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "discount_amount": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "line_total": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "fulfillment": {
+      "$ref": "#/components/schemas/Fulfillment"
+     },
+     "lead_time_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lead Time Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product_id",
+     "sku",
+     "name",
+     "image",
+     "quantity",
+     "list_price",
+     "unit_price",
+     "discount_amount",
+     "line_total",
+     "fulfillment",
+     "lead_time_days"
+    ],
+    "title": "OrderLineOut"
+   },
+   "OrderPageOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/OrderSummaryOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "OrderPageOut"
+   },
+   "OrderPaymentsOut": {
+    "properties": {
+     "order_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Order Id"
+     },
+     "can_pay": {
+      "type": "boolean",
+      "title": "Can Pay"
+     },
+     "attempts_left": {
+      "type": "integer",
+      "title": "Attempts Left"
+     },
+     "attempts": {
+      "items": {
+       "$ref": "#/components/schemas/PaymentAttemptOut"
+      },
+      "type": "array",
+      "title": "Attempts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "order_id",
+     "can_pay",
+     "attempts_left",
+     "attempts"
+    ],
+    "title": "OrderPaymentsOut"
+   },
+   "OrderStatus": {
+    "type": "string",
+    "enum": [
+     "pendiente_pago",
+     "pagado",
+     "en_preparacion",
+     "enviado",
+     "listo_para_recojo",
+     "entregado",
+     "cancelado",
+     "expirado"
+    ],
+    "title": "OrderStatus"
+   },
+   "OrderSummaryOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "status": {
+      "$ref": "#/components/schemas/OrderStatus"
+     },
+     "total": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "item_count": {
+      "type": "integer",
+      "title": "Item Count"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "expires_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     },
+     "estimated_delivery_on": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estimated Delivery On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "number",
+     "status",
+     "total",
+     "item_count",
+     "created_at",
+     "expires_at",
+     "estimated_delivery_on"
+    ],
+    "title": "OrderSummaryOut"
+   },
+   "PayOrderIn": {
+    "properties": {
+     "card_last4": {
+      "type": "string",
+      "pattern": "^[0-9]{4}$",
+      "title": "Card Last4"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "card_last4"
+    ],
+    "title": "PayOrderIn"
+   },
+   "PaymentAttemptOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "order_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Order Id"
+     },
+     "status": {
+      "$ref": "#/components/schemas/AttemptStatus"
+     },
+     "failure_code": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FailureCode"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "amount": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "card_last4": {
+      "type": "string",
+      "title": "Card Last4"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "order_id",
+     "status",
+     "failure_code",
+     "amount",
+     "card_last4",
+     "created_at"
+    ],
+    "title": "PaymentAttemptOut"
+   },
+   "PickupIn": {
+    "properties": {
+     "recipient_name": {
+      "type": "string",
+      "maxLength": 80,
+      "title": "Recipient Name"
+     },
+     "phone": {
+      "type": "string",
+      "maxLength": 16,
+      "title": "Phone"
+     },
+     "delivery_method": {
+      "type": "string",
+      "const": "pickup",
+      "title": "Delivery Method"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "recipient_name",
+     "phone",
+     "delivery_method"
+    ],
+    "title": "PickupIn"
+   },
+   "PickupStoreOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "address": {
+      "type": "string",
+      "title": "Address"
+     },
+     "hours": {
+      "type": "string",
+      "title": "Hours"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "address",
+     "hours"
+    ],
+    "title": "PickupStoreOut"
+   },
+   "RefundOut": {
+    "properties": {
+     "amount": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "amount",
+     "at"
+    ],
+    "title": "RefundOut"
+   },
+   "ShippingIn": {
+    "properties": {
+     "recipient_name": {
+      "type": "string",
+      "maxLength": 80,
+      "title": "Recipient Name"
+     },
+     "phone": {
+      "type": "string",
+      "maxLength": 16,
+      "title": "Phone"
+     },
+     "delivery_method": {
+      "type": "string",
+      "const": "shipping",
+      "title": "Delivery Method"
+     },
+     "department": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Department"
+     },
+     "province": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Province"
+     },
+     "district": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "District"
+     },
+     "address_line": {
+      "type": "string",
+      "maxLength": 150,
+      "title": "Address Line"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 150
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "recipient_name",
+     "phone",
+     "delivery_method",
+     "department",
+     "province",
+     "district",
+     "address_line"
+    ],
+    "title": "ShippingIn"
+   },
+   "WishlistAvailabilityOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "in_stock",
+       "low_stock",
+       "out_of_stock",
+       "on_request"
+      ],
+      "title": "Status"
+     },
+     "lead_time_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lead Time Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "lead_time_days"
+    ],
+    "title": "WishlistAvailabilityOut"
+   },
+   "WishlistImageOut": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "alt": {
+      "type": "string",
+      "title": "Alt"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url",
+     "alt"
+    ],
+    "title": "WishlistImageOut"
+   },
+   "WishlistItemIn": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "product_id"
+    ],
+    "title": "WishlistItemIn"
+   },
+   "WishlistItemOut": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "sku": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sku"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "status": {
+      "$ref": "#/components/schemas/WishlistItemStatus"
+     },
+     "added_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Added At"
+     },
+     "image": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/WishlistImageOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "availability": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/WishlistAvailabilityOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "unit_price": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "original_price": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "discount_amount": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "product_id",
+     "sku",
+     "slug",
+     "name",
+     "status",
+     "added_at",
+     "image",
+     "availability",
+     "unit_price",
+     "original_price",
+     "discount_amount"
+    ],
+    "title": "WishlistItemOut"
+   },
+   "WishlistItemStatus": {
+    "type": "string",
+    "enum": [
+     "available",
+     "unavailable"
+    ],
+    "title": "WishlistItemStatus"
+   },
+   "WishlistOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/WishlistItemOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "item_count": {
+      "type": "integer",
+      "title": "Item Count"
+     },
+     "max_items": {
+      "type": "integer",
+      "title": "Max Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "item_count",
+     "max_items"
+    ],
+    "title": "WishlistOut"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ }
+}

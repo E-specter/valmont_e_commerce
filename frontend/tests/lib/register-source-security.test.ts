@@ -53,7 +53,9 @@ describe('la fecha de nacimiento no se registra ni viaja por URL', () => {
 
   test('solo el registro, el callback, la cuenta (T-129) y los tipos de identity manejan birth_date', () => {
     const allowed = new Set([...BIRTH_FILES, 'src/lib/api/identity.ts'].map((f) => f.replaceAll('\\', '/')));
-    const users = SOURCES.filter((f) => /birth_date|birthDate/.test(code(readFileSync(f, 'utf8')))).map(rel);
+    // T-081: el código de error 409 `birth_date_required` (lib/api/orders.ts, mensajes de la compra) no es el dato: se descarta antes de buscar.
+    const withoutErrorCode = (f: string) => code(readFileSync(f, 'utf8')).replaceAll('birth_date_required', '');
+    const users = SOURCES.filter((f) => /birth_date|birthDate/.test(withoutErrorCode(f))).map(rel);
     expect(users.filter((f) => !allowed.has(f) && !/components\/ui\/Field\.astro$/.test(f))).toEqual([]);
   });
 });

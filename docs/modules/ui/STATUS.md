@@ -694,6 +694,23 @@ export function formatDateOnly(isoDate: string): string;                        
 
 ## 8. Traspasos
 
+### Traspaso T-061 + T-081 + T-097 — clientes de API de la compra (frontend-dev, 2026-11-28) · IN_REVIEW
+1. Hecho: `lib/api/cart.ts`, `wishlist.ts`, `orders.ts` y `payments.ts` con las firmas de 11.5.3 (snake_case, sin `created` en `payOrder`).
+2. Contrato: tipos 1:1 con 11.5.3, que 11.5.4 cotejó con el OpenAPI; el vivo (127.0.0.1:8000) tiene las mismas rutas y cabecera `idempotency-key` en `POST /orders` y `POST /payments/…`. Sin campos inventados.
+3. Forma (RT-C5): toda respuesta se valida y, si no cuadra, `ApiError(0,'invalid_response')`. Un `status` desconocido, `items` ausente o un importe no numérico fallan. Los importes exigen `currency === 'PEN'`.
+4. cart: `updateCartItem` sin campos lanza `invalid_request` sin llamar. Cuerpos con lista cerrada. `cartConflict` y `wishlistFull` devuelven `null` si no es 409.
+5. orders: `createOrder` exige UUID y lo envía en `Idempotency-Key`. El cuerpo es `{delivery}` con lista por modalidad (`pickup`: 3 campos). `listOrders` envía `status` repetido. `OrderStatus` se reexporta de `admin-orders`.
+6. orders: `checkoutConflict` tipa los 8 códigos. Con `details` mal formados en `checkout_blocked`, `insufficient_stock` o `too_many_pending_orders` devuelve `null` (decisión mía; el paquete no lo fija). `notCancellable` devuelve `{status}`.
+7. payments: `payOrder` valida UUID de pedido y de clave y `/^[0-9]{4}$/` antes de llamar. El cuerpo es solo `{card_last4}`. Un `rejected` es resultado. `grep card_number|cvc|cvv|expiry payments.ts` → vacío.
+8. Reintentos: las funciones reciben la clave, no la generan. Reutilizarla en un reintento de la misma operación lógica o generar otra es decisión de la página (T-082/T-098).
+9. Capas: ningún import de `lib/server/**` ni `astro:env`. Sin `console.*` (grep → 0). Constantes `MSG_*` sin `key`/`secret`/`password`/`token` en el nombre.
+10. Hook `typescript-patterns-enforcer`: lo atendí (sin bucles, `switch` ni números mágicos; regex comentadas). Los helpers `isObj`, `isNum` e `isMoney` se repiten por archivo porque el paquete limita los archivos modificables.
+11. Estático: `npm run check` → 0 errors, 0 warnings, 10 hints (previos, en `tests/`). NO EJECUTADO: pruebas ni build (D-033).
+12. Commit: ninguno — preparado. Rutas: `frontend/src/lib/api/{cart,wishlist,orders,payments}.ts` y este STATUS. Mensajes:
+    - `feat(ui): clientes de API de carrito y deseos (T-061)`
+    - `feat(ui): cliente de API de pedidos de la tienda (T-081)`
+    - `feat(ui): cliente de API de pagos (T-097)`
+
 #### Traspaso T-148 (imágenes del producto) — 2026-11-27 — frontend-dev
 1. Estado: IN_REVIEW (pendiente de QA). Rama `t148-ui` (desde 7477bd6).
 2. Hecho: slot `images` de `[product_id].astro` con `_action` image-upload | image-alt | image-move | image-order | image-delete; `admin/ImageManager`, `ui/FileDropzone`, isla `image-sort` (firmas del paquete).
