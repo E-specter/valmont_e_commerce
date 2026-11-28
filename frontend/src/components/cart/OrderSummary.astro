@@ -1,0 +1,139 @@
+---
+import { formatMoney, type Money } from '../../lib/format';
+import Card from '../ui/Card.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  title?: string;
+  rows: readonly { label: string; value: string | Money }[];
+  total: Money;
+  totalLabel?: string;
+  note?: string;
+  headingLevel?: 2 | 3;
+}
+// Solo pinta los importes del servidor (RN-09): no suma ni calcula.
+const { title = 'Resumen del pedido', rows, total, totalLabel = 'Total', note, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const show = (v: string | Money) => (typeof v === 'string' ? v : formatMoney(v));
+---
+
+<Card as="section" outline="soft" padding="lg">
+<div class="inner">
+  <Heading class="title">{title}</Heading>
+  <dl class="rows">
+    {
+      rows.map((r) => (
+        <div class="row">
+          <dt>{r.label}</dt>
+          <dd>{show(r.value)}</dd>
+        </div>
+      ))
+    }
+    <div class="row total">
+      <dt>{totalLabel}</dt>
+      <dd>{formatMoney(total)}</dd>
+    </div>
+  </dl>
+  {
+    Astro.slots.has('cta') && (
+      <div class="cta">
+        <slot name="cta" />
+      </div>
+    )
+  }
+  {
+    note && (
+      <p class="note">
+        <Icon name="lock" size={16} />
+        <span>{note}</span>
+      </p>
+    )
+  }
+  {
+    Astro.slots.has('foot') && (
+      <div class="foot">
+        <slot name="foot" />
+      </div>
+    )
+  }
+</div>
+</Card>
+
+<style>
+  @layer components {
+    .inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-24);
+      min-inline-size: 0;
+    }
+    .title {
+      margin: 0;
+      padding-block-end: var(--space-24);
+      border-block-end: 1px solid var(--stroke-strong);
+      font-family: var(--font-editorial);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-regular);
+      line-height: var(--leading-h3);
+      letter-spacing: var(--tracking-h3);
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+    .rows {
+      display: grid;
+      gap: var(--space-24);
+      margin: 0;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-4) var(--space-16);
+      min-inline-size: 0;
+      font-family: var(--font-editorial);
+      font-size: var(--text-body-editorial);
+      line-height: var(--leading-body-editorial);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    dt {
+      color: var(--text-secondary);
+    }
+    dd {
+      margin: 0;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .total {
+      padding-block-start: var(--space-24);
+      border-block-start: 1px solid var(--stroke-strong);
+      font-size: var(--text-h3);
+      line-height: var(--leading-h3);
+    }
+    .total dt {
+      color: var(--text-primary);
+    }
+    .cta {
+      display: grid;
+      min-inline-size: 0;
+    }
+    .note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-8);
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: var(--text-body-editorial);
+      line-height: var(--leading-body-editorial);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .note span {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

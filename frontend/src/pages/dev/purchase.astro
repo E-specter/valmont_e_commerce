@@ -1,0 +1,97 @@
+---
+// Muestrario de los componentes de la compra (T-152). Solo existe en desarrollo: en producción responde 404.
+import StoreLayout from '../../layouts/StoreLayout.astro';
+import OrderLineMini from '../../components/cart/OrderLineMini.astro';
+import OrderSummary from '../../components/cart/OrderSummary.astro';
+import AddressBlock from '../../components/orders/AddressBlock.astro';
+import Button from '../../components/ui/Button.astro';
+import QuantityStepper from '../../components/ui/QuantityStepper.astro';
+import Stepper from '../../components/ui/Stepper.astro';
+import { CHECKOUT_STEPS } from '../../lib/purchase/messages';
+
+export const prerender = false;
+
+if (!import.meta.env.DEV) {
+  return new Response(null, { status: 404 });
+}
+
+const pen = (amount: number) => ({ amount, currency: 'PEN' as const });
+const long = 'X'.repeat(120);
+---
+
+<StoreLayout title="Componentes de la compra (desarrollo)" noindex>
+  <h1>Compra: componentes compartidos</h1>
+
+  <section aria-labelledby="s-stepper">
+    <h2 id="s-stepper">Stepper</h2>
+    <Stepper steps={CHECKOUT_STEPS} current={1} />
+    <Stepper steps={CHECKOUT_STEPS} current={2} />
+    <Stepper steps={CHECKOUT_STEPS} current={3} />
+  </section>
+
+  <section aria-labelledby="s-qty">
+    <h2 id="s-qty">QuantityStepper</h2>
+    <form method="post" onsubmit="return false" class="row">
+      <QuantityStepper quantity={2} max={5} label="Cantidad de Tourbillon Classique" />
+      <QuantityStepper quantity={1} max={5} label="Cantidad (mínimo)" />
+      <QuantityStepper quantity={5} max={5} label="Cantidad (máximo)" />
+      <QuantityStepper quantity={1} max={0} label="Cantidad (agotado)" />
+    </form>
+  </section>
+
+  <section aria-labelledby="s-lines">
+    <h2 id="s-lines">OrderLineMini</h2>
+    <OrderLineMini name="Tourbillon Classique" image={null} quantity={1} total={pen(8450000)} detail="Ref. VAL-0001" href="/relojes/tourbillon" />
+    <OrderLineMini name="Perpetual Moon Phase" image={null} quantity={2} total={pen(11200000)} size={60} />
+    <OrderLineMini name="Calibre 96" image={null} quantity={1} total={pen(500000)} size={96} />
+    <OrderLineMini name={long} image={null} quantity={1} total={pen(1050)} detail={long} />
+  </section>
+
+  <section aria-labelledby="s-sum">
+    <h2 id="s-sum">OrderSummary</h2>
+    <div class="narrow">
+      <OrderSummary
+        headingLevel={3}
+        rows={[
+          { label: 'Subtotal', value: pen(19650000) },
+          { label: 'Envío', value: 'Gratis' },
+          { label: 'IGV', value: 'Incluido' },
+        ]}
+        total={pen(19650000)}
+        note="Pago 100 % seguro y protegido"
+      >
+        <Button slot="cta" href="/checkout">Ir al pago</Button>
+        <p slot="foot">Texto de pie</p>
+      </OrderSummary>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-addr">
+    <h2 id="s-addr">AddressBlock</h2>
+    <div class="narrow">
+      <AddressBlock method="shipping" recipient="Carlos Mendoza" phone="+51 999 888 777" address={['Av. Santa Cruz 850', 'Miraflores, Lima, Lima']} reference="Frente al parque" />
+      <AddressBlock title="Recojo" method="pickup" recipient={long} phone="+51 999 888 777" store={{ name: 'Boutique Valmont', address: 'Av. Larco 100, Miraflores', hours: 'Lun a sáb, 10:00 a 19:00' }} />
+    </div>
+  </section>
+</StoreLayout>
+
+<style>
+  section {
+    margin-block: var(--space-48);
+    display: grid;
+    gap: var(--space-16);
+    min-inline-size: 0;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-24);
+  }
+  .narrow {
+    display: grid;
+    gap: var(--space-24);
+    max-inline-size: 380px;
+    min-inline-size: 0;
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+import DefinitionList from '../ui/DefinitionList.astro';
+
+interface Props {
+  title?: string;
+  method: 'shipping' | 'pickup';
+  recipient: string;
+  phone: string;
+  address?: readonly string[];
+  reference?: string | null;
+  store?: { name: string; address: string; hours: string } | null;
+}
+const { title = 'Entrega', method, recipient, phone, address = [], reference = null, store = null } = Astro.props;
+const items = [
+  { term: 'Método', description: method === 'shipping' ? 'Envío a domicilio' : 'Recojo en tienda' },
+  { term: 'Destinatario', description: recipient },
+  { term: 'Teléfono', description: phone },
+  ...(method === 'pickup' && store
+    ? [
+        { term: 'Boutique', description: `${store.name}, ${store.address}` },
+        { term: 'Horario', description: store.hours },
+      ]
+    : []),
+  ...(method === 'shipping' && address.length > 0 ? [{ term: 'Dirección', description: address.join(', ') }] : []),
+  ...(method === 'shipping' && reference ? [{ term: 'Referencia', description: reference }] : []),
+];
+---
+
+<section class="address-block">
+  <h2 class="title">{title}</h2>
+  <DefinitionList items={items} />
+</section>
+
+<style>
+  @layer components {
+    .address-block {
+      min-inline-size: 0;
+    }
+    .title {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-regular);
+      line-height: var(--leading-h3);
+      letter-spacing: var(--tracking-h3);
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

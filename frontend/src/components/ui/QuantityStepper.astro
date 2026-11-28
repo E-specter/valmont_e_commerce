@@ -1,0 +1,38 @@
+---
+import IconButton from './IconButton.astro';
+
+interface Props {
+  quantity: number;
+  max: number;
+  min?: number;
+  label: string; // «Cantidad de {nombre}»
+}
+// Sin <form> propio: lo pone quien lo usa. Funciona sin JavaScript (botones submit con name="quantity").
+const { quantity, max, min = 1, label } = Astro.props;
+---
+
+<div role="group" aria-label={label} class="quantity-stepper">
+  <IconButton icon="minus" label="Disminuir cantidad" type="submit" name="quantity" value={String(quantity - 1)} disabled={quantity <= min} />
+  <output class="value">{quantity}</output>
+  <IconButton icon="plus" label="Aumentar cantidad" type="submit" name="quantity" value={String(quantity + 1)} disabled={quantity >= max} />
+</div>
+
+<style>
+  @layer components {
+    .quantity-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      min-inline-size: 0;
+    }
+    .value {
+      min-inline-size: var(--space-32);
+      text-align: center;
+      font-family: var(--font-heading);
+      font-size: var(--text-body-editorial);
+      font-weight: var(--weight-semibold);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+import { formatMoney, type Money } from '../../lib/format';
+
+interface Props {
+  name: string;
+  image: { url: string; alt: string } | null;
+  quantity: number;
+  total?: Money | null;
+  size?: 50 | 60 | 96;
+  detail?: string | null;
+  href?: string;
+}
+const { name, image, quantity, total = null, size = 50, detail = null, href } = Astro.props;
+const Name = href ? 'a' : 'span';
+---
+
+<div class="order-line-mini" data-size={size}>
+  <div class="thumb">
+    {
+      image ? (
+        <img src={image.url} alt={image.alt} width={size} height={size} loading="lazy" decoding="async" />
+      ) : (
+        <span class="no-image" role="img" aria-label={`Sin imagen de ${name}`} />
+      )
+    }
+  </div>
+  <div class="body">
+    <Name class="name" href={href}>{name}</Name>
+    {detail && <span class="detail">{detail}</span>}
+    <span class="detail">Cantidad: {quantity}</span>
+  </div>
+  {total && <span class="total">{formatMoney(total)}</span>}
+</div>
+
+<style>
+  @layer components {
+    .order-line-mini {
+      display: flex;
+      align-items: center;
+      gap: var(--space-16);
+      min-inline-size: 0;
+    }
+    .thumb {
+      flex: none;
+      inline-size: calc(var(--thumb) * 1px);
+      block-size: calc(var(--thumb) * 1px);
+      overflow: clip;
+      border-radius: var(--radius-sm);
+      background: var(--color-mint);
+    }
+    [data-size='50'] {
+      --thumb: 50;
+    }
+    [data-size='60'] {
+      --thumb: 60;
+    }
+    [data-size='96'] {
+      --thumb: 96;
+    }
+    .thumb img,
+    .no-image {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+    .no-image {
+      background: repeating-linear-gradient(45deg, var(--color-mint) 0 6px, var(--bg-surface) 6px 12px);
+    }
+    .body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: var(--space-4);
+      min-inline-size: 0;
+    }
+    .name {
+      font-family: var(--font-editorial);
+      font-size: var(--text-body-editorial);
+      line-height: var(--leading-body-editorial);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    a.name:hover {
+      text-decoration: underline;
+    }
+    a.name:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .detail {
+      font-family: var(--font-ui);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+    .total {
+      flex: none;
+      font-family: var(--font-editorial);
+      font-size: var(--text-body-editorial);
+      line-height: var(--leading-body-editorial);
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+  }
+</style>

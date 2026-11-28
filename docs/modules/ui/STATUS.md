@@ -694,6 +694,17 @@ export function formatDateOnly(isoDate: string): string;                        
 
 ## 8. Traspasos
 
+#### Traspaso T-151 y T-152 (base y componentes de la compra) — 2026-11-28 — frontend-dev
+1. Estado: IN_REVIEW (pendiente de QA). Rama `t151-152` (desde e1af234). Serie: T-151 y luego T-152.
+2. T-151: `lib/server/store.ts`, `lib/purchase/{form,messages,errors,order-status}.ts`, `islands/countdown.ts`, con las firmas y textos de 11.5.2 palabra por palabra.
+3. T-152: `ui/{Stepper,QuantityStepper}`, `cart/{OrderSummary,OrderLineMini}`, `orders/AddressBlock`, `pages/dev/purchase.astro`. `QuantityStepper` reutiliza `IconButton` (submit, name/value; sin JS).
+4. Decisiones: `pickFields` marca como `extra` tambien las claves repetidas (endurece RT-C3) y devuelve '' para las permitidas ausentes; `customerBadge` usa `ORDER_STATUS_LABEL` del backoffice; `OrderSummary` pinta nota (con `lock`) tras el slot `cta`, y `foot` al final; `AddressBlock` une `address` con ", " y usa `h2`.
+5. Figma consultados (1 vez): 43:297, 43:339, 43:538, 43:523. No consultados (variantes ya cubiertas): 43:386, 43:459, 54:516, 54:562.
+6. Estatico: `npm run check` -> 0 errors, 0 warnings, 10 hints (ajenos). `grep lib/server src/components src/islands` vacio.
+7. NO EJECUTADO: pruebas ni build (D-028, D-033). Hook ts-patterns obligo a Record en vez de switch, constantes sin numeros magicos y sin bucles.
+8. Archivos ajenos sin preparar en el worktree: `frontend/tests/lib/t151-store.test.ts`, `frontend/tests/helpers/fixtures/before-t152/` (de QA, no mios).
+9. Commits: ninguno, preparado. T-151: `feat(ui): base de servidor y textos de la compra (T-151)`; T-152: `feat(ui): componentes compartidos de la compra (T-152)`.
+
 ### Traspaso T-061 + T-081 + T-097 — clientes de API de la compra (frontend-dev, 2026-11-28) · IN_REVIEW
 1. Hecho: `lib/api/cart.ts`, `wishlist.ts`, `orders.ts` y `payments.ts` con las firmas de 11.5.3 (snake_case, sin `created` en `payOrder`).
 2. Contrato: tipos 1:1 con 11.5.3, que 11.5.4 cotejó con el OpenAPI; el vivo (127.0.0.1:8000) tiene las mismas rutas y cabecera `idempotency-key` en `POST /orders` y `POST /payments/…`. Sin campos inventados.
