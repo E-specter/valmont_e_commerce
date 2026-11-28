@@ -64,7 +64,7 @@ Globales aplicables: RN-09 (los importes los calcula el servidor; el cliente nun
   - Se cuentan las líneas de pedidos pagados en el período **y sin reembolso** (`refunded_amount IS NULL`); un pedido cancelado y reembolsado no suma unidades ni ingresos (el pedido es completo: las líneas no se devuelven por separado).
   - `units` = suma de `quantity`; `revenue` = suma de `line_total_amount` (con promociones aplicadas, sin envío).
   - **Orden y empates:** `sort=units` (por defecto): unidades descendente, luego ingresos descendente, luego `sku` ascendente, luego `product_id`. `sort=revenue`: ingresos descendente, luego unidades descendente, luego `sku`, luego `product_id`. El resultado es determinista. `rank` es la posición (1…n): no hay puestos compartidos.
-  - **Productos despublicados:** siguen apareciendo (es historia de ventas) con `status = "draft"`, y la interfaz los marca como «Borrador» (D-R7). Los productos no se borran físicamente (FK `RESTRICT` de `order_lines.product_id`); el nombre y el SKU son los **actuales** del catálogo, no la instantánea de la línea.
+  - **Productos despublicados:** siguen apareciendo (es historia de ventas) con `status = "draft"`, y la interfaz los marca como «No disponible» (D-R7). Los productos no se borran físicamente (FK `RESTRICT` de `order_lines.product_id`); el nombre y el SKU son los **actuales** del catálogo, no la instantánea de la línea.
   - Un producto con ventas solo en pedidos reembolsados no aparece.
 - **REPORTS-R9 (pedidos por estado):** los 8 estados de orders, siempre, en el orden del ciclo de vida: `pendiente_pago`, `pagado`, `en_preparacion`, `enviado`, `listo_para_recojo`, `entregado`, `cancelado`, `expirado`. Un pedido `pendiente_pago` cuyo `expires_at` ya pasó se cuenta como `expirado` aunque nadie lo haya consultado (D-017: el vencimiento es perezoso). El reporte **no escribe**: no cambia el estado guardado ni libera reservas (hipótesis H-3).
 - **REPORTS-R10 (importes en la interfaz, D-049 D-B6):** el servidor entrega céntimos; el frontend los formatea como la tienda (`formatMoney`, P-3) y no suma, resta ni promedia.
@@ -248,7 +248,7 @@ Las escribe y ejecuta solo `qa-reviewer` (D-028, D-033).
 | D-R4 | ¿Gráfico en el MVP? | Gráfico de barras en SVG propio con la tabla como alternativa (sin dependencias nuevas) | Usuario |
 | D-R5 | KPI del panel: ¿cifra de los últimos 30 días con `GET /reports/sales`, esperar a T-141 o mes en curso? | Últimos 30 días con `/reports/sales` | Usuario |
 | D-R6 | Exportación a CSV | Fuera del MVP (RF07 no la pide) | Usuario |
-| D-R7 | Productos despublicados en el top | Aparecen con la etiqueta «Borrador» | Usuario |
+| D-R7 | Productos despublicados en el top | Aparecen con la etiqueta «No disponible» | Usuario |
 | D-R8 | Diseño de `/admin/reportes` | frontend-lead lo diseña en Figma y el usuario lo aprueba (D-046) | Usuario |
 | E-1 | Lectura SQL de orders y catalog por reports: excepción (8) en `modules.md` §3 o vistas de contrato en orders | Excepción (8), con las columnas del §6 | Leader (con backend-lead) |
 | E-2 | Los dos índices del §6 en una migración propia de T-162 y el id de la revisión frente a T-158 | Migración de reports, id libre al implementar | backend-lead |

@@ -59,6 +59,8 @@
 | D-050 | 2026-11-27 | Backoffice por SSR sin proxy, listado de productos ya, admin local para QA y revisión (ficha aceptada), cliente por id abreviado en el MVP, rango T-142…T-149 | APROBADA |
 | D-051 | 2026-11-28 | Compra del cliente por SSR con formularios (sin Preact ni /bff de pagos), mover al carrito añade y quita, contadores de cabecera y corazón en tarjetas ya, sin miniaturas en Mis pedidos | APROBADA |
 | D-052 | 2026-11-28 | Perfiles: borrar los huérfanos y añadir la FK hacia auth.users (T-158); siguiente pista: reportes (T-160…T-169); sin corazón en relacionados ni contadores en páginas prerenderizadas | APROBADA |
+| D-053 | 2026-11-28 | Reportes: reembolso al período de pago, top por unidades con orden por ingresos, rango 366 días (30 por defecto), gráfico con librería, KPI de 30 días, sin CSV, despublicados como «No disponible», diseño en Figma | APROBADA |
+| D-054 | 2026-11-28 | Credenciales locales de revisión (admin y comprador) en backend/.env, mostradas en una tabla al final de review-up.sh | APROBADA |
 
 ---
 
@@ -601,4 +603,21 @@
   2. **Siguiente pista = reportes** (RF07, módulo `reports`): SPEC y contrato primero (cierra H-B1 del backoffice); IDs **T-160…T-169**.
   3. **D-W1 = A:** el corazón de deseos no se añade a «relacionados» de la ficha (T-156 queda sin reservar). **D-W2 = A:** `/nosotros`, `/privacidad` y `/terminos` siguen prerenderizadas, sin contadores.
 - **Consecuencias:** T-158 READY cuando backend-lead apruebe su paquete; reports pasa de BACKLOG a SPECIFICATION.
+
+### D-053 — Reportes: respuestas D-R1…D-R8 y decisiones del Leader (APROBADA, 2026-11-28)
+- **Contexto:** SPEC de reports (T-160, `docs/modules/reports/SPEC.md` y §Decisiones de su STATUS).
+- **Decisiones del usuario:**
+  1. **D-R1 = A:** el reembolso se imputa al período en que se pagó el pedido (`neto = bruto − reembolsado` por pedido, nunca negativo).
+  2. **D-R2 = A:** el top se ordena por unidades por defecto, con `sort=revenue` a elección.
+  3. **D-R3 = A:** rango máximo de 366 días; por defecto los últimos 30 incluido hoy.
+  4. **D-R4 = C, «bien elaborada»:** gráfico con una **librería de gráficos** (dependencia nueva aprobada por el usuario). frontend-lead la elige y la justifica en T-165: accesible (tabla equivalente visible y `aria`), versión fijada, empaquetada con el build (sin CDN), cargada solo en `/admin/reportes`, sin datos fuera de lo que da el backend.
+  5. **D-R5 = A:** el KPI «Ventas del período» del panel muestra `totals.net` de `GET /reports/sales` (últimos 30 días).
+  6. **D-R6 = A:** sin exportación en el MVP.
+  7. **D-R7 = A, con la etiqueta «No disponible»:** un reloj despublicado sigue en el top con esa etiqueta; uno **borrado definitivamente** desaparece. Hoy no existe el borrado definitivo de un producto y la FK `RESTRICT` de `order_lines.product_id` impide borrar un reloj vendido; la regla queda escrita para cuando exista.
+  8. **D-R8 = A:** frontend-lead diseña `/admin/reportes` y el KPI en Figma y el usuario los aprueba antes de implementar.
+- **Decisiones del Leader:** **E-1** (reports lee en SQL solo las columnas fijadas de `orders`, `order_lines` y `products`: excepción (8) de `modules.md` §3); **E-2** (índices `ix_orders_paid_at` parcial e `ix_orders_created_at` en una migración propia de T-162, la **0014**, después de la 0013 de T-158); **H-3** (un `pendiente_pago` vencido cuenta como `expirado` sin escribir, D-017).
+- **Consecuencias:** T-161, T-165 y T-166 pasan a READY; T-167 depende de la librería elegida en T-165.
+
+### D-054 — Credenciales locales de revisión (APROBADA, 2026-11-28)
+- **Decisión del usuario:** `backend/.env` (no versionado) guarda las contraseñas de `admin.demo@example.com` (`REVIEW_ADMIN_PASSWORD`) y `comprador.demo@example.com` (`REVIEW_CUSTOMER_PASSWORD`, cliente adulto); `scripts/review-up.sh` las muestra en una tabla al final de cada arranque para las pruebas manuales. Sustituye la regla de T-150 de no imprimir la contraseña. Siguen sin ir a `docs/`, commits ni logs, y la `service_role` nunca se imprime. Tarea **T-159**.
 
