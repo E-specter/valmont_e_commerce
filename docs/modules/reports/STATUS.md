@@ -10,7 +10,7 @@ IDs reservados del módulo: **T-160–T-169** (D-052.2). En uso: los diez. Libre
 | T-160 | SPEC de reports y descomposición en paquetes | module-coordinator | RF07, D-015, D-016, D-052 | IN_REVIEW |
 | T-161 | Dominio y casos de uso: periodos, bloques, serie densa, `GetSalesReport`, `GetTopProducts`, `GetOrdersByStatus` y puertos | backend-dev + qa-reviewer | T-160 aprobada; E-1 registrada por el Leader; D-R1, D-R2, D-R3 | DONE (205cbcf) |
 | T-162 | Migración de los dos índices y `SqlReportsReadModel` (las tres consultas SQL) | backend-dev + qa-reviewer | T-161 | DONE (893b022) |
-| T-163 | Endpoints `GET /api/v1/reports/{sales,top-products,orders-by-status}`, esquemas, `require_admin`, `no-store` y registro en `main.py` | backend-dev + qa-reviewer | T-161 (T-162 para la integración real) | READY (T-161 integrada) |
+| T-163 | Endpoints `GET /api/v1/reports/{sales,top-products,orders-by-status}`, esquemas, `require_admin`, `no-store` y registro en `main.py` | backend-dev + qa-reviewer | T-161 (T-162 para la integración real) | DONE (175b842) |
 | T-164 | Verificación transversal del backend: integración con BD real, límites de Lima, seguridad, no-escritura y rendimiento | qa-reviewer | T-162, T-163 | BACKLOG |
 | T-165 | Diseño en Figma de `/admin/reportes` y del KPI «Ventas del período» (D-046) y actualización de `VIEWS.md` | frontend-lead | contrato §7 de la SPEC; D-R4, D-R8 | DONE (aprobado por el usuario, D-053) |
 | T-166 | Cliente de API de reportes y utilidades de la pantalla (`admin-reports.ts`, `report-query.ts`, `report-format.ts`) | frontend-dev + qa-reviewer | contrato §7 aprobado (no necesita el backend; se coteja con el OpenAPI de T-163) | DONE (049a6a0) |
@@ -308,3 +308,4 @@ Ola 4   T-169
 - **Aprobación del usuario (2026-11-28, D-R8):** frames de Reportes `bo/06…` y `bo/02b-panel-ventas` aprobados; dependencia `chart.js@4.6.1` (versión exacta, MIT) aprobada para T-167.
 - **T-162 (cierre):** `alembic check` no compara la condición de un índice parcial (límite de Alembic); la cubren la prueba de `pg_indexes` y la del modelo `OrderRow`. El desempate final por `product_id` no se puede provocar con datos reales (`uq_products_sku`).
 - **T-168 (cierre):** un 403 de reports degrada solo el KPI (no se relanza), porque las otras llamadas del panel ya exigen administrador; la pista es «Netas · últimos 30 días», como el frame aprobado, sin el número de pedidos ni las fechas (que viajan en `DashboardData.sales`).
+- **T-163 (cierre):** riesgos menores aceptados: Pydantic admite fechas laxas (`20261128`, `2026-11-28T00:00:00`) con el rango validado; los 404/405 de fuera de las rutas y el 500 llevan solo `no-store`; `InvalidReportPeriod` siempre se señala en `to`.
