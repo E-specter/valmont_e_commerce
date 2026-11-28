@@ -57,6 +57,7 @@
 | D-048 | 2026-11-27 | Pillow aprobado para convertir las imágenes de producto a WebP optimizado y eliminar todos sus metadatos | APROBADA |
 | D-049 | 2026-11-27 | Backoffice: menú con módulos «Pronto», tema por contexto, KPI derivados (endpoint de resumen después), solo transiciones válidas, fechas absolutas en Lima, importes como la tienda, reordenar con arrastre y botones | APROBADA |
 | D-050 | 2026-11-27 | Backoffice por SSR sin proxy, listado de productos ya, admin local para QA y revisión (ficha aceptada), cliente por id abreviado en el MVP, rango T-142…T-149 | APROBADA |
+| D-051 | 2026-11-28 | Compra del cliente por SSR con formularios (sin Preact ni /bff de pagos), mover al carrito añade y quita, contadores de cabecera y corazón en tarjetas ya, sin miniaturas en Mis pedidos | APROBADA |
 
 ---
 
@@ -581,4 +582,14 @@
   4. **D-AB4 = A:** en el MVP, el detalle del pedido muestra el identificador abreviado del cliente y los datos de entrega; el nombre y el correo llegarán con el módulo Clientes (tarea de backend posterior).
 - **Decisión del Leader (D-AB5):** se confirma el rango T-142…T-149, y T-084 se reutiliza para el listado de pedidos.
 - **Consecuencias:** T-142, T-143 y T-144 (ola 1) READY; T-149 pasa de BLOCKED a READY tras T-084.
+
+### D-051 — Compra del cliente: D-CP1…D-CP5 (APROBADA, 2026-11-28)
+- **Contexto:** plan de la compra del cliente de punta a punta (`docs/modules/ui/STATUS.md` §11, frontend-lead).
+- **Decisiones del usuario:**
+  1. **D-CP1 = A:** carrito, deseos, checkout, pago y pedidos por SSR con formularios POST y PRG, sin Preact ni ampliar `/bff`. El pago va por SSR: los campos de tarjeta no tienen `name` y un script mínimo envía solo `card_last4`; el número completo y el CVV nunca llegan al servidor de Astro (D-043 P-1).
+  2. **D-CP2 = A:** «Mover al carrito» desde la lista de deseos añade al carrito y quita de la lista.
+  3. **D-CP3 = B:** se hacen ya los contadores de carrito y deseos en la cabecera (T-154) y el corazón de deseos en las tarjetas del catálogo (T-155), aunque el diseño no los dibuja. Coste aceptado: 1–2 llamadas más por página con sesión y menos caché en el catálogo. Van después del flujo principal.
+  4. **D-CP4 = A:** el listado de «Mis pedidos» no lleva miniaturas; las imágenes se ven en el detalle.
+- **Decisión del Leader (D-CP5):** se reservan T-151…T-155; T-061, T-062, T-086 y T-087 salen de los rangos libres de cart y orders.
+- **Consecuencias:** ola 1 READY (T-151, T-152, T-061, T-081, T-097); T-154 y T-155 pasan de opcionales a planificados (sus paquetes se completan antes de lanzarlos).
 

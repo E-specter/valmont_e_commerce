@@ -2282,3 +2282,4 @@ Todos: RT-1…RT-12 y RT-C1…RT-C11 aplican; skills `frontend-module-implementa
 10. Documentación actualizada: este STATUS, los cuatro STATUS de módulo, `tasks.md`, `VIEWS.md`.
 11. Siguiente acción: el Leader reserva los IDs y lanza la ola 1 (T-151 ∥ T-152 ∥ T-061 ∥ T-081 ∥ T-097) con `qa-reviewer` en paralelo.
 12. Commits: ninguno — preparado. Mensaje: `docs(ui): paquetes de la compra del cliente (T-060)`.
+- **N-13 (D-051):** D-CP1 A, D-CP2 A, **D-CP3 B** (T-154 y T-155 dejan de ser opcionales: se completan sus paquetes y se hacen tras el flujo principal), D-CP4 A, D-CP5 IDs T-151…T-155 confirmados.
