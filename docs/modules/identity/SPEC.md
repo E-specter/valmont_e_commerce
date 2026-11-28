@@ -63,7 +63,7 @@ app.profiles
   updated_at           timestamptz  NOT NULL DEFAULT now()
 ```
 
-- Sin FK a `auth.users`: ese esquema lo gestiona Supabase y no existe en la BD de pruebas. La integridad la da el token verificado (el `sub` es un usuario real de Supabase Auth).
+- ~~Sin FK a `auth.users`~~ (revocado por D-052.1, T-158): `user_id` referencia `auth.users(id)` con `ON DELETE CASCADE` (migración `0013`); las BD de pruebas llevan un `auth.users` mínimo. Un token válido de un usuario ya borrado de Auth da 401 y no recrea el perfil.
 - Las preferencias se guardan en céntimos (`{"style": …, "budget_min": 300000, …}`); la API las expone con el formato de dinero de la convención.
 - Revisión: skill `database-migration-review`.
 

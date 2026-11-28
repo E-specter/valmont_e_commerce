@@ -10,6 +10,7 @@
 | T-113 | Ampliación de la SPEC: fecha de nacimiento y mayoría de edad para comprar (§13) | module-coordinator | D-041 (P-8), RF01.07 | DONE (D-045) |
 | T-138 | identity backend: migración `0012`, dominio, `UpdateProfile`, `EnsureAdult`, `GET`/`PATCH /me` con `birth_date`, wiring | backend-dev + qa-reviewer | T-113 aprobada; P-IDENTITY-5 | DONE (026c5db) |
 | T-139 | orders: exigir la mayoría de edad al crear el pedido (cambio mínimo) | backend-dev + qa-reviewer (revisión de seguridad a fondo) | T-138 (firmas; la integración exige T-138 integrada); P-IDENTITY-4, P-IDENTITY-8 | DONE (df42025) |
+| T-158 | identity backend: migración `0013` (borrar perfiles sin usuario en Auth y FK `app.profiles.user_id → auth.users(id) ON DELETE CASCADE`) y 401 si el usuario ya no existe | backend-dev + qa-reviewer (en paralelo) | D-052.1 | READY (paquete propuesto por backend-lead; falta su aprobación) |
 
 ## Paquetes de tarea
 
@@ -139,6 +140,98 @@
 - IDs reservados: ninguno.
 - Escalar si: el cambio exige tocar el dominio o la persistencia de orders, o rompe una prueba existente de forma que no sea el constructor nuevo; el usuario elige comprobar también al pagar (P-IDENTITY-8 B: sería otra tarea en payments).
 
+### T-158 — identity backend: FK de perfiles hacia `auth.users` y limpieza de huérfanos
+- Objetivo: `app.profiles.user_id` referencia `auth.users(id)` con `ON DELETE CASCADE`, tras borrar los perfiles que ya no tienen usuario en Auth. Borrar un usuario de Auth arrastra su perfil, su carrito y su lista de deseos; con pedidos o intentos de pago el borrado de Auth se rechaza (`RESTRICT` de `orders` y `payment_attempts`, sin cambios).
+- Responsable: backend-dev (pruebas: qa-reviewer, en paralelo con el mismo paquete; revisan backend-lead y el Leader) · Módulo: identity · Requisitos: RF01.05, RNF10 (integridad y privacidad de la cuenta) · Decisiones: D-052.1 (APROBADA: la limpieza destructiva queda aprobada para los huérfanos de la BD local), N-19 de `docs/modules/ui/STATUS.md`.
+- Leer: `docs/decisions.md` D-052; `docs/modules/identity/SPEC.md` §6 y §13.7; `backend/migrations/versions/0002_identity_profiles.py`, `0008_cart.py`, `0010_orders.py` y `0011_payments.py` (las FK hacia `profiles` y su `ON DELETE`); `backend/src/valmont/modules/identity/adapters/{persistence,http}.py`, `domain.py`, `application.py` (`EnsureProfile`); `backend/src/valmont/shared/db.py` (convención de nombres); `backend/src/valmont/modules/cart/adapters/persistence.py:138` (patrón `IntegrityError` → constraint); `.claude/skills/database-migration-review/SKILL.md`; `backend/tests/conftest.py` (BD temporal, T-018r).
+- Contratos aplicables: ninguno cambia (sin endpoints nuevos). Una solicitud con un token válido de un usuario que ya no existe en Auth responde 401 `unauthenticated` (hoy recrearía el perfil).
+- Dependencias: D-052 aprobada. Numeración: `0013` queda reservada a T-158; si otra rama añade migraciones, la que se integre después reajusta su `down_revision` (Alembic de cabeza única).
+- Puede modificar: `backend/migrations/versions/0013_profile_auth_fk.py` (nuevo); `backend/src/valmont/modules/identity/adapters/persistence.py`, `adapters/http.py`, `domain.py`.
+- Protegido (no tocar): `backend/migrations/env.py`, `backend/src/valmont/shared/**`, `main.py`, los demás módulos (`cart`, `wishlist`, `orders`, `payments`), `backend/src/valmont/scripts/**`, `backend/tests/**` (solo qa-reviewer), `docs/**`, `frontend/**`, `supabase/**`, `deploy/**`.
+- Evidencia leída (solo lectura, BD local `supabase_db_valmont`, 2026-11-28):
+  - `app.profiles` = 764 filas: **757 huérfanas** (3 con `role='admin'`, creadas entre 2026-11-27 y 2026-11-28) y 7 con usuario. Los 757 huérfanos tienen **0** pedidos, **0** intentos de pago, **0** carritos y **0** listas de deseos. `auth.users` = 12 filas (5 sin perfil, normal: el perfil se crea con la primera llamada autenticada).
+  - FK que apuntan a `app.profiles`: `carts` y `wishlist_items` `CASCADE`; `orders` y `payment_attempts` `RESTRICT`. `cart_items` cae con su carrito (`CASCADE`). No hay más FK hacia `profiles`: `audit_log`, `stock_movements` y `order_status_history` guardan `actor_id` **sin FK**, así que no bloquean ni se borran.
+  - Permisos: el rol de migraciones es `postgres` (`DATABASE_URL`); tiene `USAGE` sobre `auth` y `REFERENCES` sobre `auth.users` (con `GRANT OPTION`; dueño de la tabla: `supabase_auth_admin`). `valmont_app` no tiene ni `USAGE` en `auth` ni `REFERENCES`: no los necesita, porque el chequeo de una FK se ejecuta con los privilegios del dueño de la tabla referenciada (QA lo comprueba, F5). No se concede nada nuevo.
+  - **Las BD de pruebas no tienen esquema `auth`** (`valmont_test` y `template1` no lo tienen): una FK incondicional haría fallar `upgrade head` en toda la suite. Se resuelve en las pruebas (ver «Adaptación»), no con una migración condicional ni creando `auth` desde Alembic.
+  - `auth.users` tiene 12 filas: `ADD CONSTRAINT` toma `SHARE ROW EXCLUSIVE` sobre ella unos milisegundos. `NOT VALID` + `VALIDATE` no aporta nada aquí (Alembic corre todo en una sola transacción, que conserva el bloqueo hasta el `COMMIT`, y la tabla es diminuta): se añade la FK directamente.
+- Resultado esperado y **firmas públicas** (QA escribe las pruebas contra ellas; no se cambian sin escalar):
+  - `backend/migrations/versions/0013_profile_auth_fk.py` (`--rev-id 0013`, `down_revision = "0012"`, nombre de la FK `fk_profiles_user_id_users`, el que da la convención de `shared/db.py`). Orden: precondiciones → `DELETE` → FK. Todo en la transacción de la migración (si algo falla, no queda nada aplicado):
+    ```python
+    FK = "fk_profiles_user_id_users"
+
+    def upgrade() -> None:
+        # No espera sin límite tras una transacción larga de Auth; SET LOCAL vale hasta el COMMIT.
+        op.execute("SET LOCAL lock_timeout = '5s'")
+        op.execute("""
+            DO $$
+            DECLARE n integer;
+            BEGIN
+                IF to_regclass('auth.users') IS NULL THEN
+                    RAISE EXCEPTION 'T-158: no existe auth.users (BD sin Supabase Auth). En pruebas hay que crear un auth.users mínimo antes de migrar.';
+                END IF;
+                IF NOT has_table_privilege(current_user, 'auth.users', 'REFERENCES') THEN
+                    RAISE EXCEPTION 'T-158: el rol de migraciones % no tiene REFERENCES sobre auth.users.', current_user;
+                END IF;
+                SELECT count(*) INTO n FROM app.profiles p
+                 WHERE NOT EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p.user_id)
+                   AND (EXISTS (SELECT 1 FROM app.orders o WHERE o.user_id = p.user_id)
+                     OR EXISTS (SELECT 1 FROM app.payment_attempts a WHERE a.user_id = p.user_id));
+                IF n > 0 THEN
+                    RAISE EXCEPTION 'T-158: % perfil(es) sin usuario en Auth tienen pedidos o intentos de pago y no se borran (los pedidos nunca se borran). No se aplica nada; decide a mano (recrear el usuario de Auth con el mismo id, o anonimizar) y repite.', n
+                        USING ERRCODE = 'restrict_violation';
+                END IF;
+            END $$
+        """)
+        # Destructivo (aprobado en D-052.1). Arrastra carts, cart_items y wishlist_items de esos perfiles (CASCADE).
+        op.execute("DELETE FROM app.profiles p WHERE NOT EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p.user_id)")
+        op.create_foreign_key(op.f(FK), "profiles", "users", ["user_id"], ["id"],
+                              source_schema="app", referent_schema="auth", ondelete="CASCADE")
+
+    def downgrade() -> None:
+        # Solo quita la FK. Los perfiles borrados por upgrade NO se recuperan (ni sus carritos y listas).
+        op.drop_constraint(op.f(FK), "profiles", schema="app", type_="foreignkey")
+    ```
+    La docstring de la migración declara que es destructiva, que el `downgrade` no recupera datos y que antes de aplicarla en un entorno con clientes reales hay copia de seguridad (`deploy/scripts/backup.sh`, `docs/deploy.md`). El mensaje de error lleva solo el recuento: ningún id ni dato personal. (`%` dentro de `op.execute` con texto plano: si SQLAlchemy lo interpreta como parámetro, usar `%%` o `exec_driver_sql`.)
+  - `identity/adapters/persistence.py`: que el modelo coincida con la BD para que `alembic check` no proponga quitar la FK: `ProfileRow.user_id` con `ForeignKey("auth.users.id", ondelete="CASCADE")` y, junto a él, una `Table("users", Base.metadata, Column("id", Uuid, primary_key=True), schema="auth")` mínima (solo referencia; `env.py` ya excluye el esquema `auth` de la comparación). Si `alembic check` no queda limpio sin tocar `env.py`, se escala. `SqlProfileRepository.add_if_absent(user_id)`: si el `INSERT … ON CONFLICT DO NOTHING` lanza `IntegrityError` cuyo `diag.constraint_name == "fk_profiles_user_id_users"`, lanza `UnknownUser`; cualquier otra `IntegrityError` se relanza.
+  - `identity/domain.py`: `class UnknownUser(Exception): ...` (el id no existe en Auth; sin atributos ni mensaje con datos).
+  - `identity/adapters/http.py`: `current_profile` traduce `UnknownUser` → `raise unauthenticated() from None` (401 `unauthenticated`, `WWW-Authenticate: Bearer`, mensaje genérico; sin tocar el 503 de `auth_unavailable`). `EnsureProfile` no cambia: la excepción sube.
+  - Sin cambios en `review_admin.py` ni `seed_dev.py` (ver «Riesgos»).
+- Criterios de aceptación:
+  - [ ] `0013` sube y baja sobre una BD temporal; `alembic check` sin diferencias; `base → head → base → head` en verde.
+  - [ ] Los perfiles sin usuario en Auth desaparecen con sus carritos, `cart_items` y listas; los perfiles con usuario quedan intactos.
+  - [ ] Con un perfil huérfano con pedido o intento de pago, `upgrade` falla con el mensaje claro, **no aplica nada** (la versión sigue en `0012`, ningún perfil ni pedido borrado) y no se borra ningún pedido.
+  - [ ] FK `fk_profiles_user_id_users` → `auth.users(id)`, `ON DELETE CASCADE`, validada.
+  - [ ] Borrar un usuario de Auth arrastra perfil, carrito y lista; con pedido (o intento de pago) el borrado falla y todo queda igual.
+  - [ ] Token válido de un usuario borrado de Auth → 401 `unauthenticated`, sin crear perfil y sin 500.
+  - [ ] Las suites de identity, cart, wishlist, orders, payments, scripts y `test_app_role.py` en verde tras la adaptación de pruebas; el número de pruebas no baja.
+  - [ ] `ruff format --check` y `ruff check` limpios; capas hexagonales intactas; nada nuevo en `pyproject.toml`.
+- Pruebas obligatorias (las escribe y ejecuta qa-reviewer, D-033; BD temporal de T-018r, nunca `postgres` ni `valmont_test`):
+  - **Migración** (`migration_config`; bajar a `0012`, sembrar, subir a `0013`): M1 huérfanos sin pedidos (3 perfiles; uno con carrito, `cart_items` y lista) y 2 perfiles válidos con carrito → solo los huérfanos y sus hijos desaparecen; M2 huérfano con pedido (construirlo con los helpers y borrar después su fila de `auth.users` ya en `0012`, donde no hay FK), y variante con intento de pago → `upgrade` lanza con el mensaje, la versión sigue en `0012`, los huérfanos sin pedido también siguen ahí (todo o nada) y el pedido sigue; M3 sin `auth.users` (borrar el stub en `0012`) → mensaje de auth ausente, y el stub se restaura; M4 `downgrade` a `0012` quita solo la FK (filas intactas) y `upgrade` la repone; `pg_constraint`: nombre, `confdeltype = 'c'`, `convalidated`; M5 `alembic check` limpio.
+  - **Comportamiento de la FK** (`db_session`): F1 insertar un perfil sin usuario de Auth → `IntegrityError` `23503` con el nombre de la FK; F2 borrar el usuario → perfil, carrito (+ ítems) y lista caen y los de otro usuario no; F3 usuario con pedido → el borrado falla (`23001`) y perfil, pedido y carrito siguen; F4 igual con intento de pago; F5 como `valmont_app` (`SET ROLE`) crear un perfil de un usuario existente funciona sin concesiones nuevas sobre `auth` (`test_app_role.py` sigue verde sin tocar su mapa).
+  - **Identity**: I1 `add_if_absent` de un id inexistente → `UnknownUser` (otra `IntegrityError` se relanza); I2 `add_if_absent` de uno existente dos veces → sin error y una fila; I3 HTTP: `GET /me` con un token válido y un repositorio que lanza `UnknownUser` → 401 `unauthenticated`, `WWW-Authenticate: Bearer`, cuerpo y logs sin el nombre de la FK ni SQL.
+  - **Pila local real** (Admin API y `psql` sobre usuarios `qa-t158-…` propios): crear usuario → `GET /me` 200 → borrarlo con `DELETE /auth/v1/admin/users/<id>` → su perfil desaparece y su token viejo da 401. Cliente con pedido: `BEGIN; DELETE FROM auth.users WHERE id = '<cliente.demo>'; ROLLBACK;` debe dar error de restricción (el `ROLLBACK` garantiza que no se borra nada aunque la FK faltara; ejecutarlo contra la BD ya migrada, no antes).
+  - **Mutantes** (cada uno debe detectarse): sin `ON DELETE CASCADE` (F2); `RESTRICT` en vez de `CASCADE` (F2); sin la precondición de pedidos (M2: falla con un error de FK genérico, no con el mensaje); sin el `DELETE` (M1); sin el mapeo `UnknownUser` (I3: 500).
+  - **Regresión**: línea base `pytest -q` y `pytest -m integration -q` antes y después; mismas pruebas, sin `skip` nuevos. Puertas: `ruff format --check`, `ruff check`, capas, `alembic check`.
+- **Adaptación de las pruebas existentes (qa-reviewer; recuento sobre el código de `main`):** las BD temporales no tienen `auth`, y casi todas las pruebas de BD crean perfiles con `uuid4()` sin usuario. Un único arreglo central y unos 30 puntos directos:
+  1. `tests/conftest.py::_temporary_database`: antes de `command.upgrade`, en la BD nueva, `CREATE SCHEMA IF NOT EXISTS auth` y `CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY)` (mínimo; `test_review_admin_integration.py` usa el Auth real, no el stub).
+  2. `tests/cart/cart_helpers.py::add_profile`: insertar antes `INSERT INTO auth.users (id) VALUES (:id) ON CONFLICT DO NOTHING`. Cubre sin más edición unas **108 llamadas en 24 archivos** (cart, wishlist, orders, payments) y los helpers de orders y payments que dependen de él. Añadir `add_auth_user(session, user_id)` para los usos directos.
+  3. Inserciones directas por archivo (usar `add_auth_user`): `tests/test_app_role.py` (7 `INSERT INTO app.profiles` con la sesión de `valmont_app`: el usuario falso se siembra con la sesión propietaria, porque `valmont_app` no tiene permiso sobre `auth`), `identity/test_birth_date_migration.py` (2), `identity/test_birth_date_persistence.py` (1 directa + unas 15 vía `EnsureProfile(SqlProfileRepository(...))`), `identity/test_persistence.py` (unas 5). Las de identity con repositorio falso (`identity_helpers.py`, `birth_date_helpers.py`, `test_application.py`, `test_http.py`, `test_hardening_headers.py`) **no se ven afectadas**.
+  4. Pruebas de migración que bajan y suben (`identity/test_birth_date_migration.py`, `cart|wishlist|orders|payments/test_migration.py`): al subir de nuevo a `head` se borran los perfiles sembrados sin usuario; sus limpiadores posteriores ya admiten que no queden filas. Revisar cada una y sembrar con usuario cuando necesiten sobrevivir.
+  5. Limpiadores existentes (`payments/conftest.py`, `orders|payments/test_migration.py`): siguen válidos; borrar también el usuario falso es opcional (UUID únicos).
+  6. Los ayudantes E2E del frontend (`frontend/e2e/helpers/admin.ts`, `frontend/tests/helpers/supabase-live.ts`) borran el perfil antes que el usuario de Auth: siguen funcionando; quedan redundantes y no se tocan aquí.
+- Seguridad: la migración no registra ids ni datos personales; no se concede nada a `anon`, `authenticated` ni `valmont_app`; el borrado en cascada solo alcanza datos del propio usuario (no hay FK a `audit_log`, `stock_movements` ni `order_status_history`, que conservan su `actor_id`). Efecto positivo: un token aún válido de un usuario borrado ya no recrea un perfil. `UnknownUser` se traduce a un 401 genérico, sin revelar si el usuario existió.
+- Riesgos:
+  - **Destructiva y no reversible:** el `downgrade` solo quita la FK; los perfiles, carritos y listas borrados no vuelven. Antes de aplicarla con clientes reales, copia con `deploy/scripts/backup.sh` y aprobación del usuario (D-011; T-018g está BLOQUEADA hasta su ficha de auditoría). En local no hace falta copia: los 757 son restos de pruebas.
+  - **Huérfano con pedidos:** si existiera, la migración aborta con el mensaje y no borra nada (se eligió fallar y no excluirlo: con él presente la FK no se puede crear, y borrarlo es imposible por el `RESTRICT`, que protege los pedidos). Se decide a mano (recrear el usuario de Auth con el mismo id, o anonimizar según la política pendiente P-IDENTITY-1 / orders R-5).
+  - **Riesgo de carrera (perfil antes que usuario de Auth):** no hay flujo que lo haga. El perfil solo nace en `EnsureProfile`, tras verificar un token firmado por Auth (el usuario existe); `review_admin.py` crea el usuario por la Admin API y luego lee su id de `auth.users` antes de insertar el perfil; `seed_dev.py` no crea perfiles; `/auth/callback` (frontend) no escribe en `app.profiles`. Único caso nuevo: token aún vigente de un usuario ya borrado → hoy recrea el perfil, con la FK da 401 (cubierto arriba). Una cascada en vuelo durante una solicitud ya autenticada puede dar un 500 puntual (aceptado).
+  - **Borrado «suave» de Auth** (`should_soft_delete`): deja la fila en `auth.users` y no dispara la cascada; no se usa hoy. Queda anotado.
+  - **Despliegue:** `deploy/scripts/migrate.sh` debe correr con Auth ya iniciado y migrado (si no, falla con el mensaje de `auth.users` ausente, que es lo deseado). Bloqueo de `auth.users` de milisegundos; `lock_timeout` de 5 s evita esperar tras una transacción larga.
+- Revisión manual (el usuario, tras integrar y `scripts/review-up.sh`): en Studio, `select count(*) from app.profiles` pasa de 764 a 7 (más los perfiles con usuario que se hayan creado entre tanto); `cliente.demo@example.com` y `admin.demo@example.com` siguen entrando y viendo su pedido; en Studio (esquema `app` → `profiles` → «Relationships») aparece la FK a `auth.users`.
+- Estado inicial: **READY** en cuanto backend-lead apruebe el paquete (el Leader lo integra tras QA). QA y dev en paralelo con estas firmas.
+- Entrega: cambio preparado sin commit (`git add <rutas>`) y mensaje propuesto: `feat(identity): FK de perfiles hacia auth.users y limpieza de huérfanos (T-158)`. Documentación para el Leader al integrar: `docs/setup.md` (las BD de pruebas llevan un `auth.users` mínimo) y marcar N-19 de `ui/STATUS.md` como cerrada.
+- IDs reservados: T-158 (D-052); ninguno más.
+- Escalar si: `alembic check` exige tocar `migrations/env.py` o `shared/`; `valmont_app` necesita permisos sobre `auth`; aparece un perfil huérfano con pedidos en un entorno real; hace falta tocar otro módulo (`cart`, `wishlist`, `orders`, `payments`); la FK exige crear `auth` en una migración.
+
 ## Traspasos
 
 ### Traspaso T-139 (backend-dev) — IN_REVIEW
@@ -188,7 +281,7 @@
 
 ## Discrepancias y riesgos
 
-- No hay FK a `auth.users` (decisión de la SPEC §6): un perfil puede quedar huérfano si se borra el usuario en Supabase Auth. Se trata junto con P-IDENTITY-1 (cancelación de cuenta).
+- ~~No hay FK a `auth.users`~~ (decisión de la SPEC §6, revocada por D-052.1): un perfil queda huérfano si se borra el usuario en Supabase Auth (757 en la BD local). Se corrige en T-158 (FK con `CASCADE` y limpieza). La cancelación de cuenta con pedidos sigue pendiente (P-IDENTITY-1, orders R-5).
 - Las claves públicas del JWKS se cachean por `kid` sin caducidad: tras revocar una clave en Supabase hay que reiniciar el backend (anotado en `docs/deploy.md` §C).
 - `current_user` ejecuta un `INSERT … ON CONFLICT DO NOTHING` por solicitud autenticada (no escribe si el perfil existe). Revisar si la carga lo exige.
 - El contrato de la SPEC §7 está implementado pero sigue en PROPUESTO hasta que lo revise el consumidor frontend (T-008).
