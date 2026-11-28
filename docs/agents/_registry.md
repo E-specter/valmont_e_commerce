@@ -52,3 +52,4 @@ Rutas que no encajan en la sección 1 de `coordinador-multiagente/SKILL.md`. Se 
 | docs/prompt_maestro.md | Contexto inicial original | claude-leader | 2026-10-26 |
 | docs/agents/PROTOCOL.md | Protocolo multiagente detallado | claude-leader | 2026-10-26 |
 | docs/modules/ | Especificación y estado por módulo | claude-leader | 2026-10-26 |
+| docs/modules/assistant/ | Carpeta | SPEC y STATUS del módulo assistant | 03-modules/assistant | module-coordinator | 2026-11-28 |
