@@ -1,0 +1,600 @@
+{
+ "categories": [
+  {
+   "slug": "vestir",
+   "name": "Vestir",
+   "description": "Relojes de vestir: cajas finas, esferas sobrias y correas de piel.",
+   "position": 10
+  },
+  {
+   "slug": "deportivos",
+   "name": "Deportivos",
+   "description": "Relojes robustos para el día a día, con buena resistencia al agua.",
+   "position": 20
+  },
+  {
+   "slug": "buceo",
+   "name": "Buceo",
+   "description": "Relojes de buceo con bisel giratorio unidireccional y alta resistencia al agua.",
+   "position": 30
+  },
+  {
+   "slug": "cronografos",
+   "name": "Cronógrafos",
+   "description": "Relojes con cronógrafo para medir tiempos cortos.",
+   "position": 40
+  },
+  {
+   "slug": "aviador",
+   "name": "Aviador",
+   "description": "Relojes de aviador: esferas muy legibles y coronas grandes.",
+   "position": 50
+  }
+ ],
+ "materials": [
+  {
+   "code": "rose-gold-18k",
+   "label": "Oro rosa de 18 k",
+   "position": 50
+  },
+  {
+   "code": "platinum",
+   "label": "Platino",
+   "position": 60
+  }
+ ],
+ "watches": [
+  {
+   "sku": "VMT-AUR-39G",
+   "name": "Valmont Aurelia Clásico 39 Oro",
+   "category": "vestir",
+   "movement": "manual",
+   "material": "gold-18k",
+   "diameter_mm": 39,
+   "water_resistance_m": 30,
+   "price_pen": 98500,
+   "order_policy": "stock",
+   "lead_time_days": null,
+   "units": 3,
+   "image": "01-aurelia-clasico-39.webp",
+   "alt": "Reloj Valmont Aurelia Clásico de oro amarillo, esfera marfil y correa marrón",
+   "description": "El Aurelia Clásico reúne lo esencial de la relojería de vestir: una caja de oro amarillo de 18 k de perfil fino, esfera esmaltada marfil con índices de oro y pequeño segundero a las 6. Su calibre de cuerda manual se aprecia a través del fondo de zafiro.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-11, cuerda manual"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "48 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "21 600 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Visto, zafiro"
+    },
+    {
+     "label": "Correa",
+     "value": "Piel de aligátor marrón"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos y pequeño segundero"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-AUR-40S",
+   "name": "Valmont Aurelia Fecha 40",
+   "category": "vestir",
+   "movement": "automatic",
+   "material": "steel",
+   "diameter_mm": 40,
+   "water_resistance_m": 50,
+   "price_pen": 32800,
+   "order_policy": "stock",
+   "lead_time_days": null,
+   "units": 6,
+   "image": "02-aurelia-fecha-40.webp",
+   "alt": "Reloj Valmont Aurelia Fecha de acero con esfera plateada y correa negra",
+   "description": "Versión automática del Aurelia en acero pulido, con esfera plateada rayos de sol, índices aplicados y ventana de fecha a las 3. Un reloj de vestir versátil para todos los días.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-21, automático"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "56 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "28 800 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Visto, zafiro"
+    },
+    {
+     "label": "Correa",
+     "value": "Piel de becerro negra"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos, segundos y fecha"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-MER-38R",
+   "name": "Valmont Meridiano Pequeños Segundos 38",
+   "category": "vestir",
+   "movement": "manual",
+   "material": "rose-gold-18k",
+   "diameter_mm": 38,
+   "water_resistance_m": 30,
+   "price_pen": 112000,
+   "order_policy": "made_to_order",
+   "lead_time_days": 45,
+   "units": 0,
+   "image": "03-meridiano-38.webp",
+   "alt": "Reloj Valmont Meridiano de oro rosa con esfera salmón y correa de ante marrón",
+   "description": "Caja de oro rosa de 18 k de 38 mm y esfera salmón con números romanos en las 12 y las 6. Cada Meridiano se ensambla por encargo y se entrega en unas seis semanas.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-11, cuerda manual"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "48 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "21 600 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Visto, zafiro"
+    },
+    {
+     "label": "Correa",
+     "value": "Ante marrón oscuro"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos y pequeño segundero"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-AND-41GMT",
+   "name": "Valmont Andes GMT 41",
+   "category": "deportivos",
+   "movement": "automatic",
+   "material": "steel",
+   "diameter_mm": 41,
+   "water_resistance_m": 100,
+   "price_pen": 41900,
+   "order_policy": "stock",
+   "lead_time_days": null,
+   "units": 2,
+   "image": "04-andes-gmt-41.webp",
+   "alt": "Reloj Valmont Andes GMT de acero con bisel verde y negro y esfera negra",
+   "description": "Pensado para quien viaja: aguja GMT naranja y bisel bidireccional de 24 horas en verde bosque y negro para seguir un segundo huso horario. Brazalete integrado de acero cepillado.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-31 GMT, automático"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "60 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "28 800 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Cerrado, acero"
+    },
+    {
+     "label": "Correa",
+     "value": "Brazalete de acero"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos, segundos, fecha y segundo huso horario"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-AND-42TI",
+   "name": "Valmont Andes Titanio 42",
+   "category": "deportivos",
+   "movement": "automatic",
+   "material": "titanium",
+   "diameter_mm": 42,
+   "water_resistance_m": 150,
+   "price_pen": 47500,
+   "order_policy": "stock",
+   "lead_time_days": null,
+   "units": 5,
+   "image": "05-andes-titanio-42.webp",
+   "alt": "Reloj Valmont Andes de titanio microgranallado con esfera gris pizarra",
+   "description": "Titanio de grado 5 microgranallado, ligero y resistente, con esfera gris pizarra texturizada y agujas luminiscentes. Un deportivo discreto que apenas se nota en la muñeca.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-21, automático"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "56 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "28 800 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Cerrado, titanio"
+    },
+    {
+     "label": "Correa",
+     "value": "Brazalete de titanio"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos, segundos y fecha"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-PAC-300",
+   "name": "Valmont Pacífico Buceo 300",
+   "category": "buceo",
+   "movement": "automatic",
+   "material": "steel",
+   "diameter_mm": 42,
+   "water_resistance_m": 300,
+   "price_pen": 36900,
+   "order_policy": "stock",
+   "lead_time_days": null,
+   "units": 4,
+   "image": "06-pacifico-300.webp",
+   "alt": "Reloj de buceo Valmont Pacífico 300 de acero con bisel y esfera azul petróleo",
+   "description": "Reloj de buceo resistente a 300 m con corona roscada, bisel unidireccional azul petróleo y grandes índices luminiscentes para leer la hora bajo el agua.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-21, automático"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "56 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "28 800 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Cerrado y roscado, acero"
+    },
+    {
+     "label": "Correa",
+     "value": "Caucho negro"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos, segundos, fecha y bisel de buceo"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-PAC-600C",
+   "name": "Valmont Pacífico Profundo 600 Cerámica",
+   "category": "buceo",
+   "movement": "automatic",
+   "material": "ceramic",
+   "diameter_mm": 44,
+   "water_resistance_m": 600,
+   "price_pen": 58400,
+   "order_policy": "stock",
+   "lead_time_days": null,
+   "units": 0,
+   "image": "07-pacifico-profundo-600.webp",
+   "alt": "Reloj de buceo Valmont Pacífico Profundo de cerámica negra con segundero amarillo",
+   "description": "Caja y bisel de cerámica negra, válvula de escape de helio y resistencia a 600 m. Pensado para buceo profesional con mezclas de gases.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-22, automático"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "70 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "28 800 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Cerrado y roscado, titanio"
+    },
+    {
+     "label": "Correa",
+     "value": "Caucho negro"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos, segundos y bisel de buceo"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-HUM-42S",
+   "name": "Valmont Humboldt Cronógrafo 42",
+   "category": "cronografos",
+   "movement": "automatic",
+   "material": "steel",
+   "diameter_mm": 42,
+   "water_resistance_m": 100,
+   "price_pen": 64900,
+   "order_policy": "stock",
+   "lead_time_days": null,
+   "units": 3,
+   "image": "08-humboldt-crono-42.webp",
+   "alt": "Cronógrafo Valmont Humboldt de acero con esfera blanca y contadores negros",
+   "description": "Cronógrafo automático con esfera blanca de tres contadores negros, bisel taquimétrico de acero y correa perforada de estilo carreras.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-41, cronógrafo automático"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "60 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "28 800 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Visto, zafiro"
+    },
+    {
+     "label": "Correa",
+     "value": "Piel negra perforada"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos, pequeño segundero, cronógrafo y taquímetro"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-HUM-41G",
+   "name": "Valmont Humboldt Cronógrafo Oro 41",
+   "category": "cronografos",
+   "movement": "manual",
+   "material": "gold-18k",
+   "diameter_mm": 41,
+   "water_resistance_m": 50,
+   "price_pen": 168000,
+   "order_policy": "backorder",
+   "lead_time_days": 60,
+   "units": 0,
+   "image": "09-humboldt-crono-oro-41.webp",
+   "alt": "Cronógrafo Valmont Humboldt de oro amarillo con esfera champán y correa verde",
+   "description": "Cronógrafo de cuerda manual en oro amarillo de 18 k, con esfera champán de dos contadores y escala telemétrica. Se puede reservar ahora; se entrega en unos dos meses.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-42, cronógrafo de cuerda manual"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "50 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "21 600 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Visto, zafiro"
+    },
+    {
+     "label": "Correa",
+     "value": "Piel de aligátor verde"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos, pequeño segundero, cronógrafo y telémetro"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-NAZ-43",
+   "name": "Valmont Nazca Aviador 43",
+   "category": "aviador",
+   "movement": "automatic",
+   "material": "steel",
+   "diameter_mm": 43,
+   "water_resistance_m": 100,
+   "price_pen": 29900,
+   "order_policy": "stock",
+   "lead_time_days": null,
+   "units": 7,
+   "image": "10-nazca-aviador-43.webp",
+   "alt": "Reloj de aviador Valmont Nazca de acero con esfera negra y correa marrón",
+   "description": "Reloj de aviador de lectura inmediata: esfera negra mate con grandes números árabes, triángulo a las 12 y corona de cebolla fácil de manejar con guantes.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-21, automático"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "56 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "28 800 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Cerrado, acero"
+    },
+    {
+     "label": "Correa",
+     "value": "Piel marrón con remaches"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos, segundos y fecha"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-NAZ-44CT",
+   "name": "Valmont Nazca Cronógrafo Titanio 44",
+   "category": "aviador",
+   "movement": "automatic",
+   "material": "titanium",
+   "diameter_mm": 44,
+   "water_resistance_m": 100,
+   "price_pen": 52300,
+   "order_policy": "stock",
+   "lead_time_days": null,
+   "units": 1,
+   "image": "11-nazca-crono-44.webp",
+   "alt": "Cronógrafo de aviador Valmont Nazca de titanio con esfera verde y correa de tela",
+   "description": "Cronógrafo de aviador en titanio microgranallado con esfera verde bosque, dos contadores y fecha a las 6. Correa de tela verde oliva.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-41, cronógrafo automático"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "60 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "28 800 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Cerrado, titanio"
+    },
+    {
+     "label": "Correa",
+     "value": "Tela verde oliva"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas, minutos, pequeño segundero, cronógrafo y fecha"
+    }
+   ]
+  },
+  {
+   "sku": "VMT-CUS-40PT",
+   "name": "Valmont Cusco Esqueleto 40 Platino",
+   "category": "vestir",
+   "movement": "manual",
+   "material": "platinum",
+   "diameter_mm": 40,
+   "water_resistance_m": 30,
+   "price_pen": 245000,
+   "order_policy": "made_to_order",
+   "lead_time_days": 90,
+   "units": 0,
+   "image": "12-cusco-esqueleto-40.webp",
+   "alt": "Reloj esqueleto Valmont Cusco de platino con mecanismo a la vista y correa azul",
+   "description": "Pieza de alta relojería: caja de platino y esfera calada que deja ver los puentes grabados a mano, el tren de engranajes y el volante. Se fabrica por encargo en unos tres meses.",
+   "specs": [
+    {
+     "label": "Calibre",
+     "value": "VM-S1, esqueleto de cuerda manual"
+    },
+    {
+     "label": "Reserva de marcha",
+     "value": "72 horas"
+    },
+    {
+     "label": "Frecuencia",
+     "value": "21 600 alt/h"
+    },
+    {
+     "label": "Cristal",
+     "value": "Zafiro con tratamiento antirreflejo"
+    },
+    {
+     "label": "Fondo",
+     "value": "Visto, zafiro"
+    },
+    {
+     "label": "Correa",
+     "value": "Piel de aligátor azul marino"
+    },
+    {
+     "label": "Funciones",
+     "value": "Horas y minutos"
+    }
+   ]
+  }
+ ]
+}

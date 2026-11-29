@@ -51,6 +51,10 @@ Procedimiento completo: skill `version-control`.
 
 `cd backend` → `uv run python -m valmont.scripts.seed_dev`: crea 4 categorías `demo-…`, movimientos, materiales y 12 relojes ficticios `DEMO-001…012` publicados con imagen de marcador (P-CATALOG-1). Es idempotente y se niega a correr con `ENVIRONMENT=prod`.
 
+### Catálogo realista de pruebas (opcional)
+
+`cd backend` → `uv run python -m valmont.scripts.seed_showcase`: carga 5 categorías, los movimientos y materiales de caja que falten (es autosuficiente) y 12 relojes Valmont `VMT-…` publicados, con foto y stock (T-209, D-063). Las fotos (`backend/src/valmont/scripts/showcase/`) son imágenes generadas con IA de diseños originales, no productos reales. **Exclusivo de desarrollo y pruebas**: se niega a correr con `ENVIRONMENT=prod`. Es idempotente (por SKU, slug y código) y no toca los `DEMO-*`; no sustituye a `seed_dev`, del que dependen las E2E.
+
 ### Base de datos local (raíz del repo)
 
 | Acción | Comando |
