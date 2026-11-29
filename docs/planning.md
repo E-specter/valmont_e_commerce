@@ -14,7 +14,7 @@
 - **Qué queda para el MVP:**
   - T-018h: dominio por variable de entorno (D-F1).
   - T-018g: copias de seguridad, con la ficha D-011.
-  - T-017: runbook, con la sección B pendiente de un equipo Linux.
+  - T-017: runbook cerrado (§E de `docs/deploy.md`); la sección B y §E quedan 🧭 hasta probarlas en un equipo Linux.
   - T-210: CHANGELOG y etiqueta `v1.0.0`.
 - **Pendiente de decisión del usuario (Fase 5) y BACKLOG:**
   - T-054: promociones en el backoffice. Sin diseño (H-B7), igual que el inventario.

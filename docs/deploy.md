@@ -60,7 +60,7 @@ navegador ──HTTPS──► Caddy (D-029; el único que publica puertos)
 | 11 | Actualizar | `git pull` → `docker compose -f deploy/compose.yml up -d --build --wait` → `sh deploy/scripts/migrate.sh`. | 🧭 |
 | 12 | Proxy y subida de imágenes | Caddy conserva `Content-Length` (el backend rechaza con 413 los cuerpos sin ella, T-029). Verificado: HTTP/1.1 y HTTP/2 con la cabecera → 201; `chunked` → 413; exactamente 5 MiB → 201; 5 MiB + 1 → 413. | ✅ |
 | 13 | Rotar o revocar claves de firma de Auth | Tras revocar una clave, reinicia el backend: cachea las claves públicas por `kid` sin caducidad (D-018). | 🧭 |
-| 13b | Cabeceras de Caddy (T-018h) | Todas las respuestas llevan `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y `Content-Security-Policy: frame-ancestors 'none'`, sin `Server`; las rutas de Kong, sin `X-Kong-*`. Con el backend caído, `/api/*` responde 502 con el formato de error común. | 🧭 |
+| 13b | Cabeceras de Caddy (T-018h) | Todas las respuestas llevan `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y `Content-Security-Policy: frame-ancestors 'none'`, sin `Server`; las rutas de Kong, sin `X-Kong-*`. Con el backend caído, `/api/*` responde 502 con el formato de error común. | ✅ 2026-11-29 (T-018h, stack aparte) |
 | 14 | Apagar | `docker compose -f deploy/compose.yml --profile local down` conserva los datos. Cada contenedor se detiene en menos de 1 s (`init: true`). **`down -v` borra la BD y las imágenes subidas**: pasa la puerta D-011. | ✅ |
 
 **Notas de la prueba local:**
@@ -145,10 +145,83 @@ Para programarla:
 | Rendimiento | Capa extra (VM de WSL2) | Nativo |
 | Uso recomendado | Demos y pruebas en la oficina | **Producción** |
 
-## E. Estado actual
+## E. Operación del servidor Linux (runbook, T-017)
+
+Para el equipo de producción con Docker Engine (§D). Lo marcado 🧭 sale de los archivos del repositorio, pero aún no se ha ejecutado en un Linux real. Los comandos se lanzan desde la raíz del repo desplegado (aquí `/opt/valmont`) y con el usuario `valmont`, salvo los que llevan `sudo`.
+
+### E.1 Preparación, una vez
+
+| # | Paso | Comando / acción | Estado |
+|---|---|---|---|
+| 1 | Docker Engine y Compose | Repositorio oficial de Docker (§B-1), con el paquete `docker-compose-plugin` instalado **a nivel de sistema**: los temporizadores no encuentran un plugin instalado solo en `~/.docker`. `sudo systemctl enable --now docker`. | 🧭 |
+| 2 | Usuario de servicio | `sudo useradd --system --create-home --shell /usr/sbin/nologin valmont` → `sudo usermod -aG docker valmont`. Pertenecer a `docker` equivale a ser root en el host: nadie más entra en ese grupo. | 🧭 |
+| 3 | Código | `sudo git clone <repo> /opt/valmont` → `sudo chown -R valmont:valmont /opt/valmont` → `git checkout v1.0.0`, o la etiqueta que se vaya a lanzar. | 🧭 |
+| 4 | Secretos | `sudo -u valmont sh deploy/scripts/generate-env.sh` (§C-4). Así `deploy/.env` queda con permisos 0600 y es del usuario que lo necesita para `docker compose`. En producción: `SITE_ADDRESS` = el dominio, `BIND_ADDRESS=0.0.0.0`, `HTTP_PORT=80`, `HTTPS_PORT=443`, `PUBLIC_URL=https://<dominio>`, `HSTS_MAX_AGE=31536000` y el SMTP real. Guarda una copia cifrada de `deploy/.env` **fuera del servidor**: la copia de seguridad no la incluye. | 🧭 |
+| 5 | Cortafuegos | Solo 80 y 443 abiertos, más SSH. Con `ufw`: `sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable`. El 80 hace falta para el certificado de Let's Encrypt, que Caddy pide y renueva solo; el DNS del dominio debe apuntar ya al servidor. Docker publica sus puertos por delante de `ufw`, pero en este stack solo Caddy publica puertos. | 🧭 |
+| 6 | Registros de Docker acotados | El controlador `json-file` no rota los registros por defecto. En `/etc/docker/daemon.json`: `{"log-driver": "json-file", "log-opts": {"max-size": "20m", "max-file": "5"}}` → `sudo systemctl restart docker`. Solo afecta a los contenedores que se creen después: tras el cambio, `up -d --force-recreate`. | 🧭 |
+| 7 | Arrancar y migrar | `docker compose -f deploy/compose.yml up -d --build --wait` (sin `--profile local`, porque en producción no hay Mailpit) → `sh deploy/scripts/migrate.sh` → primer administrador (§C-8) → comprobaciones (§C-9). | ✅ en Windows (T-104) · 🧭 Linux |
+| 8 | Temporizadores | Limpieza de Storage y purga del asistente: instálalos con `docs/setup.md` («Limpieza automática de Storage» y «Purga del asistente»). Los dos se instalan con `sudo cp deploy/systemd/valmont-* /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now valmont-storage-cleanup.timer valmont-assistant-purge.timer`. **La purga es obligatoria**: borra los chats con más de 24 h (RF08.11) y los gustos inferidos con más de 180 días. | 🧭 |
+| 9 | Copias | Copia diaria con `cron` y copia semanal fuera del equipo, como en «Copias de seguridad y restauración» (§C). Prueba una restauración en un stack aparte **antes** de abrir al público. | ✅ en Windows (T-103, T-018g) · 🧭 Linux |
+
+**Arranque tras un reinicio:** el servicio `docker` arranca con el equipo, y todos los servicios del stack tienen `restart: unless-stopped`, así que vuelven solos. La excepción es un stack parado a mano con `docker compose stop` o `down`: ese no vuelve hasta un nuevo `up -d`. Los temporizadores usan `Persistent=true`, así que una ejecución que cayó con el equipo apagado se lanza al arrancar.
+
+### E.2 Operación diaria
+
+| Tarea | Comando | Qué esperar |
+|---|---|---|
+| Estado | `docker compose -f deploy/compose.yml ps` | Todos en `healthy`, salvo Caddy (`running`, sin healthcheck); en producción no hay Mailpit |
+| Registros | `docker compose -f deploy/compose.yml logs --since 1h backend` (o `caddy`, `auth`, `db`…) | Errores con su traza; nunca los pegues en tickets si llevan datos de clientes |
+| Temporizadores | `systemctl list-timers 'valmont-*'` · `journalctl -u valmont-assistant-purge -n 5` · `journalctl -u valmont-storage-cleanup -n 5` | La última línea de cada ejecución es un JSON con los conteos |
+| Alertas | `journalctl -t valmont-alert -p err --since today` | Vacío. Una línea indica qué unidad falló. Para recibir un aviso de verdad, sustituye `ExecStart` de `valmont-alert@.service` por el correo o el chat del servidor |
+| Disco | `df -h /var/lib/docker <carpeta de copias>` · `docker system df` | Copias y volúmenes con margen. `docker image prune` borra las imágenes sin usar tras una actualización. **Nunca** `docker volume prune` ni `down -v`: borran la BD y las imágenes de productos (puerta D-011) |
+| Certificado | `curl -sI https://<dominio>/` → 200 y `strict-transport-security` | Caddy renueva el certificado solo; si falla, `logs caddy` (el puerto 80 cerrado o el DNS cambiado son las causas habituales) |
+
+### E.3 Actualizar a una versión nueva
+
+1. Haz una copia en ese momento con `backup.sh` y comprueba su `.sha256`.
+2. `git fetch --tags && git checkout <nueva etiqueta>`.
+3. `docker compose -f deploy/compose.yml up -d --build --wait` → `sh deploy/scripts/migrate.sh`. Las migraciones se aplican en orden y no se repiten.
+4. Comprueba §C-9. Si un servicio de systemd cambió (`deploy/systemd/`), vuelve a copiarlo y lanza `sudo systemctl daemon-reload`.
+5. **Volver atrás:** `git checkout <etiqueta anterior>` y `up -d --build --wait` solo sirve si la versión nueva no aplicó migraciones. Si las aplicó, restaura la copia del paso 1 en un stack nuevo («Restaurar», §C).
+
+Estado: 🧭. El paso 3 se verificó en Windows (§C-11).
+
+### E.4 Rotar claves y contraseñas
+
+| Secreto | Cómo se rota | Estado |
+|---|---|---|
+| `SMTP_PASS` (u otro `SMTP_*`) | Cambia el valor en `deploy/.env` → `docker compose -f deploy/compose.yml up -d --wait auth`. Compose recrea el servicio cuando cambia su configuración. | 🧭 |
+| `VALMONT_APP_DB_PASSWORD` | Genera un valor nuevo con `openssl rand -hex 32`, cámbialo en `deploy/.env` → `sh deploy/scripts/migrate.sh` (sin migraciones nuevas, solo vuelve a fijar la contraseña con `ALTER ROLE valmont_app`) → `docker compose -f deploy/compose.yml up -d --wait backend`. Entre los dos comandos el backend no conecta: hazlo en un momento tranquilo. | 🧭 |
+| Clave GPG de las copias | Importa la clave pública nueva y cambia `BACKUP_GPG_RECIPIENT` en `cron`. **Conserva la clave privada antigua** mientras sigan guardadas copias cifradas con ella. | 🧭 |
+| Clave de OpenRouter | Revócala en OpenRouter y crea otra (`docs/setup.md`, «Configuración del asistente»). En este stack el asistente está apagado: ver E.6. | — |
+| `POSTGRES_PASSWORD`, `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY`, `JWT_KEYS` / `JWT_JWKS` | **No se cambian en el sitio**: los roles internos de Supabase y las sesiones dependen de ellos (§C-4). Si se filtran: (1) haz una copia; (2) genera un `deploy/.env` **nuevo** en otra carpeta; (3) levanta un stack nuevo y restaura en él; (4) cambia el tráfico a ese stack. Los access tokens firmados con la clave antigua dejan de valer, pero los refresh tokens restaurados siguen sirviendo (advertencias de §C). Para cerrar todas las sesiones, en el stack nuevo: `delete from auth.sessions;`, con lo que todos vuelven a ingresar. Las contraseñas de los clientes siguen valiendo. Tras revocar una clave de firma, reinicia el backend (§C-13). | 🧭 sin probar con secretos distintos |
+| Contraseña de un administrador | El administrador usa «¿Olvidaste tu contraseña?». Para quitarle el rol: `update app.profiles set role = 'customer' where user_id = '<uuid>';` (§C-8). Se aplica en la siguiente solicitud. | ✅ (T-016) |
+
+### E.5 Incidencias frecuentes
+
+| Síntoma | Causa probable | Qué hacer |
+|---|---|---|
+| El sitio no responde | Docker parado o el equipo reiniciado con el stack detenido a mano | `systemctl status docker` → `docker compose -f deploy/compose.yml up -d --wait` |
+| `/api/*` devuelve 502 con `bad_gateway` | El backend caído o reiniciándose | `logs backend`. Un error de validación de configuración nombra la variable que falla |
+| Todo POST da 403 (carrito, ingreso, `/salir`) | `PUBLIC_URL` no coincide con el dominio y el puerto reales, o se cambió sin recompilar | Corrige `PUBLIC_URL` → `build frontend` → `up -d --wait` (§C-4) |
+| No llegan los correos de registro | SMTP mal configurado | `logs auth`. Revisa `SMTP_*` y rota como en E.4 |
+| Productos sin imagen | Storage caído, o `PUBLIC_URL` distinto del dominio real | `ps` → `logs storage`. Las URL de las imágenes salen de `PUBLIC_URL` (Compose lo pasa como `STORAGE_PUBLIC_URL`) |
+| Una alerta de `valmont-alert` | Falló la purga o la limpieza | `journalctl -u <unidad> -n 50`. La limpieza sale con 2 cuando supera su tope de borrados y **no borra nada**: revisa antes de forzar |
+| Disco lleno | Registros o copias | E.1-6 (rotación de registros), `BACKUP_KEEP_DAYS`, `docker image prune` |
+| Hay que volver a un estado anterior | Datos dañados o una actualización fallida | «Restaurar» (§C), en un stack nuevo. Nunca sobre el que está en uso sin `--sobrescribir` consciente |
+
+### E.6 Límites conocidos de `v1.0.0`
+
+- **El asistente no tiene IA en este stack:** `deploy/compose.yml` no pasa `ASSISTANT_PROVIDER` ni `OPENROUTER_API_KEY` al backend. Por eso responde en modo degradado, con atajos y tarjetas sin modelo. Para activarlo hay que añadir esas variables al servicio `backend`, como cambio de `deploy/` con su ficha D-011.
+- **Los límites del asistente viven en la memoria del proceso** (H-A2): sirven para una sola réplica del backend.
+- **Sin aviso externo de fallos:** `valmont-alert@` solo escribe en journald (E.2).
+- **En Git Bash, `restore.sh`** necesita `TMPDIR` con barras normales (§C).
+
+## F. Estado actual
 
 - **Funciona hoy:** sección A completa y sección C verificada de punta a punta en Windows 11 (T-104, 2026-10-27): stack con Caddy, frontend, backend con `valmont_app` y Supabase autohospedado; tokens ES256; subida de imágenes; disponibilidad y búsqueda.
 - **Pendiente:**
-  - sección B (verificar en un equipo Linux);
-  - el endurecimiento antes de abrir al público (T-018): cabeceras de seguridad y error 502 con el formato común, entre otros.
+  - sección B y la operación en Linux (§E) siguen 🧭 hasta probarlas en un servidor Linux real;
+  - los límites de §E.6, sobre todo el asistente sin IA en este stack.
+- **Endurecimiento (T-018) cerrado el 2026-11-29:** cabeceras y HSTS de Caddy, 502 con el formato común, dominio por variable (T-018h) y copias corregidas (T-018g).
 - **Puertos de Supabase en desarrollo:** Docker los publica en todas las interfaces (`0.0.0.0`). En Windows 11 se bloquean desde la red con `New-NetFirewallRule -DisplayName 'Valmont Supabase dev' -Direction Inbound -Protocol TCP -LocalPort 54321-54324 -Action Block` (como administrador; aplicada en el equipo de desarrollo el 2026-10-27). En Linux, el equivalente con `ufw` o `nftables`.
