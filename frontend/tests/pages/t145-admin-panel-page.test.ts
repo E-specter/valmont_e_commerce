@@ -165,7 +165,7 @@ describe('GET /admin · con la API sana', () => {
     expect(links(doc).find((a) => text(a).startsWith('Ver todos'))?.getAttribute('href')).toBe('/admin/pedidos?status=pagado');
   });
 
-  test('mini tabla «Stock bajo»: las 4 filas en el orden recibido, con nombre, disponibles y enlace al producto', async () => {
+  test('mini tabla «Stock bajo»: las 4 filas en el orden recibido, con nombre, disponibles y enlace al detalle de inventario (T-215)', async () => {
     installPanelBackend();
     const { doc } = await get();
     const expected = lowStockItems();
@@ -174,7 +174,7 @@ describe('GET /admin · con la API sana', () => {
     r.forEach((row, i) => {
       expect(text(row)).toContain(expected[i].name);
       expect(text(row)).toContain(String(expected[i].available));
-      expect(path(row.querySelector('a'))).toBe(`/admin/productos/${expected[i].product_id}`);
+      expect(path(row.querySelector('a'))).toBe(`/admin/inventario/${expected[i].product_id}`);
     });
   });
 

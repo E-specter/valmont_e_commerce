@@ -1,0 +1,35 @@
+---
+// Cuatro cifras del producto (bo/08). Vienen del servidor y se muestran tal cual (RN-09).
+import KpiCard from './KpiCard.astro';
+import type { StockItem } from '../../lib/api/admin-inventory';
+import { STOCK_STATUS_LABEL } from '../../lib/admin/inventory';
+
+interface Props {
+  item: StockItem;
+  threshold: number;
+}
+const { item, threshold } = Astro.props;
+---
+
+<div class="kpis" role="group" aria-label="Stock del producto">
+  <KpiCard label="En almacén" value={String(item.on_hand)} hint="Unidades físicas" />
+  <KpiCard label="Reservado" value={String(item.reserved)} hint="Por pedidos pendientes de pago" />
+  <KpiCard label="Disponible" value={String(item.available)} hint="En almacén menos reservado" />
+  <KpiCard label="Disponibilidad" value={STOCK_STATUS_LABEL[item.status]} hint={`Umbral de stock bajo: ${threshold}`} />
+</div>
+
+<style>
+  @layer components {
+    .kpis {
+      min-inline-size: 0;
+      display: grid;
+      gap: var(--space-16);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (min-width: 64rem) {
+      .kpis {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  }
+</style>

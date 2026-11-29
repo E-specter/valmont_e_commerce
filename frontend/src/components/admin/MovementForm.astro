@@ -1,0 +1,175 @@
+---
+// «Registrar movimiento» (bo/08…08d). Sin JavaScript se envía directo y el servidor valida; con JavaScript, la merma
+// pide confirmación en un <dialog> (D-IP3) que reenvía los mismos tres campos.
+import Button from '../ui/Button.astro';
+import ConfirmDialog from '../ui/ConfirmDialog.astro';
+import Field from '../ui/Field.astro';
+import Notice from '../ui/Notice.astro';
+import RadioGroup from '../ui/RadioGroup.astro';
+import Textarea from '../ui/Textarea.astro';
+import type { MovementInputKind } from '../../lib/api/admin-inventory';
+
+interface Props {
+  action: string;
+  productName: string;
+  values?: { kind?: MovementInputKind; quantity?: string; note?: string };
+  errors?: { kind?: string; quantity?: string; note?: string };
+  conflict?: string;
+  summary?: string;
+}
+const { action, productName, values = {}, errors = {}, conflict, summary } = Astro.props;
+const kind = values.kind ?? 'entrada';
+const counting = kind === 'ajuste_inventario';
+// Textos de los frames bo/08 (VIEWS §12.9); el servidor sigue siendo quien valida.
+const options = [
+  { value: 'entrada', label: 'Entrada', hint: 'Suma unidades al stock (reposición).' },
+  { value: 'ajuste_inventario', label: 'Ajuste de inventario', hint: 'Fija la cantidad contada; el servidor calcula la diferencia.' },
+  { value: 'merma', label: 'Merma', hint: 'Resta unidades dañadas o perdidas. Requiere nota.' },
+  { value: 'devolucion', label: 'Devolución', hint: 'Suma unidades devueltas por un cliente.' },
+];
+const QTY_HINT: Record<string, string> = {
+  entrada: 'Unidades que entran al stock (mínimo 1).',
+  ajuste_inventario: 'Cantidad contada en almacén (0 o más).',
+  merma: 'Unidades que salen del stock (mínimo 1).',
+  devolucion: 'Unidades que entran al stock (mínimo 1).',
+};
+---
+
+<section class="card" aria-labelledby="mov-title">
+  <div class="head">
+    <h2 id="mov-title">Registrar movimiento</h2>
+    <p>El servidor valida y calcula el stock resultante; queda en el historial.</p>
+  </div>
+  {summary && <Notice tone="error">{summary}</Notice>}
+  {conflict && <Notice tone="error" title="No se pudo registrar">{conflict}</Notice>}
+  <form method="post" action={action} class="form" data-movement-form data-busy-on-submit>
+    <div class="cols">
+    <RadioGroup name="kind" legend="Tipo de movimiento" options={options} value={kind} error={errors.kind} required />
+    <div class="right">
+    <Field
+      id="mov-quantity"
+      name="quantity"
+      label={counting ? 'Cantidad contada' : 'Cantidad'}
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      value={values.quantity ?? ''}
+      hint={QTY_HINT[kind]}
+      error={errors.quantity}
+      required
+      tone="dark"
+    />
+    <Textarea id="mov-note" name="note" label="Nota" rows={3} maxlength={500} value={values.note ?? ''} error={errors.note} hint="Obligatoria en merma y ajuste de inventario. Texto plano, hasta 500 caracteres." />
+    </div>
+    </div>
+    <div class="actions"><Button type="submit">Registrar movimiento</Button></div>
+  </form>
+  <ConfirmDialog id="confirmar-merma" title="Registrar merma" confirmLabel="Registrar merma" tone="danger" action={action}>
+    <p class="merma">
+      Se descontarán <strong data-merma-qty></strong> unidades de «{productName}» del stock. La merma queda en el historial con tu nota y no se puede deshacer; para corregirla, registra una entrada.
+    </p>
+    <input type="hidden" name="kind" value="merma" />
+    <input type="hidden" name="quantity" value="" data-merma-input="quantity" />
+    <input type="hidden" name="note" value="" data-merma-input="note" />
+  </ConfirmDialog>
+</section>
+
+<script>
+  import { initConfirmDialog } from '../../islands/confirm-dialog';
+  import { initFormBusy } from '../../islands/form-busy';
+
+  const QTY_HINT: Record<string, string> = {
+    entrada: 'Unidades que entran al stock (mínimo 1).',
+    ajuste_inventario: 'Cantidad contada en almacén (0 o más).',
+    merma: 'Unidades que salen del stock (mínimo 1).',
+    devolucion: 'Unidades que entran al stock (mínimo 1).',
+  };
+  const form = document.querySelector<HTMLFormElement>('form[data-movement-form]');
+  const dialog = document.getElementById('confirmar-merma');
+  if (form && dialog instanceof HTMLDialogElement) {
+    const label = form.querySelector<HTMLLabelElement>('label[for="mov-quantity"]');
+    const kindOf = () => form.querySelector<HTMLInputElement>('input[name="kind"]:checked')?.value;
+    // El ajuste pide la cantidad contada: la etiqueta sigue al tipo elegido.
+    form.addEventListener('change', () => {
+      const k = kindOf() ?? 'entrada';
+      if (label?.firstChild) label.firstChild.textContent = k === 'ajuste_inventario' ? 'Cantidad contada' : 'Cantidad';
+      const hint = document.getElementById('mov-quantity-hint');
+      if (hint) hint.textContent = QTY_HINT[k] ?? '';
+    });
+    // Se registra antes que initFormBusy: así `defaultPrevented` ya es cierto cuando éste mira el envío.
+    form.addEventListener('submit', (e) => {
+      if (kindOf() !== 'merma') return;
+      const data = new FormData(form);
+      const qty = String(data.get('quantity') ?? '').trim();
+      const note = String(data.get('note') ?? '');
+      // Datos incompletos: se envía directo y el servidor responde con el 422 junto al campo.
+      if (!Number.isInteger(Number(qty)) || Number(qty) < 1 || !note.trim()) return;
+      e.preventDefault();
+      dialog.querySelector<HTMLInputElement>('[data-merma-input="quantity"]')!.value = qty;
+      dialog.querySelector<HTMLInputElement>('[data-merma-input="note"]')!.value = note;
+      dialog.querySelector('[data-merma-qty]')!.textContent = qty;
+      // Al cerrarse, el navegador devuelve el foco al botón que lo abrió.
+      dialog.showModal();
+    });
+  }
+  initConfirmDialog();
+  initFormBusy();
+</script>
+
+<style>
+  @layer components {
+    .card {
+      min-inline-size: 0;
+      display: grid;
+      gap: var(--space-16);
+      padding: var(--space-24);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+    }
+    .head {
+      display: grid;
+      gap: 2px;
+    }
+    h2 {
+      margin: 0;
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+    }
+    .head p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+    .form {
+      display: grid;
+      gap: var(--space-16);
+    }
+    .cols,
+    .right {
+      min-inline-size: 0;
+      display: grid;
+      gap: var(--space-16);
+      align-content: start;
+    }
+    @media (min-width: 64rem) {
+      .cols {
+        grid-template-columns: minmax(0, 28.75rem) minmax(0, 1fr);
+        gap: var(--space-24);
+      }
+    }
+    .merma {
+      margin: 0;
+      color: var(--text-secondary);
+      line-height: var(--leading-body-ui);
+    }
+    @media (max-width: 47.99rem) {
+      .actions :global(.btn),
+      .actions :global(button) {
+        inline-size: 100%;
+      }
+    }
+  }
+</style>

@@ -245,7 +245,7 @@ describe('DashboardOrders («Pedidos por preparar»)', () => {
 });
 
 describe('DashboardStock («Stock bajo»)', () => {
-  test('una fila por producto, en el orden recibido, con nombre y disponibles; el nombre enlaza a /admin/productos/{product_id}', async () => {
+  test('una fila por producto, en el orden recibido, con nombre y disponibles; el nombre enlaza a /admin/inventario/{product_id} (T-215)', async () => {
     const items = lowStockItems();
     const b = await ui(DashboardStock, { items });
     const r = rows(b);
@@ -253,7 +253,7 @@ describe('DashboardStock («Stock bajo»)', () => {
     r.forEach((row, i) => {
       expect(text(row)).toContain(items[i].name);
       expect(text(row)).toContain(String(items[i].available));
-      expect(SELF(row.querySelector('a') ?? undefined)).toBe(`/admin/productos/${items[i].product_id}`);
+      expect(SELF(row.querySelector('a') ?? undefined)).toBe(`/admin/inventario/${items[i].product_id}`);
     });
   });
 
@@ -290,7 +290,7 @@ describe('DashboardStock («Stock bajo»)', () => {
   test('el id del producto se codifica en el enlace', async () => {
     const b = await ui(DashboardStock, { items: [stockItem(NONE, { product_id: 'a/../b?x=1#y' })] });
     const href = rows(b)[NONE].querySelector('a')?.getAttribute('href') ?? '';
-    expect(href.startsWith('/admin/productos/')).toBe(true);
+    expect(href.startsWith('/admin/inventario/')).toBe(true);
     expect(href).not.toContain('/../');
     expect(href).not.toContain('#');
   });

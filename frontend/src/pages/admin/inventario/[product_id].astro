@@ -1,0 +1,214 @@
+---
+// Detalle de inventario del backoffice (T-215): cifras, movimientos y formulario. SSR solo para administradores;
+// el POST es de esta página (PRG, RT-B3). La merma pide confirmación con JavaScript (D-IP3); sin él, valida el servidor.
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import MovementForm from '../../../components/admin/MovementForm.astro';
+import MovementsTable from '../../../components/admin/MovementsTable.astro';
+import StockSummary from '../../../components/admin/StockSummary.astro';
+import Button from '../../../components/ui/Button.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import StatusPill from '../../../components/ui/StatusPill.astro';
+import {
+  getInventorySettings,
+  getStock,
+  recordMovement,
+  type InventorySettings,
+  type MovementInputKind,
+  type StockItemDetail,
+} from '../../../lib/api/admin-inventory';
+import { ApiError } from '../../../lib/api/http';
+import {
+  conflictMessage,
+  inventoryFieldErrors,
+  inventoryQueryString,
+  MOVEMENT_INPUT_OPTIONS,
+  parseInventoryQuery,
+  parseMovementForm,
+} from '../../../lib/admin/inventory';
+import { MSG_FIELD_INVALID, MSG_UNAVAILABLE } from '../../../lib/admin/messages';
+import { productPill } from '../../../lib/admin/status';
+import { adminErrorResponse, checkAdminOrigin, isUuid, requireAdmin, seeOther } from '../../../lib/server/admin';
+
+export const prerender = false;
+
+const NO_STORE = 'private, no-store';
+const MSG_SAVED = 'Movimiento registrado';
+const MSG_FIX = 'Revisa los campos marcados.';
+const UNPROCESSABLE = 422;
+const CONFLICT = 409;
+const UNAVAILABLE = 503;
+
+const { request, url, params } = Astro;
+Astro.response.headers.set('Cache-Control', NO_STORE);
+
+// Un identificador que no es UUID no llega a la API.
+const productId = params.product_id ?? '';
+if (!isUuid(productId)) return Astro.rewrite('/404');
+
+// El origen se comprueba antes de cualquier llamada al backend.
+const isPost = request.method === 'POST';
+if (isPost && !checkAdminOrigin(request, url)) return new Response(null, { status: 403, headers: { 'Cache-Control': NO_STORE } });
+
+const gate = await requireAdmin(Astro);
+if (!gate.ok) return gate.response;
+const { api, profile } = gate.ctx;
+
+// `volver` nunca es URL ni ruta: se reconstruye con la lista blanca de la lista (T-212).
+const backQuery = inventoryQueryString(parseInventoryQuery(new URLSearchParams(url.searchParams.get('volver') ?? '')));
+const backHref = `/admin/inventario${backQuery ? `?${backQuery}` : ''}#s-${productId}`;
+const here = `${url.pathname}${backQuery ? `?${new URLSearchParams({ volver: backQuery })}` : ''}`;
+
+let values: { kind?: MovementInputKind; quantity?: string; note?: string } = {};
+let errors: { kind?: string; quantity?: string; note?: string } = {};
+let conflict: string | undefined;
+let summary: string | undefined;
+
+if (isPost) {
+  let fd: FormData;
+  try {
+    // clone(): si el backend responde 404/403, `Astro.rewrite` exige la petición original sin consumir.
+    fd = await request.clone().formData();
+  } catch {
+    return new Response(null, { status: 415, headers: { 'Cache-Control': NO_STORE } });
+  }
+  const text = (k: string) => (typeof fd.get(k) === 'string' ? (fd.get(k) as string) : '');
+  const kind = MOVEMENT_INPUT_OPTIONS.find((o) => o.value === text('kind'))?.value;
+  values = { ...(kind ? { kind } : {}), quantity: text('quantity').slice(0, 20), note: text('note').slice(0, 600) };
+
+  const parsed = parseMovementForm(fd);
+  if (!parsed.ok) {
+    errors = parsed.errors;
+    summary = MSG_FIX;
+    Astro.response.status = UNPROCESSABLE;
+  } else {
+    try {
+      await recordMovement(api, productId, parsed.input);
+      return seeOther(`${here}${here.includes('?') ? '&' : '?'}ok=movimiento`);
+    } catch (e) {
+      const handled = await adminErrorResponse(Astro, e);
+      if (handled) return handled;
+      const msg = e instanceof ApiError ? conflictMessage(e) : null;
+      if (msg) {
+        conflict = msg;
+        Astro.response.status = CONFLICT;
+      } else if (e instanceof ApiError && e.status === UNPROCESSABLE) {
+        errors = inventoryFieldErrors(e);
+        summary = Object.keys(errors).length > 0 ? MSG_FIX : MSG_FIELD_INVALID;
+        Astro.response.status = UNPROCESSABLE;
+      } else {
+        summary = MSG_UNAVAILABLE;
+        Astro.response.status = UNAVAILABLE;
+      }
+    }
+  }
+}
+
+// Lectura del detalle (tras un POST fallido es la relectura de las cifras actuales).
+let item: StockItemDetail | null = null;
+let settings: InventorySettings | null = null;
+try {
+  [item, settings] = await Promise.all([getStock(api, productId), getInventorySettings(api)]);
+} catch (e) {
+  const handled = await adminErrorResponse(Astro, e);
+  if (handled) return handled;
+  Astro.response.status = UNAVAILABLE;
+}
+
+const saved = !isPost && url.searchParams.get('ok') === 'movimiento';
+const pill = item ? productPill(item.product_status) : null;
+---
+
+<AdminLayout
+  title={item ? item.name : 'Inventario'}
+  section="inventario"
+  crumbs={[{ label: 'Inventario', href: backHref }, { label: item ? item.name : 'Detalle' }]}
+  userName={profile.full_name}
+  description={item ? `SKU ${item.sku}` : undefined}
+>
+  {
+    !item || !settings ? (
+      <Notice tone="error" title="No pudimos cargar el inventario del reloj">
+        <p>{MSG_UNAVAILABLE}</p>
+        <Button slot="actions" href={`${url.pathname}${url.search}`} variant="mint">
+          Reintentar
+        </Button>
+      </Notice>
+    ) : (
+      <div class="detail">
+        <a class="back" href={backHref}><Icon name="back" size={16} />Volver al inventario</a>
+        <div class="head">
+          {pill && <StatusPill label={pill.label} tone={pill.tone} />}
+          <Button href={`/admin/productos/${encodeURIComponent(item.product_id)}`} variant="secondary" size="sm">Editar producto</Button>
+        </div>
+        {saved && <Notice tone="success" title={MSG_SAVED}>El stock se actualizó y quedó en el historial.</Notice>}
+        <StockSummary item={item} threshold={settings.low_stock_threshold} />
+        <MovementForm action={here} productName={item.name} values={values} errors={errors} conflict={conflict} summary={summary} />
+        <section aria-labelledby="hist-title" class="history">
+          <div class="hist-head">
+            <h2 id="hist-title">Movimientos</h2>
+            <p class="note">Los últimos 50, del más reciente al más antiguo.</p>
+          </div>
+          <MovementsTable items={item.movements} />
+        </section>
+      </div>
+    )
+  }
+</AdminLayout>
+
+<style>
+  @layer components {
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      min-block-size: var(--touch-target);
+      color: var(--color-mint);
+      font-weight: var(--weight-semibold);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+    .detail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-24);
+      min-inline-size: 0;
+    }
+    .detail > :global(*),
+    .head > :global(*) {
+      min-inline-size: 0;
+    }
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-16);
+    }
+    @media (max-width: 47.99rem) {
+      .head > :global(a) {
+        inline-size: 100%;
+      }
+    }
+    .hist-head {
+      display: grid;
+      gap: 2px;
+    }
+    .history {
+      min-inline-size: 0;
+      display: grid;
+      gap: var(--space-8);
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+    }
+    .note {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+  }
+</style>

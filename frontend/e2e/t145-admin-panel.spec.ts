@@ -280,7 +280,7 @@ test.describe('datos reales: un pedido pagado y productos con stock bajo y agota
     expect(expected.map((e) => JSON.stringify(e))).toContain(JSON.stringify(hrefs));
   });
 
-  test('la mini tabla «Stock bajo» y la alerta de agotados salen de la API; los nombres enlazan al producto', async ({ page }) => {
+  test('la mini tabla «Stock bajo» y la alerta de agotados salen de la API; los nombres enlazan al detalle de inventario (T-215)', async ({ page }) => {
     const { before, after } = await openPanel(page, admin);
     const names = await page.locator('table:has(caption:text-is("Productos con stock bajo")) tbody tr td:first-child').allInnerTexts();
     expect(names.length).toBeLessThanOrEqual(STOCK_ROWS);
@@ -291,7 +291,7 @@ test.describe('datos reales: un pedido pagado y productos con stock bajo y agota
     const first = page.locator('table:has(caption:text-is("Productos con stock bajo")) tbody tr:first-child a');
     await expect(first, 'cada producto de «Stock bajo» enlaza a su detalle').toHaveCount(ONE);
     const href = (await first.getAttribute('href')) ?? '';
-    expect([before.lowIds[NONE], after.lowIds[NONE]].map((id) => `/admin/productos/${id}`)).toContain(href);
+    expect([before.lowIds[NONE], after.lowIds[NONE]].map((id) => `/admin/inventario/${id}`)).toContain(href);
   });
 
   test('los enlaces funcionan: pedido → detalle, «Ver todos…» → listado filtrado, producto → su ficha', async ({ page }) => {

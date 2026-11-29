@@ -54,6 +54,9 @@ const dialogId = `cancelar-${orderId}`;
         <ConfirmDialog id={dialogId} title={copy.title} description={copy.body} confirmLabel={copy.confirm} cancelLabel="Volver" tone="danger" open={cancelOpen}>
           <input type="hidden" name="_action" value="transition" />
           <input type="hidden" name="to" value="cancelado" />
+          {status !== 'pendiente_pago' && (
+            <p class="stock-link"><a href="/admin/inventario">Registrar la devolución en Inventario</a></p>
+          )}
           <Field id="cancel-note" name="note" label="Motivo de la cancelación (obligatorio)" required maxlength={500} value={values.note ?? ''} error={errors.note} />
         </ConfirmDialog>
       </>
@@ -109,6 +112,17 @@ const dialogId = `cancelar-${orderId}`;
     .form {
       display: grid;
       gap: var(--space-16);
+    }
+    .stock-link {
+      margin: 0;
+    }
+    .stock-link a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--touch-target);
+      color: var(--color-mint);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
     }
   }
 </style>

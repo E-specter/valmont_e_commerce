@@ -32,7 +32,7 @@ const columns: DataTableColumn[] = [
       <DataTable columns={columns} caption="Productos con stock bajo">
         {items.map((i) => (
           <tr>
-            <td class="name"><a href={`/admin/productos/${encodeURIComponent(i.product_id)}`}>{i.name}</a></td>
+            <td class="name"><a href={`/admin/inventario/${encodeURIComponent(i.product_id)}`}>{i.name}</a></td>
             <td data-align="end">{i.available}</td>
           </tr>
         ))}
