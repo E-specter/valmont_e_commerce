@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from valmont.modules.assistant.adapters import admin_http as assistant_admin_http
 from valmont.modules.assistant.adapters import http as assistant_http
 from valmont.modules.assistant.adapters import wiring as assistant_wiring
 from valmont.modules.cart.adapters import http as cart_http
@@ -56,6 +57,7 @@ def create_app() -> FastAPI:
     app.include_router(payments_http.router)
     app.include_router(reports_http.router)
     app.include_router(assistant_http.router)
+    app.include_router(assistant_admin_http.router)
     return app
 
 
