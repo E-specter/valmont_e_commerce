@@ -25,10 +25,13 @@ const ORIGIN = 'http://localhost:4321';
 const NO_STORE = 'private, no-store';
 const LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría'];
 const MENU_ONLY = LABELS.filter((l) => l !== 'Panel');
-// Pantallas ya entregadas del menú (cada tarea del backoffice añade su sección aquí: T-084 → pedidos). El resto sigue «Pronto» (D-B1).
-const SHIPPED = ['panel', 'pedidos', 'productos', 'inventario', 'reportes', 'asistente']; // T-202 habilitó «Asistente», T-212 «Inventario»
-const SHIPPED_LABELS = LABELS.filter((l) => SHIPPED.includes(l.toLowerCase()));
-const PENDING_LABELS = LABELS.filter((l) => !SHIPPED_LABELS.includes(l));
+// Pantallas ya entregadas del menú (cada tarea del backoffice añade su sección: T-084 pedidos, T-212 inventario, T-214 promociones). El resto sigue «Pronto» (D-B1).
+// Se afirma por entrada (y el orden de ADMIN_NAV), no solo por recuento.
+const SHIPPED = ['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente']; // T-202 «Asistente», T-212 «Inventario», T-214 «Promociones»
+const SOON = ['clientes', 'auditoria']; // siguen «Pronto» (no tienen tarea en el MVP, D-064)
+const label = (section: string) => ADMIN_NAV.find((e) => e.section === section)!.label;
+const NAV_ENABLED = ADMIN_NAV.filter((e) => e.enabled);
+const NAV_DISABLED = ADMIN_NAV.filter((e) => !e.enabled);
 const PROTECTED_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría', 'Pronto'];
 const LEAKS = ['Authorization', 'API_BASE_URL', 'api/v1', 'Bearer', 'ana.torres@example.com', '3f1c2a9e-5b7d-4c1e-9a10-0123456789ab', 'customer'];
 const HOSTILE = '<img src=x onerror=alert(1)><script>window.__x=1</script>';
@@ -114,23 +117,34 @@ describe('AdminLayout · marco completo', () => {
     expect(current[0].tagName).toBe('A');
     expect(current[0].getAttribute('href')).toBe('/admin');
     expect(text(current[0])).toContain('Panel');
-    expect(nav.querySelectorAll('a[href]').length).toBe(SHIPPED.length);
-    const disabled = [...nav.querySelectorAll('[aria-disabled="true"]')];
-    expect(disabled.length).toBe(NINE - SHIPPED.length);
-    disabled.forEach((el) => {
+    const items = [...nav.querySelectorAll('li')];
+    const entry = (section: string) => items.find((li) => text(li).startsWith(label(section)))!;
+    SHIPPED.forEach((s) => {
+      const link = entry(s).querySelector('a[href]');
+      expect(link?.getAttribute('href'), s).toBe(ADMIN_NAV.find((e) => e.section === s)!.href);
+      expect(entry(s).querySelector('[aria-disabled]'), s).toBeNull();
+      expect(text(entry(s)), s).not.toContain('Pronto');
+    });
+    SOON.forEach((s) => {
+      const el = entry(s).querySelector('[aria-disabled="true"]')!;
+      expect(el, s).not.toBeNull();
       expect(el.hasAttribute('href')).toBe(false);
       expect(el.hasAttribute('tabindex')).toBe(false);
       expect(text(el)).toContain('Pronto');
     });
-    expect(disabled.map((el) => LABELS.find((l) => text(el).includes(l)))).toEqual(PENDING_LABELS);
+    // Lo demás (Inventario) es coherente con nav.ts: enlace si está habilitado, «Pronto» sin href si no.
+    expect(nav.querySelectorAll('a[href]').length).toBe(NAV_ENABLED.length);
+    const disabled = [...nav.querySelectorAll('[aria-disabled="true"]')];
+    expect(disabled.length).toBe(NAV_DISABLED.length);
+    disabled.forEach((el) => expect(text(el)).toContain('Pronto'));
   });
 
-  test('section de un módulo aún sin pantalla (promociones): nada marca aria-current (no hay enlace al que apuntar) y sigue habiendo 9 entradas', async () => {
-    const doc = await layout({ section: 'promociones', title: 'Promociones' });
+  test('section de un módulo aún sin pantalla (clientes): nada marca aria-current (no hay enlace al que apuntar) y sigue habiendo 9 entradas', async () => {
+    const doc = await layout({ section: 'clientes', title: 'Clientes' });
     const nav = doc.querySelector('nav[aria-label="Administración"]')!;
     expect(nav.querySelectorAll('[aria-current="page"]').length).toBe(NONE_CURRENT);
     expect(nav.querySelectorAll('li').length).toBe(NINE);
-    expect(nav.querySelectorAll('[href]').length).toBe(SHIPPED.length);
+    expect(nav.querySelectorAll('[href]').length).toBe(NAV_ENABLED.length);
   });
 
   test('T-212: con section="inventario", «Inventario» es el enlace actual a /admin/inventario (aria-current="page"), el único, en el menú de escritorio y en el móvil', async () => {
@@ -161,7 +175,9 @@ describe('AdminLayout · marco completo', () => {
     expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente', 'clientes', 'auditoria']);
     expect(ADMIN_NAV.map((e) => e.label)).toEqual(LABELS);
     expect(ADMIN_NAV.map((e) => e.href)).toEqual(['/admin', '/admin/pedidos', '/admin/productos', '/admin/inventario', '/admin/promociones', '/admin/reportes', '/admin/asistente', '/admin/clientes', '/admin/auditoria']);
-    expect(ADMIN_NAV.filter((e) => e.enabled).map((e) => e.section)).toEqual(SHIPPED);
+    const enabled = NAV_ENABLED.map((e) => e.section);
+    expect(enabled).toEqual(SHIPPED);
+    SOON.forEach((s) => expect(enabled, s).not.toContain(s));
     expect(new Set(ADMIN_NAV.map((e) => e.icon)).size).toBe(NINE);
   });
 

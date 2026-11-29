@@ -146,9 +146,9 @@ describe('nav.ts · «Inventario» habilitado y nada más cambia', () => {
     expect(ADMIN_NAV.map((e) => e.label)).toEqual(['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría']);
   });
 
-  test('las demás entradas conservan su estado: solo «Inventario» cambió en T-212', () => {
+  test('las demás entradas conservan su estado: «Inventario» (T-212) y «Promociones» (T-214) habilitadas; clientes y auditoría no', () => {
     const state = Object.fromEntries(ADMIN_NAV.map((e) => [e.section, e.enabled]));
-    expect(state).toEqual({ panel: true, pedidos: true, productos: true, inventario: true, promociones: false, reportes: true, asistente: true, clientes: false, auditoria: false });
+    expect(state).toEqual({ panel: true, pedidos: true, productos: true, inventario: true, promociones: true, reportes: true, asistente: true, clientes: false, auditoria: false });
   });
 
   test('nav.ts: la línea de «Inventario» no declara hint «Pronto»', () => {

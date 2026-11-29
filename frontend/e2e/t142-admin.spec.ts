@@ -28,8 +28,9 @@ const FOREST_DEEP = 'rgb(0, 26, 11)';
 const IVORY = 'rgb(255, 253, 228)';
 const ADMIN_LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría'];
 // Pantallas ya entregadas del menú: cada tarea del backoffice añade la suya (T-084 → Pedidos). El resto sigue «Pronto» (D-B1).
-const SHIPPED = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Reportes', 'Asistente']; // T-167 habilitó «Reportes», T-202 «Asistente», T-212 «Inventario»; el resto sigue con «Pronto» (D-B1)
-const SOON = ADMIN_LABELS.filter((l) => !SHIPPED.includes(l));
+// T-167 habilitó «Reportes», T-202 «Asistente», T-212 «Inventario», T-214 «Promociones»; solo clientes y auditoría siguen con «Pronto» (D-B1).
+const SHIPPED = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente'];
+const SOON = ['Clientes', 'Auditoría'];
 const MENU_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría', 'Pronto'];
 const WIDTHS = [1280, 1440];
 const MAX_TABS = 24;
@@ -352,8 +353,8 @@ test.describe('backoffice · administrador', () => {
     await expect(panel).toHaveCount(1);
     await expect(panel).toHaveAttribute('href', '/admin');
     await expect(panel).toHaveAttribute('aria-current', 'page');
-    await expect(nav(page).locator('a[href]')).toHaveCount(SHIPPED.length);
-    await expect(nav(page).locator('[aria-disabled="true"]')).toHaveCount(SOON.length);
+    await Promise.all(SHIPPED.map((l) => expect(nav(page).locator('li', { hasText: l }).locator('a[href]')).toHaveCount(1)));
+    await Promise.all(SOON.map((l) => expect(nav(page).locator('li', { hasText: l }).locator('[aria-disabled="true"]')).toHaveCount(1)));
     await Promise.all(SOON.map((l) => expect(nav(page).locator('li', { hasText: l })).toContainText('Pronto')));
     await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1);
   });

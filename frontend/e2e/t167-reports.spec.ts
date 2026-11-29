@@ -26,7 +26,7 @@ const SIDEBAR_TOLERANCE = 2;
 const NONE = 0;
 const ONE = 1;
 const FOUR = 4;
-const SOON_MODULES = 3; // Promociones, Clientes y Auditoría siguen «Pronto»
+const SOON_MODULES = 2; // Clientes y Auditoría siguen «Pronto» (T-212 habilitó «Inventario»; T-214, «Promociones»)
 const RGBA = 4;
 const EIGHT = 8;
 const RATIO_LOW = 1.4;
@@ -135,7 +135,10 @@ test.describe('administrador: datos y gráfico', () => {
     await expect(link).toHaveAttribute('aria-current', 'page');
     await expect(link).toHaveAttribute('href', PATH);
     await expect(link).not.toContainText('Pronto');
-    await expect(nav.locator('[aria-disabled="true"]')).toHaveCount(SOON_MODULES); // T-212 habilitó «Inventario»
+    // T-212 y T-214 habilitaron «Inventario» y «Promociones»: solo clientes y auditoría siguen «Pronto».
+    await expect(nav.locator('[aria-disabled="true"]')).toHaveCount(SOON_MODULES);
+    await expect(nav.getByRole('link', { name: 'Promociones' })).toHaveAttribute('href', '/admin/promociones');
+    await Promise.all(['Clientes', 'Auditoría'].map((l) => expect(nav.locator('li', { hasText: l }).locator('[aria-disabled="true"]')).toHaveCount(1)));
     await expect(page.locator('.kpi')).toHaveCount(FOUR);
     const figure = page.locator('[data-sales-chart]');
     await expect(figure).toBeVisible({ timeout: 15_000 });

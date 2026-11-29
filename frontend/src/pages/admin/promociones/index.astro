@@ -1,0 +1,109 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PromotionFilters from '../../../components/admin/PromotionFilters.astro';
+import PromotionsTable from '../../../components/admin/PromotionsTable.astro';
+import Button from '../../../components/ui/Button.astro';
+import EmptyState from '../../../components/ui/EmptyState.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import Pagination from '../../../components/ui/Pagination.astro';
+import { parsePromotionQuery, promotionQueryString, type PromotionQuery } from '../../../lib/admin/promotions';
+import type { Page } from '../../../lib/api/http';
+import { listPromotions, type PromotionScope, type PromotionStatus, type PromotionSummary } from '../../../lib/api/admin-promotions';
+import { adminErrorResponse, requireAdmin } from '../../../lib/server/admin';
+
+export const prerender = false;
+
+const MSG_LOAD_FAILED = 'No se pudieron cargar las promociones';
+const MSG_LOAD_HINT = 'Revisa tu conexión e inténtalo de nuevo. Si el problema continúa, avisa a soporte.';
+const MSG_EMPTY_FILTERED = 'No hay promociones con estos filtros';
+const MSG_EMPTY_FILTERED_HINT = 'Prueba con otro estado o con otro alcance.';
+const MSG_NO_PAGE = 'Esta página no existe';
+const MSG_NO_PAGE_HINT = 'Hay promociones, pero no en esta página. Vuelve a la primera.';
+const MSG_EMPTY = 'Aún no hay promociones';
+const MSG_EMPTY_HINT = 'Crea la primera con «Nueva promoción».';
+// Avisos que deja el formulario (T-216) tras guardar; cualquier otro valor se ignora.
+const OK_MESSAGES: Record<string, string> = {
+  creada: 'Promoción creada.',
+  guardada: 'Cambios guardados.',
+  activada: 'Promoción activada.',
+  desactivada: 'Promoción desactivada.',
+};
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const gate = await requireAdmin(Astro);
+if (!gate.ok) return gate.response;
+const { api, profile } = gate.ctx;
+
+const PATH = '/admin/promociones';
+const NEW_PATH = '/admin/promociones/nueva';
+const sp = Astro.url.searchParams;
+const query = parsePromotionQuery(sp);
+const okKey = sp.get('ok');
+const okMessage = okKey !== null && Object.hasOwn(OK_MESSAGES, okKey) ? OK_MESSAGES[okKey] : null;
+const withQuery = (q: PromotionQuery) => {
+  const s = promotionQueryString(q);
+  return s ? `${PATH}?${s}` : PATH;
+};
+
+let result: Page<PromotionSummary> | null = null;
+let failed = false;
+try {
+  result = await listPromotions(api, query);
+} catch (e) {
+  const handled = await adminErrorResponse(Astro, e);
+  if (handled) return handled;
+  // La consulta es una lista cerrada: un 422 u otra forma inesperada es un fallo del servicio.
+  failed = true;
+  Astro.response.status = 503;
+}
+
+const hasFilters = Boolean(query.status || query.scope);
+// Cambiar un filtro conserva el otro y vuelve a la página 1.
+const hrefForStatus = (s: PromotionStatus | null) => withQuery({ ...query, page: undefined, status: s ?? undefined });
+const hrefForScope = (s: PromotionScope | null) => withQuery({ ...query, page: undefined, scope: s ?? undefined });
+const hrefForPage = (n: number) => withQuery({ ...query, page: n });
+---
+
+<AdminLayout
+  title="Promociones"
+  section="promociones"
+  userName={profile.full_name}
+  description="Descuentos por porcentaje o monto fijo. El servidor decide cuáles están vigentes."
+>
+  <Button slot="actions" href={NEW_PATH}>Nueva promoción</Button>
+  {okMessage && <Notice tone="success">{okMessage}</Notice>}
+  {
+    failed ? (
+      <Notice tone="error" title={MSG_LOAD_FAILED}>
+        <p>{MSG_LOAD_HINT}</p>
+        <Button slot="actions" href={Astro.url.pathname + Astro.url.search} variant="secondary" size="sm">Reintentar</Button>
+      </Notice>
+    ) : (
+      <>
+        <PromotionFilters values={query} hrefForStatus={hrefForStatus} hrefForScope={hrefForScope} />
+        {result && result.items.length > 0 && <PromotionsTable items={result.items} />}
+        {
+          result && result.items.length === 0 && result.total > 0 && (
+            <EmptyState icon="search" title={MSG_NO_PAGE} description={MSG_NO_PAGE_HINT}>
+              <Button slot="action" href={withQuery({ ...query, page: undefined })} variant="secondary">Ir a la página 1</Button>
+            </EmptyState>
+          )
+        }
+        {
+          result && result.items.length === 0 && result.total === 0 && (
+            <EmptyState
+              icon="search"
+              title={hasFilters ? MSG_EMPTY_FILTERED : MSG_EMPTY}
+              description={hasFilters ? MSG_EMPTY_FILTERED_HINT : MSG_EMPTY_HINT}
+            >
+              {hasFilters && <Button slot="action" href={PATH} variant="secondary">Limpiar filtros</Button>}
+              <Button slot="action" href={NEW_PATH}>Nueva promoción</Button>
+            </EmptyState>
+          )
+        }
+        {result && <Pagination page={result.page} pageSize={result.page_size} total={result.total} hrefFor={hrefForPage} />}
+      </>
+    )
+  }
+</AdminLayout>

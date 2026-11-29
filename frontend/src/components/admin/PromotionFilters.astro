@@ -1,0 +1,66 @@
+---
+// Filtros del listado de promociones: chips de enlace por estado y por alcance (GET, sin JavaScript).
+import Chip from '../ui/Chip.astro';
+import { PROMOTION_SCOPES, PROMOTION_STATUSES } from '../../lib/admin/promotions';
+import type { PromotionScope, PromotionStatus } from '../../lib/api/admin-promotions';
+
+interface Props {
+  values: { status?: PromotionStatus; scope?: PromotionScope };
+  hrefForStatus: (s: PromotionStatus | null) => string;
+  hrefForScope: (s: PromotionScope | null) => string;
+}
+const { values, hrefForStatus, hrefForScope } = Astro.props;
+// Rótulos de los chips, como en el diseño (plural para el estado).
+const STATUS_CHIP: Record<PromotionStatus, string> = {
+  active: 'Activas',
+  scheduled: 'Programadas',
+  expired: 'Vencidas',
+  inactive: 'Desactivadas',
+};
+const SCOPE_CHIP: Record<PromotionScope, string> = {
+  products: 'Productos',
+  category: 'Categoría',
+  catalog: 'Catálogo',
+};
+---
+
+<div class="filters">
+  <nav class="group" aria-label="Filtrar por estado">
+    <span class="label">Estado</span>
+    <Chip label="Todas" href={hrefForStatus(null)} active={!values.status} />
+    {PROMOTION_STATUSES.map((s) => <Chip label={STATUS_CHIP[s]} href={hrefForStatus(s)} active={values.status === s} />)}
+  </nav>
+  <nav class="group" aria-label="Filtrar por alcance">
+    <span class="label">Alcance</span>
+    <Chip label="Todos" href={hrefForScope(null)} active={!values.scope} />
+    {PROMOTION_SCOPES.map((s) => <Chip label={SCOPE_CHIP[s]} href={hrefForScope(s)} active={values.scope === s} />)}
+  </nav>
+</div>
+
+<style>
+  @layer components {
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-16);
+      padding: var(--space-16) var(--space-24);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-8);
+    }
+    .label {
+      inline-size: 4rem;
+      color: var(--color-mint);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+// Tabla del listado de promociones. Estado y descuento son los del servidor; aquí solo se formatean (RN-09).
+import DataTable, { type DataTableColumn } from '../ui/DataTable.astro';
+import Icon from '../ui/Icon.astro';
+import StatusPill from '../ui/StatusPill.astro';
+import { discountLabel, promotionPill, scopeLabel } from '../../lib/admin/promotions';
+import { formatDateTimeNumeric } from '../../lib/format';
+import type { PromotionSummary } from '../../lib/api/admin-promotions';
+
+interface Props {
+  items: readonly PromotionSummary[];
+}
+const { items } = Astro.props;
+
+const columns: DataTableColumn[] = [
+  { key: 'name', header: 'Promoción' },
+  { key: 'discount', header: 'Descuento' },
+  { key: 'scope', header: 'Alcance' },
+  { key: 'validity', header: 'Vigencia' },
+  { key: 'status', header: 'Estado' },
+  { key: 'open', header: 'Abrir', hideHeader: true },
+];
+---
+
+<DataTable columns={columns} caption="Promociones">
+  {
+    items.map((p) => {
+      const pill = promotionPill(p.status);
+      return (
+        <tr id={`pr-${p.id}`}>
+          <td class="name"><a href={`/admin/promociones/${encodeURIComponent(p.id)}`}>{p.name}</a></td>
+          <td>{discountLabel(p)}</td>
+          <td>{scopeLabel(p)}</td>
+          <td class="validity">
+            <span>Desde {formatDateTimeNumeric(p.starts_at)}</span>
+            <span>Hasta {formatDateTimeNumeric(p.ends_at)}</span>
+          </td>
+          <td><StatusPill label={pill.label} tone={pill.tone} /></td>
+          <td class="open" aria-hidden="true"><Icon name="chevron" size={20} /></td>
+        </tr>
+      );
+    })
+  }
+</DataTable>
+
+<style>
+  @layer components {
+    .name a {
+      min-block-size: var(--touch-target);
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-primary);
+      font-weight: var(--weight-semibold);
+      text-decoration: none;
+    }
+    .name a:hover {
+      text-decoration: underline;
+    }
+    .name a:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .validity {
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+      white-space: nowrap;
+    }
+    .validity span {
+      display: block;
+    }
+    .open {
+      color: var(--text-secondary);
+    }
+  }
+</style>

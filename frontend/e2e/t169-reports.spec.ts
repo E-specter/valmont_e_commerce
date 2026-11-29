@@ -24,7 +24,7 @@ const NONE = 0;
 const ONE = 1;
 const TWO = 2;
 const FOUR = 4;
-const SOON_MODULES = 3; // Promociones, Clientes y Auditoría siguen «Pronto» (T-212 habilitó «Inventario»)
+const SOON_MODULES = 2; // Clientes y Auditoría siguen «Pronto» (T-212 habilitó «Inventario»; T-214, «Promociones»)
 const SIX = 6;
 const EIGHT = 8;
 const NINE = 9;
@@ -424,7 +424,7 @@ test.describe('4 · seguridad', () => {
 // --- 5 · menú ------------------------------------------------------------------------------------------------------------------
 test.describe('5 · menú del backoffice', () => {
   ([[PATH, true], ['/admin', false]] as const).forEach(([path, current]) => {
-    test(`en ${path}: «Reportes» enlaza a la pantalla${current ? ', está activo' : ''} y no dice «Pronto»; los otros tres módulos sin pantalla sí`, async ({ page }) => {
+    test(`en ${path}: «Reportes» enlaza a la pantalla${current ? ', está activo' : ''} y no dice «Pronto»; clientes y auditoría sí`, async ({ page }) => {
       await page.setViewportSize({ width: DESKTOP, height: HEIGHT });
       await asAdmin(page);
       await page.goto(`${BASE}${path}`);
@@ -436,6 +436,8 @@ test.describe('5 · menú del backoffice', () => {
       else await expect(link).not.toHaveAttribute('aria-current', 'page');
       const dead = nav.locator('[aria-disabled="true"]');
       await expect(dead).toHaveCount(SOON_MODULES);
+      await expect(nav.getByRole('link', { name: 'Promociones' })).toHaveAttribute('href', '/admin/promociones'); // T-214
+      await Promise.all(['Clientes', 'Auditoría'].map((l) => expect(nav.locator('li', { hasText: l }).locator('[aria-disabled="true"]')).toHaveCount(1)));
       (await dead.allInnerTexts()).forEach((t) => expect(squash(t).toLowerCase()).toContain('pronto')); // el rótulo va en mayúsculas por CSS
     });
   });

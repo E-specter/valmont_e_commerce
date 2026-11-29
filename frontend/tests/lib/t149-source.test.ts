@@ -136,9 +136,9 @@ describe('nav.ts · «Productos» habilitado', () => {
     expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente', 'clientes', 'auditoria']);
   });
 
-  test('las pantallas sin paquete siguen «Pronto»', () => {
+  test('las pantallas sin paquete siguen «Pronto» (clientes y auditoría; «Inventario» y «Promociones» las habilitan T-212 y T-214)', () => {
     const enabled = ADMIN_NAV.filter((e) => e.enabled).map((e) => e.section);
-    ['promociones', 'clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
+    ['clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
   });
 });
 
