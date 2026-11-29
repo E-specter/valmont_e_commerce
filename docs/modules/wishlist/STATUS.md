@@ -1,5 +1,5 @@
 # wishlist — Estado
-> Fase: 4 · Estado del módulo: BACKEND DONE (T-066…T-068 integradas y verificadas por QA; SPEC aprobada en D-039; contrato §7 cotejado con el OpenAPI por frontend-lead el 2026-11-28; la pantalla T-069 está en `docs/modules/ui/STATUS.md` §11) · Última actualización: 2026-11-26 module-coordinator
+> Fase: 4 · Estado del módulo: DONE (SPEC aprobada en D-039; backend T-066…T-068 y pantalla T-069 integrados, `81cd14b`) · Última actualización: 2026-11-29 claude-leader (T-206)
 
 ## Plan
 
@@ -9,7 +9,7 @@
 | T-066 | Lector compartido de productos (extraído de cart), migración `0009`, dominio y repositorio de la lista | backend-dev + qa-reviewer | T-065 aprobada; lector compartido registrado en `modules.md` §3; T-016, T-026, T-057 integradas | DONE (QA APROBADO en la ronda 2: 1001 + 774) |
 | T-067 | Lectura de la lista (`GetWishlist`, lector de producto) y `GET /wishlist` | backend-dev + qa-reviewer | T-066, T-044 (inventory), T-051 (promotions) | DONE (QA APROBADO: 1081 + 856) |
 | T-068 | Agregar y retirar (`POST` y `DELETE`) | backend-dev + qa-reviewer | T-067 | DONE (con T-067, misma entrega) |
-| T-069 | Pantalla de deseos `/cuenta/lista-de-deseos` (paquete vigente en `docs/modules/ui/STATUS.md` §11.7; el cliente de API es T-061 de cart) | frontend-dev + qa-reviewer | T-061, T-151 (el diseño existe: VIEWS §4.12) | READY al integrar la ola 1 de ui §11 |
+| T-069 | Pantalla de deseos `/cuenta/lista-de-deseos` (paquete vigente en `docs/modules/ui/STATUS.md` §11.7; el cliente de API es T-061 de cart) | frontend-dev + qa-reviewer | T-061, T-151 (el diseño existe: VIEWS §4.12) | DONE (81cd14b) |
 
 IDs reservados del módulo: T-065–T-069; todos en uso (si hace falta un `fix`, se pide rango al Leader). Orden: T-066 → T-067 → T-068 → T-069. T-067 y T-068 tocan los mismos archivos (`application.py`, `adapters/http.py`): van **en serie**.
 

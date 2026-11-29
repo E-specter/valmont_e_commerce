@@ -1,5 +1,5 @@
 # hardening (T-018) — Estado
-> Fase: 5 (antes del lanzamiento) · Estado: PLAN PROPUESTO (paquetes listos para delegar; el Leader aprueba D-H1 y D-H2) · Última actualización: 2026-11-27 backend-lead (paquete T-018i)
+> Fase: 7 (D-063) · Estado: EN CURSO (DONE: T-018a…T-018f, T-018i, T-018q y T-018r. Quedan, según D-063: T-018h, dominio por variable de entorno (D-F1), y T-018g, copias con la ficha D-011, tras T-207 y T-208 (D-F4)) · Última actualización: 2026-11-29 claude-leader (T-206)
 
 Transversal: no es un módulo con SPEC propia. Cada paquete corrige hallazgos de auditorías (T-016, T-080 R-14, T-096, T-103, T-104, T-126 N-9) y toca `shared/` o adaptadores de varios módulos. Orden de autoridad y contratos: `docs/modules.md` §4.4, §5, §6.
 

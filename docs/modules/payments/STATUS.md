@@ -1,11 +1,11 @@
 # payments — Estado
-> Fase: 4 · Estado del módulo: SPECIFICATION (SPEC propuesta en T-090; pendiente de aprobación del alcance por el Leader, del contrato §7 por backend-lead y frontend-lead, y de las preguntas de negocio P-1…P-6 de la SPEC §12) · Última actualización: 2026-11-27 module-coordinator
+> Fase: 4 · Estado del módulo: DONE (SPEC aprobada en D-043; backend T-091…T-096 y T-099 integrado, con auditoría final con Opus APROBADA; cliente T-097 y pantalla T-098 integrados) · Última actualización: 2026-11-29 claude-leader (T-206)
 
 ## Plan
 
 | ID | Título | Rol | Depende de | Estado |
 |---|---|---|---|---|
-| T-090 | SPEC y plan de payments | module-coordinator | RF05, RN-08, RN-11, D-016, D-017, D-040 (E-3), D-041 (P-4) | DONE |
+| T-090 | SPEC y plan de payments | module-coordinator | RF05, RN-08, RN-11, D-016, D-017, D-040 (E-3), D-041 (P-4) | DONE (ebce252; SPEC aprobada en D-043) |
 | T-091 | Costura de orders: `modules/orders/adapters/wiring.py` con `get_get_payable_order` y `get_confirm_order_payment` (R-13 de orders) | backend-dev + qa-reviewer | excepción (7), T-077 (DONE) | DONE (ca73b56) |
 | T-092 | Dominio de payments, puertos (`PaymentGateway`, `PaymentAttemptRepository`) y adaptador simulado | backend-dev + qa-reviewer | T-090 aprobada (alcance y P-1, P-2, P-4) | DONE (2d596a2) |
 | T-093 | Migración `0011`, fila y repositorio SQL de intentos | backend-dev + qa-reviewer | T-092; E-P2 registrada | DONE (0d0fdd1) |
@@ -13,8 +13,8 @@
 | T-095 | Consultar los intentos (`GetOrderPayments`) y `GET /payments/orders/{id}/attempts` | backend-dev + qa-reviewer | T-094 | DONE (fbd006a) |
 | T-096 | Integración transversal y auditoría de seguridad del backend de payments | qa-reviewer (con Opus, decisions.md) | T-091…T-095 | DONE (8672a96) |
 | T-099 | fix CRÍTICO-1 de T-096: serializar los pagos con la misma `Idempotency-Key` (`lock_key`, bloqueo consultivo) y 409 con rollback si el intento choca tras cobrar | backend-dev + qa-reviewer (Opus) | T-096 | DONE (8672a96) |
-| T-097 | Cliente de API de payments (`frontend/src/lib/api/payments.ts`) y tipos (paquete vigente en `docs/modules/ui/STATUS.md` §11.7) | frontend-dev + qa-reviewer | T-094, T-095 (DONE); contrato cotejado con el OpenAPI (ui §11.5.4) | **READY** |
-| T-098 | Pantalla de pago `/checkout/pago/[order_id]`: formulario de tarjeta solo cliente, estados y reintento (la `T-082b` de la pista `ui`; paquete vigente en ui §11.7) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 (el pedido se siembra por API: ya no espera a T-082) | READY al integrar la ola 1 de ui §11 |
+| T-097 | Cliente de API de payments (`frontend/src/lib/api/payments.ts`) y tipos (paquete vigente en `docs/modules/ui/STATUS.md` §11.7) | frontend-dev + qa-reviewer | T-094, T-095 (DONE); contrato cotejado con el OpenAPI (ui §11.5.4) | DONE (33b0e8d) |
+| T-098 | Pantalla de pago `/checkout/pago/[order_id]`: formulario de tarjeta solo cliente, estados y reintento (la `T-082b` de la pista `ui`; paquete vigente en ui §11.7) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 (el pedido se siembra por API: ya no espera a T-082) | DONE (9c2f0b2) |
 
 IDs reservados del módulo: T-090–T-099. En uso: T-090–T-098; **libre: T-099** (un `fix` o una división de T-098 por frontend-lead).
 
@@ -25,6 +25,8 @@ IDs reservados del módulo: T-090–T-099. En uso: T-090–T-098; **libre: T-099
 **Rutas disjuntas (D-033):** quien implementa escribe solo `backend/src/**` (y `backend/migrations/**` en T-093) y su traspaso aquí; `qa-reviewer` escribe solo `backend/tests/payments/**` (y `backend/tests/orders/**` solo para el `wiring.py` en T-091, `backend/tests/test_app_role.py` y `backend/tests/test_migrations.py` en T-093), y en T-097 y T-098 `frontend/tests/**` y `frontend/e2e/**`. Estructura `modules/payments/{domain.py, application.py, adapters/persistence.py, adapters/simulated_gateway.py, adapters/http.py}` con la skill `backend-module-implementation`; las referencias de estilo son `modules/orders/` (HTTP, `Idempotency-Key`, errores, `Money`, `ERROR_RESPONSES`, `wiring.py` de cart e inventory) y `modules/inventory/` (transacciones y auditoría).
 
 ## Propuestas para el Leader (payments no las aplica: solo modifica `docs/modules/payments/**`)
+
+> Obsoleto (2026-11-29, T-206): estas filas ya están aplicadas en `docs/agents/tasks.md`; T-090 DONE (D-043, `ebce252`) y T-091 DONE (`ca73b56`).
 
 **Filas para `docs/agents/tasks.md`:**
 ```

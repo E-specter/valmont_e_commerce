@@ -1,18 +1,18 @@
 # cart — Estado
-> Fase: 4 · Estado del módulo: SPECIFICATION (SPEC PROPUESTA; pendiente de la aprobación del contrato por backend-lead y frontend-lead, de la excepción (6) de `modules.md` §3 por el Leader y de las preguntas P-CART-1…P-CART-7) · Última actualización: 2026-11-26 module-coordinator
+> Fase: 4 · Estado del módulo: DONE (SPEC aprobada con D-038; backend T-056…T-059 y pantallas T-060…T-062 integradas; libres T-063–T-064) · Última actualización: 2026-11-29 claude-leader (T-206)
 
 ## Plan
 
 | ID | Título | Rol | Depende de | Estado |
 |---|---|---|---|---|
-| T-055 | SPEC de cart | module-coordinator | RF03, D-015, D-017, D-022, D-023, D-037 | IN_REVIEW (SPEC propuesta; falta aprobación) |
+| T-055 | SPEC de cart | module-coordinator | RF03, D-015, D-017, D-022, D-023, D-037 | DONE (19db134; SPEC aprobada con D-038) |
 | T-056 | Migración `0008`, dominio y repositorio del carrito | backend-dev + qa-reviewer | T-055 aprobada; excepción (6); T-021, T-026, T-016 integradas | DONE (QA APROBADO en la ronda 2: 843 + 542) |
 | T-057 | Lectura del carrito (`GetCart`, lector de producto, disponibilidad y precio) y `GET /cart` | backend-dev + qa-reviewer | T-056, T-044 (inventory), T-051 (promotions) | DONE (QA APROBADO: 935 + 608) |
 | T-058 | Agregar, cambiar cantidad, seleccionar y retirar (3 rutas) | backend-dev + qa-reviewer | T-057 | DONE (QA APROBADO: 948 + 718) |
 | T-059 | Puerto para orders: `PrepareCheckout` y `RemoveCheckedOutItems` | backend-dev + qa-reviewer | T-057 | DONE (QA APROBADO: 982 + 742) |
-| T-060 | Carrito `/carrito` (paquete vigente en `docs/modules/ui/STATUS.md` §11.7; ya no "sin diseño": VIEWS §4.7) | frontend-dev + qa-reviewer | T-061, T-151, T-152 | READY al integrar la ola 1 de ui §11 |
-| T-061 | Clientes de API de cart y wishlist (`lib/api/cart.ts`, `lib/api/wishlist.ts`; ui §11.7) | frontend-dev + qa-reviewer | T-057, T-058, T-067, T-068 (DONE); contrato cotejado con el OpenAPI | **READY** |
-| T-062 | Acciones de compra en la ficha: "Añadir al carrito" y corazón de deseos (ui §11.7) | frontend-dev + qa-reviewer | T-060, T-061, T-151 | READY al integrar la ola 2 de ui §11 |
+| T-060 | Carrito `/carrito` (paquete vigente en `docs/modules/ui/STATUS.md` §11.7; ya no "sin diseño": VIEWS §4.7) | frontend-dev + qa-reviewer | T-061, T-151, T-152 | DONE (81cd14b) |
+| T-061 | Clientes de API de cart y wishlist (`lib/api/cart.ts`, `lib/api/wishlist.ts`; ui §11.7) | frontend-dev + qa-reviewer | T-057, T-058, T-067, T-068 (DONE); contrato cotejado con el OpenAPI | DONE (33b0e8d) |
+| T-062 | Acciones de compra en la ficha: "Añadir al carrito" y corazón de deseos (ui §11.7) | frontend-dev + qa-reviewer | T-060, T-061, T-151 | DONE (ea54cc9) |
 
 IDs reservados del módulo: T-055–T-064. En uso: T-055–T-062 (T-061 y T-062 son la división de T-060 por frontend-lead, 2026-11-28); **libres: T-063–T-064** (correcciones `fix`). Orden: T-056 → T-057 → (T-058 ∥ T-059) → T-060. T-058 y T-059 tocan archivos distintos (ver "Puede modificar") y se pueden implementar en paralelo; se integran en ese orden.
 

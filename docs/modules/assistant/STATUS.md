@@ -1,5 +1,5 @@
 # assistant — Estado
-> Fase: 6 · Estado del módulo: SPECIFICATION (**v2 definitiva lista, T-180 IN_REVIEW**; nada implementado ni probado) · Última actualización: 2026-11-28 module-coordinator (T-180)
+> Fase: 6 · Estado del módulo: DONE (SPEC v2 aplicada, v2.2 en `95d8b50`; T-181…T-205 integradas; auditoría final con Opus T-193 APROBADA y correcciones en T-204) · Última actualización: 2026-11-29 claude-leader (T-206)
 
 ## Plan (v2 definitiva, D-055 y D-056)
 
@@ -7,7 +7,7 @@
 
 | ID | Título | Rol | Depende de | Estado |
 |---|---|---|---|---|
-| T-180 | SPEC v2 definitiva y paquetes | module-coordinator | D-055, D-056 | **IN_REVIEW (SPEC v2 lista)** |
+| T-180 | SPEC v2 definitiva y paquetes | module-coordinator | D-055, D-056 | DONE (7cf1e1c; SPEC v2.2 en 95d8b50) |
 | T-181 | Dominio y agente: modos, rol estricto, gustos, `submit_reply`, puertos, `AnswerMessage`, `MemoryService` | backend-dev + qa | aprobación de la SPEC | DONE (5adc32a) |
 | T-182 | Herramientas de lectura, tarjetas, degradado, guía de cuidado (cargador) y fábricas de catalog y orders | backend-dev + qa | T-181 | DONE (c988672) |
 | T-183 | Cliente OpenRouter con `httpx` (ZDR, respaldo, coste), modelo simulado, configuración y secretos | backend-dev + qa | T-181 | DONE (8365a8d) |

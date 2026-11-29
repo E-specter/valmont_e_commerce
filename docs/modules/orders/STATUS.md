@@ -1,5 +1,5 @@
 # orders — Estado
-> Fase: 4 · Estado del módulo: BACKEND DONE (T-071…T-080 y T-085 integradas; auditoría de seguridad final con Opus sin hallazgos críticos ni mayores). Pantallas T-081…T-084 pendientes en la pista de frontend · Última actualización: 2026-11-27 claude-leader
+> Fase: 4 · Estado del módulo: DONE (backend T-071…T-080 y T-085 integrado, con auditoría final con Opus sin hallazgos críticos ni mayores; pantallas T-081…T-084, T-086 y T-087 integradas) · Última actualización: 2026-11-29 claude-leader (T-206)
 
 ## Plan
 
@@ -17,11 +17,11 @@
 | T-079 | Administración: transiciones y cancelación con reembolso simulado (`TransitionOrder`) y `POST …/transitions` | backend-dev + qa-reviewer | T-078 | DONE (9e98c42) |
 | T-080 | Integración transversal y revisión de seguridad del backend de orders | qa-reviewer (con Opus en la ronda final, decisions.md) | T-074…T-079 | DONE (dd81602) |
 | T-085 | fix: validación de `carrier`, `tracking_code` y `note` (recorte, control, surrogados) y tope de fechas del filtro de administración (hallazgos MENOR-1…3 de T-080) | backend-dev + qa-reviewer | T-080 | DONE (b8a2017) |
-| T-081 | Cliente de API de orders de la tienda (`frontend/src/lib/api/orders.ts`; la administración es de T-144) | frontend-dev + qa-reviewer | T-074…T-079 (DONE); contrato cotejado con el OpenAPI (ui §11.5.4) | **READY** |
-| T-082 | Entrega y creación del pedido `/checkout` (envío o recojo, tarjeta, crear y pagar en dos llamadas; paquete vigente en `docs/modules/ui/STATUS.md` §11.7) | frontend-dev + qa-reviewer | T-060, T-061, T-081, T-097, T-098, T-151, T-152 | READY al integrar la ola 2 de ui §11 |
-| T-083 | Mis pedidos `/cuenta/pedidos` con filtro de estado (el detalle es T-087; paquete vigente en ui §11.7) | frontend-dev + qa-reviewer | T-081, T-151, T-152 | READY al integrar la ola 1 de ui §11 |
-| T-086 | Confirmación `/checkout/confirmacion/[order_id]` (ui §11.7; división de T-082) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | READY al integrar la ola 1 de ui §11 |
-| T-087 | Detalle de pedido `/cuenta/pedidos/[order_id]`: progreso, cancelar, "Pagar" y volver a comprar (ui §11.7; división de T-083) | frontend-dev + qa-reviewer | T-061, T-081, T-097, T-151, T-152 | READY al integrar la ola 1 de ui §11 |
+| T-081 | Cliente de API de orders de la tienda (`frontend/src/lib/api/orders.ts`; la administración es de T-144) | frontend-dev + qa-reviewer | T-074…T-079 (DONE); contrato cotejado con el OpenAPI (ui §11.5.4) | DONE (33b0e8d) |
+| T-082 | Entrega y creación del pedido `/checkout` (envío o recojo, tarjeta, crear y pagar en dos llamadas; paquete vigente en `docs/modules/ui/STATUS.md` §11.7) | frontend-dev + qa-reviewer | T-060, T-061, T-081, T-097, T-098, T-151, T-152 | DONE (012ae72) |
+| T-083 | Mis pedidos `/cuenta/pedidos` con filtro de estado (el detalle es T-087; paquete vigente en ui §11.7) | frontend-dev + qa-reviewer | T-081, T-151, T-152 | DONE (f7d5fed) |
+| T-086 | Confirmación `/checkout/confirmacion/[order_id]` (ui §11.7; división de T-082) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | DONE (9c2f0b2) |
+| T-087 | Detalle de pedido `/cuenta/pedidos/[order_id]`: progreso, cancelar, "Pagar" y volver a comprar (ui §11.7; división de T-083) | frontend-dev + qa-reviewer | T-061, T-081, T-097, T-151, T-152 | DONE (f7d5fed) |
 | T-084 | Backoffice de pedidos: **listado** `/admin/pedidos` (el detalle y las transiciones pasan a **T-146**, división de frontend-lead en T-142; ambos con paquete completo en `docs/modules/ui/STATUS.md` §10.7) | frontend-dev + qa-reviewer | T-142, T-143, T-144 (ya no T-081 ni T-111: el diseño existe, T-140, y el cliente de API es `lib/api/admin-orders.ts` de T-144) | DONE (63e5182; detalle en T-146) |
 
 IDs reservados del módulo: T-070–T-089. En uso: T-070–T-087 (T-086 y T-087 son la división de T-082 y T-083 por frontend-lead, 2026-11-28); **libres: T-088–T-089** (correcciones `fix`).

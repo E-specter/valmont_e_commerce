@@ -4,19 +4,23 @@
 > Tareas: [agents/tasks.md](agents/tasks.md) · Decisiones: [decisions.md](decisions.md) · Requisitos: [requirements.md](requirements.md).
 > Vocabulario de estado: PROPUESTO · PLANIFICADO · EN DESARROLLO · IMPLEMENTADO · PROBADO · REVISADO · INTEGRADO · LISTO PARA ENTREGA.
 
-## Estado actual (2026-11-26, cierre de sesión)
+## Estado actual (2026-11-29)
 
-- **En `main` (`b044e3f`; publicado hasta `8a58d21`, falta el push de los últimos commits):**
-  - Fase 1 y el hito M1 completos.
-  - **Backend de la Fase 2 integrado:** identity, audit, catalog, inventory, **promotions** (T-050…T-053), **cart** (T-055…T-059) y **wishlist** (T-065…T-068).
-  - Lectura compartida de productos en `shared/product_snapshots.py` (D-039).
-  - Migraciones 0001–0009.
-  - Último recuento de QA: 1081 unitarias + 856 de integración (T-067/T-068).
-- **Configuración de Claude (T-108, D-031…D-036):** hecha. Figma por MCP en lugar de Kombai, modelos y esfuerzo por rol, QA escribe y ejecuta las pruebas, integración en `main` con `scripts/review-up.sh` tras cada tarea, plugins, skills y MCP en `.claude/` y `.mcp.json`, y commits sin firma de IA.
-- **orders:** SPEC aprobada (T-070, D-040). Envío y recojo en tienda; el usuario confirmó las hipótesis del recojo (una boutique en configuración, nombre y teléfono de quien recoge, `listo_para_recojo`). **T-071 (costuras `wiring.py` y datos de la boutique) y T-072 (dominio) integradas** (09cda5f; QA: 1466 unitarias + 891 de integración). **T-073 (migración 0010 y repositorio) integrada** (3194a85; QA: 1470 unitarias + 1168 de integración). **T-074 (crear pedido y `POST /orders`) integrada** (d9682c6; QA: 1543 unitarias + 1343 de integración). **T-075 (lectura propia y caducidad) integrada** (ca7a40a; QA: 1613 unitarias + 1511 de integración). **T-076 (cancelar el pedido propio) integrada** (780a33e; QA: 1679 unitarias + 1587 de integración). **T-077 (puerto para payments) integrada** (39c503a; QA: 1751 unitarias + 1635 de integración). **T-078 (administración: listado y detalle) integrada** (b31df9e; QA: 1795 unitarias + 1809 de integración). **T-079 (transiciones y reembolso simulado) integrada** (9e98c42; QA: 2043 unitarias + 2147 de integración). **Backend de orders completo y auditado:** T-080 (dd81602, auditoría con Opus sin hallazgos críticos ni mayores) y su fix T-085 (b8a2017). QA: 2067 unitarias + 2251 de integración.
-- **Diseño:** Figma conectado (archivo `xRC4mg5JmdqlZ6mbv97kGO`). **T-110 (brief desde `guide_design_brand`) y T-111 (vistas `landing`, `auth`, `products`, `orders`, `wishlist`, `pay`) están READY**; se hacen en una sola pasada de frontend-lead. Alcance en `docs/agents/tasks.md`.
-- **Siguiente, en paralelo:** (1) T-110+T-111 con frontend-lead; (2) payments (T-090…), empezando por su SPEC. Después (orders), payments (T-090…), las pantallas desde VIEWS y reports.
-- **Decisiones abiertas:** D-012 (estilos) y D-014 (islas); se deciden con la evidencia de T-111.
+- **`main` en `41b4934`** (D-063, plan de la Fase 7). El push de los commits pendientes lo hace el usuario.
+- **Fases 0 a 6 completadas:** los 11 módulos del backend integrados y verificados por QA, con migraciones 0001–0015; la tienda, la compra de punta a punta, el backoffice, los reportes y el asistente de IA integrados en `main`. Detalle por tarea en [agents/tasks.md](agents/tasks.md) y en los `docs/modules/*/STATUS.md`.
+  - **Auditorías finales de seguridad con Opus (D-032):** orders (T-080 y fix T-085), payments (T-096 y fix T-099) y assistant (T-193; correcciones T-204, `ed43518`). Todas sin hallazgos críticos ni altos abiertos.
+  - **Último recuento de QA (T-204):** 5839 unitarias, 3995 de integración y 11498 de Vitest, más las E2E de las tareas afectadas.
+- **Fase 7 en curso (D-063):** primero T-206 (estado de `docs/`, IN_REVIEW) y T-209 (semilla del catálogo realista, IN_PROGRESS); después T-207 (regresión completa) en paralelo con T-208 (accesibilidad y rendimiento con Playwright).
+- **Qué queda para el MVP:**
+  - T-018h: dominio por variable de entorno (D-F1).
+  - T-018g: copias de seguridad, con la ficha D-011.
+  - T-017: runbook, con la sección B pendiente de un equipo Linux.
+  - T-210: CHANGELOG y etiqueta `v1.0.0`.
+- **Pendiente de decisión del usuario (Fase 5) y BACKLOG:**
+  - T-054: promociones en el backoffice. Sin diseño (H-B7), igual que el inventario.
+  - Las secciones Clientes y Auditoría del backoffice, que aparecen como «Pronto» (D-049).
+  - T-141: endpoint de resumen del panel.
+- **Pendientes del usuario o de terceros:** el visto bueno del asesor sobre el aviso del asistente (T-194) y la instalación de la purga programada en el servidor (T-196).
 
 ## Ruta al MVP (desde 2026-11-26): dos pistas en paralelo
 
@@ -40,13 +44,13 @@ Dentro de cada pista, el código (dev) y las pruebas (QA) del mismo paquete avan
 | Fase | Objetivo | Criterio de salida | Estado |
 |---|---|---|---|
 | 0 | Diagnóstico y preparación | Diagnóstico, `docs/` base, protocolos y plan coherentes con el repositorio | COMPLETADA |
-| 1 | Fundamentos técnicos | Entornos funcionando: backend y frontend base, Supabase local, configuración por entorno, errores y logging, migraciones, auth decidida, puertas de calidad | COMPLETADA en backend y BD (2026-10-27); frontend: esqueleto hecho, D-012 y D-014 abiertas |
-| 2 | Dominio comercial y datos | Entidades, restricciones, estados y migraciones de identity, audit, catalog, inventory, cart, wishlist, orders y payments con pruebas de persistencia | EN DESARROLLO (identity, audit, catalog e inventory integrados; M1 completo) |
-| 3 | Experiencia de catálogo | Sistema visual desde Figma/Kombai; inicio, catálogo, filtros, ficha y promociones con datos reales | PLANIFICADO |
-| 4 | Compra y cuenta | Registro, sesión, perfil, carrito con selección, deseos, pedido, entrega, pago simulado y seguimiento de punta a punta | PLANIFICADO |
-| 5 | Administración | Backoffice protegido: productos, inventario, promociones, pedidos, clientes, auditoría y reportes | PLANIFICADO |
-| 6 | Asistente de IA | Tres modos con herramientas autorizadas, aislamiento de datos y evaluación de respuestas | PLANIFICADO |
-| 7 | Endurecimiento y entrega | Regresión, E2E, seguridad, rendimiento, accesibilidad y runbook; versión reproducible | PLANIFICADO |
+| 1 | Fundamentos técnicos | Entornos funcionando: backend y frontend base, Supabase local, configuración por entorno, errores y logging, migraciones, auth decidida, puertas de calidad | COMPLETADA en backend y BD (2026-10-27); frontend: esqueleto hecho, D-012 y D-014 aprobadas (2026-11-26) |
+| 2 | Dominio comercial y datos | Entidades, restricciones, estados y migraciones de identity, audit, catalog, inventory, cart, wishlist, orders y payments con pruebas de persistencia | COMPLETADA: backend de los 8 módulos integrado; cierre con la auditoría de payments T-096 y su fix T-099 (`8672a96`) |
+| 3 | Experiencia de catálogo | Sistema visual desde Figma (D-031); inicio, catálogo, filtros, ficha y promociones con datos reales | COMPLETADA: hito «tienda navegable» con T-124 (`414be2f`) y correcciones visuales de D-044 (T-133…T-137) |
+| 4 | Compra y cuenta | Registro, sesión, perfil, carrito con selección, deseos, pedido, entrega, pago simulado y seguimiento de punta a punta | COMPLETADA: E2E integral de la compra T-153 (`ce65b31`); ola 3 cerrada con T-155 (`6aee8a6`) |
+| 5 | Administración | Backoffice protegido: productos, inventario, promociones, pedidos, clientes, auditoría y reportes | COMPLETADA para el alcance actual: pedidos y productos (T-142…T-149, cierre `e38ab9b`) y reportes (T-160…T-169, cierre `4837c4c`). Pendiente de decisión del usuario: promociones (T-054), inventario, Clientes y Auditoría en el backoffice |
+| 6 | Asistente de IA | Tres modos con herramientas autorizadas, aislamiento de datos y evaluación de respuestas | COMPLETADA: T-180…T-205; evaluación real T-192 (D-061), auditoría con Opus T-193 y correcciones T-204 (`ed43518`) |
+| 7 | Endurecimiento y entrega | Regresión, E2E, seguridad, rendimiento, accesibilidad y runbook; versión reproducible | EN CURSO (D-063): T-206 y T-209 → T-207 ∥ T-208 → T-018h, T-018g y T-017 → T-210 (`v1.0.0`) |
 
 No se avanza a una fase dependiente sin sus fundamentos críticos.
 
@@ -62,7 +66,7 @@ No se avanza a una fase dependiente sin sus fundamentos críticos.
 | 6 | T-017 Ficha de lanzamiento `docs/deploy.md` | T-014…T-016 verificados | — |
 | 7 | Fase 2: audit → catalog → inventory → promotions → cart → wishlist → orders → payments, con el hito M1 tras inventory | Fase 1 | Por módulos independientes |
 
-T-009 (SPEC de catalog) se ejecuta dentro del ciclo de catalog de la Fase 2. Pista de frontend (Kombai, en paralelo): T-010 sistema de diseño, que depende de D-012 y de la URL del frame de Figma.
+T-009 (SPEC de catalog) se ejecuta dentro del ciclo de catalog de la Fase 2. Pista de frontend (en paralelo): Figma por MCP (D-031) → T-110 brief y T-111 vistas; T-010 (Kombai) se canceló.
 
 ## Estrategia de pruebas
 
@@ -78,8 +82,7 @@ T-009 (SPEC de catalog) se ejecuta dentro del ciclo de catalog de la Fase 2. Pis
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Sin Docker: no hay Supabase local | Bloquea la persistencia y la auth (Fase 1–2) | Resolver D-011; mientras tanto, trabajar en dominio puro y SPECs |
-| Salida de Kombai fuera del sistema de diseño o de la arquitectura | Deuda visual y lógica en la UI | Reglas en `.kombai/rules/` + revisión obligatoria de frontend-lead |
-| Kombai sin soporte explícito de islas de Astro | Interactividad mal ubicada | Kombai genera componentes sin estado; las islas las implementa frontend-dev |
+| ~~Sin Docker: no hay Supabase local~~ (obsoleto: resuelto con T-014 y T-006, D-011 y D-034) | Bloquea la persistencia y la auth (Fase 1–2) | Resolver D-011; mientras tanto, trabajar en dominio puro y SPECs |
+| Implementación fuera del sistema de diseño o de la arquitectura | Deuda visual y lógica en la UI | Figma por MCP (D-031), componentes `ui/` reutilizables, revisión de frontend-lead con `DESIGN.md` §9 y captura de Playwright frente al frame |
 | Sin activos de marca oficiales | Identidad provisional | Tokens marcados como PROPUESTA en `DESIGN.md` hasta tener Figma |
 | Contexto de agentes desbordado | Trabajo repetido o incoherente | Protocolo de contexto y traspaso ([agents/PROTOCOL.md](agents/PROTOCOL.md)) |

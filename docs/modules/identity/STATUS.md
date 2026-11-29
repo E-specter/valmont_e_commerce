@@ -1,11 +1,11 @@
 # identity — Estado
-> Fase: 1 (T-016) y ampliación T-113 (RF01.07) · Estado del módulo: DONE en backend (falta que el frontend revise el contrato); ampliación T-113: SPEC §13 en revisión, implementación (T-138, T-139) a la espera de decisiones · Última actualización: 2026-11-27 module-coordinator (T-113)
+> Fase: 1 (T-016) y ampliación T-113 (RF01.07) · Estado del módulo: DONE (backend integrado; el frontend consume el contrato desde T-126…T-129; ampliación T-113 aprobada en D-045 e implementada en T-138 y T-139; FK de perfiles en T-158) · Última actualización: 2026-11-29 claude-leader (T-206)
 
 ## Plan
 
 | ID | Título | Rol | Depende de | Estado |
 |---|---|---|---|---|
-| T-008 | SPEC de identity | claude-leader | D-009 | IN_REVIEW (falta que el frontend revise el contrato) |
+| T-008 | SPEC de identity | claude-leader | D-009 | DONE (9e92a53; el frontend consume el contrato desde T-126…T-129) |
 | T-016 | Verificación del JWT, `app.profiles`, `current_user` / `require_admin`, `GET` y `PATCH /me` | backend-dev + qa-reviewer | T-007, T-015 | DONE |
 | T-113 | Ampliación de la SPEC: fecha de nacimiento y mayoría de edad para comprar (§13) | module-coordinator | D-041 (P-8), RF01.07 | DONE (D-045) |
 | T-138 | identity backend: migración `0012`, dominio, `UpdateProfile`, `EnsureAdult`, `GET`/`PATCH /me` con `birth_date`, wiring | backend-dev + qa-reviewer | T-113 aprobada; P-IDENTITY-5 | DONE (026c5db) |
