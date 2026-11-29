@@ -119,9 +119,9 @@ describe('nav.ts · entrega acotada a una línea', () => {
   });
 
   test('el resto de entradas conserva su orden y destino; Panel sigue habilitado', () => {
-    expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'clientes', 'auditoria']);
+    expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente', 'clientes', 'auditoria']);
     expect(ADMIN_NAV.map((e) => e.href)).toEqual([
-      '/admin', '/admin/pedidos', '/admin/productos', '/admin/inventario', '/admin/promociones', '/admin/reportes', '/admin/clientes', '/admin/auditoria',
+      '/admin', '/admin/pedidos', '/admin/productos', '/admin/inventario', '/admin/promociones', '/admin/reportes', '/admin/asistente', '/admin/clientes', '/admin/auditoria',
     ]);
     expect(ADMIN_NAV.find((e) => e.section === 'panel')?.enabled).toBe(true);
   });

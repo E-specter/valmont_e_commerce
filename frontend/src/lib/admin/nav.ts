@@ -9,6 +9,7 @@ export type AdminSection =
   | 'promociones'
   | 'reportes'
   | 'clientes'
+  | 'asistente'
   | 'auditoria';
 
 export type NavEntry = { section: AdminSection; label: string; href: string; icon: IconName; enabled: boolean };
@@ -21,6 +22,7 @@ export const ADMIN_NAV: readonly NavEntry[] = [
   { section: 'inventario', label: 'Inventario', href: '/admin/inventario', icon: 'inventory', enabled: false },
   { section: 'promociones', label: 'Promociones', href: '/admin/promociones', icon: 'tag', enabled: false },
   { section: 'reportes', label: 'Reportes', href: '/admin/reportes', icon: 'chart', enabled: true },
+  { section: 'asistente', label: 'Asistente', href: '/admin/asistente', icon: 'message-circle', enabled: true },
   { section: 'clientes', label: 'Clientes', href: '/admin/clientes', icon: 'users', enabled: false },
   { section: 'auditoria', label: 'Auditoría', href: '/admin/auditoria', icon: 'shield', enabled: false },
 ];

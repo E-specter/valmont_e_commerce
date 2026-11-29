@@ -26,11 +26,11 @@ const FOCUS_YELLOW = 'rgb(255, 217, 0)';
 const FOREST = 'rgb(0, 35, 18)';
 const FOREST_DEEP = 'rgb(0, 26, 11)';
 const IVORY = 'rgb(255, 253, 228)';
-const ADMIN_LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Clientes', 'Auditoría'];
+const ADMIN_LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría'];
 // Pantallas ya entregadas del menú: cada tarea del backoffice añade la suya (T-084 → Pedidos). El resto sigue «Pronto» (D-B1).
-const SHIPPED = ['Panel', 'Pedidos', 'Productos', 'Reportes']; // T-167 habilitó «Reportes»; el resto sigue con «Pronto» (D-B1)
+const SHIPPED = ['Panel', 'Pedidos', 'Productos', 'Reportes', 'Asistente']; // T-167 habilitó «Reportes», T-202 «Asistente»; el resto sigue con «Pronto» (D-B1)
 const SOON = ADMIN_LABELS.filter((l) => !SHIPPED.includes(l));
-const MENU_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Clientes', 'Auditoría', 'Pronto'];
+const MENU_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría', 'Pronto'];
 const WIDTHS = [1280, 1440];
 const MAX_TABS = 24;
 const EVIL = 'https://evil.test';
@@ -342,7 +342,7 @@ test.describe('backoffice · administrador', () => {
     expect(s.ring.toLowerCase()).not.toContain('#0f0f0f');
   });
 
-  test('navegación: 8 entradas en orden; Panel (página actual) y las pantallas entregadas son enlaces; el resto sin href con «Pronto»', async ({ page }) => {
+  test('navegación: 9 entradas en orden; Panel (página actual) y las pantallas entregadas son enlaces; el resto sin href con «Pronto»', async ({ page }) => {
     await openLayout(page, admin!);
     const items = nav(page).locator('li');
     expect(await items.count()).toBe(ADMIN_LABELS.length);

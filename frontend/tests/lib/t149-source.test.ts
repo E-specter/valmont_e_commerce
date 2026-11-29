@@ -133,7 +133,7 @@ describe('RT-B5 · estilos solo con tokens y en @layer components', () => {
 describe('nav.ts · «Productos» habilitado', () => {
   test('«Productos» apunta a /admin/productos y está habilitado; el orden del menú no cambia', () => {
     expect(ADMIN_NAV.find((e) => e.section === 'productos')).toMatchObject({ label: 'Productos', href: '/admin/productos', enabled: true });
-    expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'clientes', 'auditoria']);
+    expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente', 'clientes', 'auditoria']);
   });
 
   test('las pantallas sin paquete siguen «Pronto»', () => {

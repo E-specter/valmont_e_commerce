@@ -17,19 +17,19 @@ const FAR_FUTURE = 4102444800;
 // T-142 · Container API de AdminLayout (completo y `minimal`), NavItem, UserMenu, BaseLayout.context y las páginas
 // /admin/sin-permiso y /admin/no-disponible. Seguridad: un cliente que recibe el 403 no ve ninguna entrada de administración.
 const ONE = 1;
-const EIGHT = 8;
+const NINE = 9;
 const NONE_CURRENT = 0;
 const FORBIDDEN = 403;
 const UNAVAILABLE = 503;
 const ORIGIN = 'http://localhost:4321';
 const NO_STORE = 'private, no-store';
-const LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Clientes', 'Auditoría'];
+const LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría'];
 const MENU_ONLY = LABELS.filter((l) => l !== 'Panel');
 // Pantallas ya entregadas del menú (cada tarea del backoffice añade su sección aquí: T-084 → pedidos). El resto sigue «Pronto» (D-B1).
-const SHIPPED = ['panel', 'pedidos', 'productos', 'reportes'];
+const SHIPPED = ['panel', 'pedidos', 'productos', 'reportes', 'asistente']; // T-202 habilitó «Asistente»
 const SHIPPED_LABELS = LABELS.filter((l) => SHIPPED.includes(l.toLowerCase()));
 const PENDING_LABELS = LABELS.filter((l) => !SHIPPED_LABELS.includes(l));
-const PROTECTED_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Clientes', 'Auditoría', 'Pronto'];
+const PROTECTED_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría', 'Pronto'];
 const LEAKS = ['Authorization', 'API_BASE_URL', 'api/v1', 'Bearer', 'ana.torres@example.com', '3f1c2a9e-5b7d-4c1e-9a10-0123456789ab', 'customer'];
 const HOSTILE = '<img src=x onerror=alert(1)><script>window.__x=1</script>';
 
@@ -96,12 +96,12 @@ describe('AdminLayout · marco completo', () => {
     expect(doc.querySelector('main')?.contains(doc.querySelector('h1'))).toBe(true);
   });
 
-  test('nav aria-label="Administración" con las 8 entradas en orden', async () => {
+  test('nav aria-label="Administración" con las 9 entradas en orden', async () => {
     const doc = await layout();
     const navs = [...doc.querySelectorAll('nav[aria-label="Administración"]')];
     expect(navs.length).toBe(ONE);
     const items = [...navs[0].querySelectorAll('li')];
-    expect(items.length).toBe(EIGHT);
+    expect(items.length).toBe(NINE);
     expect(items.map((li, i) => text(li).startsWith(LABELS[i]))).toEqual(LABELS.map(() => true));
   });
 
@@ -116,7 +116,7 @@ describe('AdminLayout · marco completo', () => {
     expect(text(current[0])).toContain('Panel');
     expect(nav.querySelectorAll('a[href]').length).toBe(SHIPPED.length);
     const disabled = [...nav.querySelectorAll('[aria-disabled="true"]')];
-    expect(disabled.length).toBe(EIGHT - SHIPPED.length);
+    expect(disabled.length).toBe(NINE - SHIPPED.length);
     disabled.forEach((el) => {
       expect(el.hasAttribute('href')).toBe(false);
       expect(el.hasAttribute('tabindex')).toBe(false);
@@ -125,11 +125,11 @@ describe('AdminLayout · marco completo', () => {
     expect(disabled.map((el) => LABELS.find((l) => text(el).includes(l)))).toEqual(PENDING_LABELS);
   });
 
-  test('section de un módulo aún sin pantalla (inventario): nada marca aria-current (no hay enlace al que apuntar) y sigue habiendo 8 entradas', async () => {
+  test('section de un módulo aún sin pantalla (inventario): nada marca aria-current (no hay enlace al que apuntar) y sigue habiendo 9 entradas', async () => {
     const doc = await layout({ section: 'inventario', title: 'Inventario' });
     const nav = doc.querySelector('nav[aria-label="Administración"]')!;
     expect(nav.querySelectorAll('[aria-current="page"]').length).toBe(NONE_CURRENT);
-    expect(nav.querySelectorAll('li').length).toBe(EIGHT);
+    expect(nav.querySelectorAll('li').length).toBe(NINE);
     expect(nav.querySelectorAll('[href]').length).toBe(SHIPPED.length);
   });
 
@@ -142,12 +142,12 @@ describe('AdminLayout · marco completo', () => {
     expect(text(current[0])).toContain('Pedidos');
   });
 
-  test('ADMIN_NAV: 8 entradas con el orden, las rutas y los textos del paquete; solo las pantallas entregadas habilitadas (D-B1)', () => {
-    expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'clientes', 'auditoria']);
+  test('ADMIN_NAV: 9 entradas con el orden, las rutas y los textos del paquete; solo las pantallas entregadas habilitadas (D-B1)', () => {
+    expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente', 'clientes', 'auditoria']);
     expect(ADMIN_NAV.map((e) => e.label)).toEqual(LABELS);
-    expect(ADMIN_NAV.map((e) => e.href)).toEqual(['/admin', '/admin/pedidos', '/admin/productos', '/admin/inventario', '/admin/promociones', '/admin/reportes', '/admin/clientes', '/admin/auditoria']);
+    expect(ADMIN_NAV.map((e) => e.href)).toEqual(['/admin', '/admin/pedidos', '/admin/productos', '/admin/inventario', '/admin/promociones', '/admin/reportes', '/admin/asistente', '/admin/clientes', '/admin/auditoria']);
     expect(ADMIN_NAV.filter((e) => e.enabled).map((e) => e.section)).toEqual(SHIPPED);
-    expect(new Set(ADMIN_NAV.map((e) => e.icon)).size).toBe(EIGHT);
+    expect(new Set(ADMIN_NAV.map((e) => e.icon)).size).toBe(NINE);
   });
 
   test('migas (nav "Migas de pan"): el último elemento es la página actual y los anteriores con href son enlaces', async () => {
@@ -460,7 +460,7 @@ describe('páginas /admin/sin-permiso y /admin/no-disponible', () => {
 });
 
 describe('layout minimal frente al completo: la diferencia es solo el menú', () => {
-  test('el completo trae las 7 entradas con «Pronto»; el mínimo no trae ninguna de las 8', async () => {
+  test('el completo trae las 8 entradas del menú; el mínimo no trae ninguna de las 9', async () => {
     const full = await renderAstro(AdminLayout, { props: { title: 'T', section: 'panel', userName: null }, slots: { default: '' } });
     const min = await renderAstro(AdminLayout, { props: { title: 'T', section: 'panel', userName: null, minimal: true }, slots: { default: '' } });
     MENU_ONLY.forEach((l) => {

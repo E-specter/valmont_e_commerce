@@ -145,6 +145,6 @@ describe('RT-B5 · estilos solo con tokens y en @layer components', () => {
 describe('nav.ts', () => {
   test('«Panel» sigue habilitado y apunta a /admin; el orden y el destino de las demás entradas no cambian', () => {
     expect(ADMIN_NAV.find((e) => e.section === 'panel')).toMatchObject({ label: 'Panel', href: '/admin', enabled: true });
-    expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'clientes', 'auditoria']);
+    expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente', 'clientes', 'auditoria']);
   });
 });
