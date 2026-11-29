@@ -1,5 +1,10 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
+from valmont.modules.assistant.adapters import http as assistant_http
+from valmont.modules.assistant.adapters import wiring as assistant_wiring
 from valmont.modules.cart.adapters import http as cart_http
 from valmont.modules.catalog.adapters import admin_http as catalog_admin_http
 from valmont.modules.catalog.adapters import http as catalog_http
@@ -17,10 +22,19 @@ from valmont.shared.hardening import BodyLimitMiddleware, security_headers_middl
 from valmont.shared.logs import configure_logging, request_id_middleware
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    assistant_wiring.open_runtime()  # una instancia del modelo por proceso (R13: falla al arrancar)
+    try:
+        yield
+    finally:
+        assistant_wiring.close_runtime()
+
+
 def create_app() -> FastAPI:
     """Raíz de composición: aquí se registran los routers de cada módulo."""
     configure_logging(get_settings().log_level)
-    app = FastAPI(title="Valmont API", version="0.1.0")
+    app = FastAPI(title="Valmont API", version="0.1.0", lifespan=lifespan)
     register_error_handlers(app)
     app.add_middleware(BodyLimitMiddleware)  # más interno
     app.middleware("http")(request_id_middleware)
@@ -41,6 +55,7 @@ def create_app() -> FastAPI:
     app.include_router(orders_http.router)
     app.include_router(payments_http.router)
     app.include_router(reports_http.router)
+    app.include_router(assistant_http.router)
     return app
 
 

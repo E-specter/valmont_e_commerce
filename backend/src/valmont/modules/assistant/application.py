@@ -36,6 +36,7 @@ from valmont.modules.assistant.domain import (
     NoticeRequired,
     NoticeVersionMismatch,
     QuickAction,
+    RateLimited,
     ReplyDraft,
     Scope,
     StoredCard,
@@ -324,6 +325,8 @@ class _Turn:
     completion_tokens: int = 0
     cached_tokens: int = 0
     cost: int = 0
+    model: str | None = None
+    served_by: str | None = None
 
 
 @dataclass(frozen=True)
@@ -367,8 +370,13 @@ class AnswerMessage:
     def __call__(self, request: AnswerRequest, ctx: AssistantContext) -> AssistantReply:
         user_id = ctx.user_id
         if not any(n.version == NOTICE_VERSION for n in self._notices.accepted(user_id)):
+            self._log_rejected(request, ctx, "notice_required")
             raise NoticeRequired(NOTICE_VERSION)  # R10: sin proveedor ni trabajo
-        self._limiter.hit(user_id)  # R8: RateLimited
+        try:
+            self._limiter.hit(user_id)
+        except RateLimited:  # R8
+            self._log_rejected(request, ctx, "rate_limited")
+            raise
         now = self._clock.now()
         book, conv, failed = TasteBook(), None, False
         try:
@@ -391,6 +399,18 @@ class AnswerMessage:
         if not self._circuit.allow():
             return self._degraded(turn, "provider_unavailable")
         return self._ask_model(turn, text, care)
+
+    def _log_rejected(self, request: AnswerRequest, ctx: AssistantContext, outcome: str) -> None:
+        """R15: el turno rechazado también deja su línea, con el mismo formato y sin contenido."""
+        logger.info(
+            "assistant turn mode=%s quick_action=%s provider=%s model=- served_by=- rounds=0 "
+            "tools=- prompt_tokens=0 completion_tokens=0 cached_tokens=0 cost_usd_micros=0 "
+            "latency_ms=0 outcome=%s",
+            ctx.mode.value,
+            request.quick_action.value if request.quick_action else "-",
+            type(self._model).__name__ if self._model is not None else "-",
+            outcome,
+        )
 
     # -- atajos sin modelo ---------------------------------------------------
 
@@ -506,6 +526,7 @@ class AnswerMessage:
                 self._circuit.record(False)
                 return self._degraded(turn, "provider_unavailable", text)
             self._circuit.record(True)
+            turn.model, turn.served_by = resp.model, resp.served_by
             u = resp.usage
             turn.cost += u.cost_usd_micros
             turn.prompt_tokens += u.prompt_tokens
@@ -683,16 +704,21 @@ class AnswerMessage:
                 logger.warning("assistant budget record failed")
         # R15: sin mensaje, chat, gustos, resultados ni user_id.
         logger.info(
-            "assistant turn mode=%s quick_action=%s rounds=%d tools=%s prompt_tokens=%d "
-            "completion_tokens=%d cached_tokens=%d cost_usd_micros=%d outcome=%s",
+            "assistant turn mode=%s quick_action=%s provider=%s model=%s served_by=%s rounds=%d "
+            "tools=%s prompt_tokens=%d completion_tokens=%d cached_tokens=%d cost_usd_micros=%d "
+            "latency_ms=%d outcome=%s",
             turn.ctx.mode.value,
             req.quick_action.value if req.quick_action else "-",
+            type(self._model).__name__ if self._model is not None else "-",
+            turn.model or "-",
+            turn.served_by or "-",
             turn.rounds,
             ",".join(turn.tools) or "-",
             turn.prompt_tokens,
             turn.completion_tokens,
             turn.cached_tokens,
             turn.cost,
+            int((self._clock.now() - now).total_seconds() * 1000),
             "out_of_scope"
             if out_of_scope
             else f"degraded:{degraded_reason}"
