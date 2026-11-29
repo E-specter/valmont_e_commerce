@@ -3,7 +3,8 @@ import * as inventory from '../../src/lib/api/admin-inventory';
 import { listStock } from '../../src/lib/api/admin-inventory';
 import { cleanQuery, recorder } from '../helpers/t144';
 
-// T-144 · lib/api/admin-inventory.ts: solo lectura (GET /inventory/admin/stock, page_size ≤ 48).
+// T-144 · lib/api/admin-inventory.ts: listStock (GET /inventory/admin/stock, page_size ≤ 48).
+// T-211 amplía el módulo (getStock, recordMovement, ajustes): sus pruebas están en t211-inventory-api.test.ts.
 const PAGE_TWO = 2;
 const SIZE = 4;
 
@@ -38,8 +39,8 @@ describe('listStock', () => {
     await expect(listStock(failing.transport)).rejects.toBe(boom);
   });
 
-  test('es solo lectura: el módulo exporta una única función, listStock', () => {
-    const fns = Object.entries(inventory).filter(([, v]) => typeof v === 'function');
-    expect(fns.map(([k]) => k)).toEqual(['listStock']);
+  test('T-211: el módulo exporta listStock y las cuatro funciones nuevas, y ninguna de borrado', () => {
+    const fns = Object.entries(inventory).filter(([, v]) => typeof v === 'function').map(([k]) => k).sort();
+    expect(fns).toEqual(['getInventorySettings', 'getStock', 'listStock', 'recordMovement', 'updateInventorySettings']);
   });
 });

@@ -1,0 +1,806 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Valmont (recorte T-211: inventory/admin, 2026-11-29)"
+ },
+ "paths": {
+  "/api/v1/inventory/admin/stock": {
+   "get": {
+    "tags": [
+     "inventory-admin"
+    ],
+    "summary": "List Stock",
+    "operationId": "list_stock_api_v1_inventory_admin_stock_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/AvailabilityStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 48,
+       "minimum": 1,
+       "default": 24,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StockPageOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/inventory/admin/stock/{product_id}": {
+   "get": {
+    "tags": [
+     "inventory-admin"
+    ],
+    "summary": "Get Stock",
+    "operationId": "get_stock_api_v1_inventory_admin_stock__product_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Product Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StockItemDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/inventory/admin/stock/{product_id}/movements": {
+   "post": {
+    "tags": [
+     "inventory-admin"
+    ],
+    "summary": "Record Movement",
+    "operationId": "record_movement_api_v1_inventory_admin_stock__product_id__movements_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Product Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MovementIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StockMovementOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflicto: `insufficient_stock` (tiene prioridad) o `stock_reserved`. `details` lleva `on_hand` y `reserved`, leídos bajo el bloqueo.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error` (`details[].loc` marca el campo) o `no_change`: la cantidad contada coincide con `on_hand`.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/inventory/admin/settings": {
+   "get": {
+    "tags": [
+     "inventory-admin"
+    ],
+    "summary": "Read Settings",
+    "operationId": "read_settings_api_v1_inventory_admin_settings_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingsOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "patch": {
+    "tags": [
+     "inventory-admin"
+    ],
+    "summary": "Update Settings",
+    "operationId": "update_settings_api_v1_inventory_admin_settings_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingsOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AvailabilityStatus": {
+    "type": "string",
+    "enum": [
+     "in_stock",
+     "low_stock",
+     "out_of_stock",
+     "on_request"
+    ],
+    "title": "AvailabilityStatus"
+   },
+   "ErrorBody": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {
+      "title": "Details"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "ErrorBody"
+   },
+   "ErrorOut": {
+    "properties": {
+     "error": {
+      "$ref": "#/components/schemas/ErrorBody"
+     }
+    },
+    "type": "object",
+    "required": [
+     "error"
+    ],
+    "title": "ErrorOut",
+    "description": "Formato común de error (modules.md §4.4), para declararlo en el OpenAPI."
+   },
+   "MovementIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "entrada",
+       "ajuste_inventario",
+       "merma",
+       "devolucion"
+      ],
+      "title": "Kind"
+     },
+     "quantity": {
+      "type": "integer",
+      "maximum": 2147483647.0,
+      "minimum": 0.0,
+      "title": "Quantity"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "quantity"
+    ],
+    "title": "MovementIn"
+   },
+   "MovementKind": {
+    "type": "string",
+    "enum": [
+     "entrada",
+     "ajuste_inventario",
+     "merma",
+     "devolucion",
+     "venta"
+    ],
+    "title": "MovementKind"
+   },
+   "SettingsIn": {
+    "properties": {
+     "low_stock_threshold": {
+      "type": "integer",
+      "maximum": 2147483647.0,
+      "minimum": 1.0,
+      "title": "Low Stock Threshold"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "low_stock_threshold"
+    ],
+    "title": "SettingsIn"
+   },
+   "SettingsOut": {
+    "properties": {
+     "low_stock_threshold": {
+      "type": "integer",
+      "title": "Low Stock Threshold"
+     }
+    },
+    "type": "object",
+    "required": [
+     "low_stock_threshold"
+    ],
+    "title": "SettingsOut"
+   },
+   "StockItemDetailOut": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "sku": {
+      "type": "string",
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "product_status": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "published"
+      ],
+      "title": "Product Status"
+     },
+     "on_hand": {
+      "type": "integer",
+      "title": "On Hand"
+     },
+     "reserved": {
+      "type": "integer",
+      "title": "Reserved"
+     },
+     "available": {
+      "type": "integer",
+      "title": "Available"
+     },
+     "status": {
+      "$ref": "#/components/schemas/AvailabilityStatus"
+     },
+     "movements": {
+      "items": {
+       "$ref": "#/components/schemas/StockMovementOut"
+      },
+      "type": "array",
+      "title": "Movements"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product_id",
+     "sku",
+     "name",
+     "product_status",
+     "on_hand",
+     "reserved",
+     "available",
+     "status",
+     "movements"
+    ],
+    "title": "StockItemDetailOut"
+   },
+   "StockItemOut": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "sku": {
+      "type": "string",
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "product_status": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "published"
+      ],
+      "title": "Product Status"
+     },
+     "on_hand": {
+      "type": "integer",
+      "title": "On Hand"
+     },
+     "reserved": {
+      "type": "integer",
+      "title": "Reserved"
+     },
+     "available": {
+      "type": "integer",
+      "title": "Available"
+     },
+     "status": {
+      "$ref": "#/components/schemas/AvailabilityStatus"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product_id",
+     "sku",
+     "name",
+     "product_status",
+     "on_hand",
+     "reserved",
+     "available",
+     "status"
+    ],
+    "title": "StockItemOut"
+   },
+   "StockMovementOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/MovementKind"
+     },
+     "quantity_delta": {
+      "type": "integer",
+      "title": "Quantity Delta"
+     },
+     "on_hand_after": {
+      "type": "integer",
+      "title": "On Hand After"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "actor_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actor Id"
+     },
+     "order_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "product_id",
+     "kind",
+     "quantity_delta",
+     "on_hand_after",
+     "note",
+     "actor_id",
+     "order_id",
+     "created_at"
+    ],
+    "title": "StockMovementOut"
+   },
+   "StockPageOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/StockItemOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "StockPageOut"
+   }
+  }
+ }
+}
