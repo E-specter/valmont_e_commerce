@@ -2635,6 +2635,7 @@ Todos: skills `frontend-module-implementation`, `modern-web-guidance` y `fronten
 - Estado inicial: BLOCKED (aprobación de los frames) → READY al integrar T-213 y T-214 · Entrega: RT-B11; `feat(ui): formulario de promociones del backoffice (T-216)`.
 - IDs reservados: ninguno.
 - Escalar si: `PATCH` con `null` explícito falla (H-P4), el catálogo supera 48 relojes (D-IP1), o `Select` y `RadioGroup` no cubren un caso de los frames.
+- **Nota del Leader (cierre, 5562ce1):** al crear, guardar, activar o desactivar se redirige a la **lista** `/admin/promociones?ok=creada|guardada|activada|desactivada` (no al formulario de edición); `ui/Field` admite `datetime-local`; la lectura de promociones sin productos la corrige T-217.
 
 ### 12.6 Huecos y notas
 
