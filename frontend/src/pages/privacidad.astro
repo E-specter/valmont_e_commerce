@@ -21,7 +21,7 @@ import { PRIVACY_VERSION } from '../lib/site';
     <Notice tone="info">{demoNotice}</Notice>
     {
       doc.sections.map((s) => (
-        <section aria-labelledby={`${s.id}-title`}>
+        <section id={s.id} aria-labelledby={`${s.id}-title`}>
           <h2 id={`${s.id}-title`}>{s.title}</h2>
           {s.paragraphs.map((p) => (
             <p>{p}</p>

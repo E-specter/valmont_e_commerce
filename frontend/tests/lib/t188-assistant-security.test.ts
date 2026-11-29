@@ -29,7 +29,7 @@ const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])
 
 const ROUTE = 'src/pages/bff/assistant/[...path].ts';
 const GENERIC = 'src/pages/bff/[...path].ts';
-const CLIENT_FILES = ['src/lib/api/assistant.ts', 'src/lib/assistant/types.ts', 'src/lib/assistant/store.ts', 'src/lib/assistant/slug.ts'];
+const CLIENT_FILES = ['src/lib/api/assistant.ts', 'src/lib/assistant/types.ts', 'src/lib/assistant/store.ts', 'src/lib/assistant/slug.ts', 'src/lib/assistant/notice.ts'];
 
 describe('isValidSlug: ^[a-z0-9-]{1,100}$', () => {
   test.each(['a', '0', '-', 'demo-automatico-001', 'valmont-aurora', 'a'.repeat(100), '1-2-3'])('acepta %j', (s) => {
