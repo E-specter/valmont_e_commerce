@@ -43,7 +43,9 @@ describe.skipIf(!built)('dist de T-167: el chunk de Chart.js', () => {
     const body = read(holders[NONE]);
     expect(body).toContain(`import(\`./${chunkName}\`)`.replace('`', '`'));
     expect(body).not.toMatch(new RegExp(`from\\s*[\`"']\\./${chunkName.replaceAll('.', '\\.')}`));
-    expect(body).not.toMatch(new RegExp(`^import[^(].*${chunkName.replaceAll('.', '\\.')}`));
+    // Importación estática de efecto lateral (`import"./chunk.js"`). El script minificado va en una sola línea y empieza con otro `import{…}from"./format…"`
+    // (T-189 comparte `format` con el widget), así que ya no vale un `^import[^(].*chunk` que cruce sentencias.
+    expect(body).not.toMatch(new RegExp(`(^|[;}])\\s*import\\s*[\`"']\\./${chunkName.replaceAll('.', '\\.')}`));
   });
 
   test('ningún otro JavaScript de cliente contiene código de Chart.js (BarController, @kurkle/color)', () => {

@@ -124,7 +124,8 @@ describe('estructura y accesibilidad (datos completos)', () => {
     expect(doc.documentElement.getAttribute('lang')).toBe('es');
     expect(doc.querySelectorAll('h1')).toHaveLength(ONE);
     expect(doc.querySelectorAll('main#contenido')).toHaveLength(ONE);
-    expect(doc.querySelectorAll('header')).toHaveLength(ONE);
+    // T-189: el widget del asistente lleva su propia cabecera dentro de un <dialog>; no es la cabecera de página.
+    expect([...doc.querySelectorAll('header')].filter((h) => !h.closest('valmont-assistant'))).toHaveLength(ONE);
     expect(doc.querySelectorAll('footer')).toHaveLength(ONE);
     expect(doc.querySelector('h1')?.closest('main')).not.toBeNull();
     expect(doc.title).toMatch(BRAND);
@@ -144,9 +145,9 @@ describe('estructura y accesibilidad (datos completos)', () => {
     [...doc.querySelectorAll('a[href]')].forEach((a) => expect(text(a) || a.getAttribute('aria-label'), a.outerHTML).toBeTruthy());
   });
 
-  test('no hay ChatWidget ni pantalla de boutiques/tiendas (P-1) ni avisos de error', async () => {
+  test('hay exactamente un widget del asistente (T-189, SPEC §11.1), ni pantalla de boutiques/tiendas (P-1) ni avisos de error', async () => {
     const { doc } = await render();
-    expect(doc.querySelector('[data-chat-widget], [aria-label*="asistente" i], [aria-label*="chat" i]')).toBeNull();
+    expect(doc.querySelectorAll('valmont-assistant')).toHaveLength(ONE);
     const hrefs = [...doc.querySelectorAll('a[href]')].map((a) => a.getAttribute('href') ?? '');
     expect(hrefs.filter((h) => STORES_HREF.test(h))).toEqual([]);
     expect(doc.querySelector('[role="alert"]')).toBeNull();

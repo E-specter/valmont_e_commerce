@@ -1,0 +1,551 @@
+---
+// Widget del asistente (T-189). Solo el marcado fijo, las plantillas y los estilos: el estado y el pintado del
+// cuerpo los hace la isla `islands/assistant-widget.ts`. Sin JavaScript el elemento queda oculto (:not(:defined)).
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import IconButton from '../ui/IconButton.astro';
+import Notice from '../ui/Notice.astro';
+import TextLink from '../ui/TextLink.astro';
+
+interface Props {
+  product?: { slug: string; name: string };
+}
+const { product } = Astro.props;
+// En el checkout el lanzador es compacto y la ventana no se extiende a pantalla completa en móvil.
+const compact = Astro.url.pathname.startsWith('/checkout');
+---
+
+<valmont-assistant data-product-slug={product?.slug} data-product-name={product?.name} data-compact={compact ? '' : undefined}>
+  <button type="button" class="vmw-launcher" data-launcher aria-expanded="false" aria-controls="vmw-window">
+    <Icon name="message-circle" size={24} />
+    <span class="vmw-launcher__label">Chat con IA</span>
+  </button>
+
+  <dialog id="vmw-window" class="vmw-window" data-window aria-labelledby="vmw-title">
+    <header class="vmw-head">
+      <span class="vmw-avatar" aria-hidden="true"><Icon name="watch" size={24} /></span>
+      <div class="vmw-title">
+        <h2 id="vmw-title">Asistente VALMONT</h2>
+        <p>Asistente con IA</p>
+      </div>
+      <IconButton icon="trash" label="Borrar conversación" variant="plain" data-act="clear" />
+      <IconButton icon="x" label="Cerrar el asistente" variant="plain" data-act="close" />
+    </header>
+    <div class="vmw-body" data-body role="log" aria-live="polite" aria-relevant="additions text"></div>
+    <form class="vmw-form" data-form hidden>
+      <label class="sr-only" for="vmw-input">Escribe tu consulta</label>
+      <textarea id="vmw-input" data-input rows="1" maxlength="1000" placeholder="Escribe tu consulta…" autocomplete="off"></textarea>
+      <IconButton icon="send" label="Enviar" variant="outline" size={44} type="submit" class="vmw-send" />
+    </form>
+  </dialog>
+
+  <template data-tpl="nosession">
+    <Notice tone="info" title="Ingresa para usar el asistente">
+      <p>El asistente está disponible para clientes con sesión iniciada.</p>
+      <Button slot="actions" href="/ingresar" size="sm" data-login>Ingresar</Button>
+    </Notice>
+  </template>
+
+  <template data-tpl="disabled">
+    <Notice tone="info" title="El asistente no está disponible por ahora">
+      <p>Puedes seguir explorando el catálogo.</p>
+      <TextLink slot="actions" href="/relojes" arrow>Ver el catálogo</TextLink>
+    </Notice>
+  </template>
+
+  <template data-tpl="load_error">
+    <Notice tone="error" title="No pudimos abrir el asistente">
+      <p>Revisa tu conexión e inténtalo de nuevo.</p>
+      <div slot="actions" class="vmw-links">
+        <Button size="sm" variant="secondary" data-do="retry">Reintentar</Button>
+        <TextLink href="/relojes" arrow>Ver el catálogo</TextLink>
+        <TextLink href="/nosotros#contacto" arrow>Contacto</TextLink>
+      </div>
+    </Notice>
+  </template>
+
+  <template data-tpl="notice">
+    <section class="vmw-notice" aria-label="Aviso de privacidad del asistente">
+      <Notice tone="info" title="Asistente con IA">
+        <p data-slot="text"></p>
+        <p class="vmw-notice__failed" data-slot="failed" hidden>No pudimos registrar tu aceptación. Inténtalo de nuevo.</p>
+        <div slot="actions" class="vmw-links">
+          <Button size="sm" data-do="accept" data-accept>Entendido</Button>
+          <TextLink href="/privacidad" external>Política de privacidad</TextLink>
+        </div>
+      </Notice>
+    </section>
+  </template>
+
+  <template data-tpl="error">
+    <Notice tone="warning" title="El asistente no responde">
+      <p data-slot="text"></p>
+      <div slot="actions" class="vmw-links">
+        <TextLink href="/relojes" arrow>Ver el catálogo</TextLink>
+        <TextLink href="/nosotros#contacto" arrow>Contacto</TextLink>
+      </div>
+    </Notice>
+  </template>
+
+  <template data-tpl="degraded">
+    <Notice tone="info">
+      <p>Respuesta simplificada, sin el asistente. Puedes seguir explorando el catálogo.</p>
+    </Notice>
+  </template>
+
+  <template data-tpl="ratelimit">
+    <Notice tone="warning" title="Demasiadas consultas">
+      <p>Podrás escribir de nuevo en <strong data-slot="secs"></strong> s.</p>
+    </Notice>
+  </template>
+</valmont-assistant>
+
+<script>
+  import '../../islands/assistant-widget';
+</script>
+
+<style is:global>
+  @layer components {
+    valmont-assistant:not(:defined) {
+      display: none;
+    }
+    .vmw-launcher {
+      position: fixed;
+      z-index: 40;
+      inset-inline-end: var(--space-16);
+      inset-block-end: var(--space-16);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      min-block-size: var(--touch-target);
+      padding: var(--space-8) var(--space-16);
+      border: 1.5px solid var(--color-ink);
+      border-radius: var(--radius-pill);
+      background: var(--color-ink);
+      color: var(--color-yellow);
+      font-family: var(--font-heading);
+      font-weight: var(--weight-semibold);
+      font-size: var(--text-body-ui);
+      cursor: pointer;
+      box-shadow: var(--shadow-overlay);
+    }
+    .vmw-launcher:focus-visible {
+      outline: 2px solid var(--color-yellow);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 5px var(--color-ink);
+    }
+    .vmw-launcher[aria-expanded='true'] {
+      display: none; /* abierta, la ventana trae su propio botón de cerrar y el foco vuelve aquí al cerrar */
+    }
+    /* Móvil y checkout: redondo (56 px; 48 px en checkout), sin etiqueta visible; el nombre accesible sigue siendo el texto */
+    .vmw-launcher__label {
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .vmw-launcher {
+        inline-size: 56px;
+        block-size: 56px;
+        padding: 0;
+        justify-content: center;
+      }
+      .vmw-launcher__label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+    valmont-assistant[data-compact] .vmw-launcher {
+      inline-size: 48px;
+      block-size: 48px;
+      min-block-size: 0;
+      padding: 0;
+      justify-content: center;
+    }
+    valmont-assistant[data-compact] .vmw-launcher__label {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .vmw-window {
+      position: fixed;
+      z-index: 41;
+      inset: auto var(--space-16) var(--space-16) auto;
+      margin: 0;
+      padding: 0;
+      inline-size: min(384px, calc(100vw - 2 * var(--space-16)));
+      block-size: min(700px, calc(100dvh - 2 * var(--space-16)));
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-lg);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-overlay);
+      font-family: var(--font-ui);
+    }
+    .vmw-window[open] {
+      display: flex;
+    }
+    /* Checkout en escritorio: la ventana va a la izquierda; el botón de pagar está en la columna derecha */
+    @media (min-width: 641px) {
+      valmont-assistant[data-compact] .vmw-window {
+        inset-inline: var(--space-16) auto;
+      }
+    }
+    /* Móvil: hoja que ocupa la pantalla; en checkout, un panel inferior de 55 % que no la tapa entera */
+    @media (max-width: 640px) {
+      .vmw-window {
+        inset: 0;
+        inline-size: 100vw;
+        block-size: 100dvh;
+        max-block-size: none;
+        border-radius: 0;
+        border: 0;
+      }
+      valmont-assistant[data-compact] .vmw-window {
+        inset: auto var(--space-8) var(--space-8) var(--space-8);
+        inline-size: auto;
+        block-size: 55dvh;
+        border: 1px solid var(--stroke-default);
+        border-radius: var(--radius-lg);
+      }
+    }
+
+    .vmw-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+      padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+      border-block-end: 1px solid var(--stroke-soft);
+    }
+    .vmw-avatar {
+      display: grid;
+      place-items: center;
+      flex: none;
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: var(--radius-pill);
+      background: var(--color-ink);
+      color: var(--color-yellow);
+    }
+    .vmw-title {
+      flex: 1;
+      min-inline-size: 0;
+    }
+    .vmw-title h2 {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-weight: var(--weight-semibold);
+      font-size: var(--text-body-editorial);
+      line-height: 22px;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+    }
+    .vmw-title p {
+      margin: 0;
+      font-size: var(--text-caption);
+      color: var(--text-secondary);
+    }
+    .vmw-body {
+      flex: 1;
+      min-block-size: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-12);
+      padding: var(--space-16);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .vmw-form {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-8);
+      padding: var(--space-12) var(--space-16);
+      border-block-start: 1px solid var(--stroke-soft);
+    }
+    .vmw-form[hidden] {
+      display: none;
+    }
+    .vmw-form textarea {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: 48px;
+      max-block-size: 120px;
+      resize: none;
+      padding: 13px var(--space-16);
+      border: 1px solid var(--stroke-control);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: var(--text-body-ui);
+      line-height: 21px;
+    }
+    .vmw-form textarea:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .vmw-send {
+      flex: none;
+      inline-size: 48px;
+      block-size: 48px;
+      background: var(--color-ink);
+      color: var(--color-yellow);
+    }
+
+    .vmw-lead,
+    .vmw-muted,
+    .vmw-status {
+      margin: 0;
+      font-size: var(--text-body-ui);
+      line-height: 21px;
+      color: var(--text-secondary);
+    }
+    .vmw-empty,
+    .vmw-menu,
+    .vmw-tastes {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-12);
+    }
+    .vmw-quick,
+    .vmw-replies,
+    .vmw-tags,
+    .vmw-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      align-items: center;
+    }
+    .vmw-label {
+      margin: 0;
+      font-size: var(--text-caption);
+      font-weight: var(--weight-semibold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .vmw-chip {
+      min-block-size: var(--touch-target);
+      padding: 10px var(--space-16);
+      border: 1px solid var(--stroke-control);
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+      line-height: 20px;
+      cursor: pointer;
+    }
+    .vmw-chip:is(:hover, :focus-visible) {
+      background: var(--color-ink);
+      color: var(--color-ivory);
+    }
+    .vmw-chip:focus-visible,
+    .vmw-link:focus-visible,
+    .vmw-card:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .vmw-chip[aria-disabled='true'] {
+      border-style: dashed;
+      opacity: 0.7;
+      cursor: not-allowed;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    .vmw-pending {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .vmw-chip__reason {
+      font-size: var(--text-caption);
+      color: var(--text-secondary);
+    }
+    .vmw-link {
+      align-self: flex-start;
+      min-block-size: var(--touch-target);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .vmw-msg {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      align-items: flex-start;
+    }
+    .vmw-msg--user {
+      align-items: flex-end;
+    }
+    .vmw-who {
+      margin: 0;
+      font-size: var(--text-caption);
+      font-weight: var(--weight-semibold);
+      color: var(--text-secondary);
+    }
+    .vmw-bubble {
+      margin: 0;
+      max-inline-size: 292px;
+      padding: 12px var(--space-16);
+      border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+      background: var(--color-ink);
+      color: var(--color-ivory);
+      font-size: var(--text-body-ui);
+      line-height: 21px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .vmw-bubble--user {
+      border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+      background: var(--color-mint-soft);
+      color: var(--color-ink);
+      border: 1px solid var(--stroke-default);
+    }
+    /* Rechazo fuera de rol: neutro, sin rojo ni icono de error (SPEC §11.8) */
+    .vmw-bubble--neutral {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--stroke-default);
+    }
+
+    .vmw-cardwrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vmw-card {
+      display: flex;
+      gap: var(--space-12);
+      padding: var(--space-12);
+      border: 1px solid var(--color-ink);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    a.vmw-card:hover {
+      background: var(--color-mint-soft);
+    }
+    .vmw-thumb {
+      flex: none;
+      display: block;
+      inline-size: 64px;
+      block-size: 64px;
+      overflow: hidden;
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      background: var(--color-ivory);
+    }
+    .vmw-thumb img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+    .vmw-card__body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      min-inline-size: 0;
+      flex: 1;
+    }
+    .vmw-card__name {
+      font-family: var(--font-heading);
+      font-weight: var(--weight-semibold);
+      font-size: var(--text-body-ui);
+      line-height: 20px;
+      overflow-wrap: anywhere;
+    }
+    .vmw-card__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px var(--space-8);
+    }
+    .vmw-card__price {
+      font-family: var(--font-heading);
+      font-weight: var(--weight-semibold);
+      font-size: var(--text-body-ui);
+    }
+    .vmw-card__old {
+      font-size: var(--text-caption);
+      color: var(--text-secondary);
+    }
+    .vmw-card__reason {
+      font-size: var(--text-body-ui);
+      line-height: 18px;
+      color: var(--text-secondary);
+    }
+    .vmw-avail {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+    }
+    .vmw-dot {
+      flex: none;
+      box-sizing: border-box;
+      inline-size: 8px;
+      block-size: 8px;
+      border: var(--stroke-dot) solid var(--color-forest-mid);
+      border-radius: var(--radius-pill);
+      background: var(--color-forest-mid);
+    }
+    .vmw-avail[data-status='low_stock'] .vmw-dot {
+      border-color: var(--color-ink);
+      background: var(--color-yellow);
+    }
+    .vmw-avail[data-status='out_of_stock'] .vmw-dot {
+      border-color: var(--color-red-strong);
+      border-radius: var(--radius-xs);
+      background: var(--color-red-strong);
+    }
+    .vmw-avail[data-status='on_request'] .vmw-dot {
+      border-color: var(--color-ink);
+      background: transparent;
+    }
+    .vmw-tag {
+      padding: var(--space-4) var(--space-8);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-pill);
+      background: var(--color-mint-soft);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-semibold);
+      line-height: 16px;
+    }
+    .vmw-tag--dashed {
+      border-style: dashed;
+      background: var(--bg-surface);
+    }
+    .vmw-skel,
+    .vmw-notice__failed {
+      margin: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .vmw-window[open] {
+        animation: vmw-in var(--dur-appear) var(--ease);
+      }
+      @keyframes vmw-in {
+        from {
+          opacity: 0;
+        }
+      }
+    }
+  }
+</style>

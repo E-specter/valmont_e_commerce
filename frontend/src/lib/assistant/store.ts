@@ -77,3 +77,18 @@ export function clearAllAssistantStorage(): void {
     /* sin almacenamiento */
   }
 }
+
+const HISTORY_PREFIX = `${PREFIX}v1.`;
+
+/** Navegador compartido: borra el historial de toda cuenta cuyo `account_tag` no sea `tag`. */
+export function clearOtherHistories(tag: string): void {
+  const keep = keyOf(tag);
+  const isOther = (k: string | null | undefined): k is string => !!k && k.startsWith(HISTORY_PREFIX) && k !== keep;
+  [...memory.keys()].filter(isOther).forEach((k) => memory.delete(k));
+  try {
+    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+    keys.filter(isOther).forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* sin almacenamiento */
+  }
+}

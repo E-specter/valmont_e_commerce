@@ -23,6 +23,7 @@ export default getViteConfig({
           name: 'dom',
           environment: 'happy-dom',
           include: ['tests/dom/**/*.test.ts'],
+          globalSetup: ['tests/helpers/t189-global-setup.ts'], // T-189: HTML real de ChatWidget.astro para las pruebas de isla
         },
       },
     ],

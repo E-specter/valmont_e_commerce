@@ -624,10 +624,12 @@ describe('StoreLayout · cableado de cabecera y pie', () => {
 
   test('un header, un footer y un main#contenido; cabecera antes del main y pie después', async () => {
     const doc = await render();
-    expect(doc.querySelectorAll('header').length).toBe(ONE);
+    // T-189: el widget del asistente (SPEC §11.1) lleva su propia cabecera dentro de un <dialog>; no es la cabecera de página.
+    const pageLandmarks = [...doc.body.querySelectorAll('header, main, footer')].filter((e) => !e.closest('valmont-assistant'));
+    expect(pageLandmarks.filter((e) => e.tagName === 'HEADER').length).toBe(ONE);
     expect(doc.querySelectorAll('footer').length).toBe(ONE);
     expect(doc.querySelectorAll('main#contenido').length).toBe(ONE);
-    const order = [...doc.body.querySelectorAll('header, main, footer')].map((e) => e.tagName.toLowerCase());
+    const order = pageLandmarks.map((e) => e.tagName.toLowerCase());
     expect(order).toEqual(['header', 'main', 'footer']);
     expect(doc.querySelector('main')?.querySelector('header, footer')).toBeNull();
   });

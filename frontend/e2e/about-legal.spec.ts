@@ -54,7 +54,8 @@ ROUTES.forEach(({ path, h1, legal }) => {
       const errors = collectConsoleErrors(page);
       const external = collectExternalRequests(page);
       const api: string[] = [];
-      page.on('request', (r) => API_CALL.test(r.url()) && api.push(r.url()));
+      // En desarrollo Vite sirve el código del widget como módulos (/src/lib/api/*.ts): no son llamadas a la API.
+      page.on('request', (r) => API_CALL.test(r.url()) && !r.url().includes('/src/') && api.push(r.url()));
       const res = await page.goto(path);
       expect(res?.status()).toBe(OK);
       await page.evaluate(() => document.fonts.ready);
