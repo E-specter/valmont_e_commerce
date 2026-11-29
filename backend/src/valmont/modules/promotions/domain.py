@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 from uuid import UUID
 
 from valmont.shared.text import has_unsafe_chars, has_visible_char
@@ -66,6 +67,15 @@ class Promotion:
         self._check_value()
         self._check_dates()
         self._check_scope()
+
+    @classmethod
+    def restore(cls, **fields: Any) -> Promotion:
+        """Reconstituye lo guardado sin validar: la lectura tolera, p. ej., un alcance
+        products sin productos (borrados en cascada). Las escrituras revalidan por __init__."""
+        obj = object.__new__(cls)
+        for name, value in fields.items():
+            object.__setattr__(obj, name, value)
+        return obj
 
     def _check_value(self) -> None:
         # R1: el valor del tipo elegido es obligatorio y el del otro debe faltar.

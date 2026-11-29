@@ -161,7 +161,7 @@ def _values(promotion: Promotion) -> dict[str, object]:
 
 
 def _promotion(row: PromotionRow, product_ids: tuple[UUID, ...]) -> Promotion:
-    return Promotion(
+    return Promotion.restore(
         id=row.id,
         name=row.name,
         kind=PromotionKind(row.kind),
