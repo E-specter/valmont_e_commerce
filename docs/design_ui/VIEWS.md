@@ -325,7 +325,7 @@ No se inventa nada: cada hueco es un campo o endpoint que la vista pide y el con
 
 > **Estado: PROPUESTO, pendiente de aprobación del usuario en Figma (D-046).** Diseñado el 2026-11-27 por frontend-lead en el archivo `xRC4mg5JmdqlZ6mbv97kGO`, página nueva **`backoffice`** (`193:13`). No se tocó ninguna página ni frame existente (la página `admin` y su frame `189:309` siguen como estaban, descartados). Todos los frames son de escritorio, **1440 px**, con el contexto backoffice de [BRIEF.md](BRIEF.md) §1, §7 y §14. Los datos de las capturas (nombres, importes, SKU) son **ejemplos**; los campos y las rutas salen del código backend (`backend/src/valmont/modules/*/adapters/*admin*.py`). **No se vuelve a consultar lo que consta aquí** (cuota de Figma).
 > `●` dibujado · `○` lo exige el contrato aunque no esté dibujado · `H-Bn` hueco de contrato · `D-Bn` decisión abierta (§12.6).
-> **T-165 (2026-11-28):** se añadió la pantalla **Reportes** (frames `bo/06…`, §12.8), la variante del KPI «Ventas del período» (`bo/02b-panel-ventas`) y la librería de gráficos elegida (D-053 D-R4 = C). H-B1 queda **resuelta**. Pendiente de aprobación del usuario en Figma (D-R8).
+> **T-165 (2026-11-28):** se añadió la pantalla **Reportes** (frames `bo/06…`, §12.8), la variante del KPI «Ventas del período» (`bo/02b-panel-ventas`) y la librería de gráficos elegida (D-053 D-R4 = C). H-B1 queda **resuelta**. Pendiente de aprobación del usuario en Figma (D-R8). **D-064 (2026-11-29):** se añadieron **Inventario** y **Promociones** (frames `bo/07…` a `bo/10…`, §12.9); H-B7 queda **resuelta** en lo que toca a ellas, pendiente de aprobación escrita del usuario en Figma.
 
 ### 12.1 Frames (nodos de Figma)
 
@@ -411,7 +411,7 @@ Transiciones que ofrece la interfaz (las calcula el servidor en `can_transition_
 | H-B4 | El detalle de pedido no trae correo ni nombre de la cuenta, solo `user_id` y los datos de entrega | La tarjeta «Entrega» muestra la cuenta como identificador abreviado | Aceptado para el MVP; ampliar con RF13.04 |
 | H-B5 | La semántica de `q` en pedidos (número y destinatario) no consta en el código leído | Placeholder «Número de pedido o destinatario» provisional | Verificar contra `ListAdminOrders` al implementar |
 | H-B6 | Importe de entrada: el servidor espera céntimos | El campo «Precio (S/)» recibe soles | Convertir texto → entero en un helper tipado de `lib/` sin aritmética de coma flotante; el servidor valida (D-015, D-037) |
-| H-B7 | Sin diseño en T-140: listado de productos, categorías y atributos, inventario (lista, ficha con movimientos `entrada`/`ajuste_inventario`/`merma`/`devolucion`, umbral de stock bajo) y promociones (lista y formulario, activar/desactivar) | Dependen de T-140 aprobada; reutilizan `DataTable`, `Field`, `Chip`, `Badge`, `ConfirmDialog` | Diseñarlas en una segunda pasada con el mismo patrón (listado + detalle/formulario) |
+| H-B7 | ~~Sin diseño en T-140: listado de productos, categorías y atributos, inventario y promociones~~ **RESUELTA en lo que toca a inventario y promociones (D-064, 2026-11-29, §12.9):** lista, detalle con movimientos `entrada`/`ajuste_inventario`/`merma`/`devolucion`, umbral de stock bajo; promociones (lista, formulario, activar/desactivar). El listado de productos se hizo sin frame (T-149, patrón de pedidos); categorías y atributos siguen sin pantalla (fuera del alcance del MVP, D-064) | Pendiente de aprobación escrita del usuario en Figma | Implementar con T-211…T-216 (`docs/modules/ui/STATUS.md` §12) |
 
 ### 12.6 Decisiones de diseño abiertas (proponer, no imponer)
 
@@ -478,3 +478,102 @@ Decisión: **Chart.js**, por el equilibrio entre peso razonable, barras apiladas
 **Isla del gráfico (para T-167).** `SalesChart.astro` renderiza un `<figure>` con la leyenda HTML, un `<canvas role="img" aria-label="…">` y el pie accesible; está oculto (`hidden`) hasta que la isla se inicializa. El `<script>` de Astro de ese componente carga `src/islands/sales-chart.ts` con `IntersectionObserver` (equivalente a `client:visible`) y esta hace `await import('chart.js')`: la librería solo viaja en `/admin/reportes` y nunca bloquea el primer pintado. Sin JavaScript o con un fallo de carga el gráfico no aparece y la tabla de ventas sigue siendo la lectura completa. Los datos llegan del servidor en `data-series` (JSON de `series[]`, ya tipado); `lib/admin/report-chart.ts` los convierte en etiquetas y conjuntos de datos **sin sumar ni restar importes** (neto = `net.amount`, reembolsado = `refunded.amount`).
 
 **Revisión (DESIGN.md §9):** tema oscuro del backoffice y tokens del archivo; contraste medido arriba; foco heredado de los componentes (anillo amarillo de 2 px); objetivos de 40–44 px; sin color como único canal (estados con punto y texto; barras con forma); texto ≥ 12 px (cabeceras en mayúsculas) y 14 px en tablas; sin sombras. **Pendiente de dibujar:** hover y pulsado de los componentes (ya listado en BRIEF §14) y la tableta (768–1024: el armazón actual pasa a barra, no dibujado).
+
+### 12.9 Inventario y Promociones (T-211…T-216, D-064) — PROPUESTO, pendiente de aprobación escrita del usuario en Figma
+
+> Diseñado el 2026-11-29 por frontend-lead en el archivo `xRC4mg5JmdqlZ6mbv97kGO`, página `backoffice` (`193:13`), en una **sección nueva `backoffice-inv-promo` (`235:2039`)** debajo de lo existente (en vez de una página aparte: así los frames usan como **instancias** los componentes locales de `bo/componentes`, que viven en esa página). URL: `https://www.figma.com/design/xRC4mg5JmdqlZ6mbv97kGO/?node-id=235-2039`. Ningún frame ni componente existente se tocó. Cada frame de escritorio (1440) es un clon del armazón de `bo/03-pedidos` (barra lateral, barra superior, migas) con el contenido nuevo; los móviles (375) clonan `bo/06mc`. Todos los colores enlazan a las variables `Semantic` (Dark) y `Backoffice`. Los datos (relojes, SKU, importes, fechas) son **ejemplos coherentes entre sí**; los campos salen de los OpenAPI de `/api/v1/inventory/admin/*` y `/api/v1/promotions/admin/*` (leídos el 2026-11-29). **No se vuelve a consultar lo que consta aquí** (cuota de Figma).
+
+**Componentes de Figma.** Se reutilizan instancias de `Button` (primary, secondary, danger, ghost), `Chip`, `Field` (default, error, multiline), `StatusPill`, `Alert`, `KpiCard` (data), `NavItem` e iconos `icon/*`. **Nuevo en Figma:** el componente local `ConfirmDialog` (`237:4530`, junto a la columna móvil), que corresponde al `ui/ConfirmDialog` ya implementado (T-143). Lo que no es componente (opciones de radio, casillas, `select` y la lista de relojes) se dibujó con marcos y variables y corresponde a `ui/RadioGroup`, `ui/Select` y `ui/Checkbox` del código. El `Field` multilínea del archivo no enlaza sus textos a propiedades de componente (se editan en las capas `label`, `value` y `help`): hueco menor de Figma, sin efecto en el código.
+
+#### Frames (nodos)
+
+| Frame | Nodo | Ruta | Qué muestra |
+|---|---|---|---|
+| `bo/07-inventario` | `236:2062` | `/admin/inventario` | Umbral de stock bajo («2 unidades disponibles o menos» + «Cambiar»), búsqueda por nombre o SKU, chips de disponibilidad (Todos, Disponible, Stock bajo, Agotado, Bajo pedido), tabla (reloj con SKU y «Borrador», en almacén, reservado, disponible, disponibilidad con punto y texto, chevron) y paginación |
+| `bo/07b-inventario-vacio` | `236:2608` | idem | Filtros activos sin resultados: «Sin resultados» y «Limpiar filtros» |
+| `bo/07c-inventario-cargando` | `236:2980` | idem | Esqueleto de 7 filas y «Cargando inventario…» (**no se implementa en SSR**, AB-5; es referencia para un botón `loading`) |
+| `bo/07d-inventario-error` | `236:3387` | idem | `Alert` de error con «Reintentar»; los filtros se conservan |
+| `bo/07e-inventario-umbral-error` | `236:3759` | idem (formulario del umbral) | El umbral en edición con 422: «Escribe un entero de 1 o más.» |
+| `bo/08-inventario-detalle` | `237:2489` | `/admin/inventario/[product_id]` | Volver, nombre, SKU y estado de publicación, «Editar producto» (enlace a `/admin/productos/{id}`), aviso de éxito «Movimiento registrado», 4 cifras (`KpiCard`: en almacén, reservado, disponible, disponibilidad), formulario «Registrar movimiento» (tipo con 4 opciones y su ayuda, cantidad, nota) y tabla de movimientos (fecha, motivo, cambio con signo, stock final, nota, registrado por) |
+| `bo/08b-inventario-validacion` | `237:3004` | idem | 422 por campo: cantidad 0 y nota obligatoria en la merma |
+| `bo/08c-inventario-conflicto-409` | `237:3509` | idem | 409 `stock_reserved`: aviso con `on_hand` y `reserved` del servidor, formulario conservado |
+| `bo/08d-inventario-merma-confirmar` | `237:4024` | idem (diálogo modal) | Confirmación de una **merma** con el texto de pérdida irreversible; botón `danger` |
+| `bo/08e-inventario-sin-movimientos` | `237:4546` | idem | Reloj bajo pedido sin stock: estado vacío «Sin movimientos todavía» |
+| `bo/08f-inventario-detalle-error` | `237:4967` | idem | Error de carga con «Reintentar» (el 404 usa `/404`, RT-B8) |
+| `bo/09-promociones` | `239:3021` | `/admin/promociones` | «Nueva promoción», chips de estado (Todas, Activas, Programadas, Vencidas, Desactivadas) y de alcance (Todos, Productos, Categoría, Catálogo), tabla (nombre, descuento, alcance, vigencia en dos líneas, estado, chevron) y paginación |
+| `bo/09b-promociones-vacio` | `239:3494` | idem | Sin resultados con el filtro «Vencidas»: «Limpiar filtros» y «Nueva promoción» |
+| `bo/09c-promociones-cargando` | `239:3862` | idem | Esqueleto de 5 filas (no se implementa en SSR) |
+| `bo/09d-promociones-error` | `239:4250` | idem | `Alert` con «Reintentar» |
+| `bo/10-promocion-nueva` | `239:4615` | `/admin/promociones/nueva` | Alta: nombre, tipo (porcentaje o monto fijo), valor, alcance (productos concretos, una categoría, todo el catálogo) con `Select` de categoría, vigencia (comienza, termina) y la nota «Cómo se aplica» (gana el precio menor; nunca se suman) |
+| `bo/10b-promocion-editar` | `239:5041` | `/admin/promociones/[promotion_id]` | Edición de una promoción **activa**: aviso `warning` de que los cambios se aplican ya, lista de relojes con casillas, y columna lateral con «Estado» («Desactivar») y «Precios hoy» (lista y vigente, **calculados por el servidor**) |
+| `bo/10c-promocion-validacion` | `239:5541` | idem (alta) | 422 por campo: nombre vacío, porcentaje 95, fin anterior al inicio y ningún reloj elegido; resumen «Revisa los campos marcados» |
+| `bo/10d-promocion-desactivar` | `239:6013` | idem (diálogo modal) | «Desactivar promoción» con botón primario (es reversible) |
+| `bo/07m-inventario` · `bo/08m-inventario-detalle` · `bo/09m-promociones` · `bo/10m-promocion-nueva` | `240:3688` · `240:3938` · `240:4196` · `240:4423` | idem (375) | Móvil: una columna; tablas dentro de una región con desplazamiento horizontal y la pista «Desliza hacia los lados…»; chips con salto de línea; botones a todo el ancho |
+
+#### Vistas: componentes, datos, estados
+
+| Vista | Componentes (existe · nuevo) | Datos y endpoints | Estados |
+|---|---|---|---|
+| **Inventario, lista** `236:2062` y variantes | existen: `Field`, `Chip`, `Button`, `Pagination`, `EmptyState`, `Notice`, `StatusPill`, `ui/DataTable`, `Icon` · nuevos: `admin/InventoryFilters`, `admin/InventoryTable`, `admin/ThresholdForm` (formulario `POST` de la página) | `GET /inventory/admin/stock?q&status&page&page_size` (`status` ∈ `in_stock`, `low_stock`, `out_of_stock`, `on_request`; `page_size` ≤ 48; orden por SKU) y `GET /inventory/admin/settings` (`low_stock_threshold`), en paralelo; `PATCH /inventory/admin/settings {low_stock_threshold}` (entero ≥ 1). Fila: `name`, `sku`, `product_status`, `on_hand`, `reserved`, `available`, `status` | ● con datos, vacío, cargando (referencia), error, 422 del umbral; ○ filtros en la URL (`?status=&q=`), 403/401 por `adminErrorResponse` |
+| **Inventario, detalle** `237:2489` y variantes | existen: `KpiCard`, `RadioGroup`, `Field`, `Textarea`, `Button`, `Notice`, `StatusPill`, `ui/DataTable`, `ui/ConfirmDialog` · nuevos: `admin/StockSummary`, `admin/MovementForm`, `admin/MovementsTable` | `GET /inventory/admin/stock/{product_id}` → `StockItemDetailOut` (cifras + `movements[]`, de 0 a 50, el más reciente primero) y `POST /inventory/admin/stock/{product_id}/movements {kind, quantity, note?}` con `kind` ∈ `entrada`, `ajuste_inventario`, `merma`, `devolucion` (`venta` → 422; solo la registra el sistema). `quantity`: en `ajuste_inventario` es la **cantidad contada** (0 o más; el servidor calcula la diferencia); en los demás, unidades (1 o más). `note`: 1–500 caracteres, obligatoria en `ajuste_inventario` y `merma`. Errores: 422 `validation_error` (`loc` = `["body", campo]`), 422 `no_change` (el ajuste coincide con `on_hand`), 409 `insufficient_stock` o `stock_reserved` (`details.on_hand`, `details.reserved`), 404 | ● con datos, validación, 409, confirmación de merma, sin movimientos, error; ○ éxito (303 con aviso), 422 `no_change` («La cantidad contada coincide con el stock actual; no hay nada que registrar.»), 404 |
+| **Promociones, lista** `239:3021` y variantes | existen: `Chip`, `Button`, `Pagination`, `EmptyState`, `Notice`, `StatusPill`, `ui/DataTable` · nuevos: `admin/PromotionFilters`, `admin/PromotionsTable` | `GET /promotions/admin/promotions?status&scope&page&page_size` (`status` ∈ `inactive`, `scheduled`, `active`, `expired`; `scope` ∈ `products`, `category`, `catalog`; `page_size` ≤ 48, 24 por defecto; orden `starts_at` descendente). Fila: `name`, `kind`, `percent_off`, `amount_off` (Money), `scope`, `category {id, slug, name}`, `product_count` (solo `products`), `starts_at`, `ends_at`, `is_active`, `status` (**calculado por el servidor**) | ● con datos, vacío, cargando (referencia), error |
+| **Promociones, formulario** `239:4615` y variantes | existen: `Field`, `Select`, `RadioGroup`, `Checkbox`, `Notice`, `Button`, `StatusPill`, `ui/ConfirmDialog` · nuevos: `admin/PromotionForm`, `admin/PromotionProductPicker`, `admin/PromotionStatusPanel` | Crear `POST /promotions/admin/promotions`; leer `GET …/{id}` → `PromotionDetailOut` (`products[]` con `sku`, `name`, `list_price` y `price`; vacío si el alcance no es `products`); editar `PATCH …/{id}`; `POST …/{id}/activate` y `POST …/{id}/deactivate`; apoyos: `GET /catalog/admin/products?page_size=48` (relojes) y `GET /catalog/admin/categories`. Campos: `name` (1–120), `kind` (`percent`, `fixed_amount`), `percent_off` (entero 1–90), `amount_off` (`Money` en céntimos, 1 o más), `scope`, `product_ids` (1–100 distintos, solo `products`), `category_id` (solo `category`), `starts_at` y `ends_at` (UTC; `ends_at` > `starts_at`; al crear, `ends_at` futuro). Errores: 422 `validation_error` por `loc`; 404 | ● alta, edición, validación, desactivar; ○ activar (promoción desactivada), vencida (nota: se edita `ends_at`, R8), 404, 403 |
+
+**Reglas de diseño (el frontend no deduce nada):**
+- **Estado de la promoción y disponibilidad vienen del servidor** (`status`, `is_active`, `available`, `status` del stock). El cliente no los calcula. «Activar» se pinta si `is_active` es falso y «Desactivar» si es verdadero; una promoción `expired` con `is_active` verdadero lleva la nota «Para volver a usarla, edita la fecha de fin» (PROMOTIONS-R8).
+- **Importes:** `formatMoney` (D-B6 B); el monto fijo se escribe en soles y viaja en céntimos con `parseSoles` (`lib/admin/money.ts`); ningún importe se calcula en el cliente. «Precios hoy» (lista y vigente) son los de `products[]`. Los frames dibujan `S/ 12,500.00` por legibilidad de ejemplo; en la interfaz rige D-B6 B.
+- **Fechas:** se muestran `dd/mm/aaaa hh:mm` en `America/Lima` (D-B5). Los campos son `datetime-local` en hora de Lima; un helper tipado los convierte a UTC (+5 h; Lima no tiene horario de verano) sin aritmética de coma flotante.
+- **Mapa de estados (color + texto + forma, §12.4), sin variantes nuevas de `StatusPill`:**
+
+| Valor del servidor | Texto | Tono (`PillTone`) | Estilo |
+|---|---|---|---|
+| `in_stock` | Disponible | `paid` | relleno menta |
+| `low_stock` | Stock bajo | `active` | relleno amarillo |
+| `out_of_stock` | Agotado | `cancelled` | relleno ciruela |
+| `on_request` | Bajo pedido | `transit` | contorno menta sobre `raised` |
+| promoción `active` | Activa | `paid` | relleno menta |
+| promoción `scheduled` | Programada | `pending` | contorno amarillo |
+| promoción `expired` | Vencida | `neutral` | contorno de control, texto secundario |
+| promoción `inactive` | Desactivada | `cancelled` | relleno ciruela |
+
+- **Movimientos:** `entrada` «Entrada», `ajuste_inventario` «Ajuste de inventario», `merma` «Merma», `devolucion` «Devolución», `venta` «Venta» (solo lectura). `quantity_delta` con signo (`+4`, `−2`, con el signo menos tipográfico) y `on_hand_after` como «Stock final». `actor_id` se muestra abreviado (8 primeros, como `user_id` en pedidos, H-B4); en `venta`, `order_id` enlaza a `/admin/pedidos/{order_id}` con «Pedido · ver». `note` se pinta como texto (puede llevar saltos de línea).
+- **Merma:** el diálogo `bo/08d` confirma con «Se descontarán N unidades de «…» del stock. La merma queda en el historial con tu nota y no se puede deshacer; para corregirla, registra una entrada.» (N es lo que escribió el usuario, no un cálculo). Es el único movimiento con confirmación (D-IP3); sin JavaScript, el formulario se envía directo y el servidor valida.
+- **Desactivar una promoción** usa `ConfirmDialog` con tono primario (es reversible); el texto aclara que los pedidos ya creados no cambian (PROMOTIONS-R11).
+- **H-B12 (cerrada en el diseño):** el diálogo «Cancelar y reembolsar» de un pedido **pagado** añade el enlace «Registrar la devolución en Inventario» a `/admin/inventario` (lo implementa T-215). Cancelar un pedido pagado sigue sin reponer stock (R15 de orders).
+
+**Accesibilidad (WCAG 2.2 AA).** Heredada de §12.7 (texto menta, marfil y amarillo sobre `surface` ≥ 10; rojo `#FF4D4D`/`surface` 4,67 para el texto de error de 13 px, no usarlo sobre `raised`). Específico de estas pantallas:
+- Objetivos: botones de 40 px, controles y chips de 44 px; casillas y radios de 20 px **dentro de una fila de 44 px o más** que es toda la zona pulsable (`<label>`); filas de tabla de 56–64 px con el enlace como único foco.
+- Un `h1` por página; tablas con `caption` (visible o `sr-only`), `th scope="col"`, cifras a la derecha y signo explícito en los cambios de stock (`+`/`−`); estado con punto y texto, nunca solo color.
+- Formularios: `label` asociado, `aria-describedby` a la ayuda y al error, `aria-invalid`, resumen «Revisa los campos marcados» con `role="alert"` y foco; el 409 en un `Notice` con `role="alert"`; el aviso de éxito con `role="status"`.
+- `RadioGroup` dentro de `fieldset` con `legend`; la lista de relojes es un `fieldset` con `legend` y `<input type="checkbox">`; el recuento de seleccionados es `aria-live="polite"`.
+- `ConfirmDialog` sobre `<dialog>` (foco atrapado, `Esc` cierra, `aria-labelledby` y `aria-describedby`); el foco vuelve al botón que lo abrió.
+- Tablas móviles: región con `overflow-x`, `tabindex="0"` y `aria-label`, con la pista visible (como Reportes, §12.8). `prefers-reduced-motion` sin animaciones propias.
+- Sin JavaScript todo funciona (PRG, AB-3); el filtro del selector de relojes es la única mejora progresiva (isla opcional, T-216).
+
+#### Matriz de reutilización (resumen)
+
+| Componente | Estado | Cambio |
+|---|---|---|
+| `Button`, `Chip`, `Field`, `Select`, `RadioGroup`, `Textarea`, `Checkbox`, `Notice`, `EmptyState`, `Pagination`, `StatusPill`, `DataTable`, `ConfirmDialog`, `KpiCard`, `Icon` | existen | ninguno (el mapa de tonos usa los 7 que hay) |
+| `admin/InventoryFilters`, `InventoryTable`, `ThresholdForm`, `StockSummary`, `MovementForm`, `MovementsTable` | nuevos (T-212, T-215) | únicos del backoffice |
+| `admin/PromotionFilters`, `PromotionsTable`, `PromotionForm`, `PromotionProductPicker`, `PromotionStatusPanel` | nuevos (T-214, T-216) | únicos del backoffice |
+
+#### Huecos de contrato (no se implementan; propuestas para backend-lead)
+
+| ID | Hueco | Efecto | Tratamiento |
+|---|---|---|---|
+| H-I1 | El detalle devuelve como máximo los **50** últimos movimientos; no hay ruta paginada ni consulta global | La tabla no pagina; no hay informe de movimientos entre relojes | MVP: «Los últimos 50». Propuesta compatible: `GET /inventory/admin/stock/{id}/movements?page&page_size` |
+| H-I2 | `actor_id` sin nombre | «Admin · a1b2c3d4» (8 primeros) | Aceptado para el MVP (como H-B4); ampliar con `actor {id, full_name}` vía un puerto de identity |
+| H-I3 | El movimiento `venta` trae `order_id` pero no el número `VAL-…` | El enlace dice «Pedido · ver» | Aceptado; ampliar con `order_number` (compatible) si se quiere |
+| H-I4 | `GET /stock` no incluye el umbral | La página hace una segunda llamada a `/settings` en paralelo | Sin cambio |
+| H-I5 | El listado de stock no admite `sort` (orden fijo por SKU) | No hay «stock bajo primero»; se usa el filtro | Propuesta compatible: parámetro `sort` |
+| H-I6 | No hay vista previa de la diferencia de un `ajuste_inventario` | El texto dice «el servidor calcula la diferencia»; se ve en el historial tras guardar | Aceptado |
+| H-P1 | El selector de relojes usa `GET /catalog/admin/products` (≤ 48 por página; `q` de texto completo, no por prefijo, N-12) | Con más de 48 relojes la lista no los alcanza todos | MVP: los primeros 48 con un filtro local (el catálogo semilla tiene 12). Decisión D-IP1 |
+| H-P2 | `product_count` es 0 para `category` y `catalog` | La lista dice «Categoría: Clásicos» o «Todo el catálogo» en vez de un recuento | Aceptado (SPEC de promotions: «posterior») |
+| H-P3 | No hay vista previa de precios de una promoción nueva | «Precios hoy» solo existe al editar una promoción con alcance `products` (`products[]`) | Aceptado; propuesta: ruta de vista previa (compatible) |
+| H-P4 | El `PATCH` valida el resultado completo (R14): cambiar de tipo o de alcance exige enviar el valor nuevo y `null` en el que sobra | El formulario envía el conjunto coherente completo, con `null` explícito | T-213 lo verifica contra el OpenAPI; si el servidor lo rechaza, se escala |
+| H-P5 | No hay conflicto entre promociones: gana la de menor precio (R5) y nunca se suman | El «conflicto» del diseño es de **validación** (422) y un aviso de edición en una promoción activa | Sin endpoint nuevo |
+
+**Revisión (DESIGN.md §9):** tema oscuro y tokens del archivo; contraste de §12.7; foco heredado (anillo amarillo de 2 px); objetivos de 40–44 px; sin color como único canal; textos ≥ 12 px; sin sombras. **Pendiente de dibujar:** hover y pulsado (BRIEF §14), la tableta (768–1024) y «Cargando» en móvil (como Reportes).
+
+**Decisiones propuestas (las toma el usuario):** D-IP1 selector de relojes · D-IP2 detalle como ruta y no como panel · D-IP3 confirmación solo en la merma · D-IP4 alcance «Todo el catálogo» · D-IP5 mapa de tonos · D-IP6 campos `datetime-local` en hora de Lima. Ver `docs/modules/ui/STATUS.md` §12.7.

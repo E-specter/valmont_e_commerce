@@ -9,7 +9,7 @@
 | T-051 | Migración `0007`, dominio, repositorios y puerto `GetEffectivePrices` | backend-dev + qa-reviewer | T-050 aprobada, T-021, T-026 | DONE (`492465f`; QA APROBADO en la ronda 2: 758 + 383; corregidos H-1, CHECK con NULL, y H-2, nombre en blanco) |
 | T-052 | API de administración con auditoría y promoción de demostración en las semillas | backend-dev + qa-reviewer | T-051 | DONE (QA APROBADO: 801 + 471) |
 | T-053 | Precio vigente en la API pública de catalog | backend-dev + qa-reviewer | T-051; aprobación de la excepción (5) de `modules.md` §3 y de los campos nuevos por frontend-lead | DONE (QA APROBADO en la ronda 3: 807 + 497; corregida la regresión del índice GIN) |
-| T-054 | Backoffice de promociones y precio promocional en la tienda | frontend-dev + qa-reviewer | T-052, T-053, T-111 (VIEWS.md y nodos de Figma) | BACKLOG (no READY: sin diseño; frontend-lead lo divide y pide IDs fuera del rango) |
+| T-054 | Backoffice de promociones y precio promocional en la tienda | frontend-dev + qa-reviewer | T-052, T-053, T-111 (VIEWS.md y nodos de Figma) | **La parte de backoffice queda sustituida por T-213, T-214 y T-216** (D-064, 2026-11-29; `ui/STATUS.md` §12, diseño en `VIEWS.md` §12.9, pendiente de aprobación en Figma). El precio promocional en la tienda ya existe (`ui/Price.astro` con `originalPrice` y `discountAmount`: catálogo, ficha, carrito y lista de deseos); se verifica en la revisión manual de T-216. Sin paquete propio |
 
 IDs reservados del módulo: T-050–T-054 (sin libres). Orden: T-051 → (T-052 ∥ T-053) → T-054. T-052 y T-053 se pueden implementar en paralelo (rutas disjuntas) y se integran en ese orden, porque la revisión manual de T-053 usa la promoción de las semillas de T-052.
 
@@ -114,6 +114,7 @@ Rutas disjuntas (D-033): quien implementa escribe solo `backend/src/**` y las mi
 - Escalar si: hace falta tocar tablas de catalog o `shared/`, la consulta no se puede resolver en el mismo SQL, o el frontend-lead objeta la forma de los campos.
 
 ### T-054 — Backoffice de promociones y precio promocional en la tienda
+> **Nota (D-064, 2026-11-29, frontend-lead):** este paquete queda **sustituido** en su parte de backoffice por **T-213** (cliente y utilidades), **T-214** (lista) y **T-216** (formulario, activar y desactivar), con los frames de `docs/design_ui/VIEWS.md` §12.9 y los paquetes de `docs/modules/ui/STATUS.md` §12. Las firmas provisionales de abajo se cierran allí (`lib/api/admin-promotions.ts`, no `lib/api/promotions.ts`; componentes en `components/admin/`, no en `components/backoffice/`). La mitad de la tienda (precio tachado) ya está implementada. Lo de abajo se conserva como historial.
 - Objetivo: el admin gestiona promociones desde el backoffice y el visitante ve el precio vigente con el precio anterior tachado en el catálogo y la ficha.
 - Responsable: frontend-dev (pruebas: qa-reviewer; acepta el Leader) · Módulo: promotions (frontend) · Requisitos: RF09.01, RF09.02
 - Leer: SPEC §7; `docs/design_ui/DESIGN.md` (componente «precio (con promoción)»); `docs/design_ui/VIEWS.md` y los nodos de Figma que asigne frontend-lead (**aún no existen**: T-110/T-111); skill `frontend-module-implementation`; `frontend/src/lib/api/` (clientes existentes de catalog).

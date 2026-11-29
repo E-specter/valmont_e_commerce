@@ -32,7 +32,7 @@ Rango reservado del módulo: **T-116–T-139**. En uso: T-116–T-131. Libres: *
 | T-136 | fix visual D: Jaro solo en el wordmark; botones y enlaces en la familia del brief (D-04; D-044) | frontend-dev + qa-reviewer | T-133 (pie) | DONE (161e085) |
 | T-137 | fix visual E: foto del hero sustituida por un bloque de marca (D-044) y ajustes menores D-03, D-06, D-07, D-08, D-12, D-13 | frontend-dev + qa-reviewer | REVIEW-2026-11-27 | DONE (948e515) |
 
-> **Backoffice (D-046, D-049):** su plan de implementación (T-142…T-149 y T-084, contratos y reglas RT-B) está en **§10** al final de este documento.
+> **Backoffice (D-046, D-049):** su plan de implementación (T-142…T-149 y T-084, contratos y reglas RT-B) está en **§10** al final de este documento. **Inventario y Promociones (D-064, T-211…T-216)** están en **§12**.
 > **Compra del cliente (D-014, D-039…D-041, D-043, D-045, D-047):** carrito, deseos, checkout, pago, confirmación y pedidos (T-060…T-062, T-069, T-081…T-083, T-086, T-087, T-097, T-098, T-151…T-155) están en **§11**. **§11 sustituye a «Ajustes propuestos» de §7** para T-060, T-069, T-081, T-082 y T-083 (islas con `/bff` pasan a formularios `POST` con SSR, D-CP1) y cierra R-UI-7 (D-014).
 
 ### Orden y paralelismo (rutas disjuntas)
@@ -1344,7 +1344,7 @@ export function fieldErrors(e: ApiError, fields: readonly string[]): Record<stri
 | H-B9 | `AdminOrderSummaryOut` no trae `delivery_method` | «Recojo en tienda» se infiere de `district = null` (VIEWS §12.2) | Aceptado; si falla, ampliar el listado (compatible) |
 | H-B10 | `GET /catalog/admin/products` existe y no tiene frame | Sin pantalla de entrada al formulario | T-149 y D-AB2 |
 | H-B11 | `GET /orders/admin` no documenta el orden | «Pedidos por preparar» puede no salir del más antiguo | Se pinta el orden recibido; si el negocio lo pide, parámetro `sort` (compatible, backend) |
-| H-B12 | Sin módulo de inventario en pantalla | La nota tras cancelar un pedido pagado (R15, no repone stock) es texto sin enlace | Se enlaza cuando exista inventario (H-B7) |
+| H-B12 | Sin módulo de inventario en pantalla | La nota tras cancelar un pedido pagado (R15, no repone stock) es texto sin enlace | Se enlaza cuando exista inventario (H-B7). **Diseñado (D-064, VIEWS §12.9) y asignado a T-215** (§12): el diálogo añade «Registrar la devolución en Inventario» a `/admin/inventario` |
 
 ### 10.7 Paquetes de tarea (PROTOCOL §3)
 
@@ -2417,3 +2417,254 @@ Todos: RT-1…RT-12 y RT-C1…RT-C11 aplican; skills `frontend-module-implementa
 - **N-19 (cerrada por T-158, 9aeffcb):** `app.profiles` no tiene FK hacia `auth.users`, así que borrar un usuario de Auth deja su perfil huérfano (757 en la BD local, restos de las suites). Los helpers de QA ya borran el perfil. Propuesta: FK `user_id → auth.users(id)`, previa limpieza de los huérfanos (migración revisada con `database-migration-review`).
 - **T-171 (9c700e8):** cierra N-11 y unifica `MSG_STATE_CHANGED`. N-7: un `npm test` dio un fallo intermitente en una prueba con `'1990-05-17'` (checkout o cuenta, no tocada por T-171) que pasó en las dos ejecuciones siguientes.
 - **T-172 (a55f67d):** cierra N-15 y N-16. Pendiente menor: `/checkout` sigue leyendo `/cart` dos veces (la página y la cabecera), porque no llama a `remember`; se arregla con una línea si hace falta.
+
+## 12. Inventario y Promociones (T-211…T-216) — plan de implementación (D-064)
+
+> Planificado el 2026-11-29 por frontend-lead. Alcance: D-064 (Inventario y Promociones entran en el MVP; Clientes y Auditoría quedan para después). Diseño: `docs/design_ui/VIEWS.md` §12.9 (sección `backoffice-inv-promo` `235:2039` del archivo de Figma; **pendiente de aprobación escrita del usuario**). Contratos: el OpenAPI de `/api/v1/inventory/admin/*` y `/api/v1/promotions/admin/*` leído del backend el 2026-11-29 y cotejado con `inventory/SPEC.md` §7 y `promotions/SPEC.md` §7. **Sin código:** este bloque solo contiene paquetes. La parte de backoffice de **T-054** queda sustituida por T-214 y T-216 (nota en `promotions/STATUS.md`).
+
+### 12.1 Plan
+
+| ID | Título | Rol | Depende de | Estado |
+|---|---|---|---|---|
+| T-211 | Cliente de API y utilidades de inventario (`admin-inventory.ts`, `lib/admin/inventory.ts`) | frontend-dev + qa-reviewer | T-144 | READY |
+| T-213 | Cliente de API y utilidades de promociones (`admin-promotions.ts`, `lib/admin/promotions.ts`) | frontend-dev + qa-reviewer | T-144 | READY |
+| T-212 | Pantalla `/admin/inventario`: lista, filtros y umbral; activa «Inventario» en el menú | frontend-dev + qa-reviewer | T-142, T-143, T-211; **aprobación de los frames `bo/07…`** | BLOCKED (aprobación del usuario en Figma) |
+| T-215 | Detalle `/admin/inventario/[product_id]`: cifras, movimientos, formulario y confirmación de merma; enlace de H-B12 | frontend-dev + qa-reviewer | T-211, T-212; **aprobación de `bo/08…`** | BLOCKED (aprobación) |
+| T-214 | Pantalla `/admin/promociones`: lista y filtros; activa «Promociones» en el menú | frontend-dev + qa-reviewer | T-142, T-143, T-213; **aprobación de `bo/09…`** | BLOCKED (aprobación) |
+| T-216 | Formulario `/admin/promociones/nueva` y `/[promotion_id]`: alta, edición, activar y desactivar | frontend-dev + qa-reviewer | T-213, T-214; **aprobación de `bo/10…`** | BLOCKED (aprobación) |
+
+IDs T-211…T-216 reservados a esta pista (el Leader los confirma; T-210 es el CHANGELOG). El precio promocional en la tienda (la otra mitad de T-054) **ya existe**: `ui/Price.astro` recibe `originalPrice` y `discountAmount` y lo usan el catálogo, la ficha, el carrito y la lista de deseos; se verifica en la revisión manual de T-216, sin paquete nuevo.
+
+### 12.2 Orden y paralelismo (rutas disjuntas)
+
+```
+Ola 1   T-211 ∥ T-213            (sin interfaz; ya se pueden delegar)
+Ola 2   T-212 ∥ T-214            (tras la aprobación de Figma; cada una cambia UNA línea de nav.ts)
+Ola 3   T-215 ∥ T-216
+```
+- **Dueños de archivos:** `lib/api/admin-inventory.ts` y `lib/admin/inventory.ts` → T-211; `lib/api/admin-promotions.ts` y `lib/admin/promotions.ts` → T-213 (cada una con sus textos `MSG_*`, sin tocar `lib/admin/messages.ts`, para evitar solapes). `components/admin/Inventory*`, `Threshold*`, `Stock*`, `Movement*` → T-212 y T-215 (cada una los suyos); `components/admin/Promotion*` → T-214 y T-216. `lib/admin/nav.ts`: T-212 cambia solo `inventario` y T-214 solo `promociones`. `ui/ConfirmDialog.astro`: solo T-215, de forma aditiva.
+- QA y desarrollador reciben el mismo paquete (firmas cerradas); QA escribe `frontend/tests/**` y `frontend/e2e/**`, el desarrollador solo `frontend/src/**`. El ayudante E2E de administrador (`frontend/e2e/helpers/admin.ts`) ya existe.
+- **Condición para las olas 2 y 3:** el usuario aprueba por escrito los frames (VIEWS §12.9). T-211 y T-213 no dependen de ella.
+
+### 12.3 Decisiones de arquitectura (las cierra frontend-lead; las de contenido van al usuario en §12.7)
+
+- **AIP-1 Rutas y renderizado.** Todo SSR con `requireAdmin` y el transporte de servidor (AB-1, AB-2); sin proxy. GET de listados con la consulta en la URL; mutaciones por `POST` de la propia página con PRG (AB-3, RT-B1…RT-B3).
+  - `/admin/inventario`: `GET` (`?status&q&page`) y `POST` con `intent=threshold`.
+  - `/admin/inventario/[product_id]`: `GET` y `POST` del movimiento.
+  - `/admin/promociones`: `GET` (`?status&scope&page`).
+  - `/admin/promociones/nueva`: `GET` y `POST`.
+  - `/admin/promociones/[promotion_id]`: `GET` y `POST` con `intent` ∈ `save`, `activate`, `deactivate`.
+- **AIP-2 Aviso de éxito.** Tras un PRG la página muestra un `Notice` con `role="status"` según `?ok=` de una **lista cerrada** (`umbral`, `movimiento`, `creada`, `guardada`, `activada`, `desactivada`); un valor desconocido se ignora y nada del servidor se refleja en el aviso.
+- **AIP-3 Confirmación de la merma (D-IP3).** Sin JavaScript el formulario se envía directo y el servidor valida. Con JavaScript (mejora progresiva, `<script>` de Astro del componente), si el tipo es `merma` se abre `ui/ConfirmDialog` con la cantidad escrita y su botón confirma el formulario. Si `ConfirmDialog` no sirve tal cual (su `<form>` interno), T-215 añade una prop opcional **aditiva**, sin cambiar a los usos existentes.
+- **AIP-4 Fechas de Lima.** `lib/admin/promotions.ts` convierte `datetime-local` (`aaaa-mm-ddThh:mm`, hora de Lima) a UTC sumando 5 h por aritmética de enteros sobre `Date.UTC` (Lima no tiene horario de verano) y a la inversa; nunca interpreta cadenas locales con `new Date(string)`.
+- **AIP-5 `PATCH` completo (H-P4).** La edición envía el conjunto coherente completo (`name`, `kind`, `percent_off` o `amount_off`, `scope`, `product_ids` o `category_id`, `starts_at`, `ends_at`), con `null` explícito en lo que no corresponde; el servidor valida el resultado (R14).
+- **AIP-6 Selector de relojes (D-IP1).** `PromotionProductPicker` pinta una lista de casillas con los primeros 48 relojes de `listAdminProducts` (borradores con su etiqueta) dentro de un `fieldset`; el filtro por texto es una isla opcional (`islands/product-filter.ts`, sin dependencias) que solo oculta filas. Sin JavaScript se elige en la lista completa.
+- **AIP-7 Estados.** `stockPill` y `promotionPill` usan los 7 tonos existentes (VIEWS §12.9); no se añaden variantes a `StatusPill`.
+- **AIP-8 Estados de vista.** Como RT-3 y AB-5: **cargando** no se pinta en SSR (los frames `bo/07c` y `bo/09c` son referencia); sí vacío, error con «Reintentar», 422, 409 y éxito.
+
+### 12.4 Reglas transversales
+
+RT-1…RT-12 y RT-B1…RT-B11 aplican. Además:
+- **RT-IP1 Sin cálculos.** El cliente no calcula disponibilidad, estado de promoción, descuentos, precios vigentes ni la diferencia de un ajuste; muestra lo que devuelve el servidor. «Activar» y «Desactivar» dependen de `is_active`.
+- **RT-IP2 Textos del servidor.** `name`, `note`, SKU y nombres de relojes se pintan como texto; los mensajes de `ApiError` no se muestran: se traducen por `code`, `type` y `loc`. En el 409 las cifras (`details.on_hand`, `details.reserved`) se insertan en el texto propio.
+- **RT-IP3 Identidad.** Ningún cuerpo lleva `actor_id`, `user_id` ni importes calculados; el actor lo pone el servidor por la sesión.
+- **RT-IP4 Menú.** Al activar una entrada de `nav.ts` se cambia solo su `enabled`; el resto del archivo no se toca.
+
+### 12.5 Paquetes de tarea (PROTOCOL §3)
+
+Todos: skills `frontend-module-implementation`, `modern-web-guidance` y `frontend-design`; revisión de frontend-lead con la lista de `DESIGN.md` §9 y capturas de Playwright frente a los frames (1440 y 375). Los nodos están en VIEWS §12.9.
+
+### T-211 — Cliente de API y utilidades de inventario
+- Objetivo: la capa tipada de acceso a stock, movimientos y umbral, y las funciones puras que usarán T-212 y T-215, sin interfaz.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: inventory (frontend, backoffice) · Requisitos: RF06.04, RF06.06, D-027
+- Leer: `inventory/SPEC.md` §4 (INVENTORY-R5, R6, R9) y §7; VIEWS §12.9 (filas de inventario); `lib/api/{http,admin-inventory}.ts`; `lib/admin/{status,money,errors,messages}.ts` (patrón); el OpenAPI (`/api/v1/inventory/admin/*`) para cotejar cada tipo.
+- Contratos aplicables: `GET /inventory/admin/stock`, `GET /inventory/admin/stock/{product_id}`, `POST …/movements`, `GET` y `PATCH /inventory/admin/settings`.
+- Dependencias: T-144 (DONE).
+- Puede modificar: `frontend/src/lib/api/admin-inventory.ts` (amplía `listStock`), `frontend/src/lib/admin/inventory.ts` (nuevo).
+- Protegido: `lib/api/{http,server,browser}.ts`, `lib/admin/messages.ts` y el resto de `lib/admin/**`, `lib/format.ts`, `components/**`, `pages/**`.
+- Resultado esperado: las firmas de abajo, con cuerpos y consultas exactos; las constantes `MSG_INV_*` viven en `lib/admin/inventory.ts` (permiso, no disponible, nota obligatoria, cantidad inválida, ajuste sin cambio, stock reservado, stock insuficiente).
+- Criterios de aceptación:
+  - [ ] Cada función usa el método, la ruta y la consulta del OpenAPI; el `id` va codificado en la ruta; ninguna usa `fetch` directo.
+  - [ ] `recordMovement` envía solo `kind`, `quantity` y, si hay texto, `note` recortada; nunca `venta`.
+  - [ ] `listStock` envía solo `q`, `status`, `page` y `page_size` (lista cerrada).
+  - [ ] `parseInventoryQuery` descarta claves ajenas, `status` fuera de los 4 valores, `q` de más de 100 caracteres (recortado) y `page` fuera de 1…1000; `inventoryQueryString` es estable y omite `page=1`.
+  - [ ] `parseMovementForm` exige un entero estricto (`/^\d+$/`, hasta 2 147 483 647): 0 solo en `ajuste_inventario`, 1 o más en los demás; nota recortada de hasta 500 caracteres y obligatoria en `merma` y `ajuste_inventario`; una nota solo de espacios cuenta como ausente. Es **ayuda de formato**: el servidor decide.
+  - [ ] `parseThreshold` acepta enteros de 1 a 2 147 483 647 y rechaza `''`, `0`, `-1`, `1.5`, `1e3` y más de 10 dígitos.
+  - [ ] `inventoryFieldErrors` traduce 422 por `loc` (`kind`, `quantity`, `note`) y `no_change`; `conflictMessage` convierte 409 `stock_reserved` e `insufficient_stock` en texto con `details.on_hand` y `details.reserved`, y devuelve `null` para otros errores.
+  - [ ] `stockPill` cubre los 4 estados con el mapa de VIEWS §12.9; `signedDelta(4)` → `+4`, `signedDelta(-2)` → `−2` (signo menos tipográfico); `shortId` devuelve los 8 primeros caracteres o `—` si es `null`.
+- Firmas públicas:
+  - `lib/api/admin-inventory.ts`: `StockMovementKind` (`entrada` | `ajuste_inventario` | `merma` | `devolucion` | `venta`); `MovementInputKind` (sin `venta`); `StockMovement { id: number; product_id; kind; quantity_delta: number; on_hand_after: number; note: string | null; actor_id: string | null; order_id: string | null; created_at }`; `StockItemDetail = StockItem & { movements: StockMovement[] }`; `MovementInput { kind: MovementInputKind; quantity: number; note?: string | null }`; `InventorySettings { low_stock_threshold: number }`; `getStock(t, productId)`, `recordMovement(t, productId, input)`, `getInventorySettings(t)`, `updateInventorySettings(t, threshold)`.
+  - `lib/admin/inventory.ts`: `STOCK_STATUSES`, `STOCK_STATUS_LABEL`, `stockPill(s) → { label; tone }`, `MOVEMENT_KIND_LABEL`, `MOVEMENT_INPUT_OPTIONS: readonly { value: MovementInputKind; label: string; hint: string }[]`, `parseInventoryQuery(sp: URLSearchParams)`, `inventoryQueryString(q)`, `parseMovementForm(fd: FormData)`, `parseThreshold(text)`, `signedDelta(n)`, `shortId(id)`, `inventoryFieldErrors(e)`, `conflictMessage(e)`.
+- Pruebas obligatorias (qa-reviewer): unitarias con `fetch` simulado de cada función (método, ruta, consulta, cuerpo, `Authorization` solo con token, 401/403/404/409/422/503 → `ApiError` con `status`, `code` y `details`); tabla de bordes de `parseMovementForm`, `parseThreshold` y `parseInventoryQuery`; `stockPill`; `signedDelta`; `conflictMessage`; prueba de fuente: `lib/admin/**` y `lib/api/admin-*.ts` no importan de `astro:env` ni de `lib/server`; `npm run check`; `npm run build`.
+- Diseño (frontend): no aplica (textos y mapa de estados de VIEWS §12.9).
+- Revisión manual (el usuario): ninguna visible.
+- Seguridad: nada de importes ni cifras calculadas; el actor sale de la sesión; ninguna petición con `user_id` ni `actor_id`.
+- Estado inicial: READY · Entrega: RT-B11; `feat(ui): cliente de API y utilidades de inventario (T-211)`.
+- IDs reservados: ninguno.
+- Escalar si: el OpenAPI discrepa de este paquete (se corrige con `api-contract-review` antes de seguir), o `listStock` ya no acepta `status`.
+
+### T-213 — Cliente de API y utilidades de promociones
+- Objetivo: la capa tipada de acceso a las promociones y las funciones puras (estado, textos, fechas de Lima, formulario) que usarán T-214 y T-216, sin interfaz.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: promotions (frontend, backoffice) · Requisitos: RF09.01, RF09.02, D-015, D-037
+- Leer: `promotions/SPEC.md` §4 (PROMOTIONS-R1…R5, R8…R10, R14) y §7; VIEWS §12.9 (filas de promociones y huecos H-P1…H-P5); `lib/api/{http,admin-catalog}.ts`; `lib/admin/{money,status,errors}.ts`; el OpenAPI (`/api/v1/promotions/admin/*`).
+- Contratos aplicables: `GET`/`POST /promotions/admin/promotions`, `GET`/`PATCH …/{id}`, `POST …/{id}/activate` y `…/deactivate`.
+- Dependencias: T-144 (DONE).
+- Puede modificar: `frontend/src/lib/api/admin-promotions.ts` y `frontend/src/lib/admin/promotions.ts` (nuevos).
+- Protegido: `lib/api/{http,server,browser,admin-catalog}.ts`, `lib/admin/messages.ts` y el resto de `lib/admin/**`, `lib/format.ts`, `components/**`, `pages/**`.
+- Resultado esperado: las firmas de abajo; textos `MSG_PROMO_*` dentro de `lib/admin/promotions.ts`.
+- Criterios de aceptación:
+  - [ ] Cada función usa el método, la ruta y la consulta del OpenAPI; `listPromotions` envía solo `status`, `scope`, `page` y `page_size` (≤ 48).
+  - [ ] `createPromotion` y `updatePromotion` envían exactamente las claves recibidas; `activatePromotion` y `deactivatePromotion` no llevan cuerpo.
+  - [ ] `limaLocalToUtcIso('2026-12-01T00:00')` → `2026-12-01T05:00:00Z`; `limaLocalToUtcIso('2026-12-31T23:59')` → `2027-01-01T04:59:00Z`; `utcIsoToLimaLocal` es su inversa; rechaza `''`, fechas inexistentes (`2026-02-30T10:00`) y formatos distintos; sin `new Date(string)` sobre texto local.
+  - [ ] `parsePromotionForm` construye el conjunto coherente: `percent` → `percent_off` entero 1–90 y `amount_off: null`; `fixed_amount` → `amount_off { amount, currency: 'PEN' }` con `parseSoles` y `percent_off: null`; `products` → `product_ids` (1–100 distintos, sin repetidos) y `category_id: null`; `category` → `category_id` y `product_ids: null`; `catalog` → ambos `null`. Es **ayuda de formato**: el servidor valida (R1, R2, R4).
+  - [ ] `promotionFieldErrors` traduce 422 por `loc` (`name`, `percent_off`, `amount_off`, `product_ids`, `category_id`, `starts_at`, `ends_at`); nunca expone `msg`.
+  - [ ] `promotionPill` cubre los 4 estados con el mapa de VIEWS §12.9; `discountLabel` formatea `percent_off` (`15 %`) o `formatMoney(amount_off)` sin calcular; `scopeLabel` da «N productos», «Categoría: X» o «Todo el catálogo».
+  - [ ] `parsePromotionQuery` descarta claves ajenas, `status` y `scope` fuera de lista y `page` fuera de 1…1000; `promotionQueryString` es estable y omite `page=1`.
+- Firmas públicas:
+  - `lib/api/admin-promotions.ts`: `PromotionKind` (`percent` | `fixed_amount`), `PromotionScope` (`products` | `category` | `catalog`), `PromotionStatus` (`inactive` | `scheduled` | `active` | `expired`), `PromotionCategoryRef { id; slug; name }`, `PromotionSummary { id; name; kind; percent_off: number | null; amount_off: Money | null; scope; category: PromotionCategoryRef | null; starts_at; ends_at; is_active: boolean; status; product_count: number; created_at; updated_at }`, `PromotionProduct { id; sku; name; list_price: Money; price: Money }`, `PromotionDetail = PromotionSummary & { products: PromotionProduct[] }`, `PromotionInput { name; kind; percent_off?: number | null; amount_off?: Money | null; scope; product_ids?: string[] | null; category_id?: string | null; starts_at: string; ends_at: string }`, `PromotionPatch = Partial<PromotionInput>`; `listPromotions(t, q)`, `getPromotion(t, id)`, `createPromotion(t, input)`, `updatePromotion(t, id, patch)`, `activatePromotion(t, id)`, `deactivatePromotion(t, id)`.
+  - `lib/admin/promotions.ts`: `PROMOTION_STATUSES`, `PROMOTION_STATUS_LABEL`, `promotionPill(s)`, `PROMOTION_SCOPES`, `PROMOTION_SCOPE_LABEL`, `discountLabel(p)`, `scopeLabel(p)`, `parsePromotionQuery(sp)`, `promotionQueryString(q)`, `limaLocalToUtcIso(local)`, `utcIsoToLimaLocal(iso)`, `parsePromotionForm(fd)` → `{ ok: true; input: PromotionInput } | { ok: false; errors: Partial<Record<'name'|'percent_off'|'amount_off'|'product_ids'|'category_id'|'starts_at'|'ends_at', string>> }`, `promotionFieldErrors(e)`.
+- Pruebas obligatorias (qa-reviewer): unitarias con `fetch` simulado de cada función; tablas de bordes de `limaLocalToUtcIso` (fin de año, 29 de febrero de un año bisiesto, medianoche), `parsePromotionForm` (los 6 cruces tipo × alcance, 0 y 101 relojes, repetidos, `percent_off` 0, 1, 90 y 91, `amount_off` `''`, `0`, `1250.50`), `parsePromotionQuery`, `promotionPill`, `scopeLabel`; prueba de fuente (sin `astro:env` ni `lib/server`); `npm run check`; `npm run build`.
+- Diseño (frontend): no aplica.
+- Revisión manual (el usuario): ninguna visible.
+- Seguridad: nada de descuentos ni precios calculados (RN-09); `name` como texto; ningún cuerpo con ids ajenos al formulario.
+- Estado inicial: READY · Entrega: RT-B11; `feat(ui): cliente de API y utilidades de promociones (T-213)`.
+- IDs reservados: ninguno.
+- Escalar si: el `PATCH` con `null` explícito para el tipo o el alcance que sobra devuelve 422 en el OpenAPI en marcha (H-P4: se decide con backend-lead si basta enviar solo los campos que cambian), o `amount_off` no acepta el `Money` de `parseSoles`.
+
+### T-212 — Pantalla `/admin/inventario`: lista, filtros y umbral
+- Objetivo: el administrador ve el stock de cada reloj con su disponibilidad, filtra por estado y texto, abre el detalle y cambia el umbral de stock bajo; «Inventario» sale de «Pronto».
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: inventory (frontend, backoffice) · Requisitos: RF06.04, RF13.03, D-027, D-064
+- Leer: VIEWS §12.9 (frames `bo/07`, `07b`, `07d`, `07e`, `07m`; fila «Inventario, lista»); §10.3–10.5 y T-084 (patrón de listado); T-211; `components/ui/{DataTable,Chip,Pagination,EmptyState,Notice,StatusPill,Field,Button}.astro`.
+- Contratos aplicables: `GET /inventory/admin/stock?q&status&page&page_size`, `GET` y `PATCH /inventory/admin/settings`.
+- Dependencias: T-142, T-143, T-211; **aprobación de los frames por el usuario**.
+- Puede modificar: `frontend/src/pages/admin/inventario/index.astro`, `frontend/src/components/admin/{InventoryFilters,InventoryTable,ThresholdForm}.astro`, `lib/admin/nav.ts` (solo `inventario`) y los destinos del panel: `components/admin/DashboardKpis.astro` («Stock bajo» → `/admin/inventario?status=low_stock`) y `DashboardAlerts.astro` (hoy todas las alertas enlazan a `/admin/productos`; las de stock bajo y agotado pasan a `/admin/inventario?status=low_stock` y `?status=out_of_stock`, y lo demás no cambia).
+- Protegido: `pages/admin/inventario/[product_id].astro` (T-215), `lib/api/**`, `lib/admin/**` salvo `nav.ts`, el resto de `components/**`.
+- Resultado esperado: formulario de filtros **GET** (funciona sin JavaScript): `Field type="search"` «Buscar» (nombre o SKU, hasta 100 caracteres), «Aplicar» y «Limpiar», y `Chip` de enlace por disponibilidad (Todos y los 4 estados) con el activo en amarillo. Tabla con `DataTable` (reloj con SKU y «Borrador» si `product_status = 'draft'` enlazando a `/admin/inventario/{product_id}`, en almacén, reservado, disponible, `StatusPill` de `stockPill`) y `Pagination` que conserva los filtros. Tarjeta del umbral: texto «N unidades disponibles o menos» y «Cambiar» (con JavaScript abre el formulario en línea; sin él, `?editar=umbral` lo muestra); `POST` con `intent=threshold` valida con `parseThreshold` y llama a `updateInventorySettings`; 422 → error junto al campo y sin perder lo escrito; éxito → 303 `?ok=umbral`. La página pide stock y umbral en paralelo; si falla uno de los dos se pinta el error con «Reintentar».
+- Criterios de aceptación:
+  - [ ] La consulta se construye solo con `parseInventoryQuery`; `?status=otro`, `?page=0` y `?q=` con 101 caracteres no rompen la página.
+  - [ ] Filtrar por estado y texto devuelve las filas del backend; cambiar un filtro vuelve a `page=1`; la paginación conserva los filtros.
+  - [ ] Vacío (con filtros), error (503/red) y 422 del umbral se distinguen; el 403 y el 401 usan `adminErrorResponse`.
+  - [ ] Cada fila muestra disponibilidad con punto y texto, y las cifras tal como llegan; sin cálculos en el cliente.
+  - [ ] El `h1` es «Inventario»; la tabla tiene `caption`; el enlace del reloj es el único foco de la fila; los chips son enlaces con `aria-current` en el activo.
+  - [ ] «Inventario» queda habilitado en el menú (y en el menú móvil) y las otras entradas no cambian; los enlaces del panel apuntan al listado filtrado.
+  - [ ] Sin JavaScript se filtra, se pagina y se cambia el umbral.
+- Firmas públicas: `InventoryFilters` Props `{ values: { q?: string; status?: StockStatus }; error?: string; action: string; hrefForStatus: (s: StockStatus | null) => string }`; `InventoryTable` Props `{ items: readonly StockItem[]; backQuery: string }`; `ThresholdForm` Props `{ value: number; editing: boolean; error?: string; action: string }`. Ruta `GET /admin/inventario?status&q&page&editar` y `POST /admin/inventario` (`intent=threshold`, `low_stock_threshold`).
+- Pruebas obligatorias (qa-reviewer): Container API de `InventoryFilters`, `InventoryTable` (los 4 estados, «Borrador», cifras, enlaces) y `ThresholdForm` (vista, edición, error); página con `fetch` simulado (consulta exacta enviada, vacío, error, 422, 403, 401, `?ok=umbral`, `?ok=otro` ignorado); E2E con administrador y relojes sembrados con stock distinto (usa la semilla de T-209 y movimientos de la suite): filtros, búsqueda por SKU, paginación, cambiar el umbral y ver que un reloj pasa a «Stock bajo», enlace al detalle; `nav.ts` (la entrada habilitada); axe; capturas de `236:2062`, `236:2608`, `236:3387`, `236:3759` a 1440 y de `240:3688` a 375; `npm run check`; `npm run build`.
+- Diseño (frontend): `236:2062`, `236:2608`, `236:3387`, `236:3759`, `240:3688` (VIEWS §12.9), una consulta cada uno; `236:2980` (cargando) **no se implementa en SSR** (AIP-8). Importes: no hay en esta pantalla.
+- Revisión manual (el usuario): `/admin/inventario` con varios relojes; probar cada chip, buscar un SKU, cambiar el umbral a 5 y comprobar que más relojes pasan a «Stock bajo», y el enlace al detalle; el panel `/admin` lleva a esta lista desde «Stock bajo».
+- Seguridad: solo lectura salvo el umbral; `q` se envía como parámetro y se pinta escapado; `Origin` y `formData()` como RT-B1/RT-B2; `no-store`; el rol real lo comprueba el backend.
+- Estado inicial: BLOCKED (aprobación escrita de los frames en Figma, D-064) → READY al integrar T-211 · Entrega: RT-B11; `feat(ui): inventario del backoffice, lista y umbral (T-212)`.
+- IDs reservados: ninguno.
+- Escalar si: el backend no filtra como describe VIEWS §12.9, la tabla de 6 columnas no cabe en 1116 px sin romper la retícula, o el usuario pide cambiar el mapa de tonos (D-IP5).
+
+### T-215 — Detalle de inventario, movimientos y confirmación de merma
+- Objetivo: el administrador abre un reloj, ve su stock y su historial, registra un movimiento (entrada, ajuste de inventario, merma o devolución) con nota y confirma una merma antes de enviarla; el diálogo de cancelar un pedido pagado enlaza al inventario (H-B12).
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: inventory (frontend, backoffice) · Requisitos: RF06.04, RF06.06, INVENTORY-R5, R6, R9
+- Leer: VIEWS §12.9 (frames `bo/08`…`08f`, `08m`; fila «Inventario, detalle»; regla «Merma»); T-211, T-212; `components/ui/{ConfirmDialog,RadioGroup,Textarea,Field,Notice,DataTable,StatusPill}.astro`; `components/admin/{KpiCard,OrderActions}.astro` (patrón de diálogo y de `POST`); `lib/admin/status.ts` (`cancelCopy`).
+- Contratos aplicables: `GET /inventory/admin/stock/{product_id}`, `POST …/movements` (201; 404, 409 `insufficient_stock` y `stock_reserved`, 422 `validation_error` y `no_change`), `GET /inventory/admin/settings`.
+- Dependencias: T-211, T-212; **aprobación de los frames**.
+- Puede modificar: `frontend/src/pages/admin/inventario/[product_id].astro`, `frontend/src/components/admin/{StockSummary,MovementForm,MovementsTable}.astro`, `components/ui/ConfirmDialog.astro` (solo una prop opcional aditiva, si hace falta, AIP-3), `components/admin/OrderActions.astro` (el enlace de H-B12 en el diálogo de cancelar un pedido pagado o en preparación) y `components/admin/DashboardStock.astro` (enlace de cada fila a `/admin/inventario/{product_id}`).
+- Protegido: `lib/api/**`, `lib/admin/**`, `pages/admin/inventario/index.astro` (T-212) y el resto de `components/**`.
+- Resultado esperado: cabecera (volver a `/admin/inventario`, nombre, SKU, `StatusPill` de publicación, «Editar producto» a `/admin/productos/{id}`), cuatro `KpiCard` (en almacén, reservado, disponible, disponibilidad con el umbral), formulario «Registrar movimiento» con `RadioGroup` (4 tipos con su ayuda), «Cantidad» (la etiqueta pasa a «Cantidad contada» en el ajuste) y «Nota» (`Textarea`, obligatoria en `merma` y `ajuste_inventario`), y `MovementsTable` (fecha `dd/mm/aaaa hh:mm` de Lima, motivo, cambio con signo, stock final, nota, registrado por; en `venta`, «Pedido · ver» a `/admin/pedidos/{order_id}`; vacío «Sin movimientos todavía»). Errores: 422 por campo con `inventoryFieldErrors` y resumen; 422 `no_change` → «La cantidad contada coincide con el stock actual; no hay nada que registrar.»; 409 → `Notice` de error con `conflictMessage`; 404 → `/404`. Éxito → 303 `?ok=movimiento`. Confirmación de la merma con `ConfirmDialog` (AIP-3), con el texto de VIEWS §12.9. H-B12: en el diálogo de cancelar un pedido pagado, tras «El stock no se repone automáticamente.», el enlace «Registrar la devolución en Inventario» a `/admin/inventario`.
+- Criterios de aceptación:
+  - [ ] El cuerpo del `POST` lleva solo `kind`, `quantity` y `note`; `quantity` es entero; nunca hay `venta`, `actor_id` ni cifras derivadas.
+  - [ ] Cada tipo muestra su ayuda; el ajuste cambia la etiqueta a «Cantidad contada» y admite 0; los demás exigen 1 o más (como ayuda; manda el servidor).
+  - [ ] 422, 409, `no_change` y 404 se distinguen y conservan lo escrito; el 409 usa las cifras del servidor.
+  - [ ] Con JavaScript, la merma abre el diálogo con «Se descontarán N unidades de «nombre» del stock…» (N es lo escrito) y confirmar envía; cancelar vuelve al formulario con el foco; el diálogo no aparece en los otros tipos. Sin JavaScript el formulario se envía directo.
+  - [ ] Tras registrar, la tabla muestra el movimiento más reciente primero y las cifras nuevas del servidor; `?ok=movimiento` pinta `role="status"`.
+  - [ ] `note` y nombres como texto (sin HTML); `actor_id` abreviado; fechas en Lima.
+  - [ ] El enlace de H-B12 aparece solo en los pedidos que no reponen stock (`pagado` y `en_preparacion`) y no cambia el resto del diálogo.
+  - [ ] Teclado: se puede registrar un movimiento y confirmar la merma sin ratón; `RadioGroup` con flechas; el foco vuelve al botón que abrió el diálogo.
+- Firmas públicas: `StockSummary` Props `{ item: StockItem; threshold: number }`; `MovementForm` Props `{ action: string; productName: string; values?: { kind?: MovementInputKind; quantity?: string; note?: string }; errors?: { kind?: string; quantity?: string; note?: string }; conflict?: string; summary?: string }`; `MovementsTable` Props `{ items: readonly StockMovement[] }`. Ruta `GET /admin/inventario/{product_id}?ok` y `POST` (campos `kind`, `quantity`, `note`).
+- Pruebas obligatorias (qa-reviewer): Container API de `StockSummary`, `MovementForm` (cada tipo, errores por campo, conflicto, valores conservados) y `MovementsTable` (signos, `venta` con enlace, vacío, nota con saltos de línea); página con `fetch` simulado (cuerpo exacto, 201→303, 409, 422, `no_change`, 404, 403, 401); E2E con administrador: entrada, ajuste (cantidad contada), merma con diálogo (aceptar y cancelar), devolución, 409 por reservas (un pedido pendiente de pago reserva stock) y 422; comprobar en la tienda que la disponibilidad cambia; el enlace de H-B12 en un pedido pagado; axe; capturas de `237:2489`, `237:3004`, `237:3509`, `237:4024`, `237:4546`, `237:4967` a 1440 y de `240:3938` a 375; `npm run check`; `npm run build`.
+- Diseño (frontend): `237:2489`, `237:3004`, `237:3509`, `237:4024`, `237:4546`, `237:4967`, `240:3938` y el componente `237:4530`.
+- Revisión manual (el usuario): abrir un reloj con stock, registrar una entrada y una devolución, un ajuste con nota, y una merma (ver el diálogo y cancelar una vez); provocar el 409 pidiendo en la tienda un reloj y dando de baja más de lo libre; en un pedido pagado, abrir «Cancelar y reembolsar» y seguir el enlace a Inventario.
+- Seguridad: `POST` con `Origin`, `formData()` en `try`, validación de formato y sin `actor_id`; el 409 no revela más datos que `on_hand` y `reserved` del producto; `note` sin HTML; `no-store`; la autorización real es del backend.
+- Estado inicial: BLOCKED (aprobación de los frames) → READY al integrar T-211 y T-212 · Entrega: RT-B11; `feat(ui): detalle de inventario, movimientos y confirmación de merma (T-215)`.
+- IDs reservados: ninguno.
+- Escalar si: `ConfirmDialog` exige más que una prop aditiva, el 409 no trae `details`, o el usuario decide un panel lateral en vez de una ruta (D-IP2).
+
+### T-214 — Pantalla `/admin/promociones`: lista y filtros
+- Objetivo: el administrador ve todas las promociones con su estado, tipo, alcance y vigencia, filtra por estado y alcance y abre una para editarla; «Promociones» sale de «Pronto». Sustituye a T-054 en la parte de la lista.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: promotions (frontend, backoffice) · Requisitos: RF09.01, RF09.02, RF13.03, D-064
+- Leer: VIEWS §12.9 (frames `bo/09`, `09b`, `09d`, `09m`; fila «Promociones, lista»; mapa de estados); T-084 (patrón de listado); T-213; `components/ui/{DataTable,Chip,Pagination,EmptyState,Notice,StatusPill,Button}.astro`.
+- Contratos aplicables: `GET /promotions/admin/promotions?status&scope&page&page_size`.
+- Dependencias: T-142, T-143, T-213; **aprobación de los frames**.
+- Puede modificar: `frontend/src/pages/admin/promociones/index.astro`, `frontend/src/components/admin/{PromotionFilters,PromotionsTable}.astro` y `lib/admin/nav.ts` (solo `promociones`).
+- Protegido: `pages/admin/promociones/nueva.astro` y `[promotion_id].astro` (T-216), `lib/api/**`, `lib/admin/**` salvo `nav.ts`, el resto de `components/**`.
+- Resultado esperado: `Chip` de enlace por estado (Todas, Activas, Programadas, Vencidas, Desactivadas) y por alcance (Todos, Productos, Categoría, Catálogo), ambos filtros GET que se combinan y conservan; botón «Nueva promoción» a `/admin/promociones/nueva`. `DataTable` con nombre (enlace a `/admin/promociones/{id}`, único foco de la fila), `discountLabel`, `scopeLabel`, vigencia en dos líneas («Desde …» y «Hasta …», `formatDateTimeNumeric`) y `StatusPill` de `promotionPill`; `Pagination`. Vacío con filtros (con «Limpiar filtros» y «Nueva promoción») y vacío total («Aún no hay promociones»); error con «Reintentar». `?ok=` muestra el aviso de T-216 (`creada`, `guardada`, `activada`, `desactivada`).
+- Criterios de aceptación:
+  - [ ] La consulta sale solo de `parsePromotionQuery`; valores ajenos se ignoran sin error.
+  - [ ] El estado de cada fila es el `status` del servidor (no se compara con fechas en el cliente); una promoción `inactive` con fechas vigentes muestra «Desactivada».
+  - [ ] Descuento y alcance como en VIEWS §12.9 (`15 %`, `S/ 200.00` según `formatMoney`, «3 productos», «Categoría: Clásicos», «Todo el catálogo»).
+  - [ ] Vacío, error y 403/401 se distinguen; el orden es el recibido (`starts_at` descendente).
+  - [ ] `h1` «Promociones»; tabla con `caption`; chips con `aria-current`; sin JavaScript todo funciona.
+  - [ ] «Promociones» queda habilitada en el menú y en el móvil; las demás entradas no cambian.
+- Firmas públicas: `PromotionFilters` Props `{ values: { status?: PromotionStatus; scope?: PromotionScope }; hrefForStatus: (s: PromotionStatus | null) => string; hrefForScope: (s: PromotionScope | null) => string }`; `PromotionsTable` Props `{ items: readonly PromotionSummary[] }`. Ruta `GET /admin/promociones?status&scope&page&ok`.
+- Pruebas obligatorias (qa-reviewer): Container API de `PromotionFilters` y `PromotionsTable` (los 4 estados, los 3 alcances, `fixed_amount`, enlaces); página con `fetch` simulado (consulta exacta, vacío, error, 403, 401, `?ok=`); E2E con administrador y promociones sembradas por la suite (una de cada estado: activa, programada, vencida y desactivada): filtros combinados, paginación, vacío, enlace al formulario; `nav.ts`; axe; capturas de `239:3021`, `239:3494`, `239:4250` a 1440 y de `240:4196` a 375; `npm run check`; `npm run build`.
+- Diseño (frontend): `239:3021`, `239:3494`, `239:4250`, `240:4196`; `239:3862` (cargando) no se implementa en SSR.
+- Revisión manual (el usuario): `/admin/promociones` con la promoción de las semillas y las que cree la suite; probar cada chip, el vacío y el enlace al formulario.
+- Seguridad: solo lectura; `name` como texto; `no-store`; 403/401 por `adminErrorResponse`.
+- Estado inicial: BLOCKED (aprobación de los frames) → READY al integrar T-213 · Entrega: RT-B11; `feat(ui): lista de promociones del backoffice (T-214)`.
+- IDs reservados: ninguno.
+- Escalar si: `status` del servidor no coincide con la SPEC (R9) o la tabla de 6 columnas no cabe en 1116 px.
+
+### T-216 — Formulario de promoción: alta, edición, activar y desactivar
+- Objetivo: el administrador crea y edita promociones (porcentaje o monto fijo; productos, categoría o todo el catálogo; vigencia en hora de Lima) y las activa o desactiva con confirmación; completa la parte de backoffice de T-054.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: promotions (frontend, backoffice) · Requisitos: RF09.01, RF09.02, PROMOTIONS-R1…R5, R8, R10, R14
+- Leer: VIEWS §12.9 (frames `bo/10`…`10d`, `10m`; fila «Promociones, formulario»; H-P1…H-P5); `promotions/SPEC.md` §4 y §7; T-213, T-214; T-147 (patrón de formulario y de `POST`); `components/ui/{Field,Select,RadioGroup,Checkbox,Notice,ConfirmDialog,StatusPill,Button}.astro`; `lib/api/admin-catalog.ts` (`listAdminProducts`, `listAdminCategories`).
+- Contratos aplicables: `POST` y `GET`/`PATCH /promotions/admin/promotions[/{id}]`, `POST …/activate` y `…/deactivate`; apoyos de catalog: `GET /catalog/admin/products?page_size=48` y `GET /catalog/admin/categories`.
+- Dependencias: T-213, T-214; **aprobación de los frames**.
+- Puede modificar: `frontend/src/pages/admin/promociones/{nueva,[promotion_id]}.astro`, `frontend/src/components/admin/{PromotionForm,PromotionProductPicker,PromotionStatusPanel}.astro` y, opcional, `frontend/src/islands/product-filter.ts`.
+- Protegido: `pages/admin/promociones/index.astro` (T-214), `lib/api/**`, `lib/admin/**`, el resto de `components/**`.
+- Resultado esperado: formulario en tarjetas «Descuento», «Alcance» y «Vigencia» (VIEWS §12.9). `RadioGroup` para el tipo y el alcance; el campo de valor cambia con el tipo («Porcentaje (1 a 90)» o «Monto (S/)» con `parseSoles`); alcance `products` → `PromotionProductPicker` (AIP-6), `category` → `Select` de categorías, `catalog` → solo texto; vigencia con `datetime-local` en hora de Lima (AIP-4). Alta → 201 → 303 al formulario de edición con `?ok=creada`; edición → `PATCH` completo (AIP-5) → `?ok=guardada`. En edición: `PromotionStatusPanel` con el `StatusPill`, «Desactivar» (si `is_active`, con `ConfirmDialog` de tono primario) o «Activar» (si no), «Precios hoy» con `products[]` (lista y vigente tal como llegan) solo con alcance `products`, el aviso `warning` si la promoción está activa y la nota de R8 si `status = 'expired'`. Errores: 422 por campo con `promotionFieldErrors` y resumen con foco; 404 → `/404`; 403/401 por `adminErrorResponse`.
+- Criterios de aceptación:
+  - [ ] El cuerpo es el conjunto coherente de `parsePromotionForm`; fechas convertidas a UTC; nunca lleva `status`, `is_active`, `product_count` ni precios.
+  - [ ] Cambiar el tipo o el alcance en edición envía el valor nuevo y `null` en lo que sobra; el servidor decide (H-P4).
+  - [ ] Cada 422 se marca en su campo (`name`, valor, `product_ids`, `category_id`, `ends_at`) y se conserva lo escrito, incluida la selección de relojes y el alcance; el resumen lleva `role="alert"`.
+  - [ ] «Activar» y «Desactivar» dependen solo de `is_active`; repetirlos no falla (el servidor responde 200); tras actuar, `?ok=activada` o `?ok=desactivada`.
+  - [ ] Los relojes y las categorías vienen de las listas de catalog (hasta 48); un reloj `draft` lleva su etiqueta.
+  - [ ] «Precios hoy» muestra `list_price` y `price` del servidor sin restas ni porcentajes en el cliente.
+  - [ ] Sin JavaScript se crea, se edita, se activa y se desactiva (el diálogo es mejora progresiva); con JavaScript el filtro de relojes solo oculta filas y mantiene la selección.
+  - [ ] Teclado y lector de pantalla: `fieldset` con `legend` en tipo, alcance y relojes; recuento `aria-live`; foco al resumen de errores; el diálogo devuelve el foco.
+- Firmas públicas: `PromotionForm` Props `{ mode: 'create' | 'edit'; action: string; values: PromotionFormValues; errors?: Partial<Record<PromotionField, string>>; summary?: string; categories: readonly AdminCategory[]; products: readonly AdminProduct[] }` con `PromotionFormValues { name: string; kind: PromotionKind; value: string; scope: PromotionScope; productIds: readonly string[]; categoryId: string; startsAt: string; endsAt: string }`; `PromotionProductPicker` Props `{ products: readonly AdminProduct[]; selected: readonly string[]; error?: string }`; `PromotionStatusPanel` Props `{ promotion: PromotionDetail; action: string }`. Rutas `GET`/`POST /admin/promociones/nueva` y `GET`/`POST /admin/promociones/{promotion_id}` (`intent` ∈ `save`, `activate`, `deactivate`).
+- Pruebas obligatorias (qa-reviewer): Container API de `PromotionForm` (alta y edición, los 3 alcances, errores por campo), `PromotionProductPicker` y `PromotionStatusPanel` (activa, programada, vencida, desactivada); página con `fetch` simulado (cuerpo exacto de cada cruce tipo × alcance, 201→303, `PATCH` completo, `activate`, `deactivate`, 422, 404, 403, 401, `?ok=`); E2E con administrador: crear una promoción de cada tipo y alcance, editarla, desactivarla (con el diálogo) y reactivarla, y verificar en la tienda que el precio tachado aparece y desaparece (CA-PROMOTIONS-01 a 04 y 17), 422 de fechas y de porcentaje; axe; capturas de `239:4615`, `239:5041`, `239:5541`, `239:6013` a 1440 y de `240:4423` a 375; `npm run check`; `npm run build`.
+- Diseño (frontend): `239:4615`, `239:5041`, `239:5541`, `239:6013`, `240:4423`, componente `237:4530`.
+- Revisión manual (el usuario): crear una promoción de cada tipo y alcance, ver el precio tachado en el catálogo y la ficha, editarla (cambiar el alcance), desactivarla y comprobar que vuelve el precio normal; provocar un 422 (porcentaje 95, fin anterior al inicio).
+- Seguridad: `POST` con `Origin`, `formData()` en `try` y validación de formato; `name` como texto; ids de relojes y de categoría solo de las listas que sirvió el servidor (el backend valida las referencias); nunca precios ni estados calculados; `no-store`.
+- Estado inicial: BLOCKED (aprobación de los frames) → READY al integrar T-213 y T-214 · Entrega: RT-B11; `feat(ui): formulario de promociones del backoffice (T-216)`.
+- IDs reservados: ninguno.
+- Escalar si: `PATCH` con `null` explícito falla (H-P4), el catálogo supera 48 relojes (D-IP1), o `Select` y `RadioGroup` no cubren un caso de los frames.
+
+### 12.6 Huecos y notas
+
+Los huecos de contrato H-I1…H-I6 y H-P1…H-P5 están en `docs/design_ui/VIEWS.md` §12.9 (ninguno bloquea). **H-B12** (la nota de «no repone stock» sin enlace) queda cerrada por T-215. **H-B7** queda resuelta en el diseño; falta la aprobación del usuario.
+
+### 12.7 Decisiones que necesitan al usuario
+
+| ID | Decide | Pregunta | Opciones | Recomendada |
+|---|---|---|---|---|
+| D-IP0 | Usuario | ¿Apruebas por escrito los frames de VIEWS §12.9 (`235:2039`)? Sin ello T-212, T-214, T-215 y T-216 no se delegan | Sí / con cambios / no | Revisar en Figma y responder |
+| D-IP1 | Usuario | Selector de relojes de una promoción (H-P1) | (A) lista con los primeros 48 relojes y filtro local; (B) selector con búsqueda en el servidor (exigiría abrir una ruta de administración en `/bff`, contra AB-1); (C) lista paginada con GET | **A**: el catálogo tiene 12; sin superficie nueva |
+| D-IP2 | Usuario | Detalle de inventario | (A) ruta propia `/admin/inventario/[product_id]`; (B) panel lateral con isla | **A**: funciona sin JavaScript y se enlaza |
+| D-IP3 | Usuario | Confirmación antes de registrar | (A) solo la merma; (B) merma y ajuste; (C) ninguna | **A**: la merma da de baja unidades; el ajuste y la entrada se corrigen con otro movimiento |
+| D-IP4 | Usuario | Alcance de una promoción | (A) productos, categoría y «todo el catálogo» (el API tiene los tres); (B) solo productos y categoría | **A**: es lo que implementa el backend |
+| D-IP5 | Usuario | Colores de estado sin variantes nuevas (VIEWS §12.9) | (A) mapa propuesto; (B) añadir tonos | **A** |
+| D-IP6 | Usuario | Fechas de vigencia | (A) `datetime-local` en hora de Lima (UTC−5); (B) fecha y hora en campos separados | **A** |
+| D-IP7 | Leader | IDs T-211…T-216 | Confirmar | Confirmar |
+
+### 12.8 Traspaso de la planificación (T-211…T-216)
+
+#### Traspaso T-211…T-216 (plan de Inventario y Promociones) — 2026-11-29 — frontend-lead
+1. Estado final: IN_REVIEW (solo documentación y Figma; el Leader revisa y hace el commit). Los frames quedan **pendientes de aprobación escrita del usuario**.
+2. Cambios: 23 frames y 1 componente local en la sección `backoffice-inv-promo` (`235:2039`) de Figma; `VIEWS.md` §12.9 (frames, vistas, mapa de estados, accesibilidad, huecos) y H-B7 resuelta; este §12 con 6 paquetes; nota en `promotions/STATUS.md` (T-054).
+3. Archivos: `docs/design_ui/VIEWS.md`, `docs/modules/ui/STATUS.md`, `docs/modules/promotions/STATUS.md`.
+4. Decisiones tomadas: AIP-1…AIP-8 (§12.3), propuestas; D-IP0…D-IP7 pendientes (§12.7).
+5. Pruebas: ninguna (documentación y diseño). Se leyó el OpenAPI de inventory y promotions del backend en marcha y se cotejó cada tipo; capturas de Figma revisadas por frontend-lead.
+6. No ejecutadas: todas (no hay código).
+7. Dependencias pendientes: D-IP0 (aprobación en Figma) para T-212, T-214, T-215 y T-216; D-IP7 (IDs).
+8. Riesgos: PATCH con `null` explícito (H-P4); más de 48 relojes (H-P1); `ConfirmDialog` y la merma (AIP-3); solape de `nav.ts` (una línea cada paquete).
+9. Preguntas: §12.7.
+10. Documentación actualizada: este STATUS (§10.6, H-B12), `VIEWS.md`, `promotions/STATUS.md`.
+11. Siguiente acción: el Leader reserva los IDs, lanza la ola 1 (T-211 ∥ T-213) con `qa-reviewer` en paralelo y pide al usuario la aprobación de los frames.
+12. Commits: ninguno — preparado. Mensaje: `docs(ui): paquetes de Inventario y Promociones del backoffice (T-211)`.
