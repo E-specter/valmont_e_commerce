@@ -21,7 +21,7 @@
 | T-191 | E2E con el proveedor simulado | qa-reviewer | T-185, T-189, T-190, T-194, T-198 | BACKLOG |
 | T-192 | Evaluación con el modelo real por OpenRouter (opt-in) | qa-reviewer | T-185; **la clave del usuario** | **BLOCKED (clave)** |
 | T-193 | Auditoría final de seguridad con Opus | qa-reviewer (Opus) | T-186, T-191, T-192 | BACKLOG |
-| T-194 | Aviso de privacidad y `/privacidad` | frontend-dev + qa | **texto aprobado por el usuario** | READY (borrador; el texto final BLOCKED por aprobación) |
+| T-194 | Aviso de privacidad y `/privacidad` | frontend-dev + qa | **texto aprobado por el usuario** | DONE (dd1f276; pendiente de la confirmación del asesor legal, D-058) |
 | T-195 | Migración `0015_assistant` (4 tablas, sin extensión) | backend-dev + qa | aprobación de la SPEC | DONE (72ab10c) |
 | T-196 | Purga programada: unidades `systemd`, exclusión del respaldo y documentación | backend-dev + qa | T-197; **ficha D-011** | BACKLOG (puerta Docker) |
 | T-197 | Almacenes SQL (gustos, chat, aviso, presupuesto) y script `purge_assistant` | backend-dev + qa | T-181, T-195 | DONE (72ab10c) |
