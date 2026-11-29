@@ -4,6 +4,8 @@
 // de `on_hand` y de `reserved`. Dos de ellas sobre el mismo reloj, o el umbral de t212 en 50, dan fallos que solo salen cuando corren a la vez.
 // Cómo: un directorio de bloqueo en la carpeta temporal del sistema (`mkdir` es atómico). Una suite lo toma en `beforeAll` y lo suelta al final de su
 // `afterAll`; las demás suites y todo el resto de archivos siguen en paralelo. Si el dueño murió (pid ya inexistente) o el bloqueo es muy viejo, se rompe.
+// T-207 (2.ª vuelta): también lo toman las suites que listan o crean PROMOCIONES (t214, t216, t208-a11y: se pisaban las «programadas» `QA-*`) y t143 (huella del
+// catálogo: el estado de disponibilidad de DEMO-007 cambia mientras t082 y otras compran).
 // Uso (el orden importa: los `afterAll` se ejecutan en el orden en que se declaran):
 //   holdStock.before(test, HOOK_TIMEOUT);   // ANTES de `test.beforeAll` de la suite
 //   …                                       // `test.beforeAll` y `test.afterAll` de la suite
@@ -70,9 +72,9 @@ function release(): void {
 
 export const holdStock = {
   /** Toma el bloqueo antes del `beforeAll` de la suite y amplía el tiempo del gancho para esperar su turno. */
-  before(test: Pick<typeof baseTest, 'beforeAll'>, hookTimeout: number): void {
+  before(test: Pick<typeof baseTest, 'beforeAll'>, hookTimeout: number, desktopOnly = true): void {
     test.beforeAll(async ({}, info) => {
-      if (info.project.name !== DESKTOP) return;
+      if (desktopOnly && info.project.name !== DESKTOP) return;
       info.setTimeout(hookTimeout + MAX_WAIT_MS);
       await acquire(Date.now() + MAX_WAIT_MS);
     });

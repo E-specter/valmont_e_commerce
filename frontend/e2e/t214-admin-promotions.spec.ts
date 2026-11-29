@@ -9,6 +9,7 @@ import { activeCategories } from './helpers/t147';
 import {
   HOSTILE_TAIL, PAGE_SIZE_UI, RUN, allPromos, cleanupPromos, createPromo, daysFromNow, deactivatePromo, listPromos, patchPromo, type ApiPromo,
 } from './helpers/t214';
+import { holdStock } from './helpers/stock-lock';
 
 // T-214 · lista /admin/promociones con administrador REAL (Supabase local + backend PROPIO + `astro dev` en E2E_PORT), D-050, D-065.
 // Requiere `npm run db:start`, Docker y:
@@ -86,6 +87,8 @@ let leftoverProducts = 0;
 test.beforeEach(async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'escribe usuarios y promociones y mide el escritorio y el móvil: una sola pasada (escritorio)');
 });
+// T-207: crea y lista promociones `QA-*`; se turna con t214/t216/t208-a11y para que sus «programadas» no se crucen (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async () => {
   test.setTimeout(HOOK_TIMEOUT);
   const e = liveEnv();
@@ -122,6 +125,7 @@ test.afterAll(async () => {
   await Promise.all([deleteQaUser(env, admin), deleteQaUser(env, customer)]);
   console.warn(`T-214 limpieza: ${leftover} promoción(es) ${RUN}* y ${leftoverProducts} producto(s) QA-T149-* ${MARK} sin borrar`);
 });
+holdStock.after(test);
 
 // --- ayudantes --------------------------------------------------------------------------------------------------
 const asUser = (page: Page, user: QaUser): Promise<void> => page.context().addCookies(browserCookies(user.cookies));

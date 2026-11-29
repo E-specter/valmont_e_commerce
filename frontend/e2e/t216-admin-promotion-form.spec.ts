@@ -4,6 +4,7 @@ import { liveEnv, type LiveEnv } from '../tests/helpers/supabase-live';
 import { apiCall, createCustomer, dropCustomer, loginAs, startBackend, startStore, type Backend, type Customer, type Store } from './helpers/assistant';
 import { expectNoA11yViolations } from './helpers/axe';
 import { collectConsoleErrors } from './helpers/page';
+import { holdStock } from './helpers/stock-lock';
 
 // T-216 · formulario de promoción (/admin/promociones/nueva y /[promotion_id]) de punta a punta con un BACKEND PROPIO (uvicorn en un puerto libre, base de
 // datos local) y el servidor de producción de Astro apuntando a él (requiere `npm run build`). Nada usa :4321 ni :8000. La sesión es REAL (Supabase local)
@@ -92,6 +93,8 @@ test.beforeEach(async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'cambia el ancho dentro de las pruebas y crea datos: una sola pasada (escritorio)');
 });
 
+// T-207: crea y lista promociones `QA-*`; se turna con t214/t216/t208-a11y para que sus «programadas» no se crucen (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async () => {
   test.setTimeout(HOOK_TIMEOUT);
   const e = liveEnv();
@@ -127,6 +130,7 @@ test.afterAll(async () => {
     await Promise.all([dropCustomer(env, admin), dropCustomer(env, customer)]);
   }
 });
+holdStock.after(test);
 
 // --- ayudantes --------------------------------------------------------------------------------------------------
 const as = (context: BrowserContext, user: Customer): Promise<void> => loginAs(context, user, site.origin);

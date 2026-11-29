@@ -5,6 +5,7 @@ import { liveEnv, type LiveEnv } from '../tests/helpers/supabase-live';
 import { asBrowserCookies, createActor, deleteActor, type Actor } from '../tests/helpers/t129-live';
 import { expectNoA11yViolations } from './helpers/axe';
 import { diffSummaries, fingerprint, summarize, type Summary } from './helpers/style-fingerprint';
+import { holdStock } from './helpers/stock-lock';
 import { openPage } from './helpers/ui-a';
 
 // T-143 · RIESGO PRINCIPAL: las vistas de la tienda no cambian en estilo calculado ni en accesibilidad.
@@ -56,6 +57,8 @@ async function check(page: Page, view: string, project: string): Promise<void> {
   expect(now.elements, 'la huella no puede estar vacía').toBeGreaterThan(NONE);
 }
 
+// T-207: la tarjeta de DEMO-007 (en la colección de la huella) cambia de «En stock» a «Pocas unidades» mientras las suites de compra gastan stock; se turna con ellas (en escritorio y en móvil).
+holdStock.before(test, HOOK_TIMEOUT, false);
 test.describe('T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones)', () => {
   test.describe.configure({ timeout: SLOW });
 
@@ -90,3 +93,4 @@ test.describe('T-143 · la tienda no cambia (estilo calculado igual al de main y
     });
   });
 });
+holdStock.after(test);
