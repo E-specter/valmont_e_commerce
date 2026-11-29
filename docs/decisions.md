@@ -70,6 +70,7 @@
 | D-061 | 2026-11-29 | Corrida de confirmación de T-192 autorizada (dentro del tope de US$ 5 de D-059); resultado aprobado, modelo definitivo Haiku 5.5 con respaldo Sonnet 5.5 | APROBADA |
 | D-062 | 2026-11-29 | Historial local del chat: se mantiene (hasta 200 mensajes, hasta cerrar sesión) y se informa; aviso del asistente versión 2 que todos aceptan de nuevo | APROBADA |
 | D-063 | 2026-11-29 | Fase 7 (endurecimiento y entrega): dominio por variable de entorno, catálogo realista versionado solo para desarrollo y pruebas, rendimiento con Playwright, orden docs y semilla → regresión y a11y/rendimiento → despliegue y runbook | APROBADA |
+| D-064 | 2026-11-29 | Alcance del backoffice para el MVP: Inventario y Promociones antes de cerrar; Clientes y Auditoría después del MVP | APROBADA |
 
 ---
 
@@ -721,3 +722,8 @@
   2. **D-F2 = A:** el catálogo realista de 12 relojes (fotos generadas con IA en Figma, archivo «Valmont — Catálogo de pruebas») se versiona como **semilla opcional, exclusiva para desarrollo y pruebas**: se niega a correr con `ENVIRONMENT=prod`, es idempotente por SKU y no sustituye a `seed_dev` (las E2E dependen de DEMO-*). Sirve para que cualquier colaborador tenga los mismos datos.
   3. **D-F3 = A:** el rendimiento se mide con Playwright y la API de rendimiento del navegador (LCP, CLS, INP), sin dependencias nuevas.
   4. **D-F4 = A:** orden: T-206 (estado de `docs/`) y T-209 (semilla) → T-207 (regresión completa) ∥ T-208 (accesibilidad y rendimiento) → T-018h (dominio real), T-018g (copias, con ficha D-011) y T-017 (runbook) → T-210 (CHANGELOG y etiqueta `v1.0.0`, el push lo hace el usuario).
+
+### D-064 — Alcance del backoffice para el MVP (APROBADA, 2026-11-29)
+- **Contexto:** la Fase 5 del plan define el backoffice con productos, inventario, promociones, pedidos, clientes, auditoría y reportes; Inventario, Promociones, Clientes y Auditoría siguen como «Pronto» (H-B7, H-B3).
+- **Decisión del usuario (D-F5 = A):** **Inventario** (`/admin/inventario`, sobre la API de inventory ya existente) y **Promociones** (`/admin/promociones`, T-054, sobre la API de promotions ya existente) entran antes de cerrar el MVP, con diseño en Figma (D-031) y QA. **Clientes y Auditoría** quedan para después del MVP (necesitan API nueva de lectura y revisión de privacidad).
+- **Consecuencias en el plan de la Fase 7 (D-063):** frontend-lead planifica y diseña ambas pantallas ya; T-208 (accesibilidad y rendimiento) arranca en paralelo sobre las páginas existentes; **T-207 (regresión completa) pasa al final**, tras integrar las dos pantallas; después T-018h, T-018g, T-017 y T-210.
