@@ -1,0 +1,1129 @@
+{
+ "info": {
+  "note": "Copia recortada de /openapi.json (rutas /api/v1/promotions/admin/*), 2026-11-29, commit 5f114c2"
+ },
+ "paths": {
+  "/api/v1/promotions/admin/promotions": {
+   "get": {
+    "tags": [
+     "promotions-admin"
+    ],
+    "summary": "List Promotions",
+    "operationId": "list_promotions_api_v1_promotions_admin_promotions_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/PromotionStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "scope",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/PromotionScope"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scope"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 48,
+       "minimum": 1,
+       "default": 24,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PromotionPageOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "promotions-admin"
+    ],
+    "summary": "Create Promotion",
+    "operationId": "create_promotion_api_v1_promotions_admin_promotions_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PromotionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PromotionDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/promotions/admin/promotions/{promotion_id}": {
+   "get": {
+    "tags": [
+     "promotions-admin"
+    ],
+    "summary": "Get Promotion",
+    "operationId": "get_promotion_api_v1_promotions_admin_promotions__promotion_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "promotion_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Promotion Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PromotionDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "promotions-admin"
+    ],
+    "summary": "Update Promotion",
+    "operationId": "update_promotion_api_v1_promotions_admin_promotions__promotion_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "promotion_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Promotion Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PromotionUpdateIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PromotionDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/promotions/admin/promotions/{promotion_id}/activate": {
+   "post": {
+    "tags": [
+     "promotions-admin"
+    ],
+    "summary": "Activate Promotion",
+    "operationId": "activate_promotion_api_v1_promotions_admin_promotions__promotion_id__activate_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "promotion_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Promotion Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PromotionDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/promotions/admin/promotions/{promotion_id}/deactivate": {
+   "post": {
+    "tags": [
+     "promotions-admin"
+    ],
+    "summary": "Deactivate Promotion",
+    "operationId": "deactivate_promotion_api_v1_promotions_admin_promotions__promotion_id__deactivate_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "promotion_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Promotion Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PromotionDetailOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "`unauthenticated`: falta el token o no es válido.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`forbidden`: el rol no basta.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "`auth_unavailable`: no se pudo verificar el token.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "`not_found`: el recurso no existe o no es visible.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "`validation_error`: datos de entrada no válidos.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ErrorBody": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {
+      "title": "Details"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "ErrorBody"
+   },
+   "ErrorOut": {
+    "properties": {
+     "error": {
+      "$ref": "#/components/schemas/ErrorBody"
+     }
+    },
+    "type": "object",
+    "required": [
+     "error"
+    ],
+    "title": "ErrorOut",
+    "description": "Formato común de error (modules.md §4.4), para declararlo en el OpenAPI."
+   },
+   "Money-Input": {
+    "properties": {
+     "amount": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Amount"
+     },
+     "currency": {
+      "type": "string",
+      "const": "PEN",
+      "title": "Currency",
+      "default": "PEN"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "amount"
+    ],
+    "title": "Money",
+    "description": "Dinero en la API: céntimos enteros (sin float) y una sola moneda en el MVP."
+   },
+   "Money-Output": {
+    "properties": {
+     "amount": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Amount"
+     },
+     "currency": {
+      "type": "string",
+      "const": "PEN",
+      "title": "Currency",
+      "default": "PEN"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "amount",
+     "currency"
+    ],
+    "title": "Money",
+    "description": "Dinero en la API: céntimos enteros (sin float) y una sola moneda en el MVP."
+   },
+   "PromotionDetailOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/PromotionKind"
+     },
+     "percent_off": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Percent Off"
+     },
+     "amount_off": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "scope": {
+      "$ref": "#/components/schemas/PromotionScope"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/valmont__modules__promotions__adapters__admin_http__CategoryRefOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Ends At"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "status": {
+      "$ref": "#/components/schemas/PromotionStatus"
+     },
+     "product_count": {
+      "type": "integer",
+      "title": "Product Count"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "products": {
+      "items": {
+       "$ref": "#/components/schemas/PromotionProductOut"
+      },
+      "type": "array",
+      "title": "Products"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "percent_off",
+     "amount_off",
+     "scope",
+     "category",
+     "starts_at",
+     "ends_at",
+     "is_active",
+     "status",
+     "product_count",
+     "created_at",
+     "updated_at",
+     "products"
+    ],
+    "title": "PromotionDetailOut"
+   },
+   "PromotionIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/PromotionKind"
+     },
+     "percent_off": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Percent Off"
+     },
+     "amount_off": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "scope": {
+      "$ref": "#/components/schemas/PromotionScope"
+     },
+     "product_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Ids"
+     },
+     "category_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Ends At"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "kind",
+     "scope",
+     "starts_at",
+     "ends_at"
+    ],
+    "title": "PromotionIn"
+   },
+   "PromotionKind": {
+    "type": "string",
+    "enum": [
+     "percent",
+     "fixed_amount"
+    ],
+    "title": "PromotionKind"
+   },
+   "PromotionPageOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PromotionSummaryOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "PromotionPageOut"
+   },
+   "PromotionProductOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "sku": {
+      "type": "string",
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "list_price": {
+      "$ref": "#/components/schemas/Money-Output"
+     },
+     "price": {
+      "$ref": "#/components/schemas/Money-Output"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "sku",
+     "name",
+     "list_price",
+     "price"
+    ],
+    "title": "PromotionProductOut"
+   },
+   "PromotionScope": {
+    "type": "string",
+    "enum": [
+     "products",
+     "category",
+     "catalog"
+    ],
+    "title": "PromotionScope"
+   },
+   "PromotionStatus": {
+    "type": "string",
+    "enum": [
+     "inactive",
+     "scheduled",
+     "active",
+     "expired"
+    ],
+    "title": "PromotionStatus"
+   },
+   "PromotionSummaryOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/PromotionKind"
+     },
+     "percent_off": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Percent Off"
+     },
+     "amount_off": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "scope": {
+      "$ref": "#/components/schemas/PromotionScope"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/valmont__modules__promotions__adapters__admin_http__CategoryRefOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Ends At"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "status": {
+      "$ref": "#/components/schemas/PromotionStatus"
+     },
+     "product_count": {
+      "type": "integer",
+      "title": "Product Count"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "percent_off",
+     "amount_off",
+     "scope",
+     "category",
+     "starts_at",
+     "ends_at",
+     "is_active",
+     "status",
+     "product_count",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "PromotionSummaryOut"
+   },
+   "PromotionUpdateIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/PromotionKind"
+     },
+     "scope": {
+      "$ref": "#/components/schemas/PromotionScope"
+     },
+     "starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Ends At"
+     },
+     "percent_off": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Percent Off"
+     },
+     "amount_off": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Money-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "product_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Ids"
+     },
+     "category_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PromotionUpdateIn"
+   },
+   "valmont__modules__promotions__adapters__admin_http__CategoryRefOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "slug",
+     "name"
+    ],
+    "title": "CategoryRefOut"
+   }
+  }
+ }
+}
