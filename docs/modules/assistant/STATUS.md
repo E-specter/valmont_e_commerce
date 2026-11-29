@@ -9,7 +9,7 @@
 |---|---|---|---|---|
 | T-180 | SPEC v2 definitiva y paquetes | module-coordinator | D-055, D-056 | **IN_REVIEW (SPEC v2 lista)** |
 | T-181 | Dominio y agente: modos, rol estricto, gustos, `submit_reply`, puertos, `AnswerMessage`, `MemoryService` | backend-dev + qa | aprobación de la SPEC | DONE (5adc32a) |
-| T-182 | Herramientas de lectura, tarjetas, degradado, guía de cuidado (cargador) y fábricas de catalog y orders | backend-dev + qa | T-181 | BACKLOG |
+| T-182 | Herramientas de lectura, tarjetas, degradado, guía de cuidado (cargador) y fábricas de catalog y orders | backend-dev + qa | T-181 | DONE (c988672) |
 | T-183 | Cliente OpenRouter con `httpx` (ZDR, respaldo, coste), modelo simulado, configuración y secretos | backend-dev + qa | T-181 | DONE (8365a8d) |
 | T-184 | Límites por usuario y globales (memoria) y circuito | backend-dev + qa | T-181 | DONE (df09cc7) |
 | T-185 | Endpoints `/api/v1/assistant/*` y cableado | backend-dev + qa | T-181…T-184, T-197 | BACKLOG |
