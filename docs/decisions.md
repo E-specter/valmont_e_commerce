@@ -65,6 +65,7 @@
 | D-056 | 2026-11-28 | Asistente plan v2: ideas de Hermes Agent sin instalarlo, ZDR estricto y rol estricto del asistente, sin embeddings en el MVP, chat 24 h desde el último mensaje, sin «Temporadas», cuidado solo con documentación oficial, lanzador sin sesión, inferidos 180 días, aviso por cuenta y versión, modelos de OpenRouter por configuración | APROBADA |
 | D-057 | 2026-11-28 | Asistente: guía de cuidado en JSON versionado, evidencia del aviso borrada con la cuenta, términos de relojería en breve, «Ayúdame a elegir» con recomendar y comparar (1 a 1, varios o los deseados), borradores del aviso y de la guía por el Leader, claves del asistente en `.env` | APROBADA |
 | D-058 | 2026-11-28 | Asistente: frames de T-187 aprobados, guía en «tú» firmada por el gerente y visible en el backoffice, aviso v1 cargado pendiente del asesor, borrador de los datos de servicio, stock de demostración repuesto, tope de presupuesto | APROBADA |
+| D-059 | 2026-11-29 | Asistente: puerta D-011 abierta para T-196 (purga programada y exclusión del chat del respaldo) y corrida de la evaluación real T-192 autorizada hasta US$ 5 | APROBADA |
 
 ---
 
@@ -691,3 +692,9 @@
   - **E-A9 (corregida en T-186):** `MAX_BUDGET_CENTS = 2_147_483_647` (unos S/ 21,4 millones, el máximo de `products.price_cents`, `integer`) para `budget_min` y `budget_max`; fuera de rango → `InvalidTaste` (422). Las herramientas y el degradado acotan además los precios en céntimos a ese máximo. Hallazgo 4 de T-186.
   - **E-A10:** la vista del backoffice es **de solo lectura** (D-N1 = A sigue: la guía se cambia con un commit revisado). Muestra el estado (vigente o pendiente), la versión, quién aprobó, la fecha y las secciones. Endpoint `GET /api/v1/admin/assistant/care-guide` (solo administrador, T-201) y página `/admin/asistente` (T-202). Reutiliza los componentes del backoffice sin un frame nuevo; frontend-lead la revisa.
   - **E-A11:** el texto del aviso vive en `frontend/src/lib/assistant/notice.ts` (lo crea el Leader); T-194 queda en la sección de `/privacidad`, adaptada al estilo de `legal.ts` (sin marcadores de razón social: remite, como el resto de la política, al responsable y al correo de contacto ya publicados).
+
+### D-059 — Asistente: T-196 y T-192 autorizadas (APROBADA, 2026-11-29)
+- **Contexto:** ficha de auditoría D-011 de T-196 presentada por el Leader; la clave de OpenRouter ya está en `backend/.env` (puesta por el usuario, con `ASSISTANT_PROVIDER=openrouter`).
+- **Decisiones del usuario:**
+  1. **«Confirmo T-196»:** se abre la puerta D-011 para crear `deploy/systemd/valmont-assistant-purge.{service,timer}`, añadir `--exclude-table-data=app.assistant_conversations` en `deploy/scripts/backup.sh` y documentarlo en `docs/setup.md`. No se toca el stack local, `restore.sh` ni producción; la prueba de copia y restauración se hace en una base temporal, nunca en la de desarrollo. El usuario instala el temporizador en el servidor al desplegar.
+  2. **«Autorizo T-192 hasta US$ 5»:** una corrida de la evaluación con el modelo real (`-m llm_eval`) con un tope de gasto de US$ 5 medido con `usage`; QA corta si se acerca al tope. La clave nunca se imprime ni se registra.
