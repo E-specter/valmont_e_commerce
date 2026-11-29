@@ -120,7 +120,7 @@ Para programarla:
    - Se niega si el destino ya tiene datos.
    - Antes de escribir comprueba las sumas, la clave, los permisos, la versión de Postgres y que los archivos sean regulares.
 3. Comprueba que:
-   - se puede iniciar sesión (si no conoces la contraseña, por recuperación);
+   - se puede iniciar sesión con un usuario cuya contraseña conozcas (`v1.0.0` no tiene recuperación de contraseña);
    - un producto muestra su imagen `image/*`;
    - `app.audit_log` conserva sus filas;
    - el backend se conecta como `valmont_app`;
@@ -195,7 +195,7 @@ Estado: 🧭. El paso 3 se verificó en Windows (§C-11).
 | Clave GPG de las copias | Importa la clave pública nueva y cambia `BACKUP_GPG_RECIPIENT` en `cron`. **Conserva la clave privada antigua** mientras sigan guardadas copias cifradas con ella. | 🧭 |
 | `OPENROUTER_API_KEY` | Crea la nueva en OpenRouter, con tope de gasto, y cámbiala en `deploy/.env` → `docker compose -f deploy/compose.yml up -d --wait backend` → revoca la antigua en OpenRouter. | 🧭 |
 | `POSTGRES_PASSWORD`, `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY`, `JWT_KEYS` / `JWT_JWKS` | **No se cambian en el sitio**: los roles internos de Supabase y las sesiones dependen de ellos (§C-4). Si se filtran: (1) haz una copia; (2) genera un `deploy/.env` **nuevo** en otra carpeta; (3) levanta un stack nuevo y restaura en él; (4) cambia el tráfico a ese stack. Los access tokens firmados con la clave antigua dejan de valer, pero los refresh tokens restaurados siguen sirviendo (advertencias de §C). Para cerrar todas las sesiones, en el stack nuevo: `delete from auth.sessions;`, con lo que todos vuelven a ingresar. Las contraseñas de los clientes siguen valiendo. Tras revocar una clave de firma, reinicia el backend (§C-13). | 🧭 sin probar con secretos distintos |
-| Contraseña de un administrador | El administrador usa «¿Olvidaste tu contraseña?». Para quitarle el rol: `update app.profiles set role = 'customer' where user_id = '<uuid>';` (§C-8). Se aplica en la siguiente solicitud. | ✅ (T-016) |
+| Acceso de un administrador | En `v1.0.0` no hay recuperación de contraseña (RF01.04, POSTERIOR): guarda las contraseñas de los administradores en un gestor. Para quitarle el rol: `update app.profiles set role = 'customer' where user_id = '<uuid>';` (§C-8). Se aplica en la siguiente solicitud. | ✅ (T-016) |
 
 ### E.5 Incidencias frecuentes
 

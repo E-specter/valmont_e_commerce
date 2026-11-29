@@ -6,21 +6,24 @@
 
 ## Estado actual (2026-11-29)
 
-- **`main` en `41b4934`** (D-063, plan de la Fase 7). El push de los commits pendientes lo hace el usuario.
-- **Fases 0 a 6 completadas:** los 11 módulos del backend integrados y verificados por QA, con migraciones 0001–0015; la tienda, la compra de punta a punta, el backoffice, los reportes y el asistente de IA integrados en `main`. Detalle por tarea en [agents/tasks.md](agents/tasks.md) y en los `docs/modules/*/STATUS.md`.
-  - **Auditorías finales de seguridad con Opus (D-032):** orders (T-080 y fix T-085), payments (T-096 y fix T-099) y assistant (T-193; correcciones T-204, `ed43518`). Todas sin hallazgos críticos ni altos abiertos.
-  - **Último recuento de QA (T-204):** 5839 unitarias, 3995 de integración y 11498 de Vitest, más las E2E de las tareas afectadas.
-- **Fase 7 en curso (D-063):** primero T-206 (estado de `docs/`, IN_REVIEW) y T-209 (semilla del catálogo realista, IN_PROGRESS); después T-207 (regresión completa) en paralelo con T-208 (accesibilidad y rendimiento con Playwright).
-- **Qué queda para el MVP:**
-  - T-018h: dominio por variable de entorno (D-F1).
-  - T-018g: copias de seguridad, con la ficha D-011.
-  - T-017: runbook cerrado (§E de `docs/deploy.md`); la sección B y §E quedan 🧭 hasta probarlas en un equipo Linux.
-  - T-210: CHANGELOG y etiqueta `v1.0.0`.
-- **Pendiente de decisión del usuario (Fase 5) y BACKLOG:**
-  - T-054: promociones en el backoffice. Sin diseño (H-B7), igual que el inventario.
-  - Las secciones Clientes y Auditoría del backoffice, que aparecen como «Pronto» (D-049).
-  - T-141: endpoint de resumen del panel.
-- **Pendientes del usuario o de terceros:** el visto bueno del asesor sobre el aviso del asistente (T-194) y la instalación de la purga programada en el servidor (T-196).
+- **MVP entregado: `v1.0.0`** (T-210, `CHANGELOG.md`). Fases 0 a 7 completadas. La etiqueta es local: el push de `main` y de la etiqueta lo hace el usuario.
+- **Fase 7 cerrada (D-063):**
+  - estado de `docs/` (T-206) y semilla (T-209);
+  - regresión completa (T-207): 5848 unitarias, 4021 de integración, 13300 de Vitest y 2634 E2E;
+  - accesibilidad y rendimiento (T-208);
+  - inventario y promociones en el backoffice (T-211…T-217);
+  - endurecimiento T-018: dominio y proxy (T-018h) y copias (T-018g);
+  - runbook (T-017);
+  - recojo y asistente configurables en el stack (T-220).
+- **Aprobaciones:** el asesor legal aprobó el aviso del asistente y `/privacidad` (D-066).
+- **Pendiente del usuario en el servidor:** probar la operación Linux (`docs/deploy.md` §B y §E, 🧭), instalar los temporizadores y la copia diaria, y los trámites ANPD que indique el asesor.
+- **Después de `v1.0.0` (BACKLOG):**
+  - Clientes y Auditoría en el backoffice (D-049);
+  - T-141, endpoint de resumen del panel;
+  - recuperación de contraseña (RF01.04);
+  - `connect_timeout` en `get_engine()`;
+  - un archivo suelto en la raíz del bucket se trata como huérfano;
+  - `TMPDIR` con barras invertidas en `restore.sh`.
 
 ## Ruta al MVP (desde 2026-11-26): dos pistas en paralelo
 
@@ -50,7 +53,7 @@ Dentro de cada pista, el código (dev) y las pruebas (QA) del mismo paquete avan
 | 4 | Compra y cuenta | Registro, sesión, perfil, carrito con selección, deseos, pedido, entrega, pago simulado y seguimiento de punta a punta | COMPLETADA: E2E integral de la compra T-153 (`ce65b31`); ola 3 cerrada con T-155 (`6aee8a6`) |
 | 5 | Administración | Backoffice protegido: productos, inventario, promociones, pedidos, clientes, auditoría y reportes | COMPLETADA para el alcance actual: pedidos y productos (T-142…T-149, cierre `e38ab9b`) y reportes (T-160…T-169, cierre `4837c4c`). Pendiente de decisión del usuario: promociones (T-054), inventario, Clientes y Auditoría en el backoffice |
 | 6 | Asistente de IA | Tres modos con herramientas autorizadas, aislamiento de datos y evaluación de respuestas | COMPLETADA: T-180…T-205; evaluación real T-192 (D-061), auditoría con Opus T-193 y correcciones T-204 (`ed43518`) |
-| 7 | Endurecimiento y entrega | Regresión, E2E, seguridad, rendimiento, accesibilidad y runbook; versión reproducible | EN CURSO (D-063): T-206 y T-209 → T-207 ∥ T-208 → T-018h, T-018g y T-017 → T-210 (`v1.0.0`) |
+| 7 | Endurecimiento y entrega | Regresión, E2E, seguridad, rendimiento, accesibilidad y runbook; versión reproducible | COMPLETADA: `v1.0.0` (T-210), tras T-206…T-220 |
 
 No se avanza a una fase dependiente sin sus fundamentos críticos.
 
