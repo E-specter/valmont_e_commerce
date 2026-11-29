@@ -13,6 +13,7 @@ from valmont.modules.assistant.adapters.tools import Builders
 from valmont.modules.assistant.application import DegradedContent
 from valmont.modules.assistant.domain import (
     MAX_BUDGET_CENTS,
+    ORDER_STATUS_LABELS,
     AssistantContext,
     Mode,
     TasteBook,
@@ -93,7 +94,9 @@ class SqlFallbackReader:
                 ctx.user_id, statuses=None, page=1, page_size=_CARDS
             )
         lines = [
-            f"{format_order_number(o.number)} · {o.status.value} · {format_pen(o.total_amount)}"
+            f"{format_order_number(o.number)} · "
+            f"{ORDER_STATUS_LABELS.get(o.status.value, o.status.value)} · "
+            f"{format_pen(o.total_amount)}"
             for o in page.items[:_CARDS]
         ]
         return DegradedContent("\n".join(lines) if lines else _NO_ORDERS, (), ())

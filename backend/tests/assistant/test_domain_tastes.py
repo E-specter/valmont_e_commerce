@@ -5,7 +5,7 @@ from datetime import timedelta
 
 import pytest
 
-from tests.assistant.assistant_fakes import NOW, stored, taste
+from tests.assistant.assistant_fakes import CATALOG_CODES, NOW, stored, taste
 from valmont.modules.assistant.domain import (
     INFERRED_TTL,
     MAX_INFERENCES_PER_TURN,
@@ -66,7 +66,7 @@ def test_the_vocabularies_are_the_closed_lists_of_the_spec() -> None:
     ],
 )
 def test_valid_values_are_accepted(key: TasteKey, value: object) -> None:
-    result = validate_taste_value(key, value)
+    result = validate_taste_value(key, value, CATALOG_CODES)
     assert list(result) == list(value) if isinstance(value, list) else result == value  # type: ignore[call-overload]
 
 
@@ -102,7 +102,7 @@ def test_every_style_of_the_vocabulary_is_valid(style: str) -> None:
 )
 def test_invalid_values_are_rejected(key: TasteKey, value: object) -> None:
     with pytest.raises(InvalidTaste):
-        validate_taste_value(key, value)
+        validate_taste_value(key, value, CATALOG_CODES)
 
 
 @pytest.mark.parametrize("key", ["religion", "age", "gender", "health", "sexual_orientation", ""])
@@ -136,7 +136,9 @@ def test_an_inference_over_a_confirmed_key_is_discarded() -> None:
 def test_an_inference_over_a_rejected_key_is_discarded() -> None:
     """RF08.06: lo que el cliente quitó no reaparece aunque el modelo lo proponga."""
     book = TasteBook((taste(TasteKey.MATERIALS, None, TasteStatus.REJECTED),))
-    accepted, discarded = accept_inferences(book, [item("materials", ["steel"])], NOW)
+    accepted, discarded = accept_inferences(
+        book, [item("materials", ["steel"])], NOW, CATALOG_CODES
+    )
     assert (accepted, discarded) == ((), 1)
 
 
@@ -160,7 +162,7 @@ def test_at_most_three_inferences_per_turn_and_the_rest_are_counted() -> None:
         item("movements", ["automatic"]),
         item("materials", ["steel"]),
     ]
-    accepted, discarded = accept_inferences(TasteBook(), proposed, NOW)
+    accepted, discarded = accept_inferences(TasteBook(), proposed, NOW, CATALOG_CODES)
     assert len(accepted) == MAX_INFERENCES_PER_TURN == 3
     assert discarded == 1
 
@@ -172,7 +174,7 @@ def test_invalid_values_are_discarded_and_valid_ones_survive() -> None:
         item("budget_max", -10),
         item("materials", ["steel; DROP TABLE"]),
     ]
-    accepted, discarded = accept_inferences(TasteBook(), proposed, NOW)
+    accepted, discarded = accept_inferences(TasteBook(), proposed, NOW, CATALOG_CODES)
     assert [i.key for i in accepted] == [TasteKey.USAGE]
     assert discarded == 3
 

@@ -30,6 +30,7 @@ from valmont.modules.assistant.domain import (
     TOOLS,
     TURN_TIMEOUT,
     AssistantContext,
+    CatalogCodes,
     Conversation,
     Inference,
     InvalidModelReply,
@@ -238,6 +239,21 @@ class TasteStore(Protocol):
     def clear(self, user_id: UUID) -> int: ...
 
 
+class CatalogCodeReader(Protocol):
+    def codes(self) -> CatalogCodes:
+        """Códigos activos de movimientos y materiales; lanza si el catálogo no responde (M1)."""
+        ...
+
+
+def _catalog_codes(reader: CatalogCodeReader | None) -> CatalogCodes:
+    """Falla cerrado: sin lector o con el catálogo caído no hay códigos válidos (M1)."""
+    try:
+        return reader.codes() if reader else {}
+    except Exception as exc:
+        logger.warning("assistant catalog codes failed: %s", type(exc).__name__)
+        return {}
+
+
 class ConversationStore(Protocol):
     def get(self, user_id: UUID, now: datetime) -> Conversation | None: ...
     def append(
@@ -353,7 +369,9 @@ class AnswerMessage:
         circuit: CircuitBreaker,
         clock: Clock,
         settings: AssistantSettings,
+        catalog_codes: CatalogCodeReader | None = None,
     ) -> None:
+        self._catalog_codes = catalog_codes
         self._model = model
         self._tools = tools
         self._cards = cards
@@ -623,7 +641,9 @@ class AnswerMessage:
             if r.slug in know.slugs:
                 seen.setdefault(r.slug, StoredCard(r.slug, r.reason))
         cards = self._read_cards(turn, list(seen.values())[:MAX_CARDS])
-        accepted, _discarded = accept_inferences(turn.book, draft.inferred, turn.now)
+        accepted, _discarded = accept_inferences(
+            turn.book, draft.inferred, turn.now, _catalog_codes(self._catalog_codes)
+        )
         return self._finish(
             turn, draft.message, cards=cards, quick=draft.quick_replies, inferred=accepted
         )
@@ -772,7 +792,9 @@ class MemoryService:
         cards: CardReader,
         clock: Clock,
         enabled: bool,
+        catalog_codes: CatalogCodeReader | None = None,
     ) -> None:
+        self._catalog_codes = catalog_codes
         self._tastes = tastes
         self._conversations = conversations
         self._notices = notices
@@ -825,7 +847,7 @@ class MemoryService:
     def confirm_taste(self, user_id: UUID, key: TasteKey, value: object) -> Taste:
         """Único camino a `confirmed` (R6): lo llama el `PUT` del cliente."""
         now = self._clock.now()
-        clean = validate_taste_value(key, value)
+        clean = validate_taste_value(key, value, _catalog_codes(self._catalog_codes))
         book = self._tastes.list(user_id, now).active(now)
         other = {
             TasteKey.BUDGET_MIN: TasteKey.BUDGET_MAX,

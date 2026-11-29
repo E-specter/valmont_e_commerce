@@ -1,13 +1,15 @@
 """Endpoints del asistente (SPEC assistant §7): traducen esquemas y errores, sin lógica."""
 
+import json
 import logging
-from collections.abc import Iterator
+from collections.abc import Callable, Coroutine, Iterator
 from contextlib import contextmanager
 from datetime import datetime
 from typing import Annotated, Any, Literal, Self
 
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from valmont.modules.assistant.adapters.clock import SystemClock
@@ -54,6 +56,30 @@ EXPORT_NAME = "valmont-mis-datos-asistente.json"
 
 def _no_store(response: Response) -> None:
     response.headers["Cache-Control"] = "no-store"
+
+
+class _AuthFirstRoute(APIRoute):
+    """R18: sin sesión, 401 aunque el JSON venga mal formado. FastAPI analiza el cuerpo antes de
+    resolver `current_user`; aquí un cuerpo que no es JSON se sustituye por `null`, así la
+    identidad responde primero y, con sesión, el 422 sale igual (el cuerpo falta)."""
+
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+        handler = super().get_route_handler()
+
+        async def guarded(request: Request) -> Response:
+            raw = await request.body()
+            try:
+                if raw:
+                    json.loads(raw)
+            except ValueError:  # JSONDecodeError y UnicodeDecodeError
+
+                async def receive() -> dict[str, Any]:
+                    return {"type": "http.request", "body": b"null", "more_body": False}
+
+                request = Request(request.scope, receive)
+            return await handler(request)
+
+        return guarded
 
 
 router = APIRouter(
@@ -359,7 +385,11 @@ _MESSAGES_ERRORS = (
 )
 
 
-@router.post(
+# Rutas con cuerpo JSON: la sesión se comprueba antes de leer el cuerpo (401 antes que 422, R18).
+_auth_first = APIRouter(route_class=_AuthFirstRoute)
+
+
+@_auth_first.post(
     "/messages",
     response_model=AssistantReplyOut,
     responses=_MESSAGES_ERRORS,
@@ -435,7 +465,7 @@ def get_state(user: UserDep, memory: MemoryDep) -> AssistantStateOut:
     )
 
 
-@router.post(
+@_auth_first.post(
     "/notice",
     response_model=NoticeAcceptanceOut,
     responses=_AUTH
@@ -496,7 +526,7 @@ def export_data(user: UserDep, memory: MemoryDep, response: Response) -> ExportO
     )
 
 
-@router.put(
+@_auth_first.put(
     "/taste/{key}",
     response_model=TasteOut,
     responses=_AUTH | _VALID,
@@ -535,3 +565,6 @@ def remove_taste(key: TasteKey, user: UserDep, memory: MemoryDep) -> Response:
 def clear_tastes(user: UserDep, memory: MemoryDep) -> Response:
     memory.clear_tastes(user.user_id)
     return _no_content()
+
+
+router.include_router(_auth_first)  # al final: include_router copia las rutas ya definidas

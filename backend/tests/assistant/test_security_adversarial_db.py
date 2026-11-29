@@ -519,7 +519,7 @@ def test_only_closed_values_can_be_stored_by_the_model_and_never_as_confirmed(
         {"key": "style", "value": "elegant", "evidence": "otra vez"},  # rechazado
         {
             "key": "movements",
-            "value": ["automatic"],
+            "value": ["ast-automatico"],
             "evidence": "pidió automático",
             "confirmed": True,
         },
@@ -555,7 +555,8 @@ def test_only_closed_values_can_be_stored_by_the_model_and_never_as_confirmed(
     assert stored["budget_max"] == ("confirmed", "3000000"), "lo confirmado no se pisa"
     assert stored["style"][0] == "rejected", "lo rechazado no vuelve"
     assert (
-        json.loads(stored["movements"][1]) == ["automatic"] and stored["movements"][0] == "inferred"
+        json.loads(stored["movements"][1]) == ["ast-automatico"]
+        and stored["movements"][0] == "inferred"
     )
     assert set(stored) == {"budget_max", "style", "movements"}
     assert not [k for k, (s, _v) in stored.items() if s == "confirmed" and k != "budget_max"]

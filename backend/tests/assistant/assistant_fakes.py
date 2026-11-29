@@ -21,6 +21,7 @@ from valmont.modules.assistant.application import (
     AssistantSettings,
     CareSection,
     CareTopic,
+    CatalogCodeReader,
     DegradedContent,
     MemoryService,
     ModelMessage,
@@ -36,6 +37,7 @@ from valmont.modules.assistant.domain import (
     NOTICE_VERSION,
     TOOLS,
     AssistantContext,
+    CatalogCodes,
     Conversation,
     Inference,
     Mode,
@@ -522,6 +524,30 @@ class FakeCircuit:
         self.outcomes.append(ok)
 
 
+# Códigos activos del catálogo de pruebas (T-204 M1): los de las pruebas existentes con gustos.
+CATALOG_CODES: CatalogCodes = {
+    TasteKey.MATERIALS: frozenset({"steel", "gold", "rose-gold", "oro", "acero"}),
+    TasteKey.MOVEMENTS: frozenset({"automatic", "quartz", "manual"}),
+}
+
+
+class FakeCatalogCodes:
+    """Lector de códigos del catálogo: devuelve `codes` o lanza `error` (catálogo caído)."""
+
+    def __init__(self, codes: CatalogCodes | None = None, error: Exception | None = None):
+        self.current = (
+            CATALOG_CODES if codes is None else codes
+        )  # la prueba lo cambia (baja de código)
+        self.error = error
+        self.reads = 0
+
+    def codes(self) -> CatalogCodes:
+        self.reads += 1
+        if self.error:
+            raise self.error
+        return self.current
+
+
 # --- Montaje ---
 @dataclass
 class Rig:
@@ -538,6 +564,7 @@ class Rig:
     circuit: FakeCircuit
     clock: FakeClock
     settings: AssistantSettings
+    catalog_codes: CatalogCodeReader | None = None
     answer: AnswerMessage = field(init=False)
 
     def __post_init__(self) -> None:
@@ -555,6 +582,7 @@ class Rig:
             circuit=self.circuit,
             clock=self.clock,
             settings=self.settings,
+            catalog_codes=self.catalog_codes,
         )
 
     def ctx(
@@ -603,6 +631,7 @@ def build_rig(
     conversations: InMemoryConversationStore | None = None,
     notices: InMemoryNoticeStore | None = None,
     fallback: FakeFallbackReader | None = None,
+    catalog_codes: CatalogCodeReader | None = None,
 ) -> Rig:
     notice_store = notices or InMemoryNoticeStore()
     if notice_accepted:
@@ -622,6 +651,7 @@ def build_rig(
         circuit=FakeCircuit(circuit_allowed),
         clock=FakeClock(),
         settings=AssistantSettings(max_tokens=1024, enabled=enabled),
+        catalog_codes=catalog_codes or FakeCatalogCodes(),
     )
 
 
@@ -634,6 +664,7 @@ def build_memory_service(rig: Rig, *, enabled: bool = True) -> MemoryService:
         cards=rig.cards,
         clock=rig.clock,
         enabled=enabled,
+        catalog_codes=rig.catalog_codes,
     )
 
 

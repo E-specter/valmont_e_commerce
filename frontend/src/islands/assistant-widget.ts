@@ -26,9 +26,9 @@ const IME_KEYCODE = 229; // Safari entrega el Enter que confirma una composició
 const OPEN_EVENT = 'valmont:assistant:open';
 const PANEL_EVENT = 'valmont:assistant:panel';
 const LOADED_EVENT = 'valmont:assistant:loaded'; // el estado ya cargó y el chat está listo (T-198 retoma el chat del servidor)
-// URL de imagen segura: acepta 'https://x/y.jpg' y '/media/a.jpg'; rechaza 'javascript:alert(1)'.
-// Probar: https://regex101.com/?regex=%5E(https%3F%3A%5C%2F%5C%2F%7C%5C%2F)&testString=https%3A%2F%2Fx%2Fy.jpg%0Ajavascript%3Aalert(1)
-const SAFE_IMAGE = /^(https?:\/\/|\/)/;
+// URL de imagen segura: acepta 'https://x/y.jpg' y '/media/a.jpg'; rechaza 'javascript:alert(1)' y '//otro/x.jpg' (T-193 B7).
+// Probar: https://regex101.com/?regex=%5E(https%3F%3A%5C%2F%5C%2F%7C%5C%2F(%3F!%5C%2F))&testString=https%3A%2F%2Fx%2Fy.jpg%0A%2F%2Fotro%2Fx.jpg%0Ajavascript%3Aalert(1)
+const SAFE_IMAGE = /^(https?:\/\/|\/(?!\/))/;
 
 type OpenDetail = { mode?: AssistantMode; productSlug?: string; panel?: 'tastes' };
 

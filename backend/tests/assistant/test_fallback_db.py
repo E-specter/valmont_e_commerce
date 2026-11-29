@@ -247,6 +247,26 @@ def test_order_mode_lists_the_last_three_orders_of_the_user(shop: Shop) -> None:
     assert format_pen(100_000) in content.message
 
 
+def test_order_mode_shows_each_status_in_spanish_never_the_internal_value(shop: Shop) -> None:
+    """T-204 B6: «pagado» y «en_preparacion» son valores internos; el cliente lee la etiqueta."""
+    ana = add_profile(shop.session)
+    made = {
+        status: place(shop.session, ana, status=status, minutes_ago=10 + n * 10)
+        for n, status in enumerate(("pagado", "en_preparacion", "enviado"))
+    }
+    labels = {"pagado": "Pagado", "en_preparacion": "En preparación", "enviado": "Enviado"}
+
+    content, _ = find(shop, Mode.ORDER, None, user=ana)
+
+    lines = {
+        status: next(x for x in content.message.splitlines() if number_of(o) in x)
+        for status, o in made.items()
+    }
+    for status, label in labels.items():
+        assert f" · {label} · " in lines[status], lines[status]
+    assert "en_preparacion" not in content.message and "_" not in content.message
+
+
 def test_order_mode_never_shows_another_users_orders(shop: Shop) -> None:
     ana, luis = add_profile(shop.session), add_profile(shop.session)
     mine = place(shop.session, ana)

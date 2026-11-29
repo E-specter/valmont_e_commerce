@@ -158,8 +158,8 @@ def test_the_taste_list_never_exceeds_the_eight_closed_keys(
         live.send("PUT", key_path(key), user, json={"value": 30 if "diam" in key else 1_000_000})
     live.send("PUT", key_path("style"), user, json={"value": "classic"})
     live.send("PUT", key_path("usage"), user, json={"value": "daily"})
-    live.send("PUT", key_path("materials"), user, json={"value": ["steel"]})
-    live.send("PUT", key_path("movements"), user, json={"value": ["automatic"]})
+    live.send("PUT", key_path("materials"), user, json={"value": ["ast-acero"]})
+    live.send("PUT", key_path("movements"), user, json={"value": ["ast-automatico"]})
 
     listed = live.ok("GET", TASTE, user)["tastes"]
 

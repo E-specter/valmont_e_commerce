@@ -7,6 +7,7 @@ import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from typing import Literal
 from uuid import UUID
@@ -54,8 +55,19 @@ USAGES = ("daily", "formal", "sport", "gift", "collection")
 _CODE_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
 _SLUG_RE = re.compile(r"^[a-z0-9-]{1,100}$")
 _ORDER_RE = re.compile(r"^VAL-[0-9]{6}$", re.ASCII)
-_ORDER_IN_TEXT_RE = re.compile(r"(?<![A-Za-z0-9])VAL\s*-\s*[0-9]{6}", re.IGNORECASE)
-_AMOUNT_RE = re.compile(r"(?<![A-Za-z0-9])S\s*/\s*\.?\s*[0-9][0-9.,]*", re.IGNORECASE)
+# Número de pedido en el texto, con guion, espacio o sin separador (T-204 M2).
+# Acepta "VAL-123456", "val 123456" y "VAL123456"; rechaza "EVAL-123456" y "VAL-12345".
+# https://regex101.com/?regex=(%3F%3C!%5BA-Za-z0-9%5D)VAL%5Cs*-%3F%5Cs*%5B0-9%5D%7B6%7D&flags=i
+_ORDER_IN_TEXT_RE = re.compile(r"(?<![A-Za-z0-9])VAL\s*-?\s*[0-9]{6}(?![0-9])", re.IGNORECASE)
+# Importe en el texto (T-204 M2), con la moneda antes ("S/ 99,999", "S/. 5", "PEN 5", "US$ 5",
+# "USD 5", "$ 5") o después de la cifra ("99,999 soles", "1 sol", "5 PEN").
+# Rechaza "5 solares", "ES/ 5" y una cifra sola ("99,999").
+# https://regex101.com/?regex=(%3F%3C!%5BA-Za-z0-9%5D)(%3F%3A(%3F%3AS%5Cs*%2F%5Cs*%5C.%3F%7CUS%5Cs*%5C%24%7CUSD%7CPEN%7C%5C%24)%5Cs*%5B0-9%5D%5B0-9.%2C%5D*%7C%5B0-9%5D%5B0-9.%2C%5D*%5Cs*(%3F%3Asol(%3F%3Aes)%3F%7CPEN%7CUSD)%5Cb)&flags=i
+_AMOUNT_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:(?:S\s*/\s*\.?|US\s*\$|USD|PEN|\$)\s*[0-9][0-9.,]*"
+    r"|[0-9][0-9.,]*\s*(?:sol(?:es)?|PEN|USD)\b)",
+    re.IGNORECASE,
+)
 
 
 class Mode(StrEnum):
@@ -161,8 +173,14 @@ def _codes(value: object, max_items: int) -> list[str]:
     return list(dict.fromkeys(value))
 
 
-def validate_taste_value(key: TasteKey | str, value: object) -> object:
-    """Devuelve el valor normalizado o lanza `InvalidTaste` (R6)."""
+CatalogCodes = Mapping[TasteKey, frozenset[str]]  # códigos activos del catálogo por clave (M1)
+
+
+def validate_taste_value(
+    key: TasteKey | str, value: object, catalog_codes: CatalogCodes | None = None
+) -> object:
+    """Devuelve el valor normalizado o lanza `InvalidTaste` (R6). `materials` y `movements`
+    solo admiten códigos activos del catálogo (T-204 M1); sin `catalog_codes` se rechazan."""
     try:
         k = TasteKey(key)
     except ValueError:
@@ -183,7 +201,10 @@ def validate_taste_value(key: TasteKey | str, value: object) -> object:
         if value not in USAGES:
             raise InvalidTaste("invalid_usage")
         return value
-    return _codes(value, 5 if k is TasteKey.MATERIALS else 3)
+    codes = _codes(value, 5 if k is TasteKey.MATERIALS else 3)
+    if not set(codes) <= (catalog_codes or {}).get(k, frozenset()):
+        raise InvalidTaste("unknown_code")
+    return codes
 
 
 @dataclass(frozen=True)
@@ -260,10 +281,14 @@ def _other_bound(
 
 
 def accept_inferences(
-    book: TasteBook, proposed: Sequence[Mapping[str, object]], now: datetime
+    book: TasteBook,
+    proposed: Sequence[Mapping[str, object]],
+    now: datetime,
+    catalog_codes: CatalogCodes | None = None,
 ) -> tuple[tuple[Inference, ...], int]:
     """R6: descarta claves fuera de la lista, `confirmed`/`rejected` vigentes, valores
-    inválidos, repetidas y las que pasen de 3 por turno. Devuelve (aceptadas, descartadas)."""
+    inválidos o códigos fuera del catálogo (M1), repetidas y las que pasen de 3 por turno.
+    Devuelve (aceptadas, descartadas)."""
     active = book.active(now)
     accepted: dict[TasteKey, Inference] = {}
     discarded = 0
@@ -277,7 +302,7 @@ def accept_inferences(
                 or (current and current.status is not TasteStatus.INFERRED)
             ):
                 raise InvalidTaste("not_allowed")
-            value = validate_taste_value(key, item.get("value"))
+            value = validate_taste_value(key, item.get("value"), catalog_codes)
             check_bounds(
                 key, value, _other_bound(active, key, {k: i.value for k, i in accepted.items()})
             )
@@ -425,8 +450,13 @@ def _norm(text: str) -> str:
 
 
 def _canon_amount(token: str) -> str:
-    token = re.sub(r"^\s*S\s*/", "", _norm(token), flags=re.IGNORECASE)
-    return "S/" + re.sub(r"[\s,]", "", token.lstrip(" .")).rstrip(".")
+    """Valor canónico: sin moneda ni separadores de miles, `S/84500` para `84,500 soles`."""
+    number = re.sub(r"[^0-9.,]", "", _norm(token)).replace(",", "").strip(".")
+    try:
+        number = f"{Decimal(number).normalize():f}"
+    except InvalidOperation:  # `1.2.3`: no coincidirá con nada de las herramientas
+        pass
+    return "S/" + number
 
 
 @dataclass(frozen=True)
@@ -514,9 +544,7 @@ def find_ungrounded_amounts(text: str, known: ToolKnowledge) -> list[str]:
     text = _norm(text)
     bad = [a for a in _AMOUNT_RE.findall(text) if _canon_amount(a) not in amounts]
     bad += [
-        n
-        for n in _ORDER_IN_TEXT_RE.findall(text)
-        if re.sub(r"\s", "", n).upper() not in known.order_numbers
+        n for n in _ORDER_IN_TEXT_RE.findall(text) if f"VAL-{n[-6:]}" not in known.order_numbers
     ]
     return bad
 

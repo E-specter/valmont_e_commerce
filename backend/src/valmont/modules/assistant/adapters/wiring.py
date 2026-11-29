@@ -28,11 +28,13 @@ from valmont.modules.assistant.application import (
     LanguageModel,
     MemoryService,
 )
+from valmont.modules.assistant.domain import CatalogCodes, TasteKey
 from valmont.modules.catalog.adapters.wiring import (
     build_attribute_repository,
     build_category_repository,
     build_product_repository,
 )
+from valmont.modules.catalog.domain import AttributeKind
 from valmont.modules.orders.adapters.wiring import build_get_my_order, build_list_my_orders
 from valmont.modules.wishlist.adapters.wiring import build_get_wishlist
 from valmont.shared.config import get_settings
@@ -50,6 +52,22 @@ def _transaction() -> Iterator[Session]:
     persista la expiración que hace `ListMyOrders`. Nunca está abierta mientras espera el modelo."""
     with Session(get_engine()) as session, session.begin():
         yield session
+
+
+class _CatalogCodes:
+    """Códigos activos de movimientos y materiales, leídos del catálogo en cada uso (M1)."""
+
+    def codes(self) -> CatalogCodes:
+        with _transaction() as session:
+            attrs = build_attribute_repository(session)
+            return {
+                TasteKey.MOVEMENTS: frozenset(
+                    a.code for a in attrs.list_active(AttributeKind.MOVEMENT)
+                ),
+                TasteKey.MATERIALS: frozenset(
+                    a.code for a in attrs.list_active(AttributeKind.CASE_MATERIAL)
+                ),
+            }
 
 
 @dataclass(frozen=True)
@@ -96,6 +114,7 @@ def _build() -> _Runtime:
         circuit=circuit,
         clock=clock,
         settings=AssistantSettings(max_tokens=settings.assistant_max_tokens, enabled=enabled),
+        catalog_codes=_CatalogCodes(),
     )
     memory = MemoryService(
         tastes=tastes,
@@ -105,6 +124,7 @@ def _build() -> _Runtime:
         cards=cards,
         clock=clock,
         enabled=enabled,
+        catalog_codes=_CatalogCodes(),
     )
     return _Runtime(model, answer, memory)
 
