@@ -74,6 +74,7 @@
 | D-065 | 2026-11-29 | Inventario y Promociones: frames aprobados; selector de 48 relojes con filtro local, detalle de inventario como página, confirmación solo en merma, alcance «Todo el catálogo», mapa de tonos y fechas en hora de Lima | APROBADA |
 | D-066 | 2026-11-29 | Aprobación del asesor legal: aviso del asistente versión 2 y sección «Asistente de IA» de `/privacidad` (política 2026-11) aprobados sin cambios; cierra lo pendiente de D-058.3 y D-062 | APROBADA |
 | D-067 | 2026-11-29 | Fichas D-011 de T-018h y T-018g confirmadas; HSTS de 1 año sin `includeSubDomains` ni `preload`; prueba Docker en un stack aparte con `deploy/.env` nuevo | APROBADA |
+| D-068 | 2026-11-29 | Recuperación de contraseña (RF01.04) en v1.1.0: pantallas propias con el diseño de ingreso, cierre de las demás sesiones al cambiarla y plantillas de correo en español también en el stack de lanzamiento | APROBADA |
 
 ---
 
@@ -747,3 +748,12 @@
 - **HSTS:** `max-age=31536000`, sin `includeSubDomains` ni `preload` (se puede retirar dejándolo caducar); solo con dominio real (`HSTS_MAX_AGE` vacío en local).
 - **Stack de prueba:** no existía `deploy/.env` y los volúmenes `valmont_*` de T-104 necesitan sus contraseñas originales; el usuario eligió un **stack nuevo y aparte** (`valmont-t018h`, `.env` nuevo, nunca impreso), que sirve de origen a la copia de T-018g (destino `valmont-t018g`). Al final se borran solo los volúmenes de esos dos proyectos; los `valmont_*` no se tocan.
 - **Variable del frontend:** `SITE_URL` (tomada de `PUBLIC_URL` por compose), para mantener intactas las guardas que prohíben `PUBLIC_*` en el frontend. Implementado en T-018h (7a413d0).
+
+### D-068 — Recuperación de contraseña, RF01.04 (APROBADA, 2026-11-29)
+- **Contexto:** RF01.04 quedó POSTERIOR en el MVP. Con `v1.0.0`, un cliente que olvida su contraseña no tiene cómo recuperar el acceso. Además, al redactar el plan se vio que `deploy/compose.yml` no configura plantillas de correo en Auth: en producción, la confirmación de registro ya sale con la plantilla por defecto de Supabase, en inglés.
+- **Decisiones del usuario:**
+  1. Se hace en `v1.1.0`: RF01.04 pasa a la versión 1.1 (T-221).
+  2. Al restablecer la contraseña se cierran las demás sesiones del cliente (`signOut({ scope: 'others' })`).
+  3. Las pantallas `/recuperar` y `/nueva-contrasena` reutilizan `AuthSplit` y `AuthForm` del ingreso, sin frames nuevos en Figma; el ingreso enlaza «¿Olvidaste tu contraseña?» (H-18).
+  4. Las 5 plantillas y los asuntos en español de `supabase/templates/` se aplican también en el stack de lanzamiento (T-222, con ficha D-011).
+- **Seguridad (Leader):** `/nueva-contrasena` solo acepta una sesión nacida de un enlace de recuperación, según el `amr` del access token (`method` = `recovery`), con menos de 15 minutos. No sirve una cookie de marca, porque el cliente la puede fabricar. `/recuperar` responde siempre igual, exista o no la cuenta (no revela qué correos están registrados).

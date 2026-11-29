@@ -1,0 +1,67 @@
+---
+import RecoverForm from '../components/auth/RecoverForm.astro';
+import AuthSplit from '../components/auth/AuthSplit.astro';
+import WatchmakerArtwork from '../components/auth/WatchmakerArtwork.astro';
+import { SERVICE_UNAVAILABLE_MESSAGE } from '../lib/auth-messages';
+import { mapAuthError } from '../lib/server/auth-errors';
+import { recoveryRedirectTo } from '../lib/server/recovery';
+
+export const prerender = false;
+
+const { request, url, locals } = Astro;
+
+const NO_STORE = 'private, no-store';
+Astro.response.headers.set('Cache-Control', NO_STORE);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+let email = '';
+let errors: { form?: string; email?: string } = {};
+const isGet = request.method === 'GET';
+const sent = isGet && url.searchParams.get('enviado') === '1';
+const linkInvalid = isGet && url.searchParams.get('error') === 'enlace';
+
+// Astro.redirect() descarta las cabeceras: la respuesta se arma a mano.
+const see = (to: string) => new Response(null, { status: 303, headers: { Location: to, 'Cache-Control': NO_STORE } });
+
+// Con sesión no hace falta recuperar; solo se muestra (GET) el aviso de un enlace no válido (T-221).
+if (locals.session && !(request.method === 'GET' && url.searchParams.get('error') === 'enlace')) return see('/cuenta');
+
+if (request.method === 'POST') {
+  if (request.headers.get('origin') !== url.origin) return new Response(null, { status: 403 });
+
+  let data: FormData;
+  try {
+    data = await request.formData();
+  } catch {
+    return new Response(null, { status: 415, headers: { 'Cache-Control': NO_STORE } });
+  }
+  const raw = data.get('email');
+  email = (typeof raw === 'string' ? raw : '').trim().slice(0, 320);
+
+  if (!EMAIL_RE.test(email)) {
+    errors = { email: email ? 'Ingresa un correo válido' : 'Ingresa tu correo', form: 'Revisa los campos marcados.' };
+    Astro.response.status = 422;
+  } else {
+    try {
+      const { error } = await locals.supabase.auth.resetPasswordForEmail(email, { redirectTo: recoveryRedirectTo(url.origin) });
+      // R-IDENT-REC-2: solo se distingue Auth inalcanzable (sin respuesta o 502/503/504 de la pasarela). Cualquier otro
+      // error, 429 y 500 incluidos, depende de que la cuenta exista (intervalo por usuario, SMTP) y responde como el éxito.
+      if (error && (!error.status || [502, 503, 504].includes(error.status))) {
+        const mapped = mapAuthError(error);
+        Astro.response.status = mapped.status;
+        errors = { form: mapped.message };
+      } else {
+        return see('/recuperar?enviado=1');
+      }
+    } catch {
+      Astro.response.status = 503;
+      errors = { form: SERVICE_UNAVAILABLE_MESSAGE };
+    }
+  }
+}
+---
+
+<AuthSplit variant="recover">
+  <WatchmakerArtwork slot="art" variant="movement" />
+  <RecoverForm email={email} errors={errors} sent={sent} linkInvalid={linkInvalid} />
+</AuthSplit>

@@ -13,6 +13,7 @@ import { ApiError } from '../../lib/api/http';
 import { EXPORT_URL } from '../../lib/api/assistant';
 import { getProfile, updateProfile, type Profile } from '../../lib/api/identity';
 import { loginUrl } from '../../lib/server/guard';
+import { MSG_PASSWORD_UPDATED } from '../../lib/server/recovery';
 import { apiFor, endSession } from '../../lib/server/session';
 
 export const prerender = false;
@@ -56,6 +57,7 @@ const api = apiFor(locals);
 let profile: Profile | null = null;
 let loadFailed = false;
 let saved = false;
+let passwordUpdated = false;
 const errors: FormErrors = {};
 let values = { full_name: '', phone: '', birth_date: '' };
 
@@ -125,6 +127,7 @@ if (profile) {
     }
   } else {
     saved = url.searchParams.get('guardado') === '1';
+    passwordUpdated = url.searchParams.get('contrasena') === 'actualizada';
   }
 }
 ---
@@ -132,6 +135,13 @@ if (profile) {
 <StoreLayout title="Mi cuenta · Valmont" noindex>
   <div class="account">
     <PageTitle title="Mi cuenta" kicker="Tu perfil Valmont" />
+    {
+      passwordUpdated && (
+        <Notice tone="success">
+          <p>{MSG_PASSWORD_UPDATED}</p>
+        </Notice>
+      )
+    }
 
     {
       loadFailed || !profile ? (

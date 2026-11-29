@@ -1,0 +1,73 @@
+---
+import NewPasswordForm from '../components/auth/NewPasswordForm.astro';
+import AuthSplit from '../components/auth/AuthSplit.astro';
+import WatchmakerArtwork from '../components/auth/WatchmakerArtwork.astro';
+import { SERVICE_UNAVAILABLE_MESSAGE } from '../lib/auth-messages';
+import { mapAuthError } from '../lib/server/auth-errors';
+import { MSG_SAME_PASSWORD, isRecoverySession } from '../lib/server/recovery';
+import { validateNewPassword } from '../lib/server/register';
+
+export const prerender = false;
+
+const { request, url, locals } = Astro;
+
+const NO_STORE = 'private, no-store';
+Astro.response.headers.set('Cache-Control', NO_STORE);
+const MSG_REVIEW = 'Revisa los campos marcados.';
+const MSG_WEAK_PHRASE = 'La contraseña debe tener al menos 6 caracteres';
+
+let errors: { form?: string; password?: string; password_confirm?: string } = {};
+
+// Astro.redirect() descarta las cabeceras: la respuesta se arma a mano.
+const see = (to: string) => new Response(null, { status: 303, headers: { Location: to, 'Cache-Control': NO_STORE } });
+
+// R-IDENT-REC-1: solo una sesión nacida del enlace de recuperación, de hace 15 minutos o menos.
+if (!locals.session || !isRecoverySession(locals.session.accessToken)) return see('/recuperar?error=enlace');
+
+if (request.method === 'POST') {
+  if (request.headers.get('origin') !== url.origin) return new Response(null, { status: 403 });
+
+  let data: FormData;
+  try {
+    data = await request.formData();
+  } catch {
+    return new Response(null, { status: 415, headers: { 'Cache-Control': NO_STORE } });
+  }
+  const str = (k: string) => (typeof data.get(k) === 'string' ? (data.get(k) as string) : '');
+  const password = str('password');
+
+  const invalid = validateNewPassword(password, str('password_confirm'));
+  if (invalid.password || invalid.password_confirm) {
+    errors = { ...invalid, form: MSG_REVIEW };
+    Astro.response.status = 422;
+  } else {
+    try {
+      const { error } = await locals.supabase.auth.updateUser({ password });
+      if (!error) {
+        // Cierra las demás sesiones; si falla, el cambio ya está hecho y no se bloquea.
+        await locals.supabase.auth.signOut({ scope: 'others' }).catch(() => undefined);
+        return see('/cuenta?contrasena=actualizada');
+      }
+      if (error.code === 'same_password') {
+        errors = { password: MSG_SAME_PASSWORD, form: MSG_REVIEW };
+        Astro.response.status = 422;
+      } else if (error.code === 'weak_password') {
+        errors = { password: MSG_WEAK_PHRASE, form: MSG_REVIEW };
+        Astro.response.status = 422;
+      } else {
+        const mapped = mapAuthError(error);
+        Astro.response.status = mapped.status;
+        errors = { form: mapped.message };
+      }
+    } catch {
+      Astro.response.status = 503;
+      errors = { form: SERVICE_UNAVAILABLE_MESSAGE };
+    }
+  }
+}
+---
+
+<AuthSplit variant="newpass">
+  <WatchmakerArtwork slot="art" variant="mainspring" />
+  <NewPasswordForm errors={errors} />
+</AuthSplit>

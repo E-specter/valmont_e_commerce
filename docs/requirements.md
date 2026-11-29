@@ -56,7 +56,7 @@
 | RF01.01 | Permitir que un visitante registre una cuenta de cliente. | MVP | IMPLEMENTADO (Supabase Auth, verificado E2E; sin UI) |
 | RF01.02 | Permitir que un usuario registrado inicie sesión. | MVP | IMPLEMENTADO (Supabase Auth, verificado E2E; sin UI) |
 | RF01.03 | Permitir cerrar la sesión activa. | MVP | PROPUESTO |
-| RF01.04 | Permitir recuperar el acceso a la cuenta (mecanismo según D-009). | POSTERIOR | PROPUESTO |
+| RF01.04 | Permitir recuperar el acceso a la cuenta (mecanismo según D-009). | POSTERIOR (v1.1.0, D-068) | APROBADO |
 | RF01.05 | Validar la sesión en el backend en cada solicitud protegida. | MVP | IMPLEMENTADO (backend, T-016) |
 | RF01.06 | Permitir que el cliente consulte y edite sus datos básicos de perfil. | MVP | IMPLEMENTADO (backend, T-016; sin UI) |
 | RF01.07 | Registrar la fecha de nacimiento del cliente y exigir 18 años cumplidos para comprar, tratándola como dato personal protegido (D-041). | MVP | PROPUESTO (T-113) |

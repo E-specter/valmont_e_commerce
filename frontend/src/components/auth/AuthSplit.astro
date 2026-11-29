@@ -2,13 +2,19 @@
 import AuthLayout from '../../layouts/AuthLayout.astro';
 
 interface Props {
-  variant: 'login' | 'register';
+  variant: 'login' | 'register' | 'recover' | 'newpass';
 }
 const { variant } = Astro.props;
-const title = variant === 'login' ? 'Ingresar · Valmont' : 'Crear cuenta · Valmont';
+const titles = {
+  login: 'Ingresar · Valmont',
+  register: 'Crear cuenta · Valmont',
+  recover: 'Recuperar acceso · Valmont',
+  newpass: 'Nueva contraseña · Valmont',
+};
+const title = titles[variant];
 ---
 
-<AuthLayout title={title} variant={variant}>
+<AuthLayout title={title} variant={variant === 'register' ? 'register' : 'login'}>
   <slot name="art" slot="art" />
   <slot />
 </AuthLayout>

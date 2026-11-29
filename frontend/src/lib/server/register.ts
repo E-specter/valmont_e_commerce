@@ -2,7 +2,8 @@
 const NAME_MAX = 120;
 const EMAIL_MAX = 320;
 const PASSWORD_MIN = 6;
-const PASSWORD_MAX = 1024;
+// Auth (bcrypt) rechaza más de 72 bytes: el tope es el suyo, contado en UTF-8 (T-221).
+const PASSWORD_MAX_BYTES = 72;
 export const MAJORITY_AGE = 18;
 const MAX_AGE = 120;
 const MIN_BIRTH_DATE = '1900-01-01';
@@ -15,7 +16,7 @@ const MSG_NAME_LONG = 'El nombre admite hasta 120 caracteres';
 const MSG_EMAIL_REQUIRED = 'Ingresa tu correo';
 const MSG_EMAIL_INVALID = 'Ingresa un correo válido';
 const MSG_PASSWORD_SHORT = 'La contraseña debe tener al menos 6 caracteres';
-const MSG_PASSWORD_LONG = 'La contraseña es demasiado larga';
+const MSG_PASSWORD_LONG = 'La contraseña es demasiado larga (máximo 72 caracteres)';
 const MSG_PASSWORD_MISMATCH = 'Las contraseñas no coinciden';
 const MSG_TERMS = 'Debes aceptar los términos y la política de privacidad';
 const MSG_BIRTH_REQUIRED = 'Ingresa tu fecha de nacimiento';
@@ -69,6 +70,15 @@ function birthDateError(birthDate: string, today: string): string | undefined {
   return isAdult(birthDate, today) ? undefined : MSG_UNDERAGE;
 }
 
+// Contraseña nueva y su confirmación (registro y recuperación).
+export function validateNewPassword(password: string, confirm: string): { password?: string; password_confirm?: string } {
+  const errors: { password?: string; password_confirm?: string } = {};
+  if (password.length < PASSWORD_MIN) errors.password = MSG_PASSWORD_SHORT;
+  else if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) errors.password = MSG_PASSWORD_LONG;
+  if (confirm !== password) errors.password_confirm = MSG_PASSWORD_MISMATCH;
+  return errors;
+}
+
 export function validateRegister(
   input: RegisterInput,
   today: string = limaToday(),
@@ -79,9 +89,7 @@ export function validateRegister(
   else if (name.length > NAME_MAX) errors.full_name = MSG_NAME_LONG;
   if (!input.email) errors.email = MSG_EMAIL_REQUIRED;
   else if (input.email.length > EMAIL_MAX || !EMAIL_RE.test(input.email)) errors.email = MSG_EMAIL_INVALID;
-  if (input.password.length < PASSWORD_MIN) errors.password = MSG_PASSWORD_SHORT;
-  else if (input.password.length > PASSWORD_MAX) errors.password = MSG_PASSWORD_LONG;
-  if (input.password_confirm !== input.password) errors.password_confirm = MSG_PASSWORD_MISMATCH;
+  Object.assign(errors, validateNewPassword(input.password, input.password_confirm));
   if (!input.accept_terms) errors.accept_terms = MSG_TERMS;
   const birth = birthDateError(input.birth_date, today);
   if (birth) errors.birth_date = birth;

@@ -79,6 +79,7 @@ const hasErrors = Boolean(errors.form || errors.email || errors.password);
         aria-controls="password"
       />
     </Field>
+    <p class="forgot"><TextLink inline tone="ivory" href="/recuperar">¿Olvidaste tu contraseña?</TextLink></p>
     <Button type="submit" variant="mint" size="lg" fullWidth>Ingresar</Button>
     <p class="separator"><span>o</span></p>
     <p class="register"><TextLink tone="ivory" href={registerHref}>Crear cuenta Valmont +</TextLink></p>
@@ -116,6 +117,10 @@ const hasErrors = Boolean(errors.form || errors.email || errors.password);
       content: '';
       flex: 1;
       border-block-start: 1px solid var(--stroke-on-dark);
+    }
+    .forgot {
+      margin: calc(var(--space-12) * -1) 0 0;
+      text-align: end;
     }
     .register {
       margin: 0;

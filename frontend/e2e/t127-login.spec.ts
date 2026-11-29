@@ -219,14 +219,14 @@ test.describe('ingreso · con JavaScript', () => {
     await expect(passwordBox(page)).toHaveAttribute('type', 'password');
   });
 
-  test('"Crear cuenta Valmont +" enlaza a /registro conservando next; no hay "Recuérdame" ni "¿Olvidaste…?"', async ({ page }) => {
+  test('"Crear cuenta Valmont +" enlaza a /registro conservando next; no hay "Recuérdame"; "¿Olvidaste…?" enlaza a /recuperar (T-221)', async ({ page }) => {
     await page.goto(`${BASE}/ingresar?next=%2Fcarrito`);
     const link = page.getByRole('link', { name: 'Crear cuenta Valmont' });
     const href = (await link.getAttribute('href')) ?? '';
     expect(href.startsWith('/registro')).toBe(true);
     expect(new URL(href, BASE).searchParams.get('next')).toBe('/carrito');
     await expect(page.getByText('recuérdame')).toHaveCount(0);
-    await expect(page.getByText('olvidaste')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toHaveAttribute('href', '/recuperar');
     await expect(page.getByRole('checkbox')).toHaveCount(0);
   });
 
@@ -422,6 +422,9 @@ test.describe('ingreso · accesibilidad (axe, WCAG 2.2 AA)', () => {
     await expect(passwordBox(page)).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Mostrar contraseña' })).toBeFocused();
+    // T-221: el enlace «¿Olvidaste tu contraseña?» (justo encima del botón) entra en el orden, antes de Ingresar.
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(submit(page)).toBeFocused();
   });

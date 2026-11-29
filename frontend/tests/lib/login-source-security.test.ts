@@ -80,7 +80,9 @@ describe('AuthForm', () => {
     expect(src.slice(start, end).includes('value=')).toBe(false);
   });
 
-  test('no incluye "Recuérdame" ni "¿Olvidaste tu contraseña?" (H-18: RF01.04 es POSTERIOR)', () => {
-    expect(containsAny(read('src/components/auth/AuthForm.astro'), ['recuérdame', 'olvidaste', 'remember'])).toBe(false);
+  test('no incluye "Recuérdame" (H-18); desde T-221 sí enlaza "¿Olvidaste tu contraseña?" con /recuperar', () => {
+    const src = read('src/components/auth/AuthForm.astro');
+    expect(containsAny(src, ['recuérdame', 'remember'])).toBe(false);
+    expect(src).toContain('href="/recuperar"');
   });
 });

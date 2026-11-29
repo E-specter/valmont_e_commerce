@@ -13,7 +13,8 @@ const NONE = 0;
 const PASSWORD_ERROR = 'Ingresa tu contraseña';
 const SPANISH_ART = ['instrumento relojero de precisión', 'calibre valmont 2026', '24 rubíes'];
 const ENGLISH_ART = ['watchmaker', 'precision instrument', 'jewels', 'mainspring', 'behavior', 'behaviour'];
-const FORBIDDEN_TEXT = ['recuérdame', 'recuerdame', 'olvidaste', 'olvidé'];
+// T-221 (D-068): «¿Olvidaste tu contraseña?» deja de estar prohibido (RF01.04 ya existe); «Recuérdame» y las casillas siguen fuera.
+const FORBIDDEN_TEXT = ['recuérdame', 'recuerdame'];
 
 type Errors = { form?: string; email?: string; password?: string };
 const form = async (props: Record<string, unknown> = {}): Promise<HTMLElement> => ui(AuthForm, { mode: 'login', ...props });
@@ -50,8 +51,9 @@ describe('AuthForm · estructura (funciona sin JavaScript)', () => {
     });
   });
 
-  test('H-18: sin "Recuérdame" ni "¿Olvidaste tu contraseña?" y sin casillas', async () => {
+  test('H-18 (T-221): sin "Recuérdame" y sin casillas; "¿Olvidaste tu contraseña?" enlaza a /recuperar', async () => {
     const body = await form();
+    expect(text(q<HTMLAnchorElement>(body, 'a[href="/recuperar"]'))).toBe('¿Olvidaste tu contraseña?');
     expect(containsAny(text(body), FORBIDDEN_TEXT)).toBe(false);
     expect(body.querySelectorAll('input[type="checkbox"]')).toHaveLength(NONE);
   });

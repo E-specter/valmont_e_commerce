@@ -13,7 +13,8 @@ function go(location: string): Response {
 
 // Destino del enlace de confirmación del correo (PKCE): canjea `code` por la sesión (cookies httpOnly).
 export const GET: APIRoute = async ({ url, locals }) => {
-  const failure = go('/ingresar?error=confirmacion');
+  const recovery = url.searchParams.get('type') === 'recovery';
+  const failure = go(recovery ? '/recuperar?error=enlace' : '/ingresar?error=confirmacion');
   const code = url.searchParams.get('code');
   if (!code || url.searchParams.has('error')) return failure;
 
@@ -30,6 +31,8 @@ export const GET: APIRoute = async ({ url, locals }) => {
   try {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error || !data.session) return failure;
+    // Recuperación: la sesión ya está en las cookies; no se toca el perfil y el destino es fijo.
+    if (recovery) return go('/nueva-contrasena');
 
     // El registro dejó nombre y versión de privacidad en user_metadata: se guardan en el perfil una sola vez
     // (el código solo se canjea una vez). Mejor esfuerzo: si falla, el usuario ya entró y puede completarlo en su cuenta.
