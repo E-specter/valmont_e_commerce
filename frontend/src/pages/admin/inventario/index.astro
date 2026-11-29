@@ -1,0 +1,160 @@
+---
+// Inventario del backoffice (T-212): lista de stock con filtros GET y umbral de stock bajo (POST + PRG).
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import InventoryFilters from '../../../components/admin/InventoryFilters.astro';
+import InventoryTable from '../../../components/admin/InventoryTable.astro';
+import ThresholdForm from '../../../components/admin/ThresholdForm.astro';
+import Button from '../../../components/ui/Button.astro';
+import EmptyState from '../../../components/ui/EmptyState.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import Pagination from '../../../components/ui/Pagination.astro';
+import {
+  getInventorySettings,
+  listStock,
+  updateInventorySettings,
+  type InventorySettings,
+  type StockItem,
+  type StockStatus,
+} from '../../../lib/api/admin-inventory';
+import { ApiError, type Page } from '../../../lib/api/http';
+import { inventoryQueryString, MSG_INV_THRESHOLD_INVALID, parseInventoryQuery, parseThreshold } from '../../../lib/admin/inventory';
+import { adminErrorResponse, checkAdminOrigin, requireAdmin, seeOther } from '../../../lib/server/admin';
+
+export const prerender = false;
+
+const MSG_LOAD_FAILED = 'No se pudo cargar el inventario';
+const MSG_LOAD_HINT = 'Revisa tu conexión e inténtalo de nuevo. Si el problema continúa, avisa a soporte.';
+const MSG_SAVE_FAILED = 'No se pudo guardar el umbral. Inténtalo de nuevo.';
+const MSG_SAVED = 'Umbral actualizado';
+const MSG_EMPTY_FILTERED = 'Sin resultados';
+const MSG_EMPTY_FILTERED_HINT = 'Prueba con otra disponibilidad o con otro nombre o SKU.';
+const MSG_EMPTY = 'Aún no hay relojes en el inventario';
+const MSG_NO_PAGE = 'Esta página no existe';
+const MSG_NO_PAGE_HINT = 'Hay relojes, pero no en esta página. Vuelve a la primera.';
+const NO_STORE = 'private, no-store';
+const PATH = '/admin/inventario';
+const PAGE_SIZE = 20;
+const UNPROCESSABLE = 422;
+const UNAVAILABLE = 503;
+
+Astro.response.headers.set('Cache-Control', NO_STORE);
+
+const isPost = Astro.request.method === 'POST';
+if (isPost && !checkAdminOrigin(Astro.request, Astro.url)) {
+  return new Response('Origen no permitido', { status: 403, headers: { 'Cache-Control': NO_STORE } });
+}
+const gate = await requireAdmin(Astro);
+if (!gate.ok) return gate.response;
+const { api, profile } = gate.ctx;
+
+// Lista cerrada de claves (q, status, page); lo demás se descarta.
+const query = parseInventoryQuery(Astro.url.searchParams);
+const qs = inventoryQueryString(query);
+const withQuery = (v: { q?: string; status?: StockStatus; page?: number }) => {
+  const s = inventoryQueryString(v);
+  return s ? `${PATH}?${s}` : PATH;
+};
+const here = withQuery(query);
+
+let thresholdError: string | undefined;
+let draft: string | undefined;
+if (isPost) {
+  let fd: FormData;
+  try {
+    fd = await Astro.request.clone().formData();
+  } catch {
+    return new Response('Tipo de contenido no admitido', { status: 415, headers: { 'Cache-Control': NO_STORE } });
+  }
+  if (fd.get('intent') !== 'threshold') return new Response('Acción no válida', { status: 400, headers: { 'Cache-Control': NO_STORE } });
+  const raw = fd.get('low_stock_threshold');
+  draft = typeof raw === 'string' ? raw.slice(0, 20) : '';
+  const parsed = parseThreshold(draft);
+  if (!parsed.ok) {
+    thresholdError = parsed.error;
+    Astro.response.status = UNPROCESSABLE;
+  } else {
+    try {
+      await updateInventorySettings(api, parsed.value);
+      return seeOther(`${here}${here.includes('?') ? '&' : '?'}ok=umbral`);
+    } catch (e) {
+      const early = await adminErrorResponse(Astro, e);
+      if (early) return early;
+      const invalid = e instanceof ApiError && e.status === UNPROCESSABLE;
+      thresholdError = invalid ? MSG_INV_THRESHOLD_INVALID : MSG_SAVE_FAILED;
+      Astro.response.status = invalid ? UNPROCESSABLE : UNAVAILABLE;
+    }
+  }
+}
+
+let result: Page<StockItem> | null = null;
+let settings: InventorySettings | null = null;
+let failed = false;
+try {
+  [result, settings] = await Promise.all([
+    listStock(api, { ...query, page_size: PAGE_SIZE }),
+    getInventorySettings(api),
+  ]);
+  // Un 200 con otra forma es un fallo del servicio, nunca un 500 de la página.
+  if (!result || !Array.isArray(result.items) || typeof result.total !== 'number') throw new ApiError(0, 'invalid_response', '');
+} catch (e) {
+  const handled = await adminErrorResponse(Astro, e);
+  if (handled) return handled;
+  failed = true;
+  Astro.response.status = UNAVAILABLE;
+}
+
+const hasFilters = Boolean(query.q || query.status);
+const editing = Astro.url.searchParams.get('editar') === 'umbral' || Boolean(thresholdError);
+const saved = !isPost && Astro.url.searchParams.get('ok') === 'umbral';
+const hrefForStatus = (s: StockStatus | null) => withQuery({ q: query.q, status: s ?? undefined });
+const hrefForPage = (n: number) => withQuery({ ...query, page: n });
+---
+
+<AdminLayout title="Inventario" section="inventario" userName={profile.full_name} description="Existencias, reservas y disponibilidad de cada reloj.">
+  {
+    settings && (
+      <div slot="actions" class="umbral">
+        <ThresholdForm value={settings.low_stock_threshold} editing={editing} error={thresholdError} draft={draft} action={here} />
+      </div>
+    )
+  }
+  {saved && <Notice tone="success" title={MSG_SAVED} />}
+  <InventoryFilters values={query} action={PATH} hrefForStatus={hrefForStatus} />
+  {
+    failed ? (
+      <Notice tone="error" title={MSG_LOAD_FAILED}>
+        <p>{MSG_LOAD_HINT}</p>
+        <Button slot="actions" href={Astro.url.pathname + Astro.url.search} variant="secondary" size="sm">Reintentar</Button>
+      </Notice>
+    ) : (
+      <>
+        {result && result.items.length > 0 && <InventoryTable items={result.items} backQuery={qs} />}
+        {
+          result && result.items.length === 0 && result.total > 0 && (
+            <EmptyState icon="search" title={MSG_NO_PAGE} description={MSG_NO_PAGE_HINT}>
+              <Button slot="action" href={withQuery({ ...query, page: 1 })} variant="secondary">Ir a la página 1</Button>
+            </EmptyState>
+          )
+        }
+        {
+          result && result.items.length === 0 && result.total === 0 && (
+            <EmptyState icon="search" title={hasFilters ? MSG_EMPTY_FILTERED : MSG_EMPTY} description={hasFilters ? MSG_EMPTY_FILTERED_HINT : undefined}>
+              {hasFilters && <Button slot="action" href={PATH} variant="secondary">Limpiar filtros</Button>}
+            </EmptyState>
+          )
+        }
+        {result && <Pagination page={result.page} pageSize={result.page_size} total={result.total} hrefFor={hrefForPage} />}
+      </>
+    )
+  }
+</AdminLayout>
+
+<style>
+  @layer components {
+    @media (max-width: 47.99rem) {
+      .umbral {
+        inline-size: 100%;
+      }
+    }
+  }
+</style>

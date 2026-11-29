@@ -1,0 +1,77 @@
+---
+// Filtros de inventario (bo/07): formulario GET (sin JavaScript) y chips de disponibilidad como enlaces.
+import Button from '../ui/Button.astro';
+import Chip from '../ui/Chip.astro';
+import Field from '../ui/Field.astro';
+import type { StockStatus } from '../../lib/api/admin-inventory';
+import { STOCK_STATUSES, STOCK_STATUS_LABEL } from '../../lib/admin/inventory';
+
+interface Props {
+  values: { q?: string; status?: StockStatus };
+  error?: string;
+  action: string;
+  hrefForStatus: (s: StockStatus | null) => string;
+}
+const { values, error, action, hrefForStatus } = Astro.props;
+---
+
+<form class="filters" method="get" action={action} role="search" aria-label="Filtrar inventario">
+  {values.status && <input type="hidden" name="status" value={values.status} />}
+  <div class="row">
+    <div class="search">
+      <Field id="f-q" name="q" type="search" label="Buscar" placeholder="Nombre o SKU" value={values.q} maxlength={100} error={error} tone="dark" />
+    </div>
+    <div class="actions">
+      <Button type="submit">Aplicar</Button>
+      <Button href={action} variant="ghost">Limpiar</Button>
+    </div>
+  </div>
+  <nav class="states" aria-label="Filtrar por disponibilidad">
+    <span class="label">Disponibilidad</span>
+    <Chip label="Todos" href={hrefForStatus(null)} active={!values.status} />
+    {STOCK_STATUSES.map((s) => <Chip label={STOCK_STATUS_LABEL[s]} href={hrefForStatus(s)} active={values.status === s} />)}
+  </nav>
+</form>
+
+<style>
+  @layer components {
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-16);
+      padding: var(--space-16) var(--space-24);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--space-16);
+    }
+    .search {
+      flex: 1 1 18rem;
+      min-inline-size: 0;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      margin-block-start: calc(var(--space-24) + var(--space-4));
+    }
+    .states {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-8);
+    }
+    .label {
+      color: var(--color-mint);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+  }
+</style>

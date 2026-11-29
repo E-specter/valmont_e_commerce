@@ -7,7 +7,6 @@ const PAGE = 'src/pages/admin/pedidos/index.astro';
 const FILTERS = 'src/components/admin/OrderFilters.astro';
 const TABLE = 'src/components/admin/OrdersTable.astro';
 const OWN = [PAGE, FILTERS, TABLE];
-const FIVE = 5;
 // Literal de 8 o más caracteres asignado a un nombre sensible (el patrón de `.githooks/pre-commit`, RT-B4).
 // Acepta una asignación con un literal largo (nombre sensible, dos puntos, comillas, 8 o más caracteres); rechaza uno corto.
 // https://regex101.com/?regex=(api%5B_-%5D%3Fkey%7Csecret%7Cpassword%7Ctoken)%5B%22'%20%5D*%5B%3A%3D%5D%20*%5B%22'%5D%5B%5E%22'%5D%7B8%2C%7D%5B%22'%5D&testString=password%3A%20%22abcdefgh1%22
@@ -126,9 +125,9 @@ describe('nav.ts · entrega acotada a una línea', () => {
     expect(ADMIN_NAV.find((e) => e.section === 'panel')?.enabled).toBe(true);
   });
 
-  test('las pantallas sin paquete en esta ola siguen «Pronto» (inventario, promociones, clientes, auditoría); «Reportes» se habilitó en T-167', () => {
+  test('las pantallas sin paquete en esta ola siguen «Pronto» (promociones, clientes, auditoría); «Reportes» se habilitó en T-167 e «Inventario» en T-212', () => {
     const enabled = ADMIN_NAV.filter((e) => e.enabled).map((e) => e.section);
-    ['inventario', 'promociones', 'clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
-    expect(enabled.length).toBeLessThanOrEqual(FIVE);
+    ['promociones', 'clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
+    expect(enabled).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'reportes', 'asistente']);
   });
 });

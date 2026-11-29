@@ -24,7 +24,7 @@ const NONE = 0;
 const ONE = 1;
 const TWO = 2;
 const NINE = 9;
-const FOUR = 4;
+const SOON_MODULES = 3; // Promociones, Clientes y Auditoría siguen «Pronto»
 const WIDTHS = [DESKTOP, MOBILE, SMALL];
 const H3 = 3;
 // Acepta "No tienes permiso"; rechaza "Sin acceso".
@@ -150,7 +150,7 @@ test.describe('administrador: la guía', () => {
     await expect(link).toHaveAttribute('aria-current', 'page');
     await expect(link).toHaveAttribute('href', PATH);
     await expect(link).not.toContainText('Pronto');
-    await expect(nav.locator('[aria-disabled="true"]')).toHaveCount(FOUR);
+    await expect(nav.locator('[aria-disabled="true"]')).toHaveCount(SOON_MODULES); // T-212 habilitó «Inventario»
     const main = page.locator('main');
     await expect(main).toContainText('Vigente');
     await expect(main).not.toContainText('Pendiente');

@@ -26,7 +26,7 @@ const NO_STORE = 'private, no-store';
 const LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría'];
 const MENU_ONLY = LABELS.filter((l) => l !== 'Panel');
 // Pantallas ya entregadas del menú (cada tarea del backoffice añade su sección aquí: T-084 → pedidos). El resto sigue «Pronto» (D-B1).
-const SHIPPED = ['panel', 'pedidos', 'productos', 'reportes', 'asistente']; // T-202 habilitó «Asistente»
+const SHIPPED = ['panel', 'pedidos', 'productos', 'inventario', 'reportes', 'asistente']; // T-202 habilitó «Asistente», T-212 «Inventario»
 const SHIPPED_LABELS = LABELS.filter((l) => SHIPPED.includes(l.toLowerCase()));
 const PENDING_LABELS = LABELS.filter((l) => !SHIPPED_LABELS.includes(l));
 const PROTECTED_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría', 'Pronto'];
@@ -125,12 +125,27 @@ describe('AdminLayout · marco completo', () => {
     expect(disabled.map((el) => LABELS.find((l) => text(el).includes(l)))).toEqual(PENDING_LABELS);
   });
 
-  test('section de un módulo aún sin pantalla (inventario): nada marca aria-current (no hay enlace al que apuntar) y sigue habiendo 9 entradas', async () => {
-    const doc = await layout({ section: 'inventario', title: 'Inventario' });
+  test('section de un módulo aún sin pantalla (promociones): nada marca aria-current (no hay enlace al que apuntar) y sigue habiendo 9 entradas', async () => {
+    const doc = await layout({ section: 'promociones', title: 'Promociones' });
     const nav = doc.querySelector('nav[aria-label="Administración"]')!;
     expect(nav.querySelectorAll('[aria-current="page"]').length).toBe(NONE_CURRENT);
     expect(nav.querySelectorAll('li').length).toBe(NINE);
     expect(nav.querySelectorAll('[href]').length).toBe(SHIPPED.length);
+  });
+
+  test('T-212: con section="inventario", «Inventario» es el enlace actual a /admin/inventario (aria-current="page"), el único, en el menú de escritorio y en el móvil', async () => {
+    const doc = await layout({ section: 'inventario', title: 'Inventario' });
+    const navs = [...doc.querySelectorAll('nav[aria-label="Administración"]')];
+    expect(navs.length).toBeGreaterThanOrEqual(ONE);
+    navs.forEach((nav) => {
+      const current = [...nav.querySelectorAll('[aria-current="page"]')];
+      expect(current.length).toBe(ONE);
+      expect(current[0].tagName).toBe('A');
+      expect(current[0].getAttribute('href')).toBe('/admin/inventario');
+      expect(text(current[0])).toContain('Inventario');
+      expect(nav.querySelector('a[href="/admin/inventario"]')?.hasAttribute('aria-disabled')).toBe(false);
+      expect(text(nav.querySelector('a[href="/admin/inventario"]'))).not.toContain('Pronto');
+    });
   });
 
   test('T-084: con section="pedidos", «Pedidos» es el enlace actual a /admin/pedidos y Panel deja de serlo', async () => {

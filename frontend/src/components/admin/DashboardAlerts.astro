@@ -10,19 +10,21 @@ const { data } = Astro.props;
 const n = (c: Count) => (c.ok ? c.total : 0);
 const out = n(data.outOfStock);
 const low = n(data.lowStock);
-type Alert = { tone: 'error' | 'warning'; title: string; text: string };
+type Alert = { tone: 'error' | 'warning'; title: string; text: string; href: string };
 const alerts: Alert[] = [];
 if (out > 0)
   alerts.push({
     tone: 'error',
     title: `${out} ${out === 1 ? 'producto agotado' : 'productos agotados'}`,
     text: 'Siguen publicados; confirma su política de venta.',
+    href: '/admin/inventario?status=out_of_stock',
   });
 if (low > 0)
   alerts.push({
     tone: 'warning',
     title: `${low} ${low === 1 ? 'producto con stock bajo' : 'productos con stock bajo'}`,
     text: 'Revisa el stock antes de publicar nuevas ventas.',
+    href: '/admin/inventario?status=low_stock',
   });
 ---
 
@@ -37,7 +39,7 @@ if (low > 0)
             <div>
               <strong>{a.title}</strong>
               <p>{a.text}</p>
-              <a href="/admin/productos">Ver productos</a>
+              <a href={a.href}>Ver inventario</a>
             </div>
           </li>
         ))}

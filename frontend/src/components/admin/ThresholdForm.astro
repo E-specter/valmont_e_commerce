@@ -1,0 +1,105 @@
+---
+// Tarjeta del umbral de stock bajo (bo/07, bo/07e). Sin JavaScript: «Cambiar» es un enlace a `?editar=umbral`.
+import Button from '../ui/Button.astro';
+import Field from '../ui/Field.astro';
+
+interface Props {
+  value: number;
+  editing: boolean;
+  error?: string;
+  action: string;
+  /** Lo escrito por la persona (se conserva tras un error); por defecto, el umbral actual. */
+  draft?: string;
+  /** Destino de «Cambiar» (la lista con `editar=umbral`). */
+  editHref?: string;
+}
+const { value, editing, error, action, draft, editHref = `${action}${action.includes('?') ? '&' : '?'}editar=umbral` } = Astro.props;
+---
+
+<section class="card" aria-label="Umbral de stock bajo" data-editing={editing ? '' : undefined}>
+  {
+    editing ? (
+      <form method="post" action={action}>
+        <input type="hidden" name="intent" value="threshold" />
+        <Field
+          id="f-threshold"
+          name="low_stock_threshold"
+          label="Umbral (unidades)"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          value={draft ?? String(value)}
+          error={error}
+          required
+          tone="dark"
+        />
+        <div class="actions">
+          <Button type="submit">Guardar</Button>
+          <Button href={action} variant="ghost">Cancelar</Button>
+        </div>
+      </form>
+    ) : (
+      <div class="view">
+        <div>
+          <h2>Umbral de stock bajo</h2>
+          <p>{value} {value === 1 ? 'unidad disponible o menos' : 'unidades disponibles o menos'}</p>
+        </div>
+        <Button href={editHref} variant="secondary">Cambiar</Button>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  @layer components {
+    .card {
+      padding: var(--space-12) var(--space-16);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+    }
+    h2 {
+      margin: 0;
+      color: var(--color-mint);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .view {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-16);
+    }
+    .view p {
+      margin: 0;
+    }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-12);
+    }
+    form :global(.field) {
+      inline-size: 12.5rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+    }
+    @media (max-width: 47.99rem) {
+      .view {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .view :global(.btn),
+      .view :global(a) {
+        inline-size: 100%;
+      }
+    }
+  }
+</style>

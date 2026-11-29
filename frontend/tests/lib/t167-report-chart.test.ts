@@ -115,9 +115,9 @@ describe('menú: «Reportes» habilitado y nada más cambia', () => {
     expect(ADMIN_NAV.find((e) => e.section === 'reportes')).toMatchObject({ label: 'Reportes', href: '/admin/reportes', icon: 'chart', enabled: true });
   });
 
-  test('las demás entradas conservan su estado (panel, pedidos y productos habilitados; el resto no)', () => {
+  test('las demás entradas conservan su estado (panel, pedidos, productos e inventario habilitados; el resto no)', () => {
     const state = Object.fromEntries(ADMIN_NAV.map((e) => [e.section, e.enabled]));
-    expect(state).toEqual({ panel: true, pedidos: true, productos: true, inventario: false, promociones: false, reportes: true, asistente: true, clientes: false, auditoria: false });
+    expect(state).toEqual({ panel: true, pedidos: true, productos: true, inventario: true, promociones: false, reportes: true, asistente: true, clientes: false, auditoria: false });
   });
 
   test('nav.ts: «Reportes» no declara hint «Pronto» ni cambia de etiqueta; solo esa línea difiere de la base', () => {

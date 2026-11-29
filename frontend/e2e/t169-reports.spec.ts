@@ -24,6 +24,7 @@ const NONE = 0;
 const ONE = 1;
 const TWO = 2;
 const FOUR = 4;
+const SOON_MODULES = 3; // Promociones, Clientes y Auditoría siguen «Pronto» (T-212 habilitó «Inventario»)
 const SIX = 6;
 const EIGHT = 8;
 const NINE = 9;
@@ -423,7 +424,7 @@ test.describe('4 · seguridad', () => {
 // --- 5 · menú ------------------------------------------------------------------------------------------------------------------
 test.describe('5 · menú del backoffice', () => {
   ([[PATH, true], ['/admin', false]] as const).forEach(([path, current]) => {
-    test(`en ${path}: «Reportes» enlaza a la pantalla${current ? ', está activo' : ''} y no dice «Pronto»; los otros cuatro módulos sí`, async ({ page }) => {
+    test(`en ${path}: «Reportes» enlaza a la pantalla${current ? ', está activo' : ''} y no dice «Pronto»; los otros tres módulos sin pantalla sí`, async ({ page }) => {
       await page.setViewportSize({ width: DESKTOP, height: HEIGHT });
       await asAdmin(page);
       await page.goto(`${BASE}${path}`);
@@ -434,7 +435,7 @@ test.describe('5 · menú del backoffice', () => {
       if (current) await expect(link).toHaveAttribute('aria-current', 'page');
       else await expect(link).not.toHaveAttribute('aria-current', 'page');
       const dead = nav.locator('[aria-disabled="true"]');
-      await expect(dead).toHaveCount(FOUR);
+      await expect(dead).toHaveCount(SOON_MODULES);
       (await dead.allInnerTexts()).forEach((t) => expect(squash(t).toLowerCase()).toContain('pronto')); // el rótulo va en mayúsculas por CSS
     });
   });

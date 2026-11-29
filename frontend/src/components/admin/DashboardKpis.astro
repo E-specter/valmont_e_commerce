@@ -16,7 +16,7 @@ const { sales } = data;
 <div class="kpis">
   <KpiCard label="Por preparar" value={show(data.toPrepare)} state={state(data.toPrepare)} hint="Pedidos pagados sin preparar" href="/admin/pedidos?status=pagado" />
   <KpiCard label="Pendientes de pago" value={show(data.pendingPayment)} state={state(data.pendingPayment)} hint="Reservan stock hasta que vencen" href="/admin/pedidos?status=pendiente_pago" />
-  <KpiCard label="Stock bajo" value={show(data.lowStock)} state={state(data.lowStock)} hint="Por debajo del umbral configurado" href="/admin/productos" />
+  <KpiCard label="Stock bajo" value={show(data.lowStock)} state={state(data.lowStock)} hint="Por debajo del umbral configurado" href="/admin/inventario?status=low_stock" />
   <KpiCard label="Ventas del período" value={sales.ok ? formatMoney(sales.net) : undefined} state={sales.ok ? 'data' : 'error'} hint="Netas · últimos 30 días" href="/admin/reportes" />
 </div>
 

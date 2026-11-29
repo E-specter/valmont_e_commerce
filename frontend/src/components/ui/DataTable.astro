@@ -36,6 +36,7 @@ const { columns, caption, density = 'md' } = Astro.props;
 <style>
   @layer components {
     .scroll {
+      position: relative; /* contiene el .sr-only de hideHeader */
       overflow-x: auto;
       border: 1px solid var(--stroke-default);
       border-radius: var(--radius-md);

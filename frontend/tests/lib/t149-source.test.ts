@@ -138,7 +138,7 @@ describe('nav.ts · «Productos» habilitado', () => {
 
   test('las pantallas sin paquete siguen «Pronto»', () => {
     const enabled = ADMIN_NAV.filter((e) => e.enabled).map((e) => e.section);
-    ['inventario', 'promociones', 'clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
+    ['promociones', 'clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
   });
 });
 

@@ -28,7 +28,7 @@ const FOREST_DEEP = 'rgb(0, 26, 11)';
 const IVORY = 'rgb(255, 253, 228)';
 const ADMIN_LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría'];
 // Pantallas ya entregadas del menú: cada tarea del backoffice añade la suya (T-084 → Pedidos). El resto sigue «Pronto» (D-B1).
-const SHIPPED = ['Panel', 'Pedidos', 'Productos', 'Reportes', 'Asistente']; // T-167 habilitó «Reportes», T-202 «Asistente»; el resto sigue con «Pronto» (D-B1)
+const SHIPPED = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Reportes', 'Asistente']; // T-167 habilitó «Reportes», T-202 «Asistente», T-212 «Inventario»; el resto sigue con «Pronto» (D-B1)
 const SOON = ADMIN_LABELS.filter((l) => !SHIPPED.includes(l));
 const MENU_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría', 'Pronto'];
 const WIDTHS = [1280, 1440];
