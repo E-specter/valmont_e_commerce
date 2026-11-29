@@ -44,7 +44,6 @@ from valmont.modules.identity.domain import CurrentUser
 from valmont.shared.db import SessionDep
 from valmont.shared.errors import ERROR_RESPONSES, AppError, ErrorOut, error_response
 from valmont.shared.money import Money
-from valmont.shared.product_snapshots import image_url
 from valmont.shared.text import has_unsafe_chars
 
 logger = logging.getLogger("valmont.assistant")
@@ -151,9 +150,7 @@ class ProductCardOut(BaseModel):
                 status=c.availability_status,  # type: ignore[arg-type]
                 lead_time_days=c.lead_time_days,
             ),
-            image=ImageOut(url=image_url(c.image_path), alt=c.image_alt or "")
-            if c.image_path
-            else None,
+            image=ImageOut(url=c.image_path, alt=c.image_alt or "") if c.image_path else None,
             reason=c.reason,
             matches=list(c.matches),
         )

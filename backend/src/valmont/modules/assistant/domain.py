@@ -32,6 +32,23 @@ INFERRED_TTL = timedelta(days=180)
 TURN_TIMEOUT = timedelta(seconds=25)
 NOTICE_VERSION = "1"
 STYLES = ("classic", "elegant", "sporty", "minimalist", "modern", "vintage")
+# Mismas etiquetas que el frontend (availability.ts, admin/status.ts): nunca códigos internos al cliente.
+AVAILABILITY_LABELS = {
+    "in_stock": "En stock",
+    "low_stock": "Quedan pocas unidades",
+    "out_of_stock": "Agotado",
+    "on_request": "Bajo pedido",
+}
+ORDER_STATUS_LABELS = {
+    "pendiente_pago": "Pendiente de pago",
+    "pagado": "Pagado",
+    "en_preparacion": "En preparación",
+    "enviado": "Enviado",
+    "listo_para_recojo": "Listo para recojo",
+    "entregado": "Entregado",
+    "cancelado": "Cancelado",
+    "expirado": "Expirado",
+}
 USAGES = ("daily", "formal", "sport", "gift", "collection")
 
 _CODE_RE = re.compile(r"^[a-z0-9_-]{1,40}$")

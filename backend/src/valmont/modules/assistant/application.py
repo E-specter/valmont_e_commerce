@@ -10,6 +10,7 @@ from typing import Literal, Protocol
 from uuid import UUID
 
 from valmont.modules.assistant.domain import (
+    AVAILABILITY_LABELS,
     CARE_NOT_DOCUMENTED_MESSAGE,
     CARE_PENDING_MESSAGE,
     DEGRADED_MESSAGES,
@@ -20,6 +21,7 @@ from valmont.modules.assistant.domain import (
     MAX_REPLY_CHARS,
     MEMORY_UNAVAILABLE_NOTE,
     NOTICE_VERSION,
+    ORDER_STATUS_LABELS,
     REFUSAL_MESSAGE,
     REFUSAL_QUICK_REPLIES,
     SHORTCUT_ERROR_MESSAGE,
@@ -446,7 +448,11 @@ class AnswerMessage:
         if qa is QuickAction.MY_ORDERS:
             lines = [
                 " · ".join(
-                    _text(o.get(k), 60) for k in ("number", "status", "total_text") if o.get(k)
+                    _text(
+                        ORDER_STATUS_LABELS.get(str(o[k]), o[k]) if k == "status" else o.get(k), 60
+                    )
+                    for k in ("number", "status", "total_text")
+                    if o.get(k)
                 )
                 for o in _items(content, "orders")[:5]
             ]
@@ -456,7 +462,9 @@ class AnswerMessage:
         parts = [
             _text(p.get("name"), 120),  # type: ignore[union-attr]
             f"Precio: {_text(p.get('price_text'), 40)}" if p.get("price_text") else "",  # type: ignore[union-attr]
-            f"Disponibilidad: {_text(avail.get('status'), 30)}" if avail.get("status") else "",  # type: ignore[union-attr]
+            f"Disponibilidad: {AVAILABILITY_LABELS.get(str(avail['status']), 'No disponible')}"
+            if avail.get("status")
+            else "",  # type: ignore[union-attr]
             f"Plazo: {int(avail['lead_time_days'])} días"
             if _is_int(avail.get("lead_time_days"))
             else "",  # type: ignore[union-attr]
