@@ -141,6 +141,7 @@ const hasAction = Astro.slots.has('action');
       font-size: var(--text-body-editorial);
       line-height: var(--leading-body-editorial);
       color: var(--text-primary);
+      overflow-wrap: anywhere; /* T-219: un nombre largo sin espacios no desborda la tarjeta */
     }
     /* Enlace extendido: un único <a> cubre toda la tarjeta */
     .product-card .name a {

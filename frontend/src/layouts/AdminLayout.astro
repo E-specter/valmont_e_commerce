@@ -249,6 +249,10 @@ const trail = [{ label: 'Backoffice', href: '/admin' }, ...(crumbs ?? [{ label: 
 
     /* Tableta y menor: la barra lateral pasa a ser un menú (popover) que se abre desde la barra superior */
     @media (max-width: 1024px) {
+      /* T-219: con el foco, el enlace de salto aparece bajo la barra y no tapa el botón del menú (sin foco sigue oculto). */
+      :global(.skip-link:focus-visible) {
+        inset-block-start: calc(var(--size-topbar) + var(--space-8));
+      }
       .admin {
         grid-template-columns: minmax(0, 1fr);
       }
