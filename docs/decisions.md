@@ -71,6 +71,7 @@
 | D-062 | 2026-11-29 | Historial local del chat: se mantiene (hasta 200 mensajes, hasta cerrar sesión) y se informa; aviso del asistente versión 2 que todos aceptan de nuevo | APROBADA |
 | D-063 | 2026-11-29 | Fase 7 (endurecimiento y entrega): dominio por variable de entorno, catálogo realista versionado solo para desarrollo y pruebas, rendimiento con Playwright, orden docs y semilla → regresión y a11y/rendimiento → despliegue y runbook | APROBADA |
 | D-064 | 2026-11-29 | Alcance del backoffice para el MVP: Inventario y Promociones antes de cerrar; Clientes y Auditoría después del MVP | APROBADA |
+| D-065 | 2026-11-29 | Inventario y Promociones: frames aprobados; selector de 48 relojes con filtro local, detalle de inventario como página, confirmación solo en merma, alcance «Todo el catálogo», mapa de tonos y fechas en hora de Lima | APROBADA |
 
 ---
 
@@ -727,3 +728,8 @@
 - **Contexto:** la Fase 5 del plan define el backoffice con productos, inventario, promociones, pedidos, clientes, auditoría y reportes; Inventario, Promociones, Clientes y Auditoría siguen como «Pronto» (H-B7, H-B3).
 - **Decisión del usuario (D-F5 = A):** **Inventario** (`/admin/inventario`, sobre la API de inventory ya existente) y **Promociones** (`/admin/promociones`, T-054, sobre la API de promotions ya existente) entran antes de cerrar el MVP, con diseño en Figma (D-031) y QA. **Clientes y Auditoría** quedan para después del MVP (necesitan API nueva de lectura y revisión de privacidad).
 - **Consecuencias en el plan de la Fase 7 (D-063):** frontend-lead planifica y diseña ambas pantallas ya; T-208 (accesibilidad y rendimiento) arranca en paralelo sobre las páginas existentes; **T-207 (regresión completa) pasa al final**, tras integrar las dos pantallas; después T-018h, T-018g, T-017 y T-210.
+
+### D-065 — Diseño de Inventario y Promociones (APROBADA, 2026-11-29)
+- **Contexto:** frames de `backoffice-inv-promo` (`235:2039`, archivo `xRC4mg5JmdqlZ6mbv97kGO`), VIEWS §12.9 y ui/STATUS §12.7.
+- **Decisiones del usuario:** **D-IP0** frames aprobados por escrito (bo/07…bo/10, sus estados y las versiones móviles). **D-IP1 = A** selector de relojes con los primeros 48 y filtro local (H-P1). **D-IP2 = A** el detalle de inventario es una página `/admin/inventario/[product_id]`. **D-IP3 = A** solo la merma pide confirmación. **D-IP4 = A** se incluye el alcance «Todo el catálogo». **D-IP5 = A** tonos: Disponible = paid, Stock bajo = active, Agotado = cancelled, Bajo pedido = transit; Activa = paid, Programada = pending, Vencida = neutral, Desactivada = cancelled. **D-IP6 = A** campos `datetime-local` en hora de Lima.
+- **Consecuencias:** T-212, T-214, T-215 y T-216 pasan a READY (tras integrar T-211 y T-213); los huecos H-I1…H-I6 y H-P1…H-P5 se aceptan como están en VIEWS §12.9.
