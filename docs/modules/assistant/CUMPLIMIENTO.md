@@ -95,7 +95,6 @@ Todo lo verificado de la API y la política está en PLAN-v2 §4. Aquí, la **re
   "messages": ["…"],
   "tools": ["…solo de lectura, esquemas cerrados…"],
   "tool_choice": "auto",
-  "parallel_tool_calls": false,
   "max_tokens": 1024,
   "provider": {
     "zdr": true,

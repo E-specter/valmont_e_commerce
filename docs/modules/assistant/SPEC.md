@@ -351,7 +351,6 @@ Verificado el 2026-11-28 en la documentación y en las API públicas de OpenRout
   "messages": ["…sistema con cache_control efímero, datos y chat…"],
   "tools": ["…solo lectura + submit_reply, esquemas cerrados…"],
   "tool_choice": "auto",
-  "parallel_tool_calls": false,
   "max_tokens": 1024,
   "provider": {
     "zdr": true,
@@ -380,6 +379,8 @@ Verificado el 2026-11-28 en la documentación y en las API públicas de OpenRout
 - **Coste real:** se toma de la respuesta (`usage`, incluido `cost` si viene) y, si falta, se calcula con una tabla de precios por modelo (fecha de la fuente en un comentario; modelo desconocido = el más caro). Se acumula en `assistant_usage_daily`.
 
 ### 8.5 Coste estimado (a recalibrar con el `usage` real de T-192)
+
+> **Medido en T-192 (2026-11-29, Haiku 5.5, 246 llamadas reales):** media US$ 0,00052 por turno (p95 0,00145), 1,92 llamadas por turno, 71 % del prompt en caché; ≈ US$ 3,1 por 1.000 conversaciones de 6 mensajes. La estimación conservadora de T-183 (solo si falta `usage`) sobrestima ≈ 54 veces. `parallel_tool_calls` **no** se envía: con `require_parameters: true` OpenRouter no encuentra endpoints ZDR que lo admitan (F-1 de T-192).
 
 Supuestos de PLAN-v2.md §8 (6 mensajes por conversación, 2 llamadas por mensaje, caché parcial, comisión de OpenRouter 5,5 %): **Haiku 5.5 ≈ US$ 0,006 por conversación** (≈ US$ 6 por 1.000), mezcla 80/20 con Sonnet 5.5 ≈ US$ 0,03, solo Sonnet ≈ US$ 0,12. **Sin embeddings no hay coste de indexado ni de consulta.** Los atajos sin modelo (catálogo, mis pedidos, ficha, cuidado) cuestan cero. Un cliente en el límite diario (100 mensajes) cuesta ≈ US$ 0,09 con Haiku.
 
