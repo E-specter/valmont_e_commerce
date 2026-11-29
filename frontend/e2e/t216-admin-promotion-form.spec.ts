@@ -53,6 +53,9 @@ const PERCENT_D = 12;
 const PERCENT_E = 13;
 const CENTS_CATEGORY = 15050;
 const CENTS_EDIT = 9990;
+// Relojes de la semilla (`seed_dev` DEMO-… y `seed_showcase` VMT-…). Acepta "VMT-NAZ-43" y "DEMO-001"; rechaza "QA-T149-MX1-T214".
+// https://regex101.com/?regex=%5E(DEMO%7CVMT)-&testString=VMT-NAZ-43
+const SEED_SKU = /^(DEMO|VMT)-/;
 
 type ApiProduct = { id: string; sku: string; name: string };
 type ApiPromotion = {
@@ -98,7 +101,9 @@ test.beforeAll(async () => {
   site = await startStore(backend.apiBase, env);
   admin = await createCustomer(env, backend.apiBase, 'p216a', 'admin');
   customer = await createCustomer(env, backend.apiBase, 'p216c', 'customer');
-  watches = (await apiCall<{ items: ApiProduct[] }>(backend.apiBase, admin, 'GET', `/catalog/admin/products?page_size=${API_PAGE_SIZE}`)).body.items;
+  // T-207: solo relojes de la semilla. El listado va por `updated_at` descendente, así que los primeros son los borradores `QA-*` que otras suites crean y borran
+  // a la vez (t149, t214…): si la prueba los elegía, su casilla desaparecía a mitad de la prueba (timeout) y, si llegaba a usarlos en una promoción, impedía borrarlos.
+  watches = (await apiCall<{ items: ApiProduct[] }>(backend.apiBase, admin, 'GET', `/catalog/admin/products?page_size=${API_PAGE_SIZE}`)).body.items.filter((p) => SEED_SKU.test(p.sku));
   categories = (await apiCall<{ id: string; name: string }[]>(backend.apiBase, admin, 'GET', '/catalog/admin/categories')).body;
 });
 
@@ -264,7 +269,9 @@ test.describe('alta', () => {
     const errors = collectConsoleErrors(page);
     await openNew(page);
     await scopeRadio(page, 'products').check({ force: true });
-    await expect(watchBoxes(page)).toHaveCount(Math.min(watches.length, API_PAGE_SIZE));
+    // El selector trae hasta 48 relojes de todos los estados: otras suites añaden borradores a la vez, así que se exige al menos la semilla leída y no más del tope.
+    await expect.poll(() => watchBoxes(page).count()).toBeGreaterThanOrEqual(Math.min(watches.length, API_PAGE_SIZE));
+    expect(await watchBoxes(page).count()).toBeLessThanOrEqual(API_PAGE_SIZE);
     const first = watches[NONE];
     const second = watches[ONE];
     const filter = page.getByRole('searchbox');

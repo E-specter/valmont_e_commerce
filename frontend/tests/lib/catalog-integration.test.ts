@@ -6,7 +6,7 @@ import { serverTransport } from '../../src/lib/api/server';
 vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://127.0.0.1:8000' }));
 
 // T-120 · integración real contra el backend local del stack de revisión (scripts/review-up.sh).
-// Solo lectura: GET públicos del catálogo del seed (`demo-…`). Si el backend no está levantado
+// Solo lectura: GET públicos del catálogo de las semillas de desarrollo (`demo-…` y `valmont-…`). Si el backend no está levantado
 // se omite, y el resultado lo declara (no es una verificación sustituible por el `fetch` falso).
 const alive = await fetch('http://127.0.0.1:8000/api/v1/catalog/categories', { signal: AbortSignal.timeout(3000) })
   .then((r) => r.ok)
@@ -15,13 +15,14 @@ const alive = await fetch('http://127.0.0.1:8000/api/v1/catalog/categories', { s
 describe.skipIf(!alive)('catálogo real (127.0.0.1:8000)', () => {
   const t = serverTransport();
 
-  test('listProducts devuelve una página con la forma del contrato y productos demo-', async () => {
+  test('listProducts devuelve una página con la forma del contrato y productos de una semilla de desarrollo', async () => {
     const page = await listProducts(t, { page_size: 5, sort: 'newest' });
     expect(page).toMatchObject({ page: 1, page_size: 5 });
     expect(page.total).toBeGreaterThan(0);
     expect(page.items.length).toBeGreaterThan(0);
     for (const p of page.items) {
-      expect(p.slug).toMatch(/^demo-/);
+      // T-207: la BD de desarrollo puede llevar el catálogo `seed_dev` (`demo-…`) y el de `seed_showcase` (`valmont-…`, SKU `VMT-…`).
+      expect(p.slug).toMatch(/^(demo|valmont)-/);
       expect(Number.isInteger(p.price.amount)).toBe(true);
       expect(p.price.currency).toBe('PEN');
       expect(p).toHaveProperty('original_price');

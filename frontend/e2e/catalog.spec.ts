@@ -3,7 +3,7 @@ import { expectNoA11yViolations } from './helpers/axe';
 import { collectConsoleErrors, openFilters } from './helpers/page';
 import { sequence } from './helpers/ui-a';
 
-// T-124 · E2E de /relojes CONTRA EL BACKEND REAL (:8000, semilla `demo-…` con 12 productos). Los totales esperados no se
+// T-124 · E2E de /relojes CONTRA EL BACKEND REAL (:8000; T-207: sirve tanto la semilla `demo-…` (seed_dev) como el catálogo `VMT-…` (seed_showcase), así que ningún total se escribe a mano). Los totales esperados no se
 // escriben a mano: se piden a la API real con los mismos filtros, convertidos a céntimos de forma independiente.
 const API = 'http://127.0.0.1:8000/api/v1/catalog/products';
 const SLOW = 180_000;
@@ -16,7 +16,6 @@ const THREE = 3;
 const PAGE_SIZE = 24;
 const CENTS = 100;
 const TABS = 45;
-const SEED_TOTAL = 12;
 const LONG_Q = 150;
 const TOLERANCE = 1;
 const CLS_LIMIT = 0.001;
@@ -45,6 +44,9 @@ async function apiList(request: APIRequestContext, params: Record<string, string
   expect(res.status(), 'el backend real debe estar en :8000').toBe(HTTP_OK);
   return (await res.json()) as Listing;
 }
+
+/** Total del catálogo sin filtros, tal como lo publica la API (T-207: no depende de qué semillas haya en la BD). */
+const fullTotal = async (request: APIRequestContext): Promise<number> => (await apiList(request)).total;
 
 const results = (page: Page) => page.getByRole('region', { name: 'Resultados' });
 const cards = (page: Page) => page.locator('main article');
@@ -132,19 +134,19 @@ test.describe('filtros contra la API real', () => {
   test('categoría reduce el listado y coincide con la API', async ({ page, request }) => {
     const e = await expectMatchesApi(page, request, `${PATH}?category=demo-buceo`, { category: 'demo-buceo' });
     expect(e.total).toBeGreaterThan(NONE);
-    expect(e.total).toBeLessThan(SEED_TOTAL);
+    expect(e.total).toBeLessThan(await fullTotal(request));
   });
 
   test('movimiento', async ({ page, request }) => {
     const e = await expectMatchesApi(page, request, `${PATH}?movement=manual`, { movement: 'manual' });
     expect(e.total).toBeGreaterThan(NONE);
-    expect(e.total).toBeLessThan(SEED_TOTAL);
+    expect(e.total).toBeLessThan(await fullTotal(request));
   });
 
   test('material de caja', async ({ page, request }) => {
     const e = await expectMatchesApi(page, request, `${PATH}?case_material=gold-18k`, { case_material: 'gold-18k' });
     expect(e.total).toBeGreaterThan(NONE);
-    expect(e.total).toBeLessThan(SEED_TOTAL);
+    expect(e.total).toBeLessThan(await fullTotal(request));
   });
 
   test('precio mínimo y máximo van en soles en la URL y en céntimos hacia la API', async ({ page, request }) => {
@@ -155,7 +157,7 @@ test.describe('filtros contra la API real', () => {
       price_max: String(max * CENTS),
     });
     expect(e.total).toBeGreaterThan(NONE);
-    expect(e.total).toBeLessThan(SEED_TOTAL);
+    expect(e.total).toBeLessThan(await fullTotal(request));
     expect(e.items.every((i) => i.price.amount >= min * CENTS && i.price.amount <= max * CENTS)).toBe(true);
   });
 
@@ -167,7 +169,7 @@ test.describe('filtros contra la API real', () => {
 
   test('solo disponibles excluye los agotados', async ({ page, request }) => {
     const e = await expectMatchesApi(page, request, `${PATH}?available=1`, { available: 'true' });
-    expect(e.total).toBeLessThan(SEED_TOTAL);
+    expect(e.total).toBeLessThan(await fullTotal(request));
     expect(e.total).toBeGreaterThan(NONE);
   });
 
@@ -186,7 +188,7 @@ test.describe('filtros contra la API real', () => {
       `${PATH}?category=demo-deportivos&movement=automatic&available=1&price_min=1000&price_max=8000&sort=price_desc`,
       { category: 'demo-deportivos', movement: 'automatic', available: 'true', price_min: '100000', price_max: '800000', sort: 'price_desc' },
     );
-    expect(e.total).toBeLessThan(SEED_TOTAL);
+    expect(e.total).toBeLessThan(await fullTotal(request));
   });
 
   test('búsqueda de texto q', async ({ page, request }) => {
@@ -267,11 +269,11 @@ test.describe('formulario de filtros', () => {
     await Promise.all([page.waitForURL((u) => u.searchParams.get('price_max') === '4000'), page.getByLabel('Precio hasta (S/)', { exact: true }).press('Enter')]);
   });
 
-  test('"Limpiar filtros" del formulario lleva a /relojes', async ({ page }) => {
+  test('"Limpiar filtros" del formulario lleva a /relojes', async ({ page, request }) => {
     await open(page, `${PATH}?category=demo-buceo`);
     await page.locator('form').getByRole('link', { name: 'Limpiar filtros' }).click();
     await page.waitForURL((u) => u.pathname === PATH && u.search === '');
-    expect(await countOf(page)).toBe(SEED_TOTAL);
+    expect(await countOf(page)).toBe(await fullTotal(request));
   });
 
   test('con una búsqueda activa, aplicar un filtro conserva q', async ({ page, request }) => {
@@ -368,14 +370,14 @@ test.describe('filtros activos (chips)', () => {
 });
 
 test.describe('vacío, rango inválido y URL inválida', () => {
-  test('sin resultados: EmptyState con "Limpiar filtros" que lleva a /relojes', async ({ page }) => {
+  test('sin resultados: EmptyState con "Limpiar filtros" que lleva a /relojes', async ({ page, request }) => {
     await open(page, `${PATH}?price_max=1`);
     await expect(results(page).getByRole('heading', { name: EMPTY_TITLE })).toBeVisible();
     expect(await cards(page).count()).toBe(NONE);
     expect(await countText(page)).toBe('0 modelos');
     await results(page).getByRole('link', { name: 'Limpiar filtros' }).click();
     await page.waitForURL((u) => u.pathname === PATH && u.search === '');
-    expect(await countOf(page)).toBe(SEED_TOTAL);
+    expect(await countOf(page)).toBe(await fullTotal(request));
   });
 
   test('categoría desconocida pero con formato válido: 200 y estado vacío', async ({ page }) => {
@@ -411,9 +413,9 @@ test.describe('vacío, rango inválido y URL inválida', () => {
     expect(await slugsOf(page)).toEqual(expected.items.map((i) => i.slug));
   });
 
-  test('relevance sin q se descarta sin romper la página (el servidor daría 422)', async ({ page }) => {
+  test('relevance sin q se descarta sin romper la página (el servidor daría 422)', async ({ page, request }) => {
     await open(page, `${PATH}?sort=relevance`);
-    expect(await cards(page).count()).toBe(SEED_TOTAL);
+    expect(await cards(page).count()).toBe(Math.min(await fullTotal(request), PAGE_SIZE));
   });
 
   test('page fuera de rango: 302 a la última página (aquí /relojes) y luego 200', async ({ page, request }) => {
@@ -421,7 +423,7 @@ test.describe('vacío, rango inválido y URL inválida', () => {
     expect(res.status()).toBe(HTTP_FOUND);
     expect(new URL(res.headers().location ?? '', 'http://x').pathname + new URL(res.headers().location ?? '', 'http://x').search).toBe(PATH);
     await open(page, `${PATH}?page=99`);
-    expect(await countOf(page)).toBe(SEED_TOTAL);
+    expect(await countOf(page)).toBe(await fullTotal(request));
     expect(new URL(page.url()).search).toBe('');
   });
 

@@ -229,10 +229,15 @@ export function attemptsInDb(orderId: string): { status: string; card_last4: str
   const out = psql(`SELECT coalesce(json_agg(json_build_object('status', status, 'card_last4', card_last4)), '[]'::json) FROM app.payment_attempts WHERE order_id = '${asUuid(orderId)}'`);
   return JSON.parse(out) as { status: string; card_last4: string }[];
 }
-/** Estado final de la BD de la suite: usuarios `qa-t142-%`, sus pedidos y los relojes `QA-T147-%` (todo debe ser 0). */
-export function suiteRowCounts(): { users: number; orders: number; products: number } {
+/**
+ * Estado final de la BD de la suite: usuarios `qa-t142-%`, sus pedidos y los relojes `QA-T147-%`.
+ * T-207: con `owners` (los usuarios de ESTA suite) los pedidos se cuentan solo de ellos; sin él se cuentan los de todo `qa-t142-%`, que en una pasada completa
+ * incluye los pedidos que otras suites (t082, t083, t098…) están creando a la vez y nunca es 0.
+ */
+export function suiteRowCounts(owners?: QaUser[]): { users: number; orders: number; products: number } {
+  const ownOrders = owners ? `user_id IN (${owners.map((u) => `'${asUuid(u.id)}'`).join(', ')})` : `user_id IN (SELECT id FROM auth.users WHERE email LIKE 'qa-t142-%')`;
   const out = psql(
-    `SELECT (SELECT count(*) FROM auth.users WHERE email LIKE 'qa-t142-%'), (SELECT count(*) FROM app.orders WHERE user_id IN (SELECT id FROM auth.users WHERE email LIKE 'qa-t142-%')), (SELECT count(*) FROM app.products WHERE sku LIKE 'QA-T147-%')`,
+    `SELECT (SELECT count(*) FROM auth.users WHERE email LIKE 'qa-t142-%'), (SELECT count(*) FROM app.orders WHERE ${ownOrders}), (SELECT count(*) FROM app.products WHERE sku LIKE 'QA-T147-%')`,
   );
   const [users, orders, products] = out.split('|').map(Number);
   return { users, orders, products };

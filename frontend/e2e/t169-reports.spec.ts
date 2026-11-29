@@ -480,8 +480,10 @@ test.describe('6 · accesibilidad y maquetación', () => {
     await expect(group).toHaveValue('week');
     const apply = page.getByRole('button', { name: 'Aplicar' });
     await tabTo(page, apply);
-    const outline = await apply.evaluate((el) => `${getComputedStyle(el).outlineStyle}|${getComputedStyle(el).outlineWidth}|${getComputedStyle(el).boxShadow}`);
-    expect(outline, 'el foco debe verse').not.toBe('none|0px|none');
+    // T-207: el anillo de foco tiene una transición corta; una lectura puntual a mitad de ella (bajo carga) daba «none|0px|none». Se espera a que se asiente (como N-7 en t128).
+    await expect
+      .poll(() => apply.evaluate((el) => `${getComputedStyle(el).outlineStyle}|${getComputedStyle(el).outlineWidth}|${getComputedStyle(el).boxShadow}`), { message: 'el foco debe verse' })
+      .not.toBe('none|0px|none');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL((u) => u.searchParams.get('group') === 'week');
     await expect(page.getByLabel('Agrupar por')).toHaveValue('week');

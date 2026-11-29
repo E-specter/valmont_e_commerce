@@ -7,6 +7,7 @@ import { makeAdult, placeOrder, purgeSuiteOrders, stockOf, suiteOrderCount, type
 import { collectConsoleErrors } from './helpers/page';
 import { sequence } from './helpers/ui-a';
 import { CARDS, CVC, pickQuietProduct, EXPIRY_DIGITS, FAILURE_TEXT, PAN_DIGITS, attemptRowsJson, cancelPending, expireNow, expiryText, formKeys, hasPan, orderOf, paymentsOf, recordRequests, wireOf } from './helpers/t098';
+import { holdStock } from './helpers/stock-lock';
 
 // T-098 · pantalla de pago `/checkout/pago/[order_id]` de punta a punta con la pasarela simulada y pedidos reales sembrados por el API
 // (cliente adulto, `placeOrder(…, {pay:false})`). Lo crítico (RT-C11, CA-PAYMENTS-17): el navegador solo envía `_action`, `pay_key` y
@@ -69,6 +70,8 @@ let paidRef: OrderRef | undefined;
 test.describe.configure({ mode: 'serial', timeout: TEST_TIMEOUT });
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'escribe pedidos reales: se ejecuta una vez (escritorio)'));
 
+// T-207: el stock de la semilla es pequeño y estas suites asertan deltas exactos; se turnan (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async ({}, info) => {
   if (info.project.name !== 'desktop') return;
   info.setTimeout(HOOK_TIMEOUT);
@@ -100,6 +103,7 @@ test.afterAll(async ({}, info) => {
   expect(after.on_hand, 'on_hand no volvió a su valor inicial').toBe(baseline.on_hand);
   expect(after.reserved, 'reservas no volvieron a su valor inicial').toBe(baseline.reserved);
 });
+holdStock.after(test);
 
 // El tope de 3 pedidos sin pagar por cliente (orders R9): cada prueba libera los suyos.
 test.afterEach(async () => {
@@ -336,7 +340,8 @@ test.describe('resultados de la pasarela simulada (0002, 9995, 0069, 0119, tope 
     const keys: string[] = [await payKey(page)];
     const submitCard = async (pan: string): Promise<void> => {
       await typeCard(page, pan);
-      await Promise.all([page.waitForURL('**/checkout/pago/**motivo=**'), payButton(page).click()]);
+      // T-207: tras el primer rechazo la URL ya casa con `motivo=**`; sin esperar la carga del documento nuevo se leía la `pay_key` de la página anterior.
+      await Promise.all([page.waitForEvent('load'), page.waitForURL('**/checkout/pago/**motivo=**'), payButton(page).click()]);
       if ((await page.locator('input[name="pay_key"]').count()) > NONE) keys.push(await payKey(page));
     };
 

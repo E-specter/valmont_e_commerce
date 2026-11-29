@@ -6,6 +6,7 @@ import { orderDetailBody, orderLine, pickupDeliveryOut, shippingDeliveryOut, mon
 import { API_BASE, ORDER_ID } from './t144';
 import { BEARER, SESSION, json } from './t129';
 import { pageCalls } from './t154';
+import { withoutIds } from './t082';
 
 export { API_BASE, BEARER, ORDER_ID, SESSION, json, money, orderDetailBody, orderLine, pickupDeliveryOut, shippingDeliveryOut };
 export type { Json };
@@ -162,4 +163,4 @@ export function installPayBackend(
 }
 
 /** El único «número» legítimo del HTML es el texto de ejemplo del campo (no es una tarjeta válida). */
-export const withoutPlaceholder = (html: string): string => html.replaceAll('1234 5678 9012 3456', '');
+export const withoutPlaceholder = (html: string): string => withoutIds(html).replaceAll('1234 5678 9012 3456', '');

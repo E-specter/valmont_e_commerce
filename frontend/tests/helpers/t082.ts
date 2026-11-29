@@ -52,6 +52,11 @@ export const LONG_DIGITS = /(?<![\d-])(?:\d[ -]?){12,18}\d(?![\d-])/;
 // Acepta "3b1f6c2e-8a4d-4e5b-9c7a-1d2e3f4a5b6c"; rechaza "abc".
 // https://regex101.com/?regex=%5E%5B0-9a-f%5D%7B8%7D(-%5B0-9a-f%5D%7B4%7D)%7B3%7D-%5B0-9a-f%5D%7B12%7D%24
 export const UUID_SHAPE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+// T-207: los ids al azar de los formularios (`order_key`, `pay_key`) pueden empezar por 12 dígitos y parecer una tarjeta a `LONG_DIGITS` (~0,4 % de las veces).
+// Quita los UUID del HTML antes de buscar rachas de dígitos. Acepta "3b1f6c2e-8a4d-4e5b-9c7a-1d2e3f4a5b6c"; no toca "4242 4242 4242 4242".
+// https://regex101.com/?regex=%5B0-9a-f%5D%7B8%7D(%3F%3A-%5B0-9a-f%5D%7B4%7D)%7B3%7D-%5B0-9a-f%5D%7B12%7D&flags=gi
+export const withoutIds = (html: string): string => html.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, '');
 // Acepta "4242"; rechaza "42424242" y "abcd".
 // https://regex101.com/?regex=%5E%5B0-9%5D%7B4%7D%24
 const LAST4_SHAPE = /^[0-9]{4}$/;

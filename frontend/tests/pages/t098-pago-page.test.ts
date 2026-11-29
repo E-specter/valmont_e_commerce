@@ -158,6 +158,17 @@ describe('GET · pedido pendiente de pago', () => {
     expect(html).not.toContain('12/30');
   });
 
+  // T-207: `pay_key` sale de crypto.randomUUID(); un UUID que empieza por 12 dígitos y un `4` parecía una tarjeta (flakiness ~0,4 %). Aquí se fuerza ese caso.
+  test('un id al azar formado solo por dígitos al comienzo no se confunde con un número de tarjeta', async () => {
+    const digitsUuid = '12345678-1234-4123-8123-123456789012';
+    vi.spyOn(crypto, 'randomUUID').mockReturnValue(digitsUuid as `${string}-${string}-${string}-${string}-${string}`);
+    installPayBackend();
+    const { html } = await get();
+    expect(html).toContain(digitsUuid);
+    expect(html.match(LONG_DIGITS)?.[0]).toBeDefined(); // sin quitar ids, el detector se equivoca: es la causa de la intermitencia
+    expect(withoutPlaceholder(html).match(LONG_DIGITS)?.[0] ?? 'ok').toBe('ok');
+  });
+
   test('datos hostiles del pedido (nombre de línea) salen como texto', async () => {
     installPayBackend({ order: { lines: [orderLine({ name: HOSTILE })] } });
     const { doc } = await get();

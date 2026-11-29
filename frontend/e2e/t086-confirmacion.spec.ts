@@ -7,6 +7,7 @@ import { makeAdult, placeOrder, PickupUnavailable, purgeSuiteOrders, stockOf, su
 import { collectConsoleErrors } from './helpers/page';
 import { pickQuietProduct, cancelPending, expireNow, orderOf, paymentsOf } from './helpers/t098';
 import { sequence } from './helpers/ui-a';
+import { holdStock } from './helpers/stock-lock';
 
 // T-086 · confirmación `/checkout/confirmacion/[order_id]` con pedidos reales sembrados por el API (pagado por envío, pagado por recojo,
 // pendiente, cancelado, vencido) y aislamiento entre dos clientes. «Pedido confirmado» solo con el pedido pagado; importes y fechas tal
@@ -45,6 +46,8 @@ let pickupOk = true;
 test.describe.configure({ mode: 'serial', timeout: TEST_TIMEOUT });
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'escribe pedidos reales: se ejecuta una vez (escritorio)'));
 
+// T-207: el stock de la semilla es pequeño y estas suites asertan deltas exactos; se turnan (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async ({}, info) => {
   if (info.project.name !== 'desktop') return;
   info.setTimeout(HOOK_TIMEOUT);
@@ -89,6 +92,7 @@ test.afterAll(async ({}, info) => {
   expect(after.on_hand, 'on_hand no volvió a su valor inicial').toBe(baseline.on_hand);
   expect(after.reserved, 'reservas no volvieron a su valor inicial').toBe(baseline.reserved);
 });
+holdStock.after(test);
 
 const asUser = (page: Page, user: QaUser): Promise<void> => page.context().addCookies(browserCookies(user.cookies));
 const mustRef = (o: OrderRef | undefined): OrderRef => {

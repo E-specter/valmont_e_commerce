@@ -64,7 +64,9 @@ const instant = (iso: string): string => {
 
 /** Llamada a un endpoint de reportes con el token de un usuario (sin lanzar por 4xx): estado, cabeceras y cuerpo de texto. */
 export async function reportsRaw(token: string | null, path: string): Promise<{ status: number; headers: Headers; text: string }> {
-  const res = await fetch(`${API}/api/v1/reports/${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  // T-207: GET idempotente; con toda la suite en paralelo el backend de :8000 cierra a veces un socket reutilizado (`TypeError: fetch failed` en el `beforeAll`): un reintento.
+  const send = (): Promise<Response> => fetch(`${API}/api/v1/reports/${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  const res = await send().catch(() => send());
   return { status: res.status, headers: res.headers, text: await res.text() };
 }
 export async function reportsJson<T>(admin: QaUser, path: string): Promise<T> {

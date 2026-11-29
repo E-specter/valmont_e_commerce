@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { liveEnv, type LiveEnv } from '../../tests/helpers/supabase-live';
+import { SEED_SKU } from './orders-live';
 import { apiCall, createCustomer, dropCustomer, loginAs, purgeOrders, startBackend, startStore, type Backend, type Customer, type Store } from './assistant';
 
 const OK = 200;
@@ -35,7 +36,7 @@ export type World = {
   pendingOrderId: string;
   /** Id de un producto para la edición del backoffice. */
   adminProductId: string;
-  /** Promoción `QA-T216-*` de alcance «todo el catálogo» que empieza en 2030 (no afecta a ningún precio de hoy), para la edición de promociones. */
+  /** Promoción `QA-T208-a11y-*` de alcance «todo el catálogo» que empieza en 2030 (no afecta a ningún precio de hoy), para la edición de promociones. */
   promotionId: string;
   url(path: string): string;
 };
@@ -56,7 +57,7 @@ export async function setupWorld(): Promise<World> {
 
   expect((await call(customer, 'PATCH', '/identity/me', { birth_date: ADULT_BIRTH_DATE })).status, 'comprar exige +18').toBe(OK);
   const list = await call<{ items: Stock[] }>(admin, 'GET', `/inventory/admin/stock?status=in_stock&page_size=${PAGE_SIZE}`);
-  const stock = list.body.items.filter((i) => i.product_status === 'published' && i.available >= UNITS_NEEDED).sort((a, b) => a.available - b.available)[NONE];
+  const stock = list.body.items.filter((i) => i.product_status === 'published' && SEED_SKU.test(i.sku) && i.available >= UNITS_NEEDED).sort((a, b) => a.available - b.available)[NONE];
   if (!stock) throw new Error(`Se necesita un producto publicado con ${UNITS_NEEDED} unidades disponibles`);
   const catalog = await fetch(`${be.apiBase}/api/v1/catalog/products?page_size=${PAGE_SIZE}`).then((r) => r.json() as Promise<{ items: Product[] }>);
   const demo = catalog.items.find((p) => p.sku.startsWith('DEMO-'));
@@ -78,7 +79,8 @@ export async function setupWorld(): Promise<World> {
   expect([OK, CREATED]).toContain((await call(customer, 'POST', '/wishlist/items', { product_id: demo.id })).status);
   expect([OK, CREATED]).toContain((await call(customer, 'POST', '/cart/items', { product_id: stock.product_id, quantity: 1 })).status);
   const promo = await call<{ id: string }>(admin, 'POST', '/promotions/admin/promotions', {
-    name: `QA-T216-a11y-${Date.now()}`, kind: 'percent', percent_off: 5, scope: 'catalog', starts_at: '2030-01-01T05:00:00Z', ends_at: '2030-02-01T05:00:00Z',
+    // T-207: el prefijo no puede empezar por `QA-T216-`: la limpieza de t216 borra `QA-T216-%` y se llevaba esta fila a mitad de la auditoría (404).
+    name: `QA-T208-a11y-${Date.now()}`, kind: 'percent', percent_off: 5, scope: 'catalog', starts_at: '2030-01-01T05:00:00Z', ends_at: '2030-02-01T05:00:00Z',
   });
   expect(promo.status, 'POST /promotions/admin/promotions').toBe(CREATED);
   return {
@@ -92,7 +94,7 @@ export async function teardownWorld(w: World | undefined): Promise<void> {
   // Solo la fila de la suite (alcance catálogo: sin filas de productos que dejar huérfanas).
   await apiCall(w.be.apiBase, w.admin, 'POST', `/promotions/admin/promotions/${w.promotionId}/deactivate`);
   try {
-    execFileSync('docker', ['exec', 'supabase_db_valmont', 'psql', '-U', 'postgres', '-d', 'postgres', '-c', "DELETE FROM app.promotions WHERE name LIKE 'QA-T216-a11y-%'"], { timeout: 30_000, stdio: 'ignore' });
+    execFileSync('docker', ['exec', 'supabase_db_valmont', 'psql', '-U', 'postgres', '-d', 'postgres', '-c', "DELETE FROM app.promotions WHERE name LIKE 'QA-T208-a11y-%'"], { timeout: 30_000, stdio: 'ignore' });
   } catch {
     // Queda desactivada, que también vale.
   }

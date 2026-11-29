@@ -21,6 +21,7 @@ const PORT = process.env.E2E_PORT ?? '4321';
 const BASE = `http://localhost:${PORT}`;
 const PATH = '/admin/promociones';
 const HOOK_TIMEOUT = 300_000;
+const TEST_TIMEOUT = 90_000;
 const OK = 200;
 const FOUND = 302;
 const FORBIDDEN = 403;
@@ -66,7 +67,8 @@ const STATUSES = ['active', 'scheduled', 'expired', 'inactive'] as const;
 const SCOPES = ['products', 'category', 'catalog'] as const;
 
 // Un solo worker: comparten usuarios y promociones (sin saltarse el resto si una prueba falla).
-test.describe.configure({ mode: 'default' });
+// T-207: 90 s por prueba (los 30 s por defecto se agotaban en la paginación cuando toda la suite comparte el servidor `astro dev`; t212, t215 y t216 ya usan 90-120 s).
+test.describe.configure({ mode: 'default', timeout: TEST_TIMEOUT });
 
 let env: LiveEnv;
 let admin: QaUser;

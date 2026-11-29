@@ -6,7 +6,7 @@ import { cacheIsNoStore, leaks, locationOf, mainText as mainOf } from '../helper
 import {
   BEARER, CVC_VALUE, LONG_DIGITS, NAME_B, NAME_C, ORDER_ID, PAN_DIGITS, SERVER_TOTAL, SUBTOTAL_A, SUBTOTAL_B, ST, UUID_SHAPE, checkoutCart,
   countMoney, emptyCheckoutCart, errorResponse, installCheckoutBackend, json, money, productId, profileBody, renderStore, soles, supabaseMock, cartItem, isCartGet,
-  flat, type Init, type Rendered, type SupabaseMock,
+  flat, withoutIds, type Init, type Rendered, type SupabaseMock,
 } from '../helpers/t082';
 
 vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://api.test:8000' }));
@@ -211,7 +211,7 @@ describe('GET · carrito listo para pagar', () => {
   test('el HTML no trae ningún número de tarjeta (13 o más dígitos), ni datos personales de la fecha de nacimiento', async () => {
     installCheckoutBackend();
     const { html } = await get();
-    expect(html.replaceAll(PLACEHOLDER, '').match(LONG_DIGITS)?.[NONE] ?? 'ok').toBe('ok');
+    expect(withoutIds(html).replaceAll(PLACEHOLDER, '').match(LONG_DIGITS)?.[NONE] ?? 'ok').toBe('ok');
     expect(html).not.toContain('1990-05-17');
     expect(leaks(html)).toEqual([]);
   });

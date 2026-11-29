@@ -9,7 +9,7 @@ import { cacheIsNoStore, leaks, locationOf } from '../helpers/t060';
 import {
   BEARER, CVC_VALUE, EXPIRY_VALUE, LEAK, cartItem, checkoutCart, LONG_DIGITS, NAME, ORDER_ID, PAN_DIGITS, PAN_SPACED, PHONE, ST, UUID_SHAPE, control, errorResponse, flat, installCheckoutBackend,
   isOrderPost, isPayPost, json, money, otherProductId, pickupBody, pickupForm, productId, renderStore, shippingBody, shippingForm, submission, supabaseMock, text,
-  uuidA, uuidB, uuidC, type Call, type Init, type Rendered, type SupabaseMock,
+  uuidA, uuidB, uuidC, withoutIds, type Call, type Init, type Rendered, type SupabaseMock,
 } from '../helpers/t082';
 
 vi.mock('astro:env/server', () => ({ API_BASE_URL: 'http://api.test:8000' }));
@@ -69,7 +69,7 @@ const rejectedAttempt = (code: string): Response =>
 /** La tarjeta nunca vuelve a pintarse (RT-C11): sin número, CVC, vencimiento ni los 4 dígitos como valor. */
 function expectNoCard(res: Rendered): void {
   const { html, doc } = res;
-  expect(html.replaceAll('1234 5678 9012 3456', '').match(LONG_DIGITS)?.[NONE] ?? 'ok').toBe('ok');
+  expect(withoutIds(html).replaceAll('1234 5678 9012 3456', '').match(LONG_DIGITS)?.[NONE] ?? 'ok').toBe('ok');
   [PAN_DIGITS, PAN_SPACED, CVC_VALUE, EXPIRY_VALUE].forEach((v) => expect(html, v).not.toContain(v));
   expect(doc.querySelector('input[name="card_last4"]')?.getAttribute('value') ?? '').toBe('');
   expect(html).not.toContain('value="4242"');

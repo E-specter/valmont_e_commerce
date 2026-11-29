@@ -3,6 +3,7 @@ import { liveEnv, type LiveEnv } from '../tests/helpers/supabase-live';
 import { apiCall, createCustomer, dropCustomer, loginAs, startBackend, startStore, type Backend, type Customer, type Store } from './helpers/assistant';
 import { expectNoA11yViolations } from './helpers/axe';
 import { collectConsoleErrors } from './helpers/page';
+import { holdStock } from './helpers/stock-lock';
 
 // T-212 · /admin/inventario de punta a punta con un BACKEND PROPIO (uvicorn en un puerto libre, base de datos local) y el servidor de producción de
 // Astro apuntando a él (requiere `npm run build`). Nada usa :4321 ni :8000. La sesión es REAL (Supabase local) con usuarios `qa-t126-t191i212*`,
@@ -58,6 +59,8 @@ test.beforeEach(async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'cambia el ancho dentro de las pruebas y escribe el umbral: una sola pasada (escritorio)');
 });
 
+// T-207: el stock de la semilla es pequeño y estas suites asertan deltas exactos; se turnan (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async () => {
   test.setTimeout(HOOK_TIMEOUT);
   const e = liveEnv();
@@ -78,6 +81,7 @@ test.afterAll(async () => {
   backend?.stop();
   await Promise.all([dropCustomer(env, admin), dropCustomer(env, customer)]);
 });
+holdStock.after(test);
 
 // --- ayudantes --------------------------------------------------------------------------------------------------
 const as = (context: BrowserContext, user: Customer): Promise<void> => loginAs(context, user, site.origin);

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createHmac } from 'node:crypto';
 import { request as httpRequest } from 'node:http';
+import { SEED_SKU } from './helpers/orders-live';
 import { createUser, cookieHeader, deleteUser, liveEnv, sessionCookies, signIn, tamperCookies, type CookiePair, type LiveEnv, type LiveUser } from '../tests/helpers/supabase-live';
 
 // T-126 · sesión SSR, guardia, /bff y /salir contra Supabase local y el backend reales (revisión de seguridad a fondo).
@@ -46,8 +47,9 @@ test.beforeAll(() => {
 
 test.describe('páginas públicas: sin cookie y sin sesión', () => {
   test('portada, catálogo, ficha, nosotros y legales → 200 y ningún Set-Cookie', async ({ request }) => {
-    const list = await (await fetch(`${API}/api/v1/catalog/products?page_size=1`)).json();
-    const slug = list.items[0]?.slug as string | undefined;
+    // T-207: el primero del listado es el publicado más reciente, que puede ser un `QA-*` de otra suite que se borra a mitad de la prueba; se usa un reloj de la semilla.
+    const list = await (await fetch(`${API}/api/v1/catalog/products?page_size=48`)).json();
+    const slug = (list.items as { slug: string; sku: string }[]).find((p) => SEED_SKU.test(p.sku))?.slug;
     expect(slug, 'el backend debe tener al menos un producto sembrado').toBeTruthy();
     for (const path of ['/', '/relojes', `/relojes/${slug}`, '/nosotros', '/privacidad', '/terminos']) {
       const res = await request.get(`${BASE}${path}`, { maxRedirects: 0 });

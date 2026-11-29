@@ -3,7 +3,7 @@
 // con `purgeSuiteOrders` (pedidos, pagos, reservas, movimientos) y el stock vuelve a su valor inicial. Sin datos reales de tarjeta.
 import { execFileSync } from 'node:child_process';
 import type { Page, Request } from '@playwright/test';
-import { api, type OrderRef, type Stock } from './orders-live';
+import { SEED_SKU, api, type OrderRef, type Stock } from './orders-live';
 import type { QaUser } from './admin';
 
 const DB_CONTAINER = 'supabase_db_valmont';
@@ -108,7 +108,7 @@ export const hasPan = (s: string): boolean => [PAN_DIGITS, CARDS.approved, '4242
 export async function pickQuietProduct(admin: QaUser, needed: number): Promise<Stock> {
   const r = await api<{ items: (Stock & { product_status: string })[] }>(admin, 'GET', '/inventory/admin/stock?status=in_stock&page_size=48');
   if (r.status !== HTTP_OK) throw new Error(`GET stock → ${r.status}`);
-  const fit = r.body.items.filter((i) => i.product_status === 'published' && i.available >= needed).sort((a, b) => a.available - b.available)[0];
+  const fit = r.body.items.filter((i) => i.product_status === 'published' && SEED_SKU.test(i.sku) && i.available >= needed).sort((a, b) => a.available - b.available)[0];
   if (!fit) throw new Error(`Se necesita un producto publicado con ${needed} unidades disponibles`);
   return fit;
 }

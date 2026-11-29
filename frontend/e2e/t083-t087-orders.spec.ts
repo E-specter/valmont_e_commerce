@@ -2,8 +2,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { liveEnv, type LiveEnv } from '../tests/helpers/supabase-live';
 import { browserCookies, createQaUser, deleteQaUser, type QaUser } from './helpers/admin';
 import { expectNoA11yViolations } from './helpers/axe';
-import { api, makeAdult, placeOrder, PickupUnavailable, purgeSuiteOrders, stockOf, suiteOrderCount, type OrderRef, type Stock } from './helpers/orders-live';
+import { SEED_SKU, api, makeAdult, placeOrder, PickupUnavailable, purgeSuiteOrders, stockOf, suiteOrderCount, type OrderRef, type Stock } from './helpers/orders-live';
 import { collectConsoleErrors } from './helpers/page';
+import { holdStock } from './helpers/stock-lock';
 
 // T-083 y T-087 · «Mis pedidos» y detalle del pedido contra el stack real: dos clientes `qa-*` adultos con pedidos sembrados por el API
 // (pagados por envío y recojo, pendientes y cancelado), filtros, paginación, aislamiento entre clientes (IDOR), cancelar con liberación de
@@ -71,7 +72,7 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'escrib
 /** Reparte los pedidos entre los productos publicados con stock (el catálogo local tiene pocas unidades por producto). */
 async function allocate(): Promise<void> {
   const listed = await api<StockPage>(admin, 'GET', '/inventory/admin/stock?status=in_stock&page_size=48');
-  const usable = listed.body.items.filter((i) => i.product_status === 'published' && i.available > MARGIN).sort((x, y) => y.available - x.available);
+  const usable = listed.body.items.filter((i) => i.product_status === 'published' && SEED_SKU.test(i.sku) && i.available > MARGIN).sort((x, y) => y.available - x.available);
   usable.forEach((stock) => pool.push({ stock, left: stock.available - MARGIN, baseline: stock }));
   const total = pool.reduce((sum, p) => sum + p.left, NONE);
   if (total < UNITS_NEEDED) throw new Error(`Se necesitan ${UNITS_NEEDED} unidades disponibles en productos publicados (hay ${total})`);
@@ -83,6 +84,8 @@ const nextProduct = (): Stock => {
   return slot.stock;
 };
 
+// T-207: el stock de la semilla es pequeño y estas suites asertan deltas exactos; se turnan (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async ({}, info) => {
   if (info.project.name !== 'desktop') return;
   info.setTimeout(HOOK_TIMEOUT);
@@ -138,16 +141,23 @@ test.afterAll(async ({}, info) => {
   if (info.project.name !== 'desktop' || !admin) return;
   info.setTimeout(HOOK_TIMEOUT);
   const users = [alice, bruno, admin].filter(Boolean);
-  pool.forEach((p) => purgeSuiteOrders(users, p.stock.product_id, p.baseline.on_hand));
-  const after = await Promise.all(pool.map((p) => stockOf(admin, p.stock.product_id)));
-  const left = suiteOrderCount(users);
-  await Promise.all(users.map((u) => deleteQaUser(env, u)));
+  let after: Stock[] = [];
+  let left = NONE;
+  try {
+    pool.forEach((p) => purgeSuiteOrders(users, p.stock.product_id, p.baseline.on_hand));
+    after = await Promise.all(pool.map((p) => stockOf(admin, p.stock.product_id)));
+    left = suiteOrderCount(users);
+  } finally {
+    // T-207: si la restauración falla (un reloj que otra suite borró…), los usuarios de la suite se borran igual; antes quedaban `qa-t142-t083-*` y sus perfiles.
+    await Promise.all(users.map((u) => deleteQaUser(env, u)));
+  }
   expect(left, 'quedaron pedidos de la suite').toBe(NONE);
   after.forEach((s, i) => {
     expect(s.on_hand, `on_hand de ${s.sku} no volvió a su valor inicial`).toBe(pool[i].baseline.on_hand);
     expect(s.reserved, `las reservas de ${s.sku} no volvieron a su valor inicial`).toBe(pool[i].baseline.reserved);
   });
 });
+holdStock.after(test);
 
 // --- ayudantes -------------------------------------------------------------------------------------------------------
 const must = (o: OrderRef | undefined): OrderRef => {

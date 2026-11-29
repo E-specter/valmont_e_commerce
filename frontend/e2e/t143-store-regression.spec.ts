@@ -19,7 +19,9 @@ const NONE = 0;
 const PRODUCT = '/relojes/demo-jade-39';
 const PUBLIC_VIEWS: [name: string, path: string][] = [
   ['portada', '/'],
-  ['catalogo', '/relojes'],
+  // T-207: el listado completo cambia con cada reloj que otra suite publica a la vez (huella distinta en una pasada completa). La colección demo-buceo (3 relojes de seed_dev:
+  // bajo pedido con descuento, stock bajo y en stock) es estable y ejercita las mismas tarjetas.
+  ['catalogo', '/relojes?category=demo-buceo'],
   ['ficha', PRODUCT],
   ['ingreso', '/ingresar'],
   ['registro', '/registro'],

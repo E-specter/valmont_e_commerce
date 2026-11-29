@@ -460,13 +460,19 @@ test.describe('CA-ASSISTANT-49 · «Ayúdame a elegir» y las tarjetas', () => {
     expect(messageHits(), 'ni el backend recibe nada').toBe(before);
     await sequence(OPTIONS, async (o, i) => {
       await openWidget(page, url('/'));
+      // T-207: al abrir, la página pide el chat guardado en el servidor y lo adopta cuando llega («Chat retomado»); si «Borrar conversación» se pulsaba antes, el chat de la
+      // opción anterior reaparecía después y había dos burbujas del usuario. Se espera a que la red se aquiete antes de vaciar.
+      await page.waitForLoadState('networkidle');
       await clearChat(page);
+      const turnsBefore = be.turns().length;
       await shortcut(page, 'Ayúdame a elegir').click();
       await shortcut(page, o.button).click();
       await expect(userBubbles(page)).toHaveText([o.message]);
       await expect(bubbles(page)).toHaveCount(ONE);
       expect(sent[i]).toEqual({ mode: 'recommendations', message: o.message });
-      expect(latestTurn()).toMatchObject({ mode: 'recommendations', quickAction: '-', provider: FAKE_PROVIDER });
+      // El backend escribe la línea del turno en su salida y esta llega por una tubería: puede ir detrás de la respuesta. Se espera el turno NUEVO (no uno anterior).
+      await expect.poll(() => be.turns().length).toBeGreaterThan(turnsBefore);
+      expect(be.turns()[turnsBefore]).toMatchObject({ mode: 'recommendations', quickAction: '-', provider: FAKE_PROVIDER });
     });
     expect(await cardsOf(page).count(), 'una comparación lleva como mucho 3 tarjetas').toBeLessThanOrEqual(THREE);
   });

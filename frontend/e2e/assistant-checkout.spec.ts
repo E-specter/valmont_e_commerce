@@ -6,6 +6,8 @@ import {
   apiCall, bubbles, cardsOf, createCustomer, dropCustomer, launcher, loginAs, purgeOrders, say, startBackend, startStore, textbox, widget, windowOf,
   type Backend, type Customer, type Store,
 } from './helpers/assistant';
+import { SEED_SKU } from './helpers/orders-live';
+import { holdStock } from './helpers/stock-lock';
 
 // T-191 · CA-ASSISTANT-38 con el BACKEND REAL y el modelo simulado: en el checkout, a 360 y a 1280 px, el centro de «Confirmar pedido» y de «Pagar» no queda
 // tapado ni por el lanzador cerrado ni por la ventana abierta con una conversación real, y el pago se completa con el widget abierto y con el widget roto.
@@ -50,7 +52,7 @@ const PAY = /^Pagar S\//;
 // https://regex101.com/?regex=VAL-%5BA-Z0-9-%5D%2B&flags=g&testString=VAL-000123
 const ORDER_NUMBER = /VAL-[A-Z0-9-]+/g;
 
-type Stock = { product_id: string; on_hand: number; available: number; product_status: string };
+type Stock = { product_id: string; sku: string; on_hand: number; available: number; product_status: string };
 
 let env: LiveEnv;
 let be: Backend;
@@ -72,6 +74,8 @@ const test = base.extend({
 test.describe.configure({ mode: 'serial', timeout: TEST_TIMEOUT });
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'escribe pedidos reales: se ejecuta una vez (escritorio)'));
 
+// T-207: el stock de la semilla es pequeño y estas suites asertan deltas exactos; se turnan (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async ({}, info) => {
   if (info.project.name !== 'desktop') return;
   info.setTimeout(HOOK_TIMEOUT);
@@ -87,7 +91,7 @@ test.beforeAll(async ({}, info) => {
   // El de menos disponibilidad que alcance: otras suites eligen el de más y no se pisan.
   const list = await apiCall<{ items: Stock[] }>(be.apiBase, admin, 'GET', `/inventory/admin/stock?status=in_stock&page_size=${PAGE_SIZE}`);
   expect(list.status).toBe(OK);
-  const fit = list.body.items.filter((i) => i.product_status === 'published' && i.available >= UNITS_NEEDED).sort((a, b) => a.available - b.available)[NONE];
+  const fit = list.body.items.filter((i) => i.product_status === 'published' && SEED_SKU.test(i.sku) && i.available >= UNITS_NEEDED).sort((a, b) => a.available - b.available)[NONE];
   if (!fit) throw new Error(`Se necesita un producto publicado con ${UNITS_NEEDED} unidades disponibles`);
   product = fit;
   baseline = product.on_hand;
@@ -101,6 +105,7 @@ test.afterAll(async ({}, info) => {
   if (customer && product) purgeOrders([customer, admin], product.product_id, baseline);
   await Promise.all([dropCustomer(env, customer), dropCustomer(env, admin)]);
 });
+holdStock.after(test);
 
 test.afterEach(async () => {
   if (!customer) return;

@@ -4,6 +4,7 @@ import { browserCookies, createQaUser, deleteQaUser, type QaUser } from './helpe
 import { expectNoA11yViolations } from './helpers/axe';
 import { adminOrder, api, makeAdult, pickStockProduct, placeOrder, PickupUnavailable, purgeSuiteOrders, stockOf, suiteOrderCount, type OrderRef, type Stock } from './helpers/orders-live';
 import { collectConsoleErrors } from './helpers/page';
+import { holdStock } from './helpers/stock-lock';
 
 // T-146 · detalle de pedido del backoffice con un administrador real (D-050): el cliente de la suite compra por el API (tarjeta 4242, clave UUID),
 // el administrador recorre preparar → enviar → entregar, cancela y reembolsa, y todo se comprueba con el API. Se borra todo al terminar.
@@ -48,6 +49,8 @@ let pickupOk = true;
 test.describe.configure({ mode: 'serial', timeout: TEST_TIMEOUT });
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'escribe pedidos reales: se ejecuta una vez (escritorio)'));
 
+// T-207: el stock de la semilla es pequeño y estas suites asertan deltas exactos; se turnan (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async ({}, info) => {
   if (info.project.name !== 'desktop') return;
   info.setTimeout(HOOK_TIMEOUT);
@@ -85,6 +88,7 @@ test.afterAll(async ({}, info) => {
   expect(after.on_hand, 'on_hand no volvió a su valor inicial').toBe(baseline.on_hand);
   expect(after.reserved, 'reservas no volvieron a su valor inicial').toBe(baseline.reserved);
 });
+holdStock.after(test);
 
 // --- ayudantes --------------------------------------------------------------------------------------------------
 const asUser = (page: Page, user: QaUser): Promise<void> => page.context().addCookies(browserCookies(user.cookies));

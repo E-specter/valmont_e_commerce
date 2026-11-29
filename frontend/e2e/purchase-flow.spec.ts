@@ -245,7 +245,9 @@ test.describe('3 · reintento de pago', () => {
     await open(page, `/checkout/pago/${capped.id}`);
     await sequence(FIVE_REJECTIONS, async () => {
       await typeCard(page, CARDS.declined);
-      await Promise.all([page.waitForURL('**/checkout/pago/**motivo=card_declined'), payButton(page).click()]);
+      // T-207: desde el segundo rechazo la URL ya coincide con `motivo=card_declined` y `waitForURL` resolvía al instante: la siguiente tarjeta se tecleaba en la página vieja
+      // (se perdía al recargar) y solo se contaban 2 rechazos («Te quedan 3 intentos»). Se espera además a la carga del documento NUEVO.
+      await Promise.all([page.waitForEvent('load'), page.waitForURL('**/checkout/pago/**motivo=card_declined'), payButton(page).click()]);
     });
     await expect(main(page)).toContainText('Alcanzaste el máximo de');
     await expect(card(page, 'number')).toHaveCount(NONE);

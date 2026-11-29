@@ -47,15 +47,28 @@ function psql(sql: string): string {
   }).trim();
 }
 
-/** Todos los productos que ve el administrador (recorre las páginas), con el filtro opcional de la API. */
-export async function allProducts(user: QaUser, query = ''): Promise<ApiProduct[]> {
-  const found: ApiProduct[] = [];
+/** Una pasada por las páginas del listado, sin repetidos (el orden es por `updated_at` y otras suites lo mueven entre página y página). */
+async function pagesOnce(user: QaUser, query: string): Promise<ApiProduct[]> {
+  const found = new Map<string, ApiProduct>();
   await Array.from({ length: MAX_PAGES }, (_, i) => i + 1).reduce<Promise<void>>(async (prev, page) => {
     await prev;
     const res = await api<{ items: ApiProduct[] }>(user, 'GET', `/catalog/admin/products?page=${page}&page_size=${PAGE_SIZE}${query}`);
-    found.push(...(res.body?.items ?? []));
+    (res.body?.items ?? []).forEach((p) => found.set(p.id, p));
   }, Promise.resolve());
-  return found;
+  return [...found.values()];
+}
+
+/**
+ * Todos los productos que ve el administrador (recorre las páginas), con el filtro opcional de la API.
+ * T-207: con otras suites creando y borrando borradores a la vez, una pasada puede saltarse filas (un borrado desplaza las páginas); se repite
+ * hasta que dos pasadas seguidas ven los mismos ids (máximo 5).
+ */
+export async function allProducts(user: QaUser, query = '', tries = 5): Promise<ApiProduct[]> {
+  const first = await pagesOnce(user, query);
+  if (tries <= 1) return first;
+  const second = await pagesOnce(user, query);
+  const same = first.length === second.length && first.every((p) => second.some((q) => q.id === p.id));
+  return same ? second : allProducts(user, query, tries - 1);
 }
 
 /** Productos `QA-T149-*` que existen ahora (sin `q`: el texto completo no sirve para buscar por prefijo de SKU). */

@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ASSISTANT_NOTICE_VERSION } from '../src/lib/assistant/notice';
 import { expectNoA11yViolations } from './helpers/axe';
 import { collectConsoleErrors } from './helpers/page';
+import { SEED_SKU } from './helpers/orders-live';
 import { indices, sequence } from './helpers/ui-a';
 
 // T-189 · E2E del widget del asistente (CA-ASSISTANT-35, 38, 39; SPEC §11.1, §11.8). Sin sesión real: el estado del asistente se simula en el
@@ -109,9 +110,12 @@ const openWidget = async (page: Page): Promise<void> => {
   await expect(windowOf(page)).toBeVisible();
 };
 const firstSlug = async (page: Page): Promise<string> => {
-  const res = await page.request.get(`${API}/catalog/products?page_size=1`);
+  // T-207: el primero del listado es el publicado más reciente, que puede ser un `QA-*` de otra suite que se borra a mitad de la prueba; se usa un reloj de la semilla.
+  const res = await page.request.get(`${API}/catalog/products?page_size=48`);
   expect(res.status()).toBe(OK);
-  return ((await res.json()) as { items: { slug: string }[] }).items[NONE].slug;
+  const seed = ((await res.json()) as { items: { slug: string; sku: string }[] }).items.find((p) => SEED_SKU.test(p.sku));
+  expect(seed, 'el backend debe tener un reloj de la semilla').toBeTruthy();
+  return seed!.slug;
 };
 const overflowX = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const boxIn = async (el: Locator, size: { width: number; height: number }): Promise<void> => {

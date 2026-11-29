@@ -48,7 +48,7 @@ test.afterAll(async ({}, info) => {
   const left = await disposeWorld(world);
   expectClean(left);
   expect(tablesHoldingCardNumber(), 'una tabla guarda un número de tarjeta completo').toEqual([]);
-  expect(suiteRowCounts()).toMatchObject({ orders: NONE });
+  expect(suiteRowCounts(world.users), 'pedidos de los usuarios de esta suite').toMatchObject({ orders: NONE });
 });
 
 const bodyOf = async (r: Response): Promise<string> => {

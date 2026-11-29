@@ -8,6 +8,7 @@ import { collectConsoleErrors } from './helpers/page';
 import { CARDS, CVC, EXPIRY_DIGITS, FAILURE_TEXT, PAN_DIGITS, attemptRowsJson, expiryText, formKeys, hasPan, paymentsOf, pickQuietProduct, recordRequests, wireOf } from './helpers/t098';
 import { cancelAllPending, cartOf, emptyCart, ordersOf, orderFull, overflowOf, seedCart, smallTargets } from './helpers/t082';
 import { sequence } from './helpers/ui-a';
+import { holdStock } from './helpers/stock-lock';
 
 // T-082 · `/checkout` de punta a punta con clientes `qa-t142-t082-*` reales (carrito por el API → entrega → tarjeta → confirmación) y la interceptación de
 // TODO el tráfico del navegador (RT-C11): el POST solo trae las claves permitidas y ni el número, ni el CVC, ni el vencimiento aparecen en la URL, las
@@ -68,6 +69,8 @@ let baseline: Stock;
 test.describe.configure({ mode: 'serial', timeout: TEST_TIMEOUT });
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'escribe pedidos reales: se ejecuta una vez (escritorio)'));
 
+// T-207: el stock de la semilla es pequeño y estas suites asertan deltas exactos; se turnan (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async ({}, info) => {
   if (info.project.name !== 'desktop') return;
   info.setTimeout(HOOK_TIMEOUT);
@@ -103,6 +106,7 @@ test.afterAll(async ({}, info) => {
   expect(after.on_hand, 'on_hand no volvió a su valor inicial').toBe(baseline.on_hand);
   expect(after.reserved, 'reservas no volvieron a su valor inicial').toBe(baseline.reserved);
 });
+holdStock.after(test);
 
 // El tope de 3 pedidos sin pagar por cliente (orders R9) y el carrito: cada prueba deja limpio lo suyo.
 test.afterEach(async () => {

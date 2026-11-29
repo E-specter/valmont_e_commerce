@@ -6,6 +6,7 @@ import { makeAdult, placeOrder, purgeSuiteOrders, stockOf, type OrderRef, type S
 import { CARDS, CVC, expiryText, pickQuietProduct } from './helpers/t098';
 import { cancelAllPending, emptyCart, seedCart } from './helpers/t082';
 import { sequence } from './helpers/ui-a';
+import { holdStock } from './helpers/stock-lock';
 
 // T-189 · CA-ASSISTANT-38 con clientes `qa-t142-t189-*` reales: el centro del botón de pagar no queda tapado por el widget (lanzador cerrado y abierto, a 360 y
 // 1280 px, en /checkout y en /checkout/pago/{id}); el pago se completa con el widget abierto y con el widget roto; /admin no lo lleva; /cuenta sí; y su marcado
@@ -62,6 +63,8 @@ let baseline: Stock;
 test.describe.configure({ mode: 'serial', timeout: TEST_TIMEOUT });
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'escribe pedidos reales: se ejecuta una vez (escritorio)'));
 
+// T-207: el stock de la semilla es pequeño y estas suites asertan deltas exactos; se turnan (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async ({}, info) => {
   if (info.project.name !== 'desktop') return;
   info.setTimeout(HOOK_TIMEOUT);
@@ -82,6 +85,7 @@ test.afterAll(async ({}, info) => {
   if (baseline) purgeSuiteOrders(users, product.product_id, baseline.on_hand);
   await Promise.all(users.map((u) => deleteQaUser(env, u)));
 });
+holdStock.after(test);
 
 test.afterEach(async () => {
   if (!customer) return;

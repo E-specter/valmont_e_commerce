@@ -9,7 +9,8 @@ import { collectConsoleErrors, collectExternalRequests } from './helpers/page';
 // administración); nunca se tocan otros. Cada grupo `serial` usa un único usuario y un único inicio de sesión (límite de Supabase).
 // T-189: el lanzador del asistente se llama "Chat con IA" y contiene "at ", la marca que estas pruebas buscan como rastro de una traza; se quita antes de comprobar.
 // T-190: el bloque «Asistente VALMONT» de /cuenta dice «último chat» (también contiene "at "); se quita igual.
-const BENIGN_AT = ['Chat con IA', 'último chat'];
+// T-207: el banner de retomar chat (ResumeBanner, `aria-label="Chat retomado"`) va en todas las páginas con el asistente y también lo contiene.
+const BENIGN_AT = ['Chat con IA', 'último chat', 'Chat retomado'];
 const withoutBenign = (html: string): string => BENIGN_AT.reduce((acc, w) => acc.split(w).join(''), html);
 const PORT = process.env.E2E_PORT ?? '4321';
 const BASE = `http://localhost:${PORT}`;

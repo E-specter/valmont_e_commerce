@@ -17,6 +17,10 @@ export const APPROVED_LAST4 = '4242';
 // Acepta "3f1c2a9e-5b7d-4c1e-9a10-0123456789ab"; rechaza cualquier otra cosa (se interpola en SQL).
 // https://regex101.com/?regex=%5E%5B0-9a-f%5D%7B8%7D(-%5B0-9a-f%5D%7B4%7D)%7B3%7D-%5B0-9a-f%5D%7B12%7D%24&testString=3f1c2a9e-5b7d-4c1e-9a10-0123456789ab
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+// Relojes de la semilla (`seed_dev` DEMO-… y `seed_showcase` VMT-…). T-207: las suites que compran eligen solo entre ellos; un `QA-*` publicado por otra suite
+// (t062…) puede desaparecer a mitad de la prueba. Acepta "VMT-NAZ-43" y "DEMO-001"; rechaza "QA-T149-MX1-T214".
+// https://regex101.com/?regex=%5E(DEMO%7CVMT)-&testString=VMT-NAZ-43
+export const SEED_SKU = /^(DEMO|VMT)-/;
 
 export type Money = { amount: number; currency: string };
 export type OrderRef = { id: string; number: string; total: Money; method: 'shipping' | 'pickup' };
@@ -60,7 +64,7 @@ const must = <T>(res: { status: number; body: T }, expected: number[], what: str
 /** Producto de stock con unidades de sobra: el de mayor disponibilidad (la suite necesita `needed`). */
 export async function pickStockProduct(admin: QaUser, needed: number): Promise<Stock> {
   const page = must(await api<{ items: (Stock & { status: string; product_status: string })[] }>(admin, 'GET', '/inventory/admin/stock?status=in_stock&page_size=48'), [HTTP_OK], 'GET stock');
-  const best = page.items.filter((i) => i.product_status === 'published').sort((a, b) => b.available - a.available)[0];
+  const best = page.items.filter((i) => i.product_status === 'published' && SEED_SKU.test(i.sku)).sort((a, b) => b.available - a.available)[0];
   if (!best || best.available < needed) throw new Error(`Se necesita un producto publicado con ${needed} unidades disponibles (máximo: ${best?.available ?? 0})`);
   return best;
 }

@@ -132,7 +132,8 @@ describe.skipIf(!built)('servidor de producción SIN configuración de Supabase'
   });
 });
 
-describe.skipIf(!built || !live)('servidor de producción con Supabase local real', () => {
+// T-207: estas pruebas hablan con el Supabase local real (login, renovación de sesión); con la máquina cargada superaban los 5 s por defecto de Vitest.
+describe.skipIf(!built || !live)('servidor de producción con Supabase local real', { timeout: TEST_TIMEOUT }, () => {
   let srv: Awaited<ReturnType<typeof start>>;
   let user: LiveUser;
   let access = '';

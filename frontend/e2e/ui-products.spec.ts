@@ -203,7 +203,12 @@ test.describe('tarjeta de producto', () => {
           [box.left + 6, box.bottom - 6],
           [box.right - 6, box.bottom - 6],
         ];
-        return points.filter(([x, y]) => document.elementFromPoint(x, y)?.closest('a') !== link).length;
+        // T-207: el lanzador flotante del asistente (<valmont-assistant>, fixed abajo a la derecha) tapa a veces una esquina; no es un fallo de la tarjeta.
+        const miss = (x: number, y: number): boolean => {
+          const hit = document.elementFromPoint(x, y);
+          return hit?.closest('a') !== link && !hit?.closest('valmont-assistant');
+        };
+        return points.filter(([x, y]) => miss(x, y)).length;
       });
     });
     expect(misses.filter((n) => n > NONE)).toEqual([]);

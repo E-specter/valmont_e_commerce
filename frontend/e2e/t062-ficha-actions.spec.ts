@@ -58,6 +58,10 @@ let admin: QaUser;
 let customer: QaUser;
 const P = {} as Record<'a' | 'b' | 'c', Seeded>;
 const mark = unique();
+const LAST = -1;
+const CULPRITS_MAX = 6;
+const CLASS_MAX = 40;
+const TEXT_MAX = 60;
 
 test.describe.configure({ mode: 'serial', timeout: TEST_TIMEOUT });
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'escribe datos reales: se ejecuta una vez (escritorio)'));
@@ -101,8 +105,24 @@ async function open(page: Page, path: string): Promise<void> {
 const addButton = (page: Page) => page.getByRole('button', { name: ADD, exact: true });
 const heartButton = (page: Page, label: string = SAVE) => page.getByRole('button', { name: label, exact: true });
 const noOverflow = async (page: Page): Promise<void> => {
-  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(over, 'desplazamiento horizontal').toBeLessThanOrEqual(ONE);
+  // T-207: una pasada completa dio 346 px de desborde que no se repitió ni a solas ni en 12 ejecuciones en paralelo. Hipótesis: con `astro dev` saturado se medía
+  // antes de que llegaran las hojas de estilo o las fuentes. Se espera a la red inactiva y a las fuentes, y la medida se reintenta hasta asentarse.
+  await page.waitForLoadState('networkidle').catch(() => undefined);
+  await page.evaluate(() => document.fonts.ready);
+  const measure = (): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  // Si desborda, el mensaje nombra a los elementos que se salen por la derecha (el ancho de la ventana y el texto que llevan).
+  const culprits = (): Promise<string[]> =>
+    page.evaluate(
+      ([max, classMax, textMax]) =>
+        [...document.querySelectorAll('body *')]
+          .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+          .slice(0, max)
+          .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, classMax)}|${Math.round(el.getBoundingClientRect().right)}px|${(el.textContent ?? '').trim().slice(0, textMax)}`),
+      [CULPRITS_MAX, CLASS_MAX, TEXT_MAX] as const,
+    );
+  await expect.poll(measure, { message: 'desplazamiento horizontal' }).toBeLessThanOrEqual(ONE).catch(async (e: unknown) => {
+    throw new Error(`${(e as Error).message}\nElementos que se salen: ${(await culprits()).join(' || ')}`);
+  });
 };
 /** Ejecuta una función asíncrona por elemento, de uno en uno (comparten datos reales y el mismo navegador). */
 const serially = <T>(items: readonly T[], fn: (item: T) => Promise<void>): Promise<void> =>
@@ -138,7 +158,8 @@ test.beforeAll(async ({}, info) => {
   admin = await createQaUser(env, 't062-admin', 'admin');
   customer = await createQaUser(env, 't062-cust', 'customer');
   await makeAdult(customer);
-  const category = (await activeCategories(admin))[NONE];
+  // T-207: la última categoría activa; las demás suites publican en la primera y sus relojes (p. ej. el de nombre larguísimo de t060) salían como «relacionados» de esta ficha.
+  const category = (await activeCategories(admin)).at(LAST);
   if (!category) throw new Error('no hay una categoría activa para los productos de la suite');
   P.a = await seedProduct(category.id, 'a', `Reloj QA T062 Alfa ${mark}`);
   P.b = await seedProduct(category.id, 'b', `Reloj QA T062 Beta ${mark}`);

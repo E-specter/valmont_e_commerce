@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { acceptNotice, createCustomer, dropCustomer, launcher, loginAs, openWidget, say, windowOf } from './helpers/assistant';
+import { holdStock } from './helpers/stock-lock';
 import { HOOK_TIMEOUT, setupWorld, teardownWorld, type World } from './helpers/t208';
 import { axeProblems, keyboardProblems, overflowProblems, reducedMotionProblems, structureProblems, targetProblems } from './helpers/t208-a11y';
 
@@ -78,6 +79,8 @@ let w: World;
 
 test.describe.configure({ mode: 'default', timeout: TEST_TIMEOUT });
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'recorre ambos tamaños por su cuenta: se ejecuta una vez (escritorio)'));
+// T-207: crea y paga pedidos con un reloj de la semilla: se turna con las demás suites de compra (e2e/helpers/stock-lock.ts).
+holdStock.before(test, HOOK_TIMEOUT);
 test.beforeAll(async ({}, info) => {
   if (info.project.name !== 'desktop') return;
   info.setTimeout(HOOK_TIMEOUT);
@@ -88,6 +91,7 @@ test.afterAll(async ({}, info) => {
   info.setTimeout(HOOK_TIMEOUT);
   await teardownWorld(w);
 });
+holdStock.after(test);
 
 async function contextFor(browser: Browser, who: Who, viewport: { width: number; height: number }, reducedMotion: 'reduce' | 'no-preference' = 'no-preference'): Promise<BrowserContext> {
   const context = await browser.newContext({ locale: 'es-PE', viewport, hasTouch: viewport.width < DESKTOP.width, reducedMotion });

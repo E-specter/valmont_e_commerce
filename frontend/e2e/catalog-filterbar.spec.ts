@@ -104,10 +104,11 @@ test.describe('375 px sin filtros activos: plegable cerrado', () => {
       await visit(page, W_PHONE);
       await tabToSummary(page);
       await page.keyboard.press(key);
-      expect(await isOpen(page)).toBe(true);
+      // T-207: `open` se lee con una evaluación puntual; bajo carga se leía antes de que el navegador aplicara el cambio. Se reintenta hasta que se estabiliza.
+      await expect.poll(() => isOpen(page)).toBe(true);
       await expect(category(page)).toBeVisible();
       await page.keyboard.press(key);
-      expect(await isOpen(page)).toBe(false);
+      await expect.poll(() => isOpen(page)).toBe(false);
       await expect(category(page)).not.toBeVisible();
     });
   });
@@ -153,7 +154,7 @@ test.describe('sin JavaScript', () => {
     await page.goto(`${site.url}${PATH}`);
     await tabToSummary(page);
     await page.keyboard.press('Enter');
-    expect(await isOpen(page)).toBe(true);
+    await expect.poll(() => isOpen(page)).toBe(true);
     await expect(page.getByRole('button', { name: 'Aplicar' })).toBeVisible();
   });
 });

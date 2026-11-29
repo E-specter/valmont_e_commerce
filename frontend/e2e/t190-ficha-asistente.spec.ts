@@ -5,6 +5,7 @@ import {
   FICHA_ENTRY, INFO, NONE, ONE, OK, TOLERANCE, TOUCH, expectOpenWithFocusInside, launcher, mockAssistant, overflowX, probeControls, recordEvents, say, seen,
   widget, windowOf, type SentBody,
 } from './helpers/t190';
+import { SEED_SKU } from './helpers/orders-live';
 
 // T-190 · E2E de la entrada al asistente en la ficha (CA-ASSISTANT-42, CA-ASSISTANT-36; SPEC §11.1, §11.3, §11.8): la ficha pasa el reloj al widget,
 // su entrada abre el widget en modo `product` con el `productSlug` (evento `valmont:assistant:open` en `document`), «Información de [reloj]» solo existe
@@ -38,12 +39,15 @@ const ANY_VALUE = /.+/;
 const BUY_BUTTON = /^(añadir al carrito|agotado)$/i;
 const STATIC_PAGES = ['/nosotros', '/privacidad', '/terminos'];
 
-type Product = { slug: string; name: string };
+type Product = { slug: string; name: string; sku: string };
 let product: Product;
 test.beforeAll(async ({ request }) => {
-  const res = await request.get(`${API}/catalog/products?page_size=1`);
+  // T-207: el primero del listado es el publicado más reciente, que puede ser un `QA-*` de otra suite que se borra a mitad de la prueba; se usa un reloj de la semilla.
+  const res = await request.get(`${API}/catalog/products?page_size=48`);
   expect(res.status()).toBe(OK);
-  product = ((await res.json()) as { items: Product[] }).items[NONE];
+  const seed = ((await res.json()) as { items: Product[] }).items.find((p) => SEED_SKU.test(p.sku));
+  expect(seed, 'el backend debe tener un reloj de la semilla').toBeTruthy();
+  product = seed!;
 });
 
 const fichaUrl = (): string => `/relojes/${product.slug}`;
