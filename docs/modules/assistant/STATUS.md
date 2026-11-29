@@ -27,6 +27,7 @@
 | T-197 | Almacenes SQL (gustos, chat, aviso, presupuesto) y script `purge_assistant` | backend-dev + qa | T-181, T-195 | BACKLOG |
 | T-198 | UI «Mis gustos» y «retomar tu último chat» | frontend-dev + qa | T-189, T-185 (contrato) | BACKLOG |
 | T-199 | Cargar el contenido oficial de «Cuidado de mi reloj» | backend-dev (carga) + negocio (texto) | T-182; **el texto del negocio** | **BLOCKED (contenido)** |
+| T-200 | Pendientes técnicos: lectura única del carrito en el checkout y borrado del historial local del asistente al cerrar sesión | Leader (código) + qa | T-188 | READY |
 
 No queda ningún ID libre en el rango T-180…T-199: una corrección posterior pide un ID nuevo al Leader.
 
@@ -61,6 +62,8 @@ Ola 6   T-193 (Opus)
 | D-N2 | Usuario + asesor | ¿La evidencia del aviso se borra con la cuenta? | Sí, cascada (alternativa: conservarla anonimizada N años) |
 | D-N3 | Usuario | ¿El rol de relojería permite explicar términos generales del rubro en breve? | Sí, sin afirmar nada de un producto Valmont que no venga de las herramientas |
 | D-N4 | Usuario | ¿Botón extra «Ayúdame a elegir» (inicia RF08.03)? | Sí |
+
+**Respondidas por el usuario (D-057):** D-N1 = A, D-N2 = A, D-N3 = A y D-N4 = A ampliada a comparar (SPEC v2.1: R20, E-A6…E-A8).
 
 ### Técnicas adoptadas (Leader y líderes pueden objetar; SPEC §14.2)
 
@@ -121,9 +124,10 @@ H-V1 (herramientas + `json_schema`; ya es el plan B) · H-V2 (cambio de modelo e
 - Responsable: backend-dev (pruebas: qa-reviewer; acepta el Leader) · Módulo: assistant (+ `wiring` de catalog y orders) · Requisitos: RF08.01, RF08.02, RF08.05, RF08.07, RF08.10, RN-14, RNF10 · Decisiones: D-033, D-056, E-A1, E-A3
 - Leer: SPEC §4 R2, R3, R5, R9, R17, R19 y §5.2, §5.5, §5.6; `catalog/application.py` (`ProductRepository`, `CategoryRepository`, `AttributeRepository`), `catalog/domain.py` (`ProductQuery`, `ProductSummary`); `orders/application.py` (`ListMyOrders`, `GetMyOrder`), `orders/domain.py` (`format_order_number`); `orders/adapters/wiring.py`; `shared/product_snapshots.py` (`image_url`); `shared/db.py`.
 - Dependencias: T-181 integrada (puertos y `TOOLS`); E-A1 registrada.
-- Puede modificar: `backend/src/valmont/modules/assistant/adapters/__init__.py`, `tools.py`, `cards.py`, `fallback.py`, `care_guide.py` (nuevos); `backend/src/valmont/modules/assistant/content/care_guide.es.json` (nuevo, **plantilla vacía** de SPEC §5.6); `backend/src/valmont/modules/catalog/adapters/wiring.py` (nuevo) y `orders/adapters/wiring.py` (añadir funciones).
+- Puede modificar: `backend/src/valmont/modules/assistant/adapters/__init__.py`, `tools.py`, `cards.py`, `fallback.py`, `care_guide.py` (nuevos); `backend/src/valmont/modules/assistant/domain.py` (**solo** para D-057: la entrada `list_my_wishlist` en `TOOLS`, las instrucciones de comparación de R20 en `SYSTEM_PROMPT` y subir `SYSTEM_PROMPT_VERSION`); `backend/src/valmont/modules/wishlist/adapters/wiring.py` (nuevo, `build_get_wishlist`); `backend/src/valmont/modules/assistant/content/care_guide.es.json` (nuevo, **plantilla vacía** de SPEC §5.6); `backend/src/valmont/modules/catalog/adapters/wiring.py` (nuevo) y `orders/adapters/wiring.py` (añadir funciones).
 - Resultado esperado: `ReadToolExecutor`, `SqlCardReader`, `SqlFallbackReader`, `FileCareGuide` y las fábricas `build_*`.
-- Criterios de aceptación (CA-ASSISTANT-01, 02, 04, 05, 07, 08, 18, 27, 28, 29):
+- Criterios de aceptación (CA-ASSISTANT-01, 02, 04, 05, 07, 08, 18, 27, 28, 29, y la parte de backend de 48 y 49):
+  - [ ] (D-057) `list_my_wishlist` cumple SPEC §5.5 y CA-48; `SYSTEM_PROMPT` incluye R20 (como mucho 3 relojes, sin «mejor» absoluto, cifras solo de herramienta); `tools_for` la ofrece en product y recommendations.
   - [ ] Cada herramienta valida sus argumentos contra `TOOLS` (campo extra → `is_error`), respeta los límites de §5.5 y devuelve **solo** los campos de la tabla; `strict` no se asume.
   - [ ] `search_products` y `get_product_details` devuelven solo publicados, con `price_text` y `availability` de la misma lectura; `get_catalog_filters` solo activos.
   - [ ] `list_my_orders` y `get_my_order` usan `ctx.user_id`; número ajeno, inexistente o fuera de los 50 más recientes → mismo `not_found`; sin ids, destinatario, teléfono, dirección, referencia ni correo.
@@ -132,7 +136,7 @@ H-V1 (herramientas + `json_schema`; ya es el plan B) · H-V2 (cambio de modelo e
   - [ ] `SqlFallbackReader` devuelve, por modo, hasta 3 tarjetas filtradas con los gustos vigentes o los últimos 3 pedidos, sin modelo.
   - [ ] `FileCareGuide` carga y valida el archivo (SPEC §5.6): vacío o inválido → `available=False` y registro de la causa por clase sin detener el arranque; válido → temas y texto literal; `get_care_guide` sin `topic` lista temas y con `topic` devuelve `found` o `found=false`.
   - [ ] `ruff format --check` y `ruff check` sin errores.
-- Firmas públicas: `adapters.tools.Builders(product_repository: Callable[[Session], ProductRepository], category_repository: Callable[[Session], CategoryRepository], attribute_repository: Callable[[Session], AttributeRepository], list_my_orders: Callable[[Session], ListMyOrders], get_my_order: Callable[[Session], GetMyOrder])` (dataclass); `adapters.tools.ReadToolExecutor(session_factory: Callable[[], AbstractContextManager[Session]], builders: Builders, care: CareGuide)` con `run(name, args, ctx) -> ToolResult`; `adapters.cards.SqlCardReader(session_factory, builders: Builders)` (`CardReader`); `adapters.fallback.SqlFallbackReader(session_factory, builders: Builders)` (`FallbackReader`); `adapters.care_guide.CARE_GUIDE_PATH: Path`, `FileCareGuide(path: Path = CARE_GUIDE_PATH)` (`CareGuide`; relee el archivo si cambia su fecha de modificación), `load_care_guide(path: Path) -> CareGuideData` (lanza `InvalidCareGuide`); fábricas: `catalog.adapters.wiring.build_product_repository(session: Session) -> ProductRepository`, `build_category_repository(session) -> CategoryRepository`, `build_attribute_repository(session) -> AttributeRepository`; `orders.adapters.wiring.build_list_my_orders(session: Session) -> ListMyOrders`, `build_get_my_order(session) -> GetMyOrder`.
+- Firmas públicas: `adapters.tools.Builders(product_repository: Callable[[Session], ProductRepository], category_repository: Callable[[Session], CategoryRepository], attribute_repository: Callable[[Session], AttributeRepository], list_my_orders: Callable[[Session], ListMyOrders], get_my_order: Callable[[Session], GetMyOrder], get_wishlist: Callable[[Session], GetWishlist])` (dataclass); `adapters.tools.ReadToolExecutor(session_factory: Callable[[], AbstractContextManager[Session]], builders: Builders, care: CareGuide)` con `run(name, args, ctx) -> ToolResult`; `adapters.cards.SqlCardReader(session_factory, builders: Builders)` (`CardReader`); `adapters.fallback.SqlFallbackReader(session_factory, builders: Builders)` (`FallbackReader`); `adapters.care_guide.CARE_GUIDE_PATH: Path`, `FileCareGuide(path: Path = CARE_GUIDE_PATH)` (`CareGuide`; relee el archivo si cambia su fecha de modificación), `load_care_guide(path: Path) -> CareGuideData` (lanza `InvalidCareGuide`); fábricas: `catalog.adapters.wiring.build_product_repository(session: Session) -> ProductRepository`, `build_category_repository(session) -> CategoryRepository`, `build_attribute_repository(session) -> AttributeRepository`; `orders.adapters.wiring.build_list_my_orders(session: Session) -> ListMyOrders`, `build_get_my_order(session) -> GetMyOrder`; `wishlist.adapters.wiring.build_get_wishlist(session: Session) -> GetWishlist`.
 - Pruebas obligatorias (qa-reviewer): integración con BD real (`-m integration`: publicado/borrador, aislamiento de pedidos entre dos usuarios, `not_found` idéntico, minimización de campos, sesión corta, tarjetas y `matches`); unitarias de validación de argumentos y del cargador (CA-29, con archivos de prueba en `tmp_path`).
 - Revisión manual: ninguna.
 - Seguridad: nada de SQL del módulo `assistant`; el `user_id` solo de `ctx`; texto libre del catálogo y de la guía siempre por `clean_untrusted_text`.
@@ -222,7 +226,7 @@ H-V1 (herramientas + `json_schema`; ya es el plan B) · H-V2 (cambio de modelo e
 - Objetivo: un solo `ChatWidget` con todos sus estados y el panel «Mis gustos» diseñados y aprobados por el usuario, y `VIEWS.md` actualizado (H-20 resuelta, P-1 según D-055.7).
 - Responsable: frontend-lead · Módulo: assistant (diseño) · Requisitos: RF08.01–08.13, RF11.03, RNF07 · Decisiones: D-031, D-055, D-056, D-046
 - Leer: `docs/design_ui/VIEWS.md` (fila `ChatWidget`, §8, H-20, ficha y «Mi cuenta»); `docs/design_ui/BRIEF.md`; los nodos `104:515`, `104:521`, `104:296`, `104:636`, `104:613`, `104:348`, `104:574`, `104:382`, `104:384`, `104:307`, `104:309`; SPEC §4 R6, R9, R10, R16, R17, §11.
-- Dependencias: contrato §7 (SPEC) y D-N4.
+- Dependencias: contrato §7 (SPEC) y D-N4 (respondida en D-057: «Ayúdame a elegir» con las tres opciones de E-A8 y la tarjeta de comparación de R20).
 - Puede modificar: el archivo de Figma (nueva página o sección `assistant`); `docs/design_ui/VIEWS.md` (solo este componente y P-1/H-20).
 - Protegido: el resto de `docs/design_ui/` y de Figma.
 - Resultado esperado: lanzador (píldora y redondo), ventana de escritorio y hoja móvil de 360 px con los estados de SPEC §11.2: sin sesión («Ingresa para usar el asistente»), comprobando, **aviso** (con versión), vacío con los botones de §11.3 (incluido «Cuidado» en estado **pendiente** y «Información de [reloj]» solo en la ficha), «Retomaste tu último chat», conversación, esperando, respuesta con tarjeta (`reason` y `matches`), chips de gustos, **rechazo fuera de rol**, degradado, error de red, 429, panel «Mis gustos» (vacío, con datos, confirmar borrado, exportar) y el bloque «Asistente VALMONT» de Mi cuenta; frame de checkout a 360 px que muestre que el lanzador no tapa «Pagar».
@@ -430,7 +434,7 @@ H-V1 (herramientas + `json_schema`; ya es el plan B) · H-V2 (cambio de modelo e
 - Objetivo: la guía oficial del negocio está en el archivo versionado y el botón «Cuidado de mi reloj» deja de estar «pendiente».
 - Responsable: backend-dev (carga) · el **negocio** aporta y aprueba el texto · Módulo: assistant · Requisitos: RF08.10 · Decisiones: D-056.6, D-N1
 - Leer: SPEC §4 R17 y §5.6; `backend/src/valmont/modules/assistant/adapters/care_guide.py` (T-182).
-- Dependencias: T-182 integrada; **BLOCKED por contenido: el usuario entrega el texto oficial de la guía** (temas a su criterio —p. ej. golpes, magnetismo, servicio, resistencia al agua—, redactados y aprobados por el negocio; `reviewed_by` y `reviewed_on`).
+- Dependencias: T-182 integrada; **BLOCKED por contenido: el usuario aprueba el texto oficial de la guía** (D-057: el Leader entrega un borrador con fuentes) (temas a su criterio —p. ej. golpes, magnetismo, servicio, resistencia al agua—, redactados y aprobados por el negocio; `reviewed_by` y `reviewed_on`).
 - Puede modificar: `backend/src/valmont/modules/assistant/content/care_guide.es.json` (única ruta).
 - Criterios de aceptación (CA-ASSISTANT-27, 28, 29 con el contenido real):
   - [ ] El archivo carga sin error con `FileCareGuide` (`available=True`, ≤ 12 secciones, cuerpos ≤ 1.500, sin `<`/`>`, claves únicas, `version`, `reviewed_by` y `reviewed_on` presentes); el texto es **literal** del negocio (no se reescribe).

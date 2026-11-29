@@ -63,6 +63,7 @@
 | D-054 | 2026-11-28 | Credenciales locales de revisión (admin y comprador) en backend/.env, mostradas en una tabla al final de review-up.sh | APROBADA |
 | D-055 | 2026-11-28 | Asistente: replanteo con agente interno (OpenRouter, memoria y perfil en el sistema, búsqueda vectorial), httpx, perfil + último chat 24 h en servidor, todo con sesión, widget en casi todas las páginas, Figma, TypeScript, aviso y botones rápidos, evaluación opt-in, cumplimiento Perú → EE. UU. → ISO | APROBADA (plan v2 pendiente) |
 | D-056 | 2026-11-28 | Asistente plan v2: ideas de Hermes Agent sin instalarlo, ZDR estricto y rol estricto del asistente, sin embeddings en el MVP, chat 24 h desde el último mensaje, sin «Temporadas», cuidado solo con documentación oficial, lanzador sin sesión, inferidos 180 días, aviso por cuenta y versión, modelos de OpenRouter por configuración | APROBADA |
+| D-057 | 2026-11-28 | Asistente: guía de cuidado en JSON versionado, evidencia del aviso borrada con la cuenta, términos de relojería en breve, «Ayúdame a elegir» con recomendar y comparar (1 a 1, varios o los deseados), borradores del aviso y de la guía por el Leader, claves del asistente en `.env` | APROBADA |
 
 ---
 
@@ -660,3 +661,18 @@
 - **Estado de las acciones del usuario (2026-11-28):** el usuario **tiene cuenta de OpenRouter** y su **asesor legal dio el visto bueno**. Pendiente: añadir él mismo `OPENROUTER_API_KEY` en `backend/.env` (nunca en el chat, `docs/` ni commits) con tope de gasto por clave antes de T-183/T-192, y aportar el texto oficial de la guía de cuidado.
 - **Consecuencias:** SPEC v2 y paquetes definitivos en T-180; luego la ola 1.
 
+### D-057 — Asistente: D-N1…D-N4, comparar y borradores (APROBADA, 2026-11-28)
+- **Contexto:** SPEC del asistente §14.1 (T-180) y STATUS.
+- **Decisiones del usuario:**
+  1. **D-N1 = A:** la guía oficial de cuidado vive en `content/care_guide.es.json`, versionada y cargada con un commit que el usuario revisa.
+  2. **D-N2 = A:** la evidencia del aviso se borra con la cuenta (`ON DELETE CASCADE` a `app.profiles`).
+  3. **D-N3 = A:** el rol estricto admite explicar en breve términos generales de relojería, sin afirmar nada de un producto Valmont que no venga de una herramienta (R16 ya lo recoge).
+  4. **D-N4 = A, ampliada:** «Ayúdame a elegir» sirve para **recomendar** y para **comparar**: 1 a 1, entre varios relojes o entre los de la lista de deseos.
+  5. **Aviso de privacidad (T-194):** el Leader prepara un borrador apoyado en fuentes oficiales (Ley 29733 y su reglamento, documentación de OpenRouter) y el usuario lo aprueba.
+  6. **Guía de cuidado (T-199):** el Leader prepara un borrador con las recomendaciones estándar de fuentes expertas verificables (normas ISO y manuales de fabricantes); el usuario lo aprueba y firma (`reviewed_by`). Sigue valiendo R17: el asistente solo responde con el texto aprobado.
+  7. **Configuración:** el Leader escribe las claves `ASSISTANT_*` y `OPENROUTER_API_KEY` en `backend/.env` (clave vacía, proveedor `off`); el usuario escribe los valores. Se documenta en `docs/setup.md`.
+- **Decisiones del Leader (para D-N4):**
+  - **E-A6:** herramienta nueva de solo lectura `list_my_wishlist` (modos product y recommendations), con `wishlist.GetWishlist(ctx.user_id)` por la fábrica `wishlist.adapters.wiring.build_get_wishlist`; la excepción (9) de `modules.md` se amplía a wishlist.
+  - **E-A7:** se comparan **como máximo 3 relojes** por turno (igual que `MAX_CARDS`), con datos de `get_product_details`; no hay herramienta de comparación aparte. Si se piden más, el asistente pide elegir 3.
+  - **E-A8:** «Ayúdame a elegir» abre tres opciones sin modelo («Recomiéndame un reloj», «Comparar relojes», «Comparar mis deseados»), y cada una envía un mensaje fijo en el modo `recommendations`.
+- **Consecuencias:** SPEC v2.1 (R20, la herramienta `list_my_wishlist`, §11.3, CA-ASSISTANT-48 y 49); T-182 amplía su alcance (también `domain.py`: `TOOLS` y prompt); T-187 añade las tres opciones; T-200 agrupa los pendientes técnicos (lectura única del carrito en el checkout y borrado del historial local al cerrar sesión).

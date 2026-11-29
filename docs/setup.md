@@ -130,12 +130,33 @@ Cada componente tendrá un `.env.example` sin valores reales cuando aparezca la 
 | context7 | plugin (D-035), OAuth | Documentación de FastAPI, SQLAlchemy, Alembic, Pydantic y Astro |
 | GitHub MCP | desactivado en el proyecto | Falla con HTTP 400 (cabecera de autorización) |
 
-## Clave de OpenRouter (asistente)
+## Configuración del asistente (OpenRouter)
 
-- Pon `OPENROUTER_API_KEY` solo en `backend/.env` (ignorado por Git; nunca en `docs/`, commits ni `frontend/`) y `ASSISTANT_PROVIDER=openrouter`. Sin clave o con `off`, el asistente responde en modo degradado.
-- En OpenRouter: ponle a la clave un **tope de gasto** y activa el ZDR de la cuenta (el backend ya exige `zdr` en cada solicitud y falla cerrado).
-- `ASSISTANT_PROVIDER=fake` usa un modelo determinista sin red (pruebas y E2E); se niega a arrancar con `ENVIRONMENT=prod`.
-- Modelos, tiempos, límites y topes: `ASSISTANT_*` (lista comentada en `backend/.env.example`; SPEC del asistente §8.1).
+Las claves ya están escritas en `backend/.env` con valores seguros (proveedor apagado y clave vacía); **tú solo escribes los valores**. `backend/.env` está ignorado por Git: la clave nunca va a `docs/`, commits, `frontend/` ni al chat. Tras cambiar un valor, reinicia el backend (`bash scripts/review-up.sh` o `uv run fastapi dev …`).
+
+**Activar el asistente con el modelo real, paso a paso:**
+1. En la consola de OpenRouter, crea una clave para Valmont con un **tope de gasto** (por ejemplo, US$ 10 al mes) y revisa que la cuenta permita endpoints **ZDR** (cero retención). El backend exige `zdr` en cada solicitud y falla cerrado si ningún proveedor la cumple.
+2. En `backend/.env`, pega la clave en `OPENROUTER_API_KEY=` y cambia `ASSISTANT_PROVIDER=off` por `ASSISTANT_PROVIDER=openrouter`.
+3. Reinicia el backend. Si la clave falta o está vacía, el asistente sigue en modo degradado (responde con atajos y tarjetas sin modelo) y la app no se cae.
+4. Para apagarlo, vuelve a `ASSISTANT_PROVIDER=off`. Si la clave se filtró, revócala en OpenRouter y crea otra.
+
+| Variable | Por defecto | Qué controla | Valores válidos |
+|---|---|---|---|
+| `ASSISTANT_PROVIDER` | `off` | Qué modelo atiende | `off` (degradado), `openrouter` (real), `fake` (determinista sin red; pruebas y E2E; se niega a arrancar con `ENVIRONMENT=prod`) |
+| `OPENROUTER_API_KEY` | vacío | Clave de OpenRouter (secreta) | vacía = apagado; se recortan los espacios |
+| `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | URL de la API | solo `https://` (en dev se admite `http://localhost` o `127.0.0.1` para simuladores) |
+| `ASSISTANT_MODEL` | `anthropic/claude-haiku-5.5` | Modelo principal | cualquier id de OpenRouter con herramientas y ZDR (D-056.10) |
+| `ASSISTANT_FALLBACK_MODEL` | `anthropic/claude-sonnet-5.5` | Respaldo si el principal falla | otro id de OpenRouter; para quitarlo, borra la línea (no la dejes vacía) |
+| `ASSISTANT_MAX_TOKENS` | `1024` | Tope de salida por llamada | 1…1024 |
+| `ASSISTANT_REQUEST_TIMEOUT_S` | `20` | Tiempo máximo de cada llamada, en segundos | > 0 |
+| `ASSISTANT_DAILY_BUDGET_USD` | `5` | Presupuesto diario (día de Lima); al agotarse, modo degradado | ≥ 0 |
+| `ASSISTANT_USER_PER_MIN` · `ASSISTANT_USER_PER_DAY` | `10` · `100` | Mensajes por cliente | > 0 |
+| `ASSISTANT_GLOBAL_PER_MIN` | `60` | Mensajes por minuto de toda la tienda | > 0 |
+| `ASSISTANT_MAX_PRICE_PROMPT` · `ASSISTANT_MAX_PRICE_COMPLETION` | sin tope | Precio máximo aceptado por proveedor, en USD por millón de tokens (`provider.max_price`) | ≥ 0; descomenta la línea para usarlo |
+
+- Un valor fuera de rango impide arrancar el backend con un error de validación que nombra la variable; no dejes vacías las variables numéricas ni `ASSISTANT_PROVIDER`.
+- Los límites y el circuito viven en la memoria de cada proceso (H-A2): con varias réplicas hay que moverlos a la BD o a Redis antes de producción.
+- Implicancias de privacidad y cumplimiento (ZDR, metadatos que conserva OpenRouter, transferencia internacional): `docs/modules/assistant/CUMPLIMIENTO.md` y SPEC del asistente §8.
 
 ## Limpieza automática de Storage (producción)
 
