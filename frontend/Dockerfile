@@ -1,6 +1,7 @@
 # Frontend de Valmont: Astro con @astrojs/node en modo standalone (D-024, D-029).
 # Basado en la receta multietapa oficial: https://docs.astro.build/en/recipes/docker/
-# Sin variables de entorno de la aplicación: la configuración llega en tiempo de ejecución.
+# El dominio público (SITE_URL, que compose toma de PUBLIC_URL) entra al compilar (security.allowedDomains se graba en el manifiesto):
+# cambiar de dominio exige `docker compose build frontend`. El resto de la configuración llega en ejecución.
 
 FROM node:26.12.1-trixie-slim AS base
 WORKDIR /app
@@ -11,6 +12,8 @@ FROM base AS prod-deps
 RUN npm ci --omit=dev
 
 FROM base AS build
+ARG SITE_URL
+ENV SITE_URL=$SITE_URL
 RUN npm ci
 COPY . .
 RUN npm run build

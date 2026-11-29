@@ -9,7 +9,40 @@
 	}
 }
 
+# Quita las cabeceras que delatan al gateway de Supabase (T-018h): Kong 3.9 emite varias X-Kong-*, también en sus errores.
+(sin_huella_kong) {
+	header_down -X-Kong-*
+}
+
+# Cabeceras comunes (T-018h): se importan en el sitio y en handle_errors, que no hereda el bloque header.
+(cabeceras) {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "frame-ancestors 'none'"
+		-Server
+		-Via
+	}
+}
+
 {$SITE_ADDRESS:localhost} {
+	# Cabeceras en todas las respuestas (T-018h). El backend ya añade Cache-Control: no-store (T-018a).
+	import cabeceras
+	# HSTS solo con dominio real: HSTS_MAX_AGE vacío (localhost) no activa el matcher (D-063 D-F1).
+	@hsts expression "{$HSTS_MAX_AGE:}" != ""
+	header @hsts Strict-Transport-Security "max-age={$HSTS_MAX_AGE:}"
+
+	# Si el backend no responde, /api/* devuelve el formato de error común (shared/errors.py).
+	handle_errors {
+		import cabeceras
+		header @hsts Strict-Transport-Security "max-age={$HSTS_MAX_AGE:}"
+		@api_caido path /api/*
+		handle @api_caido {
+			header Content-Type application/json
+			respond `{"error":{"code":"bad_gateway","message":"El servicio no está disponible.","details":null}}` {err.status_code}
+		}
+	}
+
 	# Imágenes de producto de hasta 5 MiB (D-019) más el resto del multipart. El backend aplica su
 	# propio límite (5 MiB + 64 KiB) y responde 413 con el formato de error común.
 	request_body {
@@ -24,10 +57,14 @@
 
 	# Supabase Auth y Storage, a través de su gateway.
 	handle /auth/v1/* {
-		reverse_proxy kong:8000
+		reverse_proxy kong:8000 {
+			import sin_huella_kong
+		}
 	}
 	handle /storage/v1/* {
-		reverse_proxy kong:8000
+		reverse_proxy kong:8000 {
+			import sin_huella_kong
+		}
 	}
 
 	handle {

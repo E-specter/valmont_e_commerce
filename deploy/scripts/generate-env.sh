@@ -15,9 +15,9 @@ umask 077
 if command -v node >/dev/null 2>&1 && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 16 ]; then
   node scripts/generate-env.mjs .env.example .env
 else
-  # Misma imagen que la del frontend (frontend/Dockerfile); pasa la puerta D-011.
+  # Misma imagen base de Node que frontend/Dockerfile; pasa la puerta D-011.
   docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/deploy" -w /deploy \
     node:26.12.1-trixie-slim node scripts/generate-env.mjs .env.example .env
 fi
 
-echo "deploy/.env generado. Revisa SITE_ADDRESS, BIND_ADDRESS, PUBLIC_URL y SMTP_* antes de arrancar."
+echo "deploy/.env generado. Revisa SITE_ADDRESS, BIND_ADDRESS, PUBLIC_URL, HSTS_MAX_AGE y SMTP_* antes de arrancar (PUBLIC_URL se graba al compilar el frontend)."

@@ -34,5 +34,5 @@ EXPOSE 8000
 # La imagen slim no trae curl: comprobación con urllib (urlopen falla si no es 2xx).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
-# Detrás de Caddy, en una red interna sin puertos publicados: se aceptan sus X-Forwarded-*.
+# Detrás de Caddy, en una red interna sin puertos publicados: se aceptan sus X-Forwarded-* ("*" es seguro: el backend no publica puertos, solo lo alcanza la red de compose).
 CMD ["fastapi", "run", "--entrypoint", "valmont.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]

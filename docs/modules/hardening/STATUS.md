@@ -15,7 +15,7 @@ Transversal: no es un módulo con SPEC propia. Cada paquete corrige hallazgos de
 
 | T-018e | Límites de longitud en el OpenAPI (solo documentación) | backend-dev + qa-reviewer | ninguna | DONE (45ae4c1) |
 | T-018g | Copias de seguridad: 4 MENOR de T-103 en `deploy/scripts/` | backend-dev + qa-reviewer | **ficha de auditoría Docker y confirmación del usuario** (D-011) | BLOCKED |
-| T-018h | Despliegue con dominio real: `security.allowedDomains` de Astro, cabeceras y 502 en Caddy, HSTS, `--forwarded-allow-ips`, comentarios de `compose.yml` (MENOR de T-104, ui N-9) | frontend-dev + backend-dev + qa-reviewer | dominio real y T-104 desplegada | BACKLOG |
+| T-018h | Despliegue con dominio real: `security.allowedDomains` de Astro, cabeceras y 502 en Caddy, HSTS, `--forwarded-allow-ips`, comentarios de `compose.yml` (MENOR de T-104, ui N-9) | frontend-dev + backend-dev + qa-reviewer | dominio real y T-104 desplegada | IN_REVIEW (QA con Docker pendiente; ficha D-011 confirmada 2026-11-29) |
 | T-018i | Imágenes de producto subidas: WebP optimizado y sin metadatos con Pillow `==13.0.0` (D-047 D-H3, D-048) | backend-dev + qa-reviewer | ninguna (D-048 aprobada); integrar después de T-018f | DONE (43d070f) |
 | T-018q | QA: estabilizar las dos pruebas inestables de payments (QA de T-138) | qa-reviewer | ninguna | DONE (0d653d2) |
 
@@ -243,7 +243,10 @@ Lista de revisión de la skill: importes del servidor (sin cambio) · identidad 
 - Estado: **BLOCKED: tocar `deploy/` y crear un stack nuevo con volúmenes exige ficha de auditoría y confirmación del usuario (D-011, acotada por D-034) — decide: usuario.** Cuando se confirme pasa a READY sin más cambios de alcance.
 - Entrega y escalado: como el resto; mensaje `fix(deploy): MENOR de la ronda 3 de las copias (T-018g)`. IDs reservados: ninguno.
 
-### T-018h — Despliegue con dominio real (BACKLOG)
+### T-018h — Despliegue con dominio real (IN_REVIEW)
+- **Entrega (backend-dev, 2026-11-29; D-063 D-F1 = A; ficha D-011 confirmada):** `frontend/config/allowed-domains.mjs` (`allowedDomainsFrom(publicUrl)`; vacío → `[]`; no https o inválida → error al compilar; con puerto → patrón con `port`) usada por `astro.config.mjs` con `process.env.PUBLIC_URL`; `ARG PUBLIC_URL` en la etapa `build` de `frontend/Dockerfile` y `build.args` en `compose.yml`; el frontend recibe `API_BASE_URL=http://backend:8000`, `SUPABASE_URL=http://kong:8000` (solo se usa en servidor: `lib/server/supabase.ts`) y `SUPABASE_ANON_KEY`; Caddy: nosniff, Referrer-Policy, `frame-ancestors 'none'`, sin `Server`, sin `X-Kong-*`/`Via` de Kong, HSTS `max-age=31536000` solo si `HSTS_MAX_AGE` no está vacío (vacío en local), y 502 de `/api/*` con `{"error":{"code":"bad_gateway",...}}` vía `handle_errors`. Las comprobaciones de `Origin` propias de `/bff`, `/bff/assistant` y `/salir` comparan con `url.origin`, que Astro resuelve con `allowedDomains`: no hay otra por tocar. `--forwarded-allow-ips "*"` se mantiene (comentario en `backend/Dockerfile`).
+- **Pendiente:** prueba real de QA con Docker; el access log duplicado (Kong y backend) y los healthchecks en los logs del backend quedan como estaban; el temporizador de T-018j ya existe.
+- **Antes (BACKLOG):**
 - No empieza hasta tener el dominio y T-104 desplegada. Contenido (sin diseñar en detalle: depende de la topología final):
   - Astro: `security.allowedDomains` en `frontend/astro.config.mjs` con el dominio real (ui N-9.2); sin esto, tras Caddy con HTTPS todo POST de `/bff` y `/salir` da 403 por `Origin`. Frontend-lead/frontend-dev; prueba: `npm run check` y una petición real tras Caddy.
   - Caddy: `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`, HSTS con el dominio real; sin `Server` ni `X-Kong-*`; el 502 de `/api/*` con el formato común; `--forwarded-allow-ips` limitado a Caddy si se usa la IP del cliente; access log duplicado y healthchecks fuera de los logs del backend; comentarios desfasados de `compose.yml:99` y `generate-env.sh`.

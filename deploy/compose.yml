@@ -31,6 +31,8 @@ services:
       - "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-443}:443"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      # Vacío en local (sin HSTS); en producción 31536000 (ver deploy/.env.example).
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
@@ -44,9 +46,19 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ../frontend
+    build:
+      context: ../frontend
+      args:
+        # Se graba al compilar (security.allowedDomains de Astro, T-018h). Obligatoria: vacía, los POST darían 403 tras Caddy.
+        SITE_URL: ${PUBLIC_URL:?define PUBLIC_URL en deploy/.env}
     init: true
     restart: unless-stopped
+    environment:
+      # El frontend solo habla con Supabase desde el servidor (sesión y callback de Auth): red interna.
+      # Nada de Supabase llega al navegador desde el frontend; las URLs públicas las dan Caddy y el backend.
+      API_BASE_URL: http://backend:8000
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
 
   backend:
     build: ../backend
@@ -96,7 +108,7 @@ services:
       KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
       KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
       KONG_PROXY_ACCESS_LOG: /dev/stdout combined
-      # Detrás de Caddy en el 443, como indica el override oficial docker-compose.caddy.yml.
+      # Puerto público de Caddy (HTTPS_PORT, 443 en producción), como el override oficial docker-compose.caddy.yml.
       KONG_PORT_MAPS: "${HTTPS_PORT:-443}:8000"
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}

@@ -14,7 +14,7 @@ const ONE = 1;
 const THREE = 3;
 const SIZE = '32';
 const ORIGIN = 'http://localhost:4321';
-const BASE_COMMIT = 'd246544'; // main antes de T-155: ProductCard no debe cambiar respecto a él
+const BASE_COMMIT = 'e93dcf7'; // ProductCard no debe cambiar respecto a este commit (T-155; base actualizada tras T-219, e93dcf7)
 const BACK = '/relojes?category=clasica&sort=price_desc&page=2#reloj-tourbillon';
 const PRODUCT_ID = IDS[NONE];
 // Caracteres que no deben quedar sin codificar en un segmento: "a/b" y "a b" casan; "a%2Fb" no.

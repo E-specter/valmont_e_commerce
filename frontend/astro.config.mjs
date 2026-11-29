@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import node from '@astrojs/node';
+import { allowedDomainsFrom } from './config/allowed-domains.mjs';
 
 const google = fontProviders.google();
 
@@ -11,6 +12,10 @@ const google = fontProviders.google();
 export default defineConfig({
   output: 'static',
   adapter: node({ mode: 'standalone' }),
+
+  // T-018h: el dominio público (SITE_URL, que compose toma de la URL pública de deploy/.env) se graba al
+  // compilar; vacío en desarrollo. Solo se lee aquí, en el build: nunca llega al navegador.
+  security: { allowedDomains: allowedDomainsFrom(process.env.SITE_URL) },
 
   // D-042: fuentes con la API de Astro y proveedor Google; se descargan al compilar y se sirven
   // desde el propio sitio. Roles de familia: BRIEF §3.
