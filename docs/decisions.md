@@ -73,6 +73,7 @@
 | D-064 | 2026-11-29 | Alcance del backoffice para el MVP: Inventario y Promociones antes de cerrar; Clientes y Auditoría después del MVP | APROBADA |
 | D-065 | 2026-11-29 | Inventario y Promociones: frames aprobados; selector de 48 relojes con filtro local, detalle de inventario como página, confirmación solo en merma, alcance «Todo el catálogo», mapa de tonos y fechas en hora de Lima | APROBADA |
 | D-066 | 2026-11-29 | Aprobación del asesor legal: aviso del asistente versión 2 y sección «Asistente de IA» de `/privacidad` (política 2026-11) aprobados sin cambios; cierra lo pendiente de D-058.3 y D-062 | APROBADA |
+| D-067 | 2026-11-29 | Fichas D-011 de T-018h y T-018g confirmadas; HSTS de 1 año sin `includeSubDomains` ni `preload`; prueba Docker en un stack aparte con `deploy/.env` nuevo | APROBADA |
 
 ---
 
@@ -740,3 +741,9 @@
 - **Decisión:** el usuario informa que el asesor legal **aprobó** los textos publicados: aviso versión 2 (`NOTICE_VERSION` = «2», botón «Entendido» con la frase «Al pulsar «Entendido» aceptas este uso») y la política de privacidad versión `2026-11` (actualizada el 29-11-2026). No cambia ningún texto, así que **no se sube la versión** ni se vuelve a pedir el aviso (R10).
 - **Fuera del código (titular del negocio):** los trámites ante la ANPD que el asesor haya indicado (comunicación del flujo transfronterizo, inscripción o actualización del banco de datos) y comprobar en la cuenta de OpenRouter que el ZDR sigue activo. El repositorio no los verifica.
 - **Efecto:** T-194 y T-205 quedan sin pendientes legales; `borradores/aviso-privacidad.md` queda como antecedente histórico.
+
+### D-067 — Despliegue con dominio real y copias: fichas D-011 y HSTS (APROBADA, 2026-11-29)
+- **Fichas D-011:** el usuario confirmó T-018h (editar `deploy/`, `astro.config` y el Dockerfile del frontend; reconstruir imágenes y probar tras Caddy) y T-018g (los 4 MENOR de `backup.sh`/`restore.sh` y la prueba real con un stack temporal que se borra al final).
+- **HSTS:** `max-age=31536000`, sin `includeSubDomains` ni `preload` (se puede retirar dejándolo caducar); solo con dominio real (`HSTS_MAX_AGE` vacío en local).
+- **Stack de prueba:** no existía `deploy/.env` y los volúmenes `valmont_*` de T-104 necesitan sus contraseñas originales; el usuario eligió un **stack nuevo y aparte** (`valmont-t018h`, `.env` nuevo, nunca impreso), que sirve de origen a la copia de T-018g (destino `valmont-t018g`). Al final se borran solo los volúmenes de esos dos proyectos; los `valmont_*` no se tocan.
+- **Variable del frontend:** `SITE_URL` (tomada de `PUBLIC_URL` por compose), para mantener intactas las guardas que prohíben `PUBLIC_*` en el frontend. Implementado en T-018h (7a413d0).
