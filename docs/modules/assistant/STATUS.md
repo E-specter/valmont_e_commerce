@@ -13,7 +13,7 @@
 | T-183 | Cliente OpenRouter con `httpx` (ZDR, respaldo, coste), modelo simulado, configuración y secretos | backend-dev + qa | T-181 | DONE (8365a8d) |
 | T-184 | Límites por usuario y globales (memoria) y circuito | backend-dev + qa | T-181 | DONE (df09cc7) |
 | T-185 | Endpoints `/api/v1/assistant/*` y cableado | backend-dev + qa | T-181…T-184, T-197 | DONE (668d673) |
-| T-186 | Verificación transversal del backend (seguridad, memoria, ZDR) | qa-reviewer | T-182…T-185, T-197 | BACKLOG |
+| T-186 | Verificación transversal del backend (seguridad, memoria, ZDR) | qa-reviewer | T-182…T-185, T-197 | DONE (1ffd497) |
 | T-187 | Figma: widget, aviso, botones, «Mis gustos», retomar chat, estados | frontend-lead | contrato §7 | DONE (frames aprobados, D-058) |
 | T-188 | Cliente de API, almacén local y ruta SSR `bff/assistant/[...path]` | frontend-dev + qa | contrato §7 | DONE (a0d0884) |
 | T-189 | Widget TypeScript sin framework e inclusión en `StoreLayout` | frontend-dev + qa | T-187 aprobada, T-188 | READY |
