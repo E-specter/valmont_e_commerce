@@ -69,7 +69,8 @@ def test_the_fk_is_named_cascading_validated_and_points_to_auth_users(db_session
 
 
 def test_the_only_foreign_keys_into_profiles_keep_their_actions(db_session: Session) -> None:
-    # carts y wishlist caen con el perfil; orders y payment_attempts lo frenan (RESTRICT).
+    # carts, wishlist y la memoria del asistente (0015, CA-ASSISTANT-44) caen con el perfil;
+    # orders y payment_attempts lo frenan (RESTRICT).
     rows = db_session.execute(
         text(
             "SELECT conrelid::regclass::text, confdeltype FROM pg_constraint"
@@ -78,6 +79,9 @@ def test_the_only_foreign_keys_into_profiles_keep_their_actions(db_session: Sess
     ).all()
 
     assert {(table, action) for table, action in rows} == {
+        ("app.assistant_conversations", "c"),
+        ("app.assistant_notice_acceptances", "c"),
+        ("app.assistant_tastes", "c"),
         ("app.carts", "c"),
         ("app.wishlist_items", "c"),
         ("app.orders", "r"),

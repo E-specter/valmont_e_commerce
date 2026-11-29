@@ -23,6 +23,12 @@ CRUD = {"SELECT", "INSERT", "UPDATE", "DELETE"}
 # nueva sin su GRANT, o con uno de más, rompe la prueba del mapa: se concede de forma explícita.
 EXPECTED_TABLES = {
     "alembic_version": set(),  # solo el rol de migraciones
+    # 0015 (T-195, CA-ASSISTANT-43): la memoria del asistente; el aviso es evidencia (sin UPDATE
+    # ni DELETE) y el presupuesto diario se acumula pero no se borra.
+    "assistant_conversations": CRUD,
+    "assistant_notice_acceptances": {"SELECT", "INSERT"},
+    "assistant_tastes": CRUD,
+    "assistant_usage_daily": {"SELECT", "INSERT", "UPDATE"},
     "audit_log": {"SELECT", "INSERT"},  # solo inserción (RF14.02)
     "cart_items": CRUD,
     "carts": CRUD,
@@ -554,3 +560,173 @@ def test_downgrade_to_0005_revokes_the_grants_and_upgrade_restores_them(
     with migration_engine.connect() as connection:
         assert privileges(connection, TABLE_PRIVILEGES) == EXPECTED_TABLES
         assert privileges(connection, SEQUENCE_PRIVILEGES) == EXPECTED_SEQUENCES
+
+
+ASSISTANT_TABLES = (
+    "assistant_tastes",
+    "assistant_conversations",
+    "assistant_notice_acceptances",
+    "assistant_usage_daily",
+)
+
+
+def test_ca_assistant_43_api_roles_have_no_privilege_on_the_assistant_tables(
+    db_session: Session,
+) -> None:
+    # anon y authenticated (Supabase) no existen en toda BD: se comprueba solo a los que hay.
+    roles = db_session.scalars(
+        text("SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'authenticated')")
+    ).all()
+    for role in [*roles, "public"]:
+        for table in ASSISTANT_TABLES:
+            for privilege in ("SELECT", "INSERT", "UPDATE", "REFERENCES"):
+                has = text("SELECT has_any_column_privilege(:role, :table, :privilege)")
+                params = {"role": role, "table": f"app.{table}", "privilege": privilege}
+                assert db_session.scalar(has, params) is False, (role, table, privilege)
+            for privilege in ("DELETE", "TRUNCATE", "TRIGGER"):
+                has = text("SELECT has_table_privilege(:role, :table, :privilege)")
+                params = {"role": role, "table": f"app.{table}", "privilege": privilege}
+                assert db_session.scalar(has, params) is False, (role, table, privilege)
+
+
+def test_ca_assistant_43_privileges_of_the_four_assistant_tables_are_exactly_those_of_the_package(
+    db_session: Session,
+) -> None:
+    granted = privileges(db_session, TABLE_PRIVILEGES)
+
+    assert {t: granted[t] for t in ASSISTANT_TABLES} == {
+        "assistant_tastes": CRUD,
+        "assistant_conversations": CRUD,
+        "assistant_notice_acceptances": {"SELECT", "INSERT"},
+        "assistant_usage_daily": {"SELECT", "INSERT", "UPDATE"},
+    }
+    sequences = privileges(db_session, SEQUENCE_PRIVILEGES)
+    assert not any(name.startswith("assistant") for name in sequences)
+
+
+def seed_assistant_user(app_session: Session) -> UUID:
+    user = uuid4()
+    seed_auth_user(app_session, user)
+    app_session.execute(text("INSERT INTO app.profiles (user_id) VALUES (:user)"), {"user": user})
+    return user
+
+
+def test_ca_assistant_43_app_role_manages_tastes_and_the_chat(app_session: Session) -> None:
+    user = seed_assistant_user(app_session)
+    params = {"user": user}
+    for statement in (
+        "INSERT INTO app.assistant_tastes (user_id, key, value, status)"
+        " VALUES (:user, 'style', '\"deportivo\"', 'confirmed')",
+        "UPDATE app.assistant_tastes SET value = '\"clasico\"', updated_at = now()"
+        " WHERE user_id = :user AND key = 'style'",
+        "INSERT INTO app.assistant_conversations (user_id, mode, messages, expires_at)"
+        " VALUES (:user, 'product', '[]', now() + interval '24 hours')",
+        'UPDATE app.assistant_conversations SET messages = \'[{"role":"user"}]\','
+        " updated_at = now(), expires_at = now() + interval '24 hours' WHERE user_id = :user",
+    ):
+        app_session.execute(text(statement), params)
+
+    value = text("SELECT value FROM app.assistant_tastes WHERE user_id = :user")
+    assert app_session.scalar(value, params) == "clasico"
+    for table in ("assistant_tastes", "assistant_conversations"):  # «Borrar mis gustos» y la purga
+        delete = text(f"DELETE FROM app.{table} WHERE user_id = :user")
+        assert app_session.execute(delete, params).rowcount == 1
+
+
+def test_ca_assistant_43_app_role_records_the_notice_idempotently_and_cannot_alter_it(
+    app_session: Session,
+) -> None:
+    user = seed_assistant_user(app_session)
+    params = {"user": user, "version": "v1"}
+    accept = text(
+        "INSERT INTO app.assistant_notice_acceptances (user_id, version) VALUES (:user, :version)"
+        " ON CONFLICT DO NOTHING"
+    )
+
+    assert app_session.execute(accept, params).rowcount == 1
+    assert app_session.execute(accept, params).rowcount == 0  # aceptar dos veces: sin efecto
+    seen = text("SELECT count(*) FROM app.assistant_notice_acceptances WHERE user_id = :user")
+    assert app_session.scalar(seen, params) == 1
+    for statement in (
+        "UPDATE app.assistant_notice_acceptances SET accepted_at = now() WHERE user_id = :user",
+        "UPDATE app.assistant_notice_acceptances SET version = 'v2' WHERE user_id = :user",
+        "DELETE FROM app.assistant_notice_acceptances WHERE user_id = :user",
+    ):
+        with pytest.raises(DBAPIError, match="permission denied"), app_session.begin_nested():
+            app_session.execute(text(statement), params)
+    assert app_session.scalar(seen, params) == 1
+
+
+def test_ca_assistant_44_app_role_deleting_the_profile_also_clears_the_notice_evidence(
+    app_session: Session,
+) -> None:
+    # D-057 (D-N2 = A): sin DELETE sobre la evidencia, la cascada del perfil sí la borra.
+    user = seed_assistant_user(app_session)
+    params = {"user": user}
+    for statement in (
+        "INSERT INTO app.assistant_notice_acceptances (user_id, version) VALUES (:user, 'v1')",
+        "INSERT INTO app.assistant_tastes (user_id, key, value, status)"
+        " VALUES (:user, 'usage', '\"diario\"', 'confirmed')",
+        "INSERT INTO app.assistant_conversations (user_id, mode, messages, expires_at)"
+        " VALUES (:user, 'order', '[]', now() + interval '1 hour')",
+    ):
+        app_session.execute(text(statement), params)
+
+    app_session.execute(text("DELETE FROM app.profiles WHERE user_id = :user"), params)
+
+    for table in ("assistant_notice_acceptances", "assistant_tastes", "assistant_conversations"):
+        count = text(f"SELECT count(*) FROM app.{table} WHERE user_id = :user")
+        assert app_session.scalar(count, params) == 0
+
+
+def test_ca_assistant_43_app_role_accumulates_the_daily_budget_without_race(
+    app_session: Session,
+) -> None:
+    # §6.4: INSERT ... ON CONFLICT (day) DO UPDATE SET cost = cost + EXCLUDED.cost
+    upsert = text(
+        "INSERT INTO app.assistant_usage_daily (day, cost_usd_micros, calls)"
+        " VALUES (DATE '2026-11-28', :cost, 1) ON CONFLICT (day) DO UPDATE SET"
+        " cost_usd_micros = assistant_usage_daily.cost_usd_micros + EXCLUDED.cost_usd_micros,"
+        " calls = assistant_usage_daily.calls + EXCLUDED.calls, updated_at = now()"
+    )
+
+    app_session.execute(upsert, {"cost": 1500})
+    app_session.execute(upsert, {"cost": 2500})
+
+    row = text("SELECT cost_usd_micros, calls FROM app.assistant_usage_daily")
+    assert app_session.execute(row).one() == (4000, 2)
+
+
+@pytest.mark.parametrize("table", ASSISTANT_TABLES)
+def test_ca_assistant_43_app_role_cannot_truncate_the_assistant_tables(
+    app_session: Session, table: str
+) -> None:
+    with pytest.raises(DBAPIError, match="permission denied"), app_session.begin_nested():
+        app_session.execute(text(f"TRUNCATE app.{table}"))
+
+
+def test_ca_assistant_43_app_role_cannot_delete_the_daily_budget(app_session: Session) -> None:
+    app_session.execute(
+        text("INSERT INTO app.assistant_usage_daily (day) VALUES (DATE '2026-11-28')")
+    )
+
+    with pytest.raises(DBAPIError, match="permission denied"), app_session.begin_nested():
+        app_session.execute(text("DELETE FROM app.assistant_usage_daily"))
+    count = text("SELECT count(*) FROM app.assistant_usage_daily")
+    assert app_session.scalar(count) == 1
+
+
+def test_downgrade_to_0014_revokes_nothing_else_and_upgrade_restores_the_assistant_grants(
+    migration_config: Config, migration_engine: Engine
+) -> None:
+    # CA-ASSISTANT-43: bajar la 0015 quita las cuatro tablas (y con ellas sus GRANT) y deja el
+    # mapa de las demás tal cual; al subir, el mapa completo vuelve.
+    try:
+        command.downgrade(migration_config, "0014")
+        with migration_engine.connect() as connection:
+            granted = privileges(connection, TABLE_PRIVILEGES)
+        assert granted == {k: v for k, v in EXPECTED_TABLES.items() if "assistant" not in k}
+    finally:
+        command.upgrade(migration_config, "head")
+    with migration_engine.connect() as connection:
+        assert privileges(connection, TABLE_PRIVILEGES) == EXPECTED_TABLES
