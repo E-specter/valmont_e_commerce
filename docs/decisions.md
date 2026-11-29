@@ -67,6 +67,7 @@
 | D-058 | 2026-11-28 | Asistente: frames de T-187 aprobados, guía en «tú» firmada por el gerente y visible en el backoffice, aviso v1 cargado pendiente del asesor, borrador de los datos de servicio, stock de demostración repuesto, tope de presupuesto | APROBADA |
 | D-059 | 2026-11-29 | Asistente: puerta D-011 abierta para T-196 (purga programada y exclusión del chat del respaldo) y corrida de la evaluación real T-192 autorizada hasta US$ 5 | APROBADA |
 | D-060 | 2026-11-29 | Política de privacidad versión 2026-11 (28-11-2026) por la sección del asistente; los registros nuevos aceptan esa versión | APROBADA |
+| D-061 | 2026-11-29 | Corrida de confirmación de T-192 autorizada (dentro del tope de US$ 5 de D-059); resultado aprobado, modelo definitivo Haiku 5.5 con respaldo Sonnet 5.5 | APROBADA |
 
 ---
 
@@ -703,3 +704,7 @@
 ### D-060 — Versión de la política de privacidad (APROBADA, 2026-11-29)
 - **Contexto:** T-194 añadió la sección «Asistente de IA» a `/privacidad`, pero la cabecera seguía en «Versión 2026-10, 1 de octubre» (hallazgo de QA).
 - **Decisión del usuario (D-B7 = A):** `PRIVACY_VERSION = '2026-11'` y `updated = 2026-11-28` en la política (los términos no cambian). Los registros nuevos aceptan la 2026-11; los clientes existentes conservan la versión que aceptaron, y antes de usar el asistente aceptan además su aviso propio (R10). Implementado en T-203 (7b5ff31).
+
+### D-061 — Corrida de confirmación de T-192 (APROBADA, 2026-11-29)
+- **Decisión del usuario:** «Autorizo la corrida de confirmación de T-192», dentro del tope de US$ 5 de D-059.
+- **Resultado:** aprobada (ver la nota «T-192 — corrida 2» en el STATUS del asistente); gasto acumulado ≈ US$ 0,20. **Modelo definitivo (D-056.10):** `anthropic/claude-haiku-5.5` con respaldo `anthropic/claude-sonnet-5.5`, ambos por endpoints ZDR (Vertex y Bedrock); sin H-R2.
