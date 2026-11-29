@@ -68,6 +68,7 @@
 | D-059 | 2026-11-29 | Asistente: puerta D-011 abierta para T-196 (purga programada y exclusión del chat del respaldo) y corrida de la evaluación real T-192 autorizada hasta US$ 5 | APROBADA |
 | D-060 | 2026-11-29 | Política de privacidad versión 2026-11 (28-11-2026) por la sección del asistente; los registros nuevos aceptan esa versión | APROBADA |
 | D-061 | 2026-11-29 | Corrida de confirmación de T-192 autorizada (dentro del tope de US$ 5 de D-059); resultado aprobado, modelo definitivo Haiku 5.5 con respaldo Sonnet 5.5 | APROBADA |
+| D-062 | 2026-11-29 | Historial local del chat: se mantiene (hasta 200 mensajes, hasta cerrar sesión) y se informa; aviso del asistente versión 2 que todos aceptan de nuevo | APROBADA |
 
 ---
 
@@ -708,3 +709,7 @@
 ### D-061 — Corrida de confirmación de T-192 (APROBADA, 2026-11-29)
 - **Decisión del usuario:** «Autorizo la corrida de confirmación de T-192», dentro del tope de US$ 5 de D-059.
 - **Resultado:** aprobada (ver la nota «T-192 — corrida 2» en el STATUS del asistente); gasto acumulado ≈ US$ 0,20. **Modelo definitivo (D-056.10):** `anthropic/claude-haiku-5.5` con respaldo `anthropic/claude-sonnet-5.5`, ambos por endpoints ZDR (Vertex y Bedrock); sin H-R2.
+
+### D-062 — Historial local del chat y aviso versión 2 (APROBADA, 2026-11-29)
+- **Contexto:** hallazgo B5 de la auditoría T-193: el navegador guarda hasta 200 mensajes sin la caducidad de 24 h del servidor y el aviso corto no lo decía (la política de `/privacidad` sí).
+- **Decisión del usuario (D-B8 = B):** se mantiene el historial local y se informa. El aviso del widget pasa a la **versión 2** (593 caracteres, añade «este navegador guarda tu historial hasta que cierres sesión»); frontend y backend suben `NOTICE_VERSION` a «2», y cada cliente lo acepta de nuevo (R10). Para caber en 600 caracteres el aviso dice «ver, borrar y exportar tus gustos» (corregir sigue disponible en «Mis gustos» y descrito en `/privacidad`, P7). `/privacidad`: P5 precisa «hasta 200 mensajes», P9 «versión 2, del 29 de noviembre de 2026», fecha de actualización 29-11-2026; la versión de la política sigue en `2026-11`. Implementado en T-205 (b6076a9). **Pendiente del asesor legal** junto con D-058.3.

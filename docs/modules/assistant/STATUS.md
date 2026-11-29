@@ -31,6 +31,7 @@
 | T-201 | Endpoint de solo lectura de la guía de cuidado para el backoffice (`GET /api/v1/admin/assistant/care-guide`) | backend-dev + qa | T-182 | DONE (a5a32d9) |
 | T-202 | Página `/admin/asistente`: guía vigente, versión, aprobación y secciones (solo lectura) | frontend-dev + qa | T-201 (contrato) | DONE (f7166aa) |
 | T-204 | Correcciones de la auditoría T-193: M1 (gustos `materials`/`movements` solo con códigos activos del catálogo), M2 (detector de importes `soles`/`PEN`/`US$`/`$` y `VAL` sin guion), B1 (401 antes de analizar el cuerpo), B3 (SPEC con `max_tokens` 2048), B6 (estados en español en el degradado de pedidos), B7 (`SAFE_IMAGE` sin `//host`) | backend-dev + frontend-dev + qa | T-193 | READY |
+| T-205 | Aviso del asistente versión 2: historial local informado (D-062) | frontend + backend + qa | T-193 (B5) | DONE (b6076a9) |
 
 No queda ningún ID libre en el rango T-180…T-199: una corrección posterior pide un ID nuevo al Leader.
 
