@@ -208,6 +208,7 @@ describe('RegisterForm · consentimiento (casilla y enlaces legales)', () => {
     expect(label.querySelector('a[href="/terminos"]'), 'falta /terminos').not.toBeNull();
     expect(label.querySelector('a[href="/privacidad"]'), 'falta /privacidad').not.toBeNull();
     expect(text(label)).toContain(PRIVACY_VERSION);
+    expect(text(label)).toContain('2026-11');
   });
 
   test('la casilla llega desmarcada (el consentimiento es explícito)', async () => {

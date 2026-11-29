@@ -18,7 +18,7 @@ export const demoNotice =
 export const privacy: LegalDoc = {
   title: 'Política de privacidad',
   description: 'Cómo Valmont trata tus datos personales conforme a la Ley 29733 (texto de demostración).',
-  updated: '2026-10-01',
+  updated: '2026-11-28',
   sections: [
     {
       id: 'responsable',

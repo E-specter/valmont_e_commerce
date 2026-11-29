@@ -225,8 +225,10 @@ describe('T-194 · lo demás no cambia', () => {
     expect(sha(about)).toBe(ABOUT_HASH);
   });
 
-  test('las demás secciones de /privacidad, su título, fecha y descripción son idénticos a main', () => {
-    const rest = { ...privacy, sections: privacy.sections.filter((s) => s.id !== SECTION_ID) };
+  test('las demás secciones de /privacidad, su título y descripción son idénticos a main; la fecha pasa a 2026-11-28 (T-203)', () => {
+    expect(privacy.updated).toBe('2026-11-28');
+    // La huella de main incluye la fecha anterior: se restituye solo ese campo para seguir comparando todo lo demás.
+    const rest = { ...privacy, updated: '2026-10-01', sections: privacy.sections.filter((s) => s.id !== SECTION_ID) };
     expect(sha(rest)).toBe(PRIVACY_REST_HASH);
   });
 

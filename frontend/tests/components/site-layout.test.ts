@@ -166,8 +166,8 @@ describe('lib/site.ts · SITE (fuente única del contacto, H-22)', () => {
     expect(SITE.email).toMatch(EMAIL);
   });
 
-  test('PRIVACY_VERSION = "2026-10"', () => {
-    expect(PRIVACY_VERSION).toBe('2026-10');
+  test('PRIVACY_VERSION = "2026-11" (política con la sección del asistente de IA, T-203)', () => {
+    expect(PRIVACY_VERSION).toBe('2026-11');
   });
 
   test('ningún otro archivo de src/ repite teléfono, correo o Instagram (cabecera, pie y páginas leen de SITE)', () => {

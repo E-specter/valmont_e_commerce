@@ -21,7 +21,7 @@ const NONE = 0;
 const ADULT_AGE = 18;
 const MAX_AGE = 120;
 const TODAY_YEAR = new Date().getUTCFullYear();
-const PRIVACY = '2026-10';
+const PRIVACY = '2026-11';
 const JSON_HEADERS = { 'content-type': 'application/json' };
 const ERROR_BODY = '{"error":{"code":"x","message":"m","details":null}}';
 

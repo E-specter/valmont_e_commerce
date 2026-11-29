@@ -185,6 +185,7 @@ describe('POST /registro · éxito (confirmación de correo activa)', () => {
     expect(a.email).toBe(FAKE_EMAIL);
     expect(a.password).toBe(FAKE_PHRASE);
     expect(a.options.data).toEqual({ full_name: FAKE_NAME, accept_privacy_version: PRIVACY_VERSION, birth_date: ADULT_BIRTH });
+    expect(a.options.data.accept_privacy_version).toBe('2026-11');
   });
 
   test('la versión de la política la fija el servidor: un cuerpo que intente otra no la cambia ni añade metadatos', async () => {

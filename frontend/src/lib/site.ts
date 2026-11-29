@@ -8,4 +8,4 @@ export const SITE = {
 };
 
 // Versión vigente de la política de privacidad (se envía al registrar el consentimiento).
-export const PRIVACY_VERSION = '2026-10';
+export const PRIVACY_VERSION = '2026-11';

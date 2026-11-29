@@ -192,6 +192,11 @@ describe('/privacidad · contenido exigido (RNF10, Ley 29733, D-041 P-8, D-043, 
     expect(t).toContain(PRIVACY_VERSION);
   });
 
+  test('cabecera literal: «Última actualización: 28 de noviembre de 2026 · Versión 2026-11» (T-203)', async () => {
+    expect(privacy.updated).toBe('2026-11-28');
+    expect(await body()).toContain('Última actualización: 28 de noviembre de 2026 · Versión 2026-11');
+  });
+
   test('declara las finalidades, con la fecha de nacimiento entre ellas (P-8)', async () => {
     const t = await body();
     ['finalidad', 'fecha de nacimiento', 'mayor de edad'].forEach((w) => expect(has(t, w), w).toBe(true));
@@ -220,6 +225,13 @@ describe('/privacidad · contenido exigido (RNF10, Ley 29733, D-041 P-8, D-043, 
 });
 
 describe('/terminos · contenido', () => {
+  test('los términos no cambian con T-203: actualizados el 2026-10-01 y sin cita de la versión de la política', async () => {
+    expect(terms.updated).toBe('2026-10-01');
+    const t = text((await render(Terminos)).querySelector('main'));
+    expect(t).toContain('Última actualización: 1 de octubre de 2026');
+    expect(t).not.toContain('2026-11');
+  });
+
   test('mayoría de edad, pagos simulados con 4 dígitos y precios confirmados por el servidor', async () => {
     const t = text((await render(Terminos)).querySelector('main'));
     ['mayor de edad', 'simulad', '4 dígitos', 'servidor'].forEach((w) => expect(has(t, w), w).toBe(true));
