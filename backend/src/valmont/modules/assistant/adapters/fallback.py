@@ -12,6 +12,7 @@ from valmont.modules.assistant.adapters.clock import SystemClock
 from valmont.modules.assistant.adapters.tools import Builders
 from valmont.modules.assistant.application import DegradedContent
 from valmont.modules.assistant.domain import (
+    MAX_BUDGET_CENTS,
     AssistantContext,
     Mode,
     TasteBook,
@@ -31,6 +32,11 @@ _NO_ORDERS = "Aún no tienes pedidos."
 
 def _int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _cap(value: object) -> int | None:
+    n = _int(value)
+    return None if n is None else min(n, MAX_BUDGET_CENTS)
 
 
 class SqlFallbackReader:
@@ -59,7 +65,7 @@ class SqlFallbackReader:
             )
         else:  # recommendations: filtros SQL con los gustos vigentes (R19)
             vals = {t.key: t.value for t in book.active(now).tastes if t.value is not None}
-            bmin, bmax = _int(vals.get(TasteKey.BUDGET_MIN)), _int(vals.get(TasteKey.BUDGET_MAX))
+            bmin, bmax = _cap(vals.get(TasteKey.BUDGET_MIN)), _cap(vals.get(TasteKey.BUDGET_MAX))
             dmin = _int(vals.get(TasteKey.CASE_DIAMETER_MM_MIN))
             dmax = _int(vals.get(TasteKey.CASE_DIAMETER_MM_MAX))
             q = ProductQuery(

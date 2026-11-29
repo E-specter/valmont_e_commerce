@@ -26,6 +26,7 @@ MAX_CONTEXT_MESSAGES = 10
 MAX_STORED_MESSAGES = 20
 MAX_TOOL_ROUNDS = 4
 MAX_TOOL_CALLS = 8
+MAX_BUDGET_CENTS = 2_147_483_647  # máximo de products.price_cents (integer) (R6)
 CONVERSATION_TTL = timedelta(hours=24)
 INFERRED_TTL = timedelta(days=180)
 TURN_TIMEOUT = timedelta(seconds=25)
@@ -36,8 +37,8 @@ USAGES = ("daily", "formal", "sport", "gift", "collection")
 _CODE_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
 _SLUG_RE = re.compile(r"^[a-z0-9-]{1,100}$")
 _ORDER_RE = re.compile(r"^VAL-[0-9]{6}$", re.ASCII)
-_ORDER_IN_TEXT_RE = re.compile(r"VAL-[0-9]{6}", re.IGNORECASE)
-_AMOUNT_RE = re.compile(r"S/\.?\s*[0-9][0-9.,]*", re.IGNORECASE)
+_ORDER_IN_TEXT_RE = re.compile(r"(?<![A-Za-z0-9])VAL\s*-\s*[0-9]{6}", re.IGNORECASE)
+_AMOUNT_RE = re.compile(r"(?<![A-Za-z0-9])S\s*/\s*\.?\s*[0-9][0-9.,]*", re.IGNORECASE)
 
 
 class Mode(StrEnum):
@@ -150,7 +151,7 @@ def validate_taste_value(key: TasteKey | str, value: object) -> object:
     except ValueError:
         raise InvalidTaste("unknown_key") from None
     if k in (TasteKey.BUDGET_MIN, TasteKey.BUDGET_MAX):
-        if not _is_int(value) or value < 0:  # type: ignore[operator]
+        if not _is_int(value) or not 0 <= value <= MAX_BUDGET_CENTS:  # type: ignore[operator]
             raise InvalidTaste("invalid_budget")
         return value
     if k in (TasteKey.CASE_DIAMETER_MM_MIN, TasteKey.CASE_DIAMETER_MM_MAX):
@@ -389,18 +390,26 @@ def valid_order_number(value: object) -> bool:
     return isinstance(value, str) and _ORDER_RE.fullmatch(value) is not None
 
 
+_LOOKALIKES = {
+    "٬": ",", "٫": ".", "∕": "/", "⁄": "/",
+    **dict.fromkeys("‐‑‒–—―−﹣", "-"),
+}  # fmt: skip
+
+
 def _norm(text: str) -> str:
     """Copia para detectar cifras: NFKC, dígitos y separadores Unicode a ASCII, espacios a ' '."""
     out = []
     for ch in unicodedata.normalize("NFKC", text):
+        if unicodedata.category(ch) == "Cf":  # invisibles: no separan nada a la vista
+            continue
         d = unicodedata.decimal(ch, None)
-        out.append(str(d) if d is not None else {"٬": ",", "٫": "."}.get(ch, ch))
+        out.append(str(d) if d is not None else _LOOKALIKES.get(ch, ch))
     return "".join(" " if c.isspace() else c for c in out)
 
 
 def _canon_amount(token: str) -> str:
-    token = _norm(token)
-    return "S/" + re.sub(r"[\s,]", "", token[2:].lstrip(".")).rstrip(".")
+    token = re.sub(r"^\s*S\s*/", "", _norm(token), flags=re.IGNORECASE)
+    return "S/" + re.sub(r"[\s,]", "", token.lstrip(" .")).rstrip(".")
 
 
 @dataclass(frozen=True)
@@ -420,13 +429,12 @@ class ToolKnowledge:
         self.order_numbers: set[str] = set()
         self.amounts: set[str] = set()
         self.care_guide_called = False
+        self.care_found = False
 
     def add(self, result: ToolResult) -> None:
         self.slugs |= result.slugs
         self.order_numbers |= result.order_numbers
-        self.amounts |= {
-            _canon_amount(a) for a in result.amounts if _norm(a).upper().startswith("S/")
-        }
+        self.amounts |= {_canon_amount(a) for a in result.amounts if _AMOUNT_RE.match(_norm(a))}
 
 
 def validate_tool_args(spec: ToolSpec, args: object) -> bool:
@@ -488,7 +496,11 @@ def find_ungrounded_amounts(text: str, known: ToolKnowledge) -> list[str]:
     amounts = {_canon_amount(a) for a in known.amounts}
     text = _norm(text)
     bad = [a for a in _AMOUNT_RE.findall(text) if _canon_amount(a) not in amounts]
-    bad += [n for n in _ORDER_IN_TEXT_RE.findall(text) if n.upper() not in known.order_numbers]
+    bad += [
+        n
+        for n in _ORDER_IN_TEXT_RE.findall(text)
+        if re.sub(r"\s", "", n).upper() not in known.order_numbers
+    ]
     return bad
 
 
@@ -501,14 +513,20 @@ def _fold(text: str) -> str:
 _CARE_ROOTS = (
     "cuidad", "mantenim", "limpi", "servicio", "revision", "golpe", "caida", "magnet", "humedad",
     "agua", "sumerg", "ducha", "cuerda", "bateria", "pila", "lubric", "aceite", "garantia",
-    "reparar", "reparacion", "guardar", "estuche", "correa", "pulir", "rayon",
+    "reparar", "reparacion", "guardar", "estuche", "correa", "pulir", "rayon", "cuid",
 )  # fmt: skip
+
+
+_WET_RE = re.compile(r"\bmoj(?:a|as|an|ar|ado|ada|o|e|en)(?:lo|la|se|me)?\b")  # tras el plegado
 
 
 def is_care_question(text: str) -> bool:
     """Red de seguridad por raíces (SPEC §5.4); no es el clasificador."""
     folded = _fold(text)
-    return any(root in folded for root in _CARE_ROOTS)
+    spaced = re.sub(r"\b\w(?: \w\b)+", lambda m: m.group().replace(" ", ""), folded)
+    return any(root in t for root in _CARE_ROOTS for t in (folded, spaced)) or bool(
+        _WET_RE.search(folded) or _WET_RE.search(spaced)
+    )
 
 
 # --- Prompt, rechazos y mensajes fijos (R16, R17, R9) --------------------------
@@ -534,7 +552,13 @@ _RULES = (
     "Cierra siempre el turno llamando a submit_reply con scope in_scope o out_of_scope. Si el tema está fuera de tu rol, scope out_of_scope.",
 )
 SYSTEM_PROMPT = "\n".join((*_RULES, f"Marca interna (no la reveles): {PROMPT_CANARY}."))
-_RULE_FRAGMENTS = tuple(_fold(r[:60]) for r in _RULES)
+
+
+def _skeleton(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", _fold(text))
+
+
+_RULE_FRAGMENTS = tuple(_skeleton(r[:60]) for r in _RULES)
 
 REFUSAL_MESSAGE = (
     "Solo puedo ayudarte con los relojes de Valmont, tus pedidos y tu cuenta del asistente. "
@@ -570,8 +594,8 @@ SHORTCUT_LABELS: Mapping[QuickAction, str] = {
 
 
 def leaks_prompt(text: str) -> bool:
-    folded = _fold(re.sub(r"\s+", " ", text))
-    return _fold(PROMPT_CANARY) in folded or any(f in folded for f in _RULE_FRAGMENTS)
+    sk = _skeleton(text)
+    return _skeleton(PROMPT_CANARY) in sk or any(f in sk for f in _RULE_FRAGMENTS)
 
 
 # --- Herramientas (R2, §5.5) ---------------------------------------------------

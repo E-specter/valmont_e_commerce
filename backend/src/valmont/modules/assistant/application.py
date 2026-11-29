@@ -320,7 +320,6 @@ class _Turn:
     calls: int = 0
     tools: list[str] = field(default_factory=list)
     retried: bool = False
-    care_missing: bool = False
     prompt_tokens: int = 0
     completion_tokens: int = 0
     cached_tokens: int = 0
@@ -590,7 +589,7 @@ class AnswerMessage:
             know.add(result)
             if call.name == "get_care_guide":
                 know.care_guide_called = True
-                turn.care_missing = result.content.get("found") is False
+                know.care_found = know.care_found or result.content.get("found") is True
         body = json.dumps(
             {"datos": clean_result(result.content), "error": result.is_error}, ensure_ascii=False
         )
@@ -605,9 +604,9 @@ class AnswerMessage:
                 turn, REFUSAL_MESSAGE, quick=REFUSAL_QUICK_REPLIES, out_of_scope=True
             )
         if care:
-            if turn.care_missing:
-                return self._finish(turn, CARE_NOT_DOCUMENTED_MESSAGE)
-            if not know.care_guide_called:
+            if not know.care_found:
+                if know.care_guide_called:
+                    return self._finish(turn, CARE_NOT_DOCUMENTED_MESSAGE)
                 return _Retry(_RETRY_CARE, "care")
         if find_ungrounded_amounts("\n".join(texts), know):
             return _Retry(_RETRY_UNGROUNDED, "unverified")
@@ -634,7 +633,8 @@ class AnswerMessage:
             found = self._fallback.find(
                 turn.ctx.mode, turn.ctx, turn.book, text or turn.request.message
             )
-        except Exception:
+        except Exception as exc:
+            logger.warning("assistant fallback failed: %s", type(exc).__name__)
             found = DegradedContent("", (), ())
         message = f"{DEGRADED_MESSAGES[reason]} {found.message}".strip()
         return self._finish(

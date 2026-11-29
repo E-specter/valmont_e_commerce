@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from valmont.modules.assistant.adapters.clock import _LIMA
 from valmont.modules.assistant.application import CareGuide
 from valmont.modules.assistant.domain import (
+    MAX_BUDGET_CENTS,
     TOOLS,
     AssistantContext,
     ToolResult,
@@ -181,8 +182,12 @@ class ReadToolExecutor:
             case_material=args.get("case_material"),
             diameter_min=Decimal(args["diameter_min_mm"]) if "diameter_min_mm" in args else None,
             diameter_max=Decimal(args["diameter_max_mm"]) if "diameter_max_mm" in args else None,
-            price_min=args["price_min_pen"] * 100 if "price_min_pen" in args else None,
-            price_max=args["price_max_pen"] * 100 if "price_max_pen" in args else None,
+            price_min=min(args["price_min_pen"] * 100, MAX_BUDGET_CENTS)
+            if "price_min_pen" in args
+            else None,
+            price_max=min(args["price_max_pen"] * 100, MAX_BUDGET_CENTS)
+            if "price_max_pen" in args
+            else None,
             available=args.get("available_only", True),
             sort=sort,
             page=1,
