@@ -1,0 +1,30 @@
+# Purga horaria de la memoria caducada del asistente (T-196, RF08.11, RNF10, D-056.4). Se lanza desde
+# valmont-assistant-purge.timer; instalación y reversión en docs/setup.md (Purga del asistente).
+# Borra los chats con expires_at vencido y los gustos inferidos caducados (script de T-197).
+#
+# Requisitos del servidor: los mismos que valmont-storage-cleanup.service (stack de deploy/compose.yml en
+# marcha, usuario `valmont` sin privilegios en el grupo `docker`, WorkingDirectory=/opt/valmont como marcador).
+# Sin secretos: DATABASE_URL ya está en el contenedor backend. Salida 0 correcta; 1 error de BD (el servicio
+# queda en `failed`, queda en journald y activa OnFailure=).
+# Endurecimiento: igual que valmont-storage-cleanup.service (ver su cabecera). No se usa ProtectHome.
+
+[Unit]
+Description=Purga horaria de la memoria caducada del asistente (Valmont)
+Documentation=file:///opt/valmont/docs/setup.md
+Wants=docker.service
+After=docker.service network-online.target
+OnFailure=valmont-alert@%n.service
+
+[Service]
+Type=oneshot
+User=valmont
+Group=valmont
+SupplementaryGroups=docker
+WorkingDirectory=/opt/valmont
+TimeoutStartSec=5min
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+RuntimeDirectory=valmont-assistant-purge
+Environment=DOCKER_CONFIG=/run/valmont-assistant-purge
+ExecStart=/usr/bin/docker compose -f deploy/compose.yml exec -T backend python -m valmont.scripts.purge_assistant --apply --json

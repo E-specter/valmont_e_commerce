@@ -28,6 +28,9 @@
 #     y permisos, y `supabase db dump` hace igual. De auth, todas las tablas salvo schema_migrations; de
 #     storage, solo buckets y objects (no migrations, que el servicio rellena al arrancar, ni las tablas que
 #     Valmont no usa y donde postgres no puede escribir).
+#   - Chat del asistente (T-196, RNF10, D-056.4): de app.assistant_conversations se respalda la estructura pero
+#     NO el contenido (--exclude-table-data); es memoria efímera que la purga borra al caducar y no debe
+#     sobrevivir en las copias. Los gustos (assistant_tastes) y la evidencia del aviso sí se respaldan.
 #   - Las ACL de la extensión unaccent (de supabase_admin) vienen en db-app.dump pero restore.sh las omite.
 #   - Sin roles: los reservados los crea la imagen (con POSTGRES_PASSWORD) y valmont_app, la migración 0006
 #     más scripts/migrate.sh. Volcar roles arrastraría hashes y roles internos que fallan al restaurar.
@@ -119,7 +122,8 @@ p=$work/payload
 mkdir "$p"
 
 echo "1/5 Esquema app..."
-db pg_dump -h localhost -U postgres -d postgres -Fc -n app -e unaccent >"$p/db-app.dump"
+db pg_dump -h localhost -U postgres -d postgres -Fc -n app -e unaccent \
+  --exclude-table-data=app.assistant_conversations >"$p/db-app.dump"
 # shortcut: -e unaccent es la única extensión que crean las migraciones (0004); si una nueva crea otra,
 # añade su -e aquí (y su comprobación de abajo), o restore.sh fallará al crear lo que la usa.
 toc=$(compose exec -T db pg_restore -l <"$p/db-app.dump")

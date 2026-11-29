@@ -170,6 +170,17 @@ Solo en el servidor de producción (T-018j, D-047 D-H4). Borra cada día a las 0
 - **Probar sin esperar:** `sudo systemctl start valmont-storage-cleanup.service` (ejecuta con `--apply`).
 - **Revertir:** `sudo systemctl disable --now valmont-storage-cleanup.timer` y borrar los tres archivos de `/etc/systemd/system/` seguido de `sudo systemctl daemon-reload`.
 
+## Purga del asistente (producción)
+
+Solo en el servidor de producción (T-196, RF08.11, RNF10, D-056.4). Cada hora, al minuto 07 (hora del servidor), borra los chats del asistente con `expires_at` vencido y los gustos inferidos caducados (script de T-197). Archivos: `deploy/systemd/valmont-assistant-purge.{service,timer}`; reutiliza `valmont-alert@.service`.
+
+- **Requisitos:** los mismos que la limpieza de Storage (stack arrancado, usuario `valmont` en el grupo `docker`, `WorkingDirectory=` y `User=`/`Group=` ajustados, `deploy/.env` legible por ese usuario). Sin secretos en los archivos.
+- **Instalar:** `sudo cp deploy/systemd/valmont-* /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now valmont-assistant-purge.timer`.
+- **Ver el resultado:** `systemctl list-timers valmont-assistant-purge.timer`; `journalctl -u valmont-assistant-purge` (la última línea es el JSON con los conteos). Un fallo deja una línea `err` en `journalctl -t valmont-alert`.
+- **Probar sin esperar:** `sudo systemctl start valmont-assistant-purge.service` (ejecuta con `--apply`).
+- **Revertir:** `sudo systemctl disable --now valmont-assistant-purge.timer`, borrar los dos archivos `valmont-assistant-purge.*` de `/etc/systemd/system/` y `sudo systemctl daemon-reload`.
+- **Exclusión del respaldo:** `deploy/scripts/backup.sh` vuelca la estructura de `app.assistant_conversations` pero no su contenido (`--exclude-table-data`); los gustos y la evidencia del aviso sí se respaldan. `restore.sh` lo admite sin cambios: la tabla se restaura vacía. Tras restaurar, el chat anterior no se recupera.
+
 ## Problemas conocidos
 
 | Problema | Causa | Cómo evitarlo |

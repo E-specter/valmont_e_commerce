@@ -1,0 +1,14 @@
+# Dispara valmont-assistant-purge.service cada hora, al minuto 07, hora del servidor (T-196, D-056.4).
+# Persistent=true: si el servidor estaba apagado a esa hora, se ejecuta al volver a arrancar.
+# La purga solo borra lo ya caducado (expires_at <= ahora), así que un retraso no pierde datos vigentes.
+
+[Unit]
+Description=Temporizador horario de purga del asistente (Valmont)
+
+[Timer]
+OnCalendar=*-*-* *:07:00
+Persistent=true
+Unit=valmont-assistant-purge.service
+
+[Install]
+WantedBy=timers.target
