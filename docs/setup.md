@@ -136,7 +136,7 @@ Cada componente tendrá un `.env.example` sin valores reales cuando aparezca la 
 
 ## Configuración del asistente (OpenRouter)
 
-Las claves ya están escritas en `backend/.env` con valores seguros (proveedor apagado y clave vacía); **tú solo escribes los valores**. `backend/.env` está ignorado por Git: la clave nunca va a `docs/`, commits, `frontend/` ni al chat. Tras cambiar un valor, reinicia el backend (`bash scripts/review-up.sh` o `uv run fastapi dev …`).
+Las claves ya están escritas en `backend/.env` con valores seguros (proveedor apagado y clave vacía); **tú solo escribes los valores**. En el stack de lanzamiento, `ASSISTANT_PROVIDER` y `OPENROUTER_API_KEY` van en `deploy/.env` (T-220, `docs/deploy.md` §E.1-4). `backend/.env` está ignorado por Git: la clave nunca va a `docs/`, commits, `frontend/` ni al chat. Tras cambiar un valor, reinicia el backend (`bash scripts/review-up.sh` o `uv run fastapi dev …`).
 
 **Activar el asistente con el modelo real, paso a paso:**
 1. En la consola de OpenRouter, crea una clave para Valmont con un **tope de gasto** (por ejemplo, US$ 10 al mes) y revisa que la cuenta permita endpoints **ZDR** (cero retención). El backend exige `zdr` en cada solicitud y falla cerrado si ningún proveedor la cumple.

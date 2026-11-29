@@ -73,6 +73,14 @@ services:
       SUPABASE_JWT_ISSUER: ${PUBLIC_URL}/auth/v1
       STORAGE_PUBLIC_URL: ${PUBLIC_URL}
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      # Recojo en tienda (orders, H-1): si falta alguno de los tres, no se ofrece (T-220).
+      PICKUP_STORE_NAME: ${PICKUP_STORE_NAME:-}
+      PICKUP_STORE_ADDRESS: ${PICKUP_STORE_ADDRESS:-}
+      PICKUP_STORE_HOURS: ${PICKUP_STORE_HOURS:-}
+      # Asistente (T-220): apagado por defecto; el resto de sus opciones quedan con los valores del
+      # backend, porque una variable numérica vacía impediría arrancar (docs/setup.md).
+      ASSISTANT_PROVIDER: ${ASSISTANT_PROVIDER:-off}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy
