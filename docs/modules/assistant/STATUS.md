@@ -22,9 +22,9 @@
 | T-192 | Evaluación con el modelo real por OpenRouter (opt-in) | qa-reviewer | T-185; **la clave del usuario** | **BLOCKED (clave)** |
 | T-193 | Auditoría final de seguridad con Opus | qa-reviewer (Opus) | T-186, T-191, T-192 | BACKLOG |
 | T-194 | Aviso de privacidad y `/privacidad` | frontend-dev + qa | **texto aprobado por el usuario** | READY (borrador; el texto final BLOCKED por aprobación) |
-| T-195 | Migración `0015_assistant` (4 tablas, sin extensión) | backend-dev + qa | aprobación de la SPEC | READY |
+| T-195 | Migración `0015_assistant` (4 tablas, sin extensión) | backend-dev + qa | aprobación de la SPEC | DONE (72ab10c) |
 | T-196 | Purga programada: unidades `systemd`, exclusión del respaldo y documentación | backend-dev + qa | T-197; **ficha D-011** | BACKLOG (puerta Docker) |
-| T-197 | Almacenes SQL (gustos, chat, aviso, presupuesto) y script `purge_assistant` | backend-dev + qa | T-181, T-195 | BACKLOG |
+| T-197 | Almacenes SQL (gustos, chat, aviso, presupuesto) y script `purge_assistant` | backend-dev + qa | T-181, T-195 | DONE (72ab10c) |
 | T-198 | UI «Mis gustos» y «retomar tu último chat» | frontend-dev + qa | T-189, T-185 (contrato) | BACKLOG |
 | T-199 | Cargar el contenido oficial de «Cuidado de mi reloj» | backend-dev (carga) + negocio (texto) | T-182; **el texto del negocio** | **BLOCKED (contenido)** |
 | T-200 | Pendientes técnicos: lectura única del carrito en el checkout y borrado del historial local del asistente al cerrar sesión | Leader (código) + qa | T-188 | READY |
