@@ -27,7 +27,7 @@
 | T-197 | Almacenes SQL (gustos, chat, aviso, presupuesto) y script `purge_assistant` | backend-dev + qa | T-181, T-195 | DONE (72ab10c) |
 | T-198 | UI «Mis gustos» y «retomar tu último chat» | frontend-dev + qa | T-189, T-185 (contrato) | BACKLOG |
 | T-199 | Cargar el contenido oficial de «Cuidado de mi reloj» | backend-dev (carga) + negocio (texto) | T-182; **el texto del negocio** | DONE (95aae6d; versión 1 firmada por Victor Valmont, Gerente, D-058) |
-| T-200 | Pendientes técnicos: lectura única del carrito en el checkout y borrado del historial local del asistente al cerrar sesión | Leader (código) + qa | T-188 | READY |
+| T-200 | Pendientes técnicos: lectura única del carrito en el checkout y borrado del historial local del asistente al cerrar sesión | Leader (código) + qa | T-188 | DONE (3ae8018) |
 | T-201 | Endpoint de solo lectura de la guía de cuidado para el backoffice (`GET /api/v1/admin/assistant/care-guide`) | backend-dev + qa | T-182 | DONE (a5a32d9) |
 | T-202 | Página `/admin/asistente`: guía vigente, versión, aprobación y secciones (solo lectura) | frontend-dev + qa | T-201 (contrato) | DONE (f7166aa) |
 
