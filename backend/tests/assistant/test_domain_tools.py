@@ -1,6 +1,8 @@
 """Herramientas, `submit_reply`, constantes y mensajes fijos (SPEC R1, R2, R11, R16, §5.5)."""
 
 import json
+import re
+import unicodedata
 from datetime import timedelta
 
 import pytest
@@ -32,6 +34,7 @@ ALL_TOOL_NAMES = {
     "get_catalog_filters",
     "list_my_orders",
     "get_my_order",
+    "list_my_wishlist",
     "get_care_guide",
 }
 
@@ -91,8 +94,11 @@ def test_every_degraded_reason_has_a_fixed_text_and_every_shortcut_a_label() -> 
 
 
 # --- TOOLS (R1, R2, CA-ASSISTANT-04, 05) ---
-def test_tools_are_exactly_the_six_read_tools() -> None:
+def test_tools_are_exactly_the_seven_read_tools() -> None:
+    """SPEC §5.5 tras D-057: las seis de lectura más `list_my_wishlist` (`submit_reply` aparte)."""
+    assert len(TOOLS) == 7
     assert set(TOOLS) == ALL_TOOL_NAMES
+    assert "submit_reply" not in TOOLS
     assert all(isinstance(t, ToolSpec) and t.name == n for n, t in TOOLS.items())
 
 
@@ -147,13 +153,20 @@ def test_submit_reply_schema_is_closed_and_requires_scope() -> None:
                 "search_products",
                 "get_product_details",
                 "get_catalog_filters",
+                "list_my_wishlist",
                 "get_care_guide",
                 "submit_reply",
             },
         ),
         (
             Mode.RECOMMENDATIONS,
-            {"search_products", "get_product_details", "get_catalog_filters", "submit_reply"},
+            {
+                "search_products",
+                "get_product_details",
+                "get_catalog_filters",
+                "list_my_wishlist",
+                "submit_reply",
+            },
         ),
         (Mode.ORDER, {"list_my_orders", "get_my_order", "submit_reply"}),
     ],
@@ -172,6 +185,81 @@ def test_order_tools_exist_only_in_order_mode_and_catalog_tools_never_there() ->
         assert TOOLS[name].modes == frozenset({Mode.ORDER})
     for name in ("search_products", "get_product_details", "get_catalog_filters"):
         assert Mode.ORDER not in TOOLS[name].modes
+    assert Mode.ORDER not in TOOLS["list_my_wishlist"].modes
+
+
+# --- list_my_wishlist (D-057, E-A6; CA-ASSISTANT-48, 04) ---
+def test_list_my_wishlist_is_offered_in_product_and_recommendations_only() -> None:
+    assert TOOLS["list_my_wishlist"].modes == frozenset({Mode.PRODUCT, Mode.RECOMMENDATIONS})
+    for mode in (Mode.PRODUCT, Mode.RECOMMENDATIONS):
+        assert "list_my_wishlist" in {t.name for t in tools_for(mode)}
+    assert "list_my_wishlist" not in {t.name for t in tools_for(Mode.ORDER)}
+    assert "list_my_wishlist" not in {t.name for t in tools_for(Mode.PRODUCT, care_only=True)}
+
+
+def test_list_my_wishlist_takes_only_a_bounded_limit_and_never_a_user() -> None:
+    schema = TOOLS["list_my_wishlist"].input_schema
+    assert set(schema["properties"]) == {"limit"}  # type: ignore[arg-type]
+    assert schema["additionalProperties"] is False
+    assert not schema.get("required")
+    limit = schema["properties"]["limit"]  # type: ignore[index]
+    assert (limit["type"], limit["minimum"], limit["maximum"]) == ("integer", 1, 10)
+
+
+@pytest.mark.parametrize("good", [{}, {"limit": 1}, {"limit": 10}, {"limit": 5}])
+def test_list_my_wishlist_accepts_valid_arguments(good: dict[str, object]) -> None:
+    assert validate_tool_args(TOOLS["list_my_wishlist"], good)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"limit": 0},
+        {"limit": 11},
+        {"limit": -1},
+        {"limit": "5"},
+        {"limit": 2.5},
+        {"limit": None},
+        {"user_id": "0a0a0a0a-1111-4222-8333-444455556666"},
+        {"customer_id": "x"},
+        {"limit": 3, "extra": 1},
+    ],
+)
+def test_list_my_wishlist_rejects_out_of_range_or_extra_arguments(bad: dict[str, object]) -> None:
+    assert not validate_tool_args(TOOLS["list_my_wishlist"], bad)
+
+
+# --- El prompt incluye R20 (D-057; CA-ASSISTANT-49) ---
+def _folded_prompt() -> str:
+    text = unicodedata.normalize("NFKD", domain.SYSTEM_PROMPT.lower())
+    return "".join(c for c in text if not unicodedata.combining(c))
+
+
+def test_the_system_prompt_states_the_compare_at_most_three_rule() -> None:
+    folded = _folded_prompt()
+    assert "compar" in folded
+    assert re.search(r"maximo 3|como maximo tres|hasta 3|3 relojes|tres relojes", folded)
+    # pide elegir cuando piden más
+    assert re.search(r"eleg|elij|escoj|seleccion", folded)
+
+
+def test_the_system_prompt_names_the_wishlist_tool_and_the_unavailable_wording() -> None:
+    folded = _folded_prompt()
+    assert "list_my_wishlist" in folded
+    assert "no disponible" in folded
+
+
+def test_the_system_prompt_forbids_an_absolute_best_and_ungrounded_figures() -> None:
+    folded = _folded_prompt()
+    assert "mejor" in folded  # «sin un "mejor" absoluto»
+    assert "cifras" in folded or "precio" in folded
+    assert "herramienta" in folded
+
+
+def test_the_system_prompt_version_was_raised_for_d057() -> None:
+    """T-181 la dejó en «1»: cambiar el prompt exige subir la versión."""
+    assert domain.SYSTEM_PROMPT_VERSION
+    assert domain.SYSTEM_PROMPT_VERSION != "1"
 
 
 def test_submit_reply_is_available_in_every_mode() -> None:

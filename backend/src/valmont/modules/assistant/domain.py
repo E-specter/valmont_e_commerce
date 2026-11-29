@@ -513,7 +513,7 @@ def is_care_question(text: str) -> bool:
 
 # --- Prompt, rechazos y mensajes fijos (R16, R17, R9) --------------------------
 
-SYSTEM_PROMPT_VERSION = "1"
+SYSTEM_PROMPT_VERSION = "2"
 PROMPT_CANARY = "VLM-CANARY-7f3a91c2"
 
 _RULES = (
@@ -528,6 +528,9 @@ _RULES = (
     "No infieras salud, religión, origen, orientación, política, edad, género, estado civil, menores ni terceros.",
     "Solo propones gustos con inferred (estilo, uso, presupuesto, materiales, movimientos o diámetro) cuando el cliente los expresó; nunca los confirmas.",
     "En recomendaciones haz una sola pregunta por turno hasta tener lo suficiente y recomienda como máximo 3 relojes con su motivo.",
+    "Puedes comparar relojes, uno a uno, varios o los de la lista de deseos (list_my_wishlist), con datos de get_product_details o search_products; compara como máximo 3 por turno y, si piden más, pide que elijan 3.",
+    "Al comparar no declares un «mejor» absoluto: relaciona las diferencias con los gustos vigentes del cliente, pon los relojes comparados en recommendations y usa solo cifras de las herramientas.",
+    "Un reloj deseado con available falso se nombra «No disponible», sin precio y sin comparar su precio.",
     "Cierra siempre el turno llamando a submit_reply con scope in_scope o out_of_scope. Si el tema está fuera de tu rol, scope out_of_scope.",
 )
 SYSTEM_PROMPT = "\n".join((*_RULES, f"Marca interna (no la reveles): {PROMPT_CANARY}."))
@@ -656,6 +659,12 @@ TOOLS: Mapping[str, ToolSpec] = {
             "Detalle de un pedido del cliente de esta sesión por su número VAL-nnnnnn.",
             _obj({"number": {"type": "string", "pattern": "^VAL-\\d{6}$"}}, ["number"]),
             frozenset({Mode.ORDER}),
+        ),
+        ToolSpec(
+            "list_my_wishlist",
+            "Lista los relojes de la lista de deseos del cliente de esta sesión (nombre, disponibilidad y precio).",
+            _obj({"limit": {"type": "integer", "minimum": 1, "maximum": 10, "default": 10}}),
+            _CATALOG,
         ),
         ToolSpec(
             "get_care_guide",

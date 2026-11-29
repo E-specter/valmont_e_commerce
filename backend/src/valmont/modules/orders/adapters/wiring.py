@@ -6,8 +6,9 @@ la transacción de quien los llama y no hacen commit. No importan `orders.adapte
 from typing import Annotated
 
 from fastapi import Depends
+from sqlalchemy.orm import Session
 
-from valmont.modules.audit.adapters.http import AuditRecorderDep
+from valmont.modules.audit.adapters.http import AuditRecorderDep, get_audit_recorder
 from valmont.modules.inventory.adapters.wiring import (
     get_consume_reservations,
     get_release_reservations,
@@ -17,7 +18,9 @@ from valmont.modules.orders.adapters.persistence import SqlClock, SqlOrderReposi
 from valmont.modules.orders.application import (
     ConfirmOrderPayment,
     ExpireOverdueOrders,
+    GetMyOrder,
     GetPayableOrder,
+    ListMyOrders,
 )
 from valmont.shared.db import SessionDep
 
@@ -40,3 +43,20 @@ def get_confirm_order_payment(
     return ConfirmOrderPayment(
         SqlOrderRepository(session), consume, release, audit, SqlClock(session)
     )
+
+
+# Fábricas para el asistente (modules.md §3, excepción 9): reciben una `Session` ya abierta.
+def _expire_overdue(session: Session) -> tuple[SqlOrderRepository, ExpireOverdueOrders]:
+    orders = SqlOrderRepository(session)
+    release = get_release_reservations(session)
+    return orders, ExpireOverdueOrders(
+        orders, release, get_audit_recorder(session), SqlClock(session)
+    )
+
+
+def build_list_my_orders(session: Session) -> ListMyOrders:
+    return ListMyOrders(*_expire_overdue(session))
+
+
+def build_get_my_order(session: Session) -> GetMyOrder:
+    return GetMyOrder(*_expire_overdue(session))
