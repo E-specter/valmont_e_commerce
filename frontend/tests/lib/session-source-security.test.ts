@@ -72,10 +72,10 @@ function reviewScriptViolations(script: string): string[] {
 }
 
 describe('el navegador no guarda ni lee la sesión', () => {
-  // T-188: única excepción, el historial local del asistente (solo localStorage, sin identidad; sus pruebas, en t188-*).
+  // T-188: única excepción, el historial local del asistente (solo localStorage, sin identidad; sus pruebas, en t188-*). T-200: y el módulo hoja que lo borra al cerrar sesión.
   test('ningún archivo de src/ usa localStorage, sessionStorage, indexedDB ni document.cookie (salvo el almacén del asistente)', () => {
     const bad = SOURCES.filter((f) => /\b(localStorage|sessionStorage|indexedDB)\b|document\.cookie/.test(code(read(f)))).map(rel);
-    expect(bad).toEqual(['src/lib/assistant/store.ts']);
+    expect(bad.sort()).toEqual(['src/lib/assistant/storage-keys.ts', 'src/lib/assistant/store.ts']);
   });
 
   test('ninguna variable PUBLIC_* en src/, astro.config.mjs ni .env.example', () => {

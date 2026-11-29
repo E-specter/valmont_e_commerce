@@ -33,5 +33,14 @@ const { title, description, noindex = false, context = 'store' } = Astro.props;
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <slot />
+    <script>
+      import { clearAssistantKeys } from '../lib/assistant/storage-keys';
+      // Al cerrar sesión se borra el historial local del asistente de cualquier cuenta (SPEC §11.6, T-200).
+      document.addEventListener('submit', (e) => {
+        if (e.target instanceof HTMLFormElement && e.target.getAttribute('action') === '/salir') {
+          clearAssistantKeys();
+        }
+      });
+    </script>
   </body>
 </html>

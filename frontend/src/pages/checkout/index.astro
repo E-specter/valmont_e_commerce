@@ -25,6 +25,7 @@ import {
   MSG_UNAVAILABLE,
   checkoutConflictMessage,
 } from '../../lib/purchase/messages';
+import { remember } from '../../lib/server/counts';
 import { apiFor } from '../../lib/server/session';
 import { checkOrigin, newKey, noStore, readForm, requireSession, seeOther, storeErrorResponse } from '../../lib/server/store';
 
@@ -156,6 +157,7 @@ if (cartResult.error) {
   Astro.response.status = HTTP_UNAVAILABLE;
 } else {
   cart = cartResult.cart;
+  if (cart) remember(Astro, { cart }); // la cabecera reutiliza esta lectura
 }
 if (!isPost && cart && (cart.selected_count === 0 || !cart.can_checkout)) return seeOther('/carrito');
 

@@ -29,7 +29,7 @@ const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])
 
 const ROUTE = 'src/pages/bff/assistant/[...path].ts';
 const GENERIC = 'src/pages/bff/[...path].ts';
-const CLIENT_FILES = ['src/lib/api/assistant.ts', 'src/lib/assistant/types.ts', 'src/lib/assistant/store.ts', 'src/lib/assistant/slug.ts', 'src/lib/assistant/notice.ts'];
+const CLIENT_FILES = ['src/lib/api/assistant.ts', 'src/lib/assistant/types.ts', 'src/lib/assistant/store.ts', 'src/lib/assistant/slug.ts', 'src/lib/assistant/notice.ts', 'src/lib/assistant/storage-keys.ts'];
 
 describe('isValidSlug: ^[a-z0-9-]{1,100}$', () => {
   test.each(['a', '0', '-', 'demo-automatico-001', 'valmont-aurora', 'a'.repeat(100), '1-2-3'])('acepta %j', (s) => {
@@ -97,6 +97,13 @@ describe('el token y el entorno del servidor no llegan al navegador', () => {
     const c = code(read('src/lib/assistant/store.ts'));
     expect(c).not.toMatch(/sessionStorage|indexedDB|document\.cookie|caches\./);
     expect(c).toMatch(/localStorage/);
+  });
+
+  test('T-200 · el módulo hoja de borrado solo usa localStorage y solo toca la familia valmont.assistant.', () => {
+    const c = code(read('src/lib/assistant/storage-keys.ts'));
+    expect(c).not.toMatch(/sessionStorage|indexedDB|document\.cookie|caches\.|fetch\(/);
+    expect(c).toMatch(/localStorage/);
+    expect(c).toContain("'valmont.assistant.'");
   });
 
   test('la ruta fija prerender=false, redirect manual y no reenvía Set-Cookie ni cabeceras del cliente', () => {

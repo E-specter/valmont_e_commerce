@@ -1,10 +1,12 @@
 // Historial local del widget (SPEC §11.6): solo en el navegador, una clave por cuenta (`account_tag`).
 // Sin localStorage, o si se llena la cuota, sigue en memoria. No guarda identidad ni secretos.
 import { isProductCard } from '../api/assistant';
+import { clearAssistantKeys, PREFIX } from './storage-keys';
 import type { StoredMessage } from './types';
 
 export const MAX_LOCAL_MESSAGES = 200;
-const PREFIX = 'valmont.assistant.';
+// account_tag de 1 a 64 letras o dígitos ASCII: acepta "a1b2c3d4e5f60718", rechaza "a.b" y "".
+// https://regex101.com/?flavor=javascript&regex=%5E%5BA-Za-z0-9%5D%7B1%2C64%7D%24&testString=a1b2c3d4e5f60718%0Aa.b
 const TAG = /^[A-Za-z0-9]{1,64}$/; // el servidor envía 16 hex; cualquier otra cosa no se usa de clave
 
 const memory = new Map<string, string>();
@@ -68,14 +70,7 @@ export function clearHistory(tag: string): void {
 /** Al cerrar sesión: borra todas las claves `valmont.assistant.*` de cualquier cuenta. */
 export function clearAllAssistantStorage(): void {
   memory.clear();
-  try {
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const k = localStorage.key(i);
-      if (k?.startsWith(PREFIX)) localStorage.removeItem(k);
-    }
-  } catch {
-    /* sin almacenamiento */
-  }
+  clearAssistantKeys();
 }
 
 const HISTORY_PREFIX = `${PREFIX}v1.`;
