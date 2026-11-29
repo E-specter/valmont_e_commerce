@@ -1,0 +1,159 @@
+---
+// Edición de una promoción (T-216): guardar (PATCH completo), activar y desactivar. SSR solo para
+// administradores; POST + PRG a la lista con `?ok=guardada|activada|desactivada`. `intent` = save | activate | deactivate.
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PromotionForm from '../../../components/admin/PromotionForm.astro';
+import PromotionStatusPanel from '../../../components/admin/PromotionStatusPanel.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import TextLink from '../../../components/ui/TextLink.astro';
+import { listAdminCategories, listAdminProducts, type AdminCategory, type AdminProduct } from '../../../lib/api/admin-catalog';
+import {
+  activatePromotion,
+  deactivatePromotion,
+  getPromotion,
+  updatePromotion,
+  type PromotionDetail,
+} from '../../../lib/api/admin-promotions';
+import { ApiError } from '../../../lib/api/http';
+import { MSG_UNAVAILABLE } from '../../../lib/admin/messages';
+import { solesInput } from '../../../lib/admin/money';
+import { parsePromotionForm, promotionFieldErrors, utcIsoToLimaLocal, type PromotionFormErrors } from '../../../lib/admin/promotions';
+import { adminErrorResponse, checkAdminOrigin, isUuid, requireAdmin, seeOther } from '../../../lib/server/admin';
+
+export const prerender = false;
+
+const NO_STORE = 'private, no-store';
+const UNPROCESSABLE = 422;
+const UNAVAILABLE = 503;
+const BAD_REQUEST = 400;
+const PRODUCT_PAGE_SIZE = 48; // D-IP1: los primeros 48 relojes
+const MSG_REVIEW = 'Revisa los campos marcados.';
+const MSG_ACTIVE_WARNING =
+  'Esta promoción está activa: los cambios se aplican en la tienda en cuanto guardes. Los pedidos ya creados no cambian.';
+
+Astro.response.headers.set('Cache-Control', NO_STORE);
+const isPost = Astro.request.method === 'POST';
+const id = Astro.params.promotion_id ?? '';
+if (!isUuid(id)) return Astro.rewrite('/404');
+const here = `/admin/promociones/${encodeURIComponent(id)}`;
+
+if (isPost && !checkAdminOrigin(Astro.request, Astro.url)) {
+  return new Response('Origen no permitido', { status: 403, headers: { 'Cache-Control': NO_STORE } });
+}
+const gate = await requireAdmin(Astro);
+if (!gate.ok) return gate.response;
+const { api, profile } = gate.ctx;
+
+let promotion: PromotionDetail;
+try {
+  promotion = await getPromotion(api, id);
+} catch (e) {
+  return (await adminErrorResponse(Astro, e)) ?? Astro.rewrite('/admin/no-disponible');
+}
+
+const str = (fd: FormData, k: string) => {
+  const v = fd.get(k);
+  return typeof v === 'string' ? v.slice(0, 200) : '';
+};
+const p = promotion;
+let values = {
+  name: p.name,
+  kind: p.kind,
+  value: p.kind === 'percent' ? String(p.percent_off ?? '') : p.amount_off ? solesInput(p.amount_off.amount) : '',
+  scope: p.scope,
+  productIds: p.products.map((x) => x.id),
+  categoryId: p.category?.id ?? '',
+  startsAt: utcIsoToLimaLocal(p.starts_at),
+  endsAt: utcIsoToLimaLocal(p.ends_at),
+};
+let errors: PromotionFormErrors = {};
+let summary: string | undefined;
+let panelError: string | undefined;
+
+if (isPost) {
+  let fd: FormData;
+  try {
+    fd = await Astro.request.clone().formData();
+  } catch {
+    return new Response('Tipo de contenido no admitido', { status: 415, headers: { 'Cache-Control': NO_STORE } });
+  }
+  const intent = str(fd, 'intent');
+  if (intent === 'activate' || intent === 'deactivate') {
+    try {
+      await (intent === 'activate' ? activatePromotion : deactivatePromotion)(api, id);
+      return seeOther(`/admin/promociones?ok=${intent === 'activate' ? 'activada' : 'desactivada'}`);
+    } catch (e) {
+      const early = await adminErrorResponse(Astro, e);
+      if (early) return early;
+      panelError = MSG_UNAVAILABLE;
+      Astro.response.status = UNAVAILABLE;
+    }
+  } else if (intent === 'save') {
+    const kind = str(fd, 'kind') === 'fixed_amount' ? 'fixed_amount' : 'percent';
+    const scopeRaw = str(fd, 'scope');
+    values = {
+      name: str(fd, 'name'),
+      kind,
+      value: str(fd, kind === 'percent' ? 'percent_off' : 'amount_off'),
+      scope: scopeRaw === 'category' || scopeRaw === 'catalog' ? scopeRaw : 'products',
+      productIds: fd.getAll('product_ids').filter((v): v is string => typeof v === 'string').slice(0, 100),
+      categoryId: str(fd, 'category_id'),
+      startsAt: str(fd, 'starts_at'),
+      endsAt: str(fd, 'ends_at'),
+    };
+    const parsed = parsePromotionForm(fd);
+    if (!parsed.ok) {
+      errors = parsed.errors;
+      summary = MSG_REVIEW;
+      Astro.response.status = UNPROCESSABLE;
+    } else {
+      try {
+        // PATCH completo (R14): el `null` explícito borra lo que sobra del tipo o del alcance anteriores.
+        await updatePromotion(api, id, parsed.input);
+        return seeOther('/admin/promociones?ok=guardada');
+      } catch (e) {
+        const early = await adminErrorResponse(Astro, e);
+        if (early) return early;
+        if (e instanceof ApiError && e.status === UNPROCESSABLE) {
+          errors = promotionFieldErrors(e);
+          summary = MSG_REVIEW;
+          Astro.response.status = UNPROCESSABLE;
+        } else {
+          summary = MSG_UNAVAILABLE;
+          Astro.response.status = UNAVAILABLE;
+        }
+      }
+    }
+  } else {
+    return new Response('Acción no válida', { status: BAD_REQUEST, headers: { 'Cache-Control': NO_STORE } });
+  }
+}
+
+let categories: AdminCategory[];
+let loaded: AdminProduct[];
+try {
+  const [cats, page] = await Promise.all([listAdminCategories(api), listAdminProducts(api, { page_size: PRODUCT_PAGE_SIZE })]);
+  if (!Array.isArray(cats) || !page || !Array.isArray(page.items)) throw new ApiError(0, 'invalid_response', '');
+  categories = cats;
+  loaded = page.items;
+} catch (e) {
+  return (await adminErrorResponse(Astro, e)) ?? Astro.rewrite('/admin/no-disponible');
+}
+// Un reloj ya elegido que quedó fuera de los 48 se conserva en la lista (no se pierde al guardar).
+const known = new Set(loaded.map((x) => x.id));
+const products = [...loaded, ...p.products.filter((x) => !known.has(x.id)).map(({ id: pid, sku, name, list_price }) => ({ id: pid, sku, name, price: list_price }))];
+---
+
+<AdminLayout
+  title={p.name}
+  section="promociones"
+  crumbs={[{ label: 'Promociones', href: '/admin/promociones' }, { label: p.name }]}
+  userName={profile.full_name}
+  description="Editar promoción."
+>
+  <TextLink href="/admin/promociones" tone="ivory">Volver a promociones</TextLink>
+  <PromotionForm mode="edit" action={here} values={values} errors={errors} summary={summary} categories={categories} products={products}>
+    {p.status === 'active' && <Notice slot="notice" tone="warning">{MSG_ACTIVE_WARNING}</Notice>}
+    <PromotionStatusPanel slot="panel" promotion={p} action={here} error={panelError} />
+  </PromotionForm>
+</AdminLayout>

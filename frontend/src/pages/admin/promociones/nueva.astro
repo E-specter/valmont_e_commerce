@@ -1,0 +1,111 @@
+---
+// Alta de promoción (T-216). SSR solo para administradores: POST + PRG a la lista (`?ok=creada`).
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PromotionForm from '../../../components/admin/PromotionForm.astro';
+import TextLink from '../../../components/ui/TextLink.astro';
+import { listAdminCategories, listAdminProducts, type AdminCategory, type AdminProduct } from '../../../lib/api/admin-catalog';
+import { createPromotion } from '../../../lib/api/admin-promotions';
+import { ApiError } from '../../../lib/api/http';
+import { MSG_UNAVAILABLE } from '../../../lib/admin/messages';
+import { parsePromotionForm, promotionFieldErrors, type PromotionFormErrors } from '../../../lib/admin/promotions';
+import { adminErrorResponse, checkAdminOrigin, requireAdmin, seeOther } from '../../../lib/server/admin';
+
+export const prerender = false;
+
+const NO_STORE = 'private, no-store';
+const UNPROCESSABLE = 422;
+const UNAVAILABLE = 503;
+const PRODUCT_PAGE_SIZE = 48; // D-IP1: los primeros 48 relojes
+const MSG_REVIEW = 'Revisa los campos marcados.';
+
+Astro.response.headers.set('Cache-Control', NO_STORE);
+const isPost = Astro.request.method === 'POST';
+if (isPost && !checkAdminOrigin(Astro.request, Astro.url)) {
+  return new Response('Origen no permitido', { status: 403, headers: { 'Cache-Control': NO_STORE } });
+}
+const gate = await requireAdmin(Astro);
+if (!gate.ok) return gate.response;
+const { api, profile } = gate.ctx;
+
+const str = (fd: FormData, k: string) => {
+  const v = fd.get(k);
+  return typeof v === 'string' ? v.slice(0, 200) : '';
+};
+let values = {
+  name: '',
+  kind: 'percent' as 'percent' | 'fixed_amount',
+  value: '',
+  scope: 'products' as 'products' | 'category' | 'catalog',
+  productIds: [] as string[],
+  categoryId: '',
+  startsAt: '',
+  endsAt: '',
+};
+let errors: PromotionFormErrors = {};
+let summary: string | undefined;
+
+if (isPost) {
+  let fd: FormData;
+  try {
+    fd = await Astro.request.clone().formData();
+  } catch {
+    return new Response('Tipo de contenido no admitido', { status: 415, headers: { 'Cache-Control': NO_STORE } });
+  }
+  const kind = str(fd, 'kind') === 'fixed_amount' ? 'fixed_amount' : 'percent';
+  const scopeRaw = str(fd, 'scope');
+  values = {
+    name: str(fd, 'name'),
+    kind,
+    value: str(fd, kind === 'percent' ? 'percent_off' : 'amount_off'),
+    scope: scopeRaw === 'category' || scopeRaw === 'catalog' ? scopeRaw : 'products',
+    productIds: fd.getAll('product_ids').filter((v): v is string => typeof v === 'string').slice(0, 100),
+    categoryId: str(fd, 'category_id'),
+    startsAt: str(fd, 'starts_at'),
+    endsAt: str(fd, 'ends_at'),
+  };
+  const parsed = parsePromotionForm(fd);
+  if (!parsed.ok) {
+    errors = parsed.errors;
+    summary = MSG_REVIEW;
+    Astro.response.status = UNPROCESSABLE;
+  } else {
+    try {
+      await createPromotion(api, parsed.input);
+      return seeOther('/admin/promociones?ok=creada');
+    } catch (e) {
+      const early = await adminErrorResponse(Astro, e);
+      if (early) return early;
+      if (e instanceof ApiError && e.status === UNPROCESSABLE) {
+        errors = promotionFieldErrors(e);
+        summary = MSG_REVIEW;
+        Astro.response.status = UNPROCESSABLE;
+      } else {
+        summary = MSG_UNAVAILABLE;
+        Astro.response.status = UNAVAILABLE;
+      }
+    }
+  }
+}
+
+let categories: AdminCategory[];
+let products: AdminProduct[];
+try {
+  const [cats, page] = await Promise.all([listAdminCategories(api), listAdminProducts(api, { page_size: PRODUCT_PAGE_SIZE })]);
+  if (!Array.isArray(cats) || !page || !Array.isArray(page.items)) throw new ApiError(0, 'invalid_response', '');
+  categories = cats;
+  products = page.items;
+} catch (e) {
+  return (await adminErrorResponse(Astro, e)) ?? Astro.rewrite('/admin/no-disponible');
+}
+---
+
+<AdminLayout
+  title="Nueva promoción"
+  section="promociones"
+  crumbs={[{ label: 'Promociones', href: '/admin/promociones' }, { label: 'Nueva promoción' }]}
+  userName={profile.full_name}
+  description="Define el descuento, a qué relojes aplica y cuándo está vigente."
+>
+  <TextLink href="/admin/promociones" tone="ivory">Volver a promociones</TextLink>
+  <PromotionForm mode="create" action="/admin/promociones/nueva" values={values} errors={errors} summary={summary} categories={categories} products={products} />
+</AdminLayout>

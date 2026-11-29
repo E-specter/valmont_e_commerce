@@ -1,0 +1,146 @@
+---
+// Tarjeta lateral de una promoción (bo/10b, bo/10d): estado, activar o desactivar y «Precios hoy».
+// El estado y los precios los calcula el servidor: aquí solo se pintan (RN-09). «Desactivar» pide
+// confirmación con un <dialog>; sin JavaScript, el `<noscript>` ofrece el formulario directo.
+import Button from '../ui/Button.astro';
+import Card from '../ui/Card.astro';
+import ConfirmDialog from '../ui/ConfirmDialog.astro';
+import Notice from '../ui/Notice.astro';
+import StatusPill from '../ui/StatusPill.astro';
+import type { PromotionDetail } from '../../lib/api/admin-promotions';
+import { promotionPill } from '../../lib/admin/promotions';
+import { formatDateTimeNumeric, formatMoney } from '../../lib/format';
+
+interface Props {
+  promotion: PromotionDetail;
+  /** Destino de los formularios (la propia página). */
+  action: string;
+  error?: string;
+}
+const { promotion: p, action, error } = Astro.props;
+const pill = promotionPill(p.status);
+const dialogId = 'desactivar-promocion';
+---
+
+<Card as="section" aria-labelledby="estado-titulo">
+  <div class="panel">
+    <h2 id="estado-titulo">Estado</h2>
+    <p class="state"><StatusPill label={pill.label} tone={pill.tone} /></p>
+    <p class="note">{p.status === 'active' ? `Activa desde ${formatDateTimeNumeric(p.starts_at)} hasta ${formatDateTimeNumeric(p.ends_at)}.` : `Vigencia del ${formatDateTimeNumeric(p.starts_at)} al ${formatDateTimeNumeric(p.ends_at)}.`}</p>
+    {p.status === 'expired' && <p class="note">Para volver a usarla, edita la fecha de fin.</p>}
+    {error && <Notice tone="error">{error}</Notice>}
+    {
+      p.is_active ? (
+        <>
+          <Button type="button" variant="secondary" fullWidth commandfor={dialogId} command="show-modal">Desactivar</Button>
+          <ConfirmDialog
+            id={dialogId}
+            title="Desactivar promoción"
+            description={`«${p.name}» dejará de aplicarse en la tienda de inmediato. Los pedidos ya creados no cambian. Podrás reactivarla cuando quieras.`}
+            confirmLabel="Desactivar"
+            tone="primary"
+            action={action}
+          >
+            <input type="hidden" name="intent" value="deactivate" />
+          </ConfirmDialog>
+          <noscript>
+            <form method="post" action={action}>
+              <input type="hidden" name="intent" value="deactivate" />
+              <Button type="submit" variant="secondary" fullWidth>Desactivar</Button>
+            </form>
+          </noscript>
+        </>
+      ) : (
+        <form method="post" action={action} data-busy-on-submit>
+          <input type="hidden" name="intent" value="activate" />
+          <Button type="submit" fullWidth>Activar</Button>
+        </form>
+      )
+    }
+  </div>
+</Card>
+{
+  p.scope === 'products' && (
+    <Card as="section" aria-labelledby="precios-titulo">
+      <div class="panel">
+        <div class="head">
+          <h2 id="precios-titulo">Precios hoy</h2>
+          <p class="note">Los calcula el servidor para cada reloj.</p>
+        </div>
+        <ul role="list">
+          {p.products.map((x) => (
+            <li>
+              <strong class="n">{x.name}</strong>
+              <span class="m">
+                <span>Lista {formatMoney(x.list_price)}</span>
+                <strong class="now">Vigente {formatMoney(x.price)}</strong>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p class="note">Si varias promociones cubren un reloj se aplica la que deja el precio menor; nunca se suman.</p>
+      </div>
+    </Card>
+  )
+}
+
+<style>
+  @layer components {
+    .panel {
+      display: grid;
+      gap: var(--space-16);
+    }
+    h2,
+    h3 {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-bold);
+    }
+    .state,
+    .note {
+      margin: 0;
+    }
+    .note {
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+    .head {
+      display: grid;
+      gap: var(--space-4);
+    }
+    :global(.side) > :global(section) + :global(section) {
+      margin-block-start: var(--space-16);
+    }
+    ul {
+      display: grid;
+      gap: var(--space-12);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      display: grid;
+      gap: var(--space-4);
+      font-size: var(--text-body-ui);
+    }
+    .m {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-12);
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+    .now {
+      color: var(--color-mint);
+    }
+  }
+</style>
+
+<script>
+  import { initConfirmDialog } from '../../islands/confirm-dialog';
+  import { initFormBusy } from '../../islands/form-busy';
+
+  initConfirmDialog();
+  initFormBusy();
+</script>

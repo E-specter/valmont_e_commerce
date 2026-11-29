@@ -2,6 +2,7 @@
 // Levanta un backend propio (modelo simulado, puerto libre) y el SERVIDOR DE PRODUCCIÓN de Astro (`npm run build` previo) apuntando a él; crea un cliente y un
 // administrador reales (`qa-t126-t191t208*`) y deja datos para recorrer todo el mapa del sitio: un pedido pagado, uno pendiente de pago, un deseo y un carrito con
 // una línea. Nada usa :4321 ni :8000. Al terminar se borran pedidos, pagos, reservas, carritos y usuarios, y `on_hand` vuelve a su valor inicial.
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { liveEnv, type LiveEnv } from '../../tests/helpers/supabase-live';
@@ -34,6 +35,8 @@ export type World = {
   pendingOrderId: string;
   /** Id de un producto para la edición del backoffice. */
   adminProductId: string;
+  /** Promoción `QA-T216-*` de alcance «todo el catálogo» que empieza en 2030 (no afecta a ningún precio de hoy), para la edición de promociones. */
+  promotionId: string;
   url(path: string): string;
 };
 
@@ -74,14 +77,25 @@ export async function setupWorld(): Promise<World> {
   const pendingOrderId = await order(false);
   expect([OK, CREATED]).toContain((await call(customer, 'POST', '/wishlist/items', { product_id: demo.id })).status);
   expect([OK, CREATED]).toContain((await call(customer, 'POST', '/cart/items', { product_id: stock.product_id, quantity: 1 })).status);
+  const promo = await call<{ id: string }>(admin, 'POST', '/promotions/admin/promotions', {
+    name: `QA-T216-a11y-${Date.now()}`, kind: 'percent', percent_off: 5, scope: 'catalog', starts_at: '2030-01-01T05:00:00Z', ends_at: '2030-02-01T05:00:00Z',
+  });
+  expect(promo.status, 'POST /promotions/admin/promotions').toBe(CREATED);
   return {
-    env, be, store, admin, customer, demo, vmt, stock, baseline: stock.on_hand, paidOrderId, pendingOrderId, adminProductId: stock.product_id,
+    env, be, store, admin, customer, demo, vmt, stock, baseline: stock.on_hand, paidOrderId, pendingOrderId, adminProductId: stock.product_id, promotionId: promo.body.id,
     url: (path) => `${store.origin}${path}`,
   };
 }
 
 export async function teardownWorld(w: World | undefined): Promise<void> {
   if (!w) return;
+  // Solo la fila de la suite (alcance catálogo: sin filas de productos que dejar huérfanas).
+  await apiCall(w.be.apiBase, w.admin, 'POST', `/promotions/admin/promotions/${w.promotionId}/deactivate`);
+  try {
+    execFileSync('docker', ['exec', 'supabase_db_valmont', 'psql', '-U', 'postgres', '-d', 'postgres', '-c', "DELETE FROM app.promotions WHERE name LIKE 'QA-T216-a11y-%'"], { timeout: 30_000, stdio: 'ignore' });
+  } catch {
+    // Queda desactivada, que también vale.
+  }
   w.store.stop();
   w.be.stop();
   purgeOrders([w.customer, w.admin], w.stock.product_id, w.baseline);

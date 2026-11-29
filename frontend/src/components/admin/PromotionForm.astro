@@ -1,0 +1,272 @@
+---
+// Formulario de promoción (bo/10, 10b, 10c, 10m): alta y edición con el mismo marco. Recibe todo por
+// props; el descuento, el estado y los precios son del servidor (RN-09). Sin JavaScript, los campos
+// que no corresponden al tipo o al alcance elegidos se ocultan con CSS (`:has`) y el servidor ignora lo que sobra.
+import Button from '../ui/Button.astro';
+import Card from '../ui/Card.astro';
+import Field from '../ui/Field.astro';
+import RadioGroup from '../ui/RadioGroup.astro';
+import Select from '../ui/Select.astro';
+import PromotionProductPicker from './PromotionProductPicker.astro';
+import type { PromotionKind, PromotionScope } from '../../lib/api/admin-promotions';
+import type { AdminCategory } from '../../lib/api/admin-catalog';
+import type { PromotionFormErrors } from '../../lib/admin/promotions';
+import type { Money } from '../../lib/format';
+
+interface Props {
+  mode: 'create' | 'edit';
+  action: string;
+  values: {
+    name: string;
+    kind: PromotionKind;
+    /** Lo escrito en el campo del tipo elegido (porcentaje o soles). */
+    value: string;
+    scope: PromotionScope;
+    productIds: readonly string[];
+    categoryId: string;
+    startsAt: string;
+    endsAt: string;
+  };
+  errors?: PromotionFormErrors;
+  /** Texto del resumen cuando hay errores (lo pone la página). */
+  summary?: string;
+  categories: readonly AdminCategory[];
+  products: readonly { id: string; sku: string; name: string; status?: 'draft' | 'published'; price?: Money }[];
+}
+const { mode, action, values: v, errors = {}, summary, categories, products } = Astro.props;
+
+const valueError = v.kind === 'percent' ? errors.percent_off : errors.amount_off;
+// Los errores de ambos campos de valor se agrupan: solo se pinta el del tipo elegido.
+const LABELS: [string, string, string | undefined][] = [
+  ['pf-name', 'Nombre', errors.name],
+  [v.kind === 'percent' ? 'pf-percent_off' : 'pf-amount_off', 'Valor', valueError],
+  ['product_ids', 'Relojes', errors.product_ids],
+  ['pf-category_id', 'Categoría', errors.category_id],
+  ['pf-starts_at', 'Comienza', errors.starts_at],
+  ['pf-ends_at', 'Termina', errors.ends_at],
+];
+const items = LABELS.filter((l): l is [string, string, string] => Boolean(l[2]));
+const hasSummary = items.length > 0 || Boolean(summary);
+
+const kinds = [
+  { value: 'percent', label: 'Porcentaje', hint: 'Un % sobre el precio de lista.' },
+  { value: 'fixed_amount', label: 'Monto fijo', hint: 'Un importe en soles menos por reloj.' },
+];
+const scopes = [
+  { value: 'products', label: 'Productos concretos', hint: 'Hasta 100 relojes.' },
+  { value: 'category', label: 'Una categoría', hint: 'Todos los de la categoría.' },
+  { value: 'catalog', label: 'Todo el catálogo', hint: 'Todos los relojes.' },
+];
+const categoryOptions = categories.filter((c) => c.is_active || c.id === v.categoryId).map((c) => ({ value: c.id, label: c.name }));
+---
+
+<div class="layout">
+  <div class="main">
+    <slot name="notice" />
+    {
+      hasSummary && (
+        <div id="resumen-errores" class="summary" role="alert" tabindex="-1">
+          <strong>{summary ?? 'Revisa los campos marcados.'}</strong>
+          {items.length > 0 && (
+            <ul>
+              {items.map(([id, label, message]) => <li><a href={`#${id}`}>{label}: {message}</a></li>)}
+            </ul>
+          )}
+        </div>
+      )
+    }
+    <form class="promo-form" method="post" action={action} novalidate data-busy-on-submit>
+      <input type="hidden" name="intent" value="save" />
+
+      <Card as="section" aria-labelledby="descuento-titulo">
+        <div class="head"><h2 id="descuento-titulo">Descuento</h2><p>Nombre interno y tipo de descuento.</p></div>
+        <div class="grid">
+          <div class="wide"><Field id="pf-name" name="name" label="Nombre" value={v.name} required maxlength={120} error={errors.name} hint="Hasta 120 caracteres. Se muestra solo en el backoffice." autocomplete="off" /></div>
+          <div class="wide"><RadioGroup name="kind" legend="Tipo de descuento" options={kinds} value={v.kind} required /></div>
+          <div class="when-percent">
+            <Field id="pf-percent_off" name="percent_off" label="Porcentaje (1 a 90)" value={v.kind === 'percent' ? v.value : ''} required inputmode="numeric" autocomplete="off" error={v.kind === 'percent' ? errors.percent_off : undefined} hint="Entero entre 1 y 90." />
+          </div>
+          <div class="when-fixed">
+            <Field id="pf-amount_off" name="amount_off" label="Monto (S/)" value={v.kind === 'fixed_amount' ? v.value : ''} required inputmode="decimal" autocomplete="off" error={v.kind === 'fixed_amount' ? errors.amount_off : undefined} hint="Importe en soles, hasta 2 decimales." />
+          </div>
+        </div>
+      </Card>
+
+      <Card as="section" aria-labelledby="alcance-titulo">
+        <div class="head"><h2 id="alcance-titulo">Alcance</h2><p>A qué relojes se aplica.</p></div>
+        <div class="grid">
+          <div class="wide"><RadioGroup name="scope" legend="A qué se aplica" options={scopes} value={v.scope} required /></div>
+          <div class="wide when-products"><PromotionProductPicker products={products} selected={v.productIds} error={errors.product_ids} /></div>
+          <div class="wide when-category">
+            <Select id="pf-category_id" name="category_id" label="Categoría" options={categoryOptions} value={v.categoryId} placeholder="Elige una categoría" required error={errors.category_id} />
+          </div>
+        </div>
+      </Card>
+
+      <Card as="section" aria-labelledby="vigencia-titulo">
+        <div class="head"><h2 id="vigencia-titulo">Vigencia</h2><p>Hora de Lima (UTC−5).</p></div>
+        <div class="grid">
+          <Field id="pf-starts_at" name="starts_at" label="Comienza" type="datetime-local" value={v.startsAt} required error={errors.starts_at} />
+          <Field id="pf-ends_at" name="ends_at" label="Termina" type="datetime-local" value={v.endsAt} required error={errors.ends_at} hint="La promoción deja de aplicarse al llegar esta hora." />
+        </div>
+      </Card>
+
+      <div class="actions">
+        <Button type="submit">{mode === 'create' ? 'Crear promoción' : 'Guardar cambios'}</Button>
+        <Button href="/admin/promociones" variant="ghost">Cancelar</Button>
+      </div>
+    </form>
+  </div>
+  <aside class="side" aria-label="Estado">
+    {
+      mode === 'create' ? (
+        <Card as="section" aria-labelledby="como-titulo">
+          <div class="head"><h2 id="como-titulo">Cómo se aplica</h2></div>
+          <p class="how">Si varias promociones cubren un reloj, la tienda aplica la que deja el precio menor; nunca se suman.</p>
+          <p class="how">Los pedidos ya creados conservan el precio con el que se hicieron.</p>
+        </Card>
+      ) : (
+        <slot name="panel" />
+      )
+    }
+  </aside>
+</div>
+
+<style>
+  @layer components {
+    .layout {
+      display: grid;
+      gap: var(--space-24);
+      align-items: start;
+    }
+    @media (min-width: 64rem) {
+      .layout:has(.side > *) {
+        grid-template-columns: minmax(0, 1fr) 340px;
+      }
+      .side {
+        position: sticky;
+        inset-block-start: var(--space-24);
+      }
+    }
+    .main,
+    form {
+      display: grid;
+      gap: var(--space-24);
+    }
+    .head {
+      display: grid;
+      gap: var(--space-4);
+      margin-block-end: var(--space-16);
+    }
+    .head p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--font-ui);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-bold);
+    }
+    .grid {
+      display: grid;
+      gap: var(--space-16);
+    }
+    @media (min-width: 40rem) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .wide {
+        grid-column: 1 / -1;
+      }
+    }
+    .how {
+      margin: 0 0 var(--space-12);
+      color: var(--text-secondary);
+      font-size: var(--text-body-ui);
+    }
+    @media (min-width: 40rem) {
+      .when-percent,
+      .when-fixed {
+        max-inline-size: 16.25rem;
+      }
+    }
+    .summary {
+      padding: var(--space-12) var(--space-16);
+      border: 1px solid var(--color-red-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    .summary:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .summary ul {
+      margin: var(--space-8) 0 0;
+      padding-inline-start: var(--space-24);
+    }
+    .summary a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--touch-target);
+      color: inherit;
+      text-underline-offset: 0.2em;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+    }
+    @media (max-width: 39.99rem) {
+      .actions {
+        flex-direction: column;
+      }
+      .actions :global(.btn),
+      .actions :global(a) {
+        inline-size: 100%;
+      }
+    }
+    /* Opciones de tipo y alcance como tarjetas (bo/10): en fila desde 40rem, apiladas en móvil. */
+    :global(.promo-form fieldset:is(#kind, #scope)) {
+      display: grid;
+      gap: var(--space-12);
+    }
+    :global(.promo-form fieldset:is(#kind, #scope) > legend),
+    :global(.promo-form fieldset:is(#kind, #scope) > .error) {
+      grid-column: 1 / -1;
+    }
+    @media (min-width: 40rem) {
+      :global(.promo-form fieldset#kind) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      :global(.promo-form fieldset#scope) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    :global(.promo-form fieldset:is(#kind, #scope) > label) {
+      padding-inline: var(--space-12);
+      border: 1px solid var(--stroke-control);
+      border-radius: var(--radius-md);
+    }
+    :global(.promo-form fieldset:is(#kind, #scope) > label:has(input:checked)) {
+      border: 2px solid var(--color-yellow);
+      background: var(--bg-surface-raised);
+    }
+    /* Solo el campo del tipo y el bloque del alcance elegidos (sin JavaScript). */
+    :global(.promo-form:has(input[name='kind'][value='percent']:checked) .when-fixed),
+    :global(.promo-form:has(input[name='kind'][value='fixed_amount']:checked) .when-percent),
+    :global(.promo-form:has(input[name='scope']:not([value='products']):checked) .when-products),
+    :global(.promo-form:has(input[name='scope']:not([value='category']):checked) .when-category) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { initFormBusy } from '../../islands/form-busy';
+
+  initFormBusy();
+  document.getElementById('resumen-errores')?.focus();
+</script>

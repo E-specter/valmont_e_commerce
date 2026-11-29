@@ -62,6 +62,8 @@ const PAGES: Entry[] = [
   { name: 'admin inventario', who: 'admin', path: () => '/admin/inventario' },
   { name: 'admin inventario (detalle)', who: 'admin', path: (w) => `/admin/inventario/${w.adminProductId}` },
   { name: 'admin promociones', who: 'admin', path: () => '/admin/promociones' },
+  { name: 'admin promoción nueva', who: 'admin', path: () => '/admin/promociones/nueva' },
+  { name: 'admin promoción (edición)', who: 'admin', path: (w) => `/admin/promociones/${w.promotionId}` },
   { name: 'admin promociones filtradas', who: 'admin', path: () => '/admin/promociones?status=expired&scope=category' },
   { name: 'admin reportes', who: 'admin', path: () => '/admin/reportes' },
   { name: 'admin asistente', who: 'admin', path: () => '/admin/asistente' },

@@ -1,0 +1,194 @@
+---
+// Selector de relojes de una promoción (bo/10, bo/10b). Sin JavaScript es una lista de casillas;
+// la isla del final solo oculta filas y cuenta: la selección nunca se pierde (H-P1, D-IP1).
+import Badge from '../ui/Badge.astro';
+import Checkbox from '../ui/Checkbox.astro';
+import Icon from '../ui/Icon.astro';
+import { formatMoney, type Money } from '../../lib/format';
+
+interface Props {
+  /** `AdminProduct` encaja: solo se usan estos campos. `status` ausente = no se sabe (reloj fuera de la lista de 48). */
+  products: readonly { id: string; sku: string; name: string; status?: 'draft' | 'published'; price?: Money }[];
+  selected: readonly string[];
+  error?: string;
+}
+const { products, selected, error } = Astro.props;
+const errorId = error ? 'pp-error' : undefined;
+const count = selected.length;
+---
+
+<fieldset class="picker" id="product_ids" aria-describedby={errorId} aria-invalid={error ? 'true' : undefined}>
+  <legend>Relojes <span aria-hidden="true">*</span></legend>
+  <div class="search">
+    <label for="pp-filter">Filtrar relojes</label>
+    <input id="pp-filter" type="search" autocomplete="off" placeholder="Nombre o SKU" data-product-filter hidden />
+  </div>
+  <p class="count" aria-live="polite" data-product-count>
+    {count === 1 ? '1 reloj seleccionado' : `${count} relojes seleccionados`} (máximo 100).
+  </p>
+  {
+    products.length === 0 ? (
+      <p class="empty">No hay relojes para elegir.</p>
+    ) : (
+      <ul class="list" role="list" data-product-list>
+        {products.map((p) => (
+          <li class="row" data-product-row data-search={`${p.name} ${p.sku}`.toLowerCase()}>
+            <Checkbox id={`pp-${p.id}`} name="product_ids" value={p.id} checked={selected.includes(p.id)}>
+              <span class="item">
+                <span class="id">
+                  <span class="name">{p.name}</span>
+                  <span class="sku">{p.sku}</span>
+                </span>
+                {p.status === 'draft' && <Badge kind="status">Borrador</Badge>}
+                {p.price && <span class="list-price">Lista {formatMoney(p.price)}</span>}
+              </span>
+            </Checkbox>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p class="none" data-product-none hidden>Ningún reloj coincide con la búsqueda.</p>
+  {
+    error && (
+      <p class="error" id={errorId}>
+        <Icon name="alert-triangle" size={16} />
+        <span>{error}</span>
+      </p>
+    )
+  }
+</fieldset>
+
+<style>
+  @layer components {
+    .picker {
+      display: grid;
+      gap: var(--space-8);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-inline-size: 0;
+    }
+    legend {
+      padding: 0;
+      margin-block-end: var(--space-8);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-bold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .search {
+      display: grid;
+      gap: var(--space-4);
+    }
+    .search label {
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+    .search label:has(+ input[hidden]) {
+      display: none;
+    }
+    input[type='search'] {
+      inline-size: 100%;
+      min-height: var(--touch-target);
+      padding: var(--space-12) var(--space-16);
+      border: 1px solid var(--stroke-control);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: var(--text-body-ui);
+    }
+    input[type='search']:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .count,
+    .empty,
+    .none {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+    .list {
+      display: grid;
+      margin: 0;
+      padding: 0;
+      max-block-size: 22rem;
+      overflow-y: auto;
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      list-style: none;
+    }
+    .row {
+      padding-inline: var(--space-12);
+      border-block-end: 1px solid var(--stroke-default);
+    }
+    .row:last-child {
+      border-block-end: 0;
+    }
+    .row[hidden] {
+      display: none;
+    }
+    .row :global(.text) {
+      flex: 1;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+    }
+    .id {
+      display: grid;
+      flex: 1;
+      min-inline-size: 0;
+    }
+    .name {
+      font-weight: var(--weight-bold);
+      font-size: var(--text-body-ui);
+    }
+    .sku,
+    .list-price {
+      color: var(--text-secondary);
+      font-size: var(--text-caption);
+    }
+    .list-price {
+      white-space: nowrap;
+    }
+    .error {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-8);
+      margin: 0;
+      color: var(--color-red-strong);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-medium);
+    }
+  }
+</style>
+
+<script>
+  // Mejora progresiva: el filtro solo existe con JavaScript (se muestra al arrancar).
+  const filter = document.querySelector<HTMLInputElement>('[data-product-filter]');
+  const list = document.querySelector<HTMLElement>('[data-product-list]');
+  const counter = document.querySelector<HTMLElement>('[data-product-count]');
+  const none = document.querySelector<HTMLElement>('[data-product-none]');
+  if (filter && list && counter && none) {
+    filter.hidden = false;
+    const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-product-row]'));
+    const boxes = Array.from(list.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    const refresh = () => {
+      const q = filter.value.trim().toLowerCase();
+      rows.forEach((r) => (r.hidden = q !== '' && !(r.dataset.search ?? '').includes(q)));
+      none.hidden = rows.some((r) => !r.hidden);
+    };
+    const recount = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      counter.textContent = (n === 1 ? '1 reloj seleccionado' : `${n} relojes seleccionados`) + ' (máximo 100).';
+    };
+    filter.addEventListener('input', refresh);
+    // Enter en el buscador no debe enviar el formulario.
+    filter.addEventListener('keydown', (e) => e.key === 'Enter' && e.preventDefault());
+    list.addEventListener('change', recount);
+  }
+</script>
