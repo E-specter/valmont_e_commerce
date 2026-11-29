@@ -61,6 +61,7 @@ navegador ──HTTPS──► Caddy (D-029; el único que publica puertos)
 | 12 | Proxy y subida de imágenes | Caddy conserva `Content-Length` (el backend rechaza con 413 los cuerpos sin ella, T-029). Verificado: HTTP/1.1 y HTTP/2 con la cabecera → 201; `chunked` → 413; exactamente 5 MiB → 201; 5 MiB + 1 → 413. | ✅ |
 | 13 | Rotar o revocar claves de firma de Auth | Tras revocar una clave, reinicia el backend: cachea las claves públicas por `kid` sin caducidad (D-018). | 🧭 |
 | 13b | Cabeceras de Caddy (T-018h) | Todas las respuestas llevan `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y `Content-Security-Policy: frame-ancestors 'none'`, sin `Server`; las rutas de Kong, sin `X-Kong-*`. Con el backend caído, `/api/*` responde 502 con el formato de error común. | ✅ 2026-11-29 (T-018h, stack aparte) |
+| 13c | Correos de Auth en español (T-222) | Auth usa las plantillas y los asuntos de `supabase/templates/` (los mismos que en desarrollo), que Caddy le sirve en `:8090` solo por la red interna. Tras editar una plantilla: `docker compose -f deploy/compose.yml up -d --force-recreate --no-deps caddy auth`. | 🕒 T-222 |
 | 14 | Apagar | `docker compose -f deploy/compose.yml --profile local down` conserva los datos. Cada contenedor se detiene en menos de 1 s (`init: true`). **`down -v` borra la BD y las imágenes subidas**: pasa la puerta D-011. | ✅ |
 
 **Notas de la prueba local:**

@@ -35,6 +35,8 @@ services:
       HSTS_MAX_AGE: ${HSTS_MAX_AGE:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Plantillas de correo de Auth, servidas en :8090 solo a la red interna (T-222).
+      - ../supabase/templates:/srv/email-templates:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
@@ -172,6 +174,18 @@ services:
       GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      # Plantillas y asuntos en español, los mismos de supabase/config.toml (T-222, D-068). Auth las
+      # descarga de Caddy por la red interna; tras editar una plantilla, recrear auth y caddy.
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://caddy:8090/confirmation.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://caddy:8090/recovery.html
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://caddy:8090/magic_link.html
+      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE: http://caddy:8090/email_change.html
+      GOTRUE_MAILER_TEMPLATES_INVITE: http://caddy:8090/invite.html
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Confirma tu correo en Valmont
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Restablece tu contraseña de Valmont
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: Tu enlace de acceso a Valmont
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: Confirma el cambio de correo en Valmont
+      GOTRUE_MAILER_SUBJECTS_INVITE: Te invitaron a Valmont
 
   storage:
     image: supabase/storage-api:v1.81.0

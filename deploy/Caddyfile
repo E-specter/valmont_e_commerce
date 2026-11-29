@@ -71,3 +71,10 @@
 		reverse_proxy frontend:4321
 	}
 }
+
+# Plantillas de correo de Auth (T-222, D-068): Auth solo las carga por HTTP. Puerto interno, sin publicar en
+# compose.yml: solo lo alcanza la red de Docker. Sin listado de directorio (file_server sin browse).
+http://:8090 {
+	root * /srv/email-templates
+	file_server
+}
