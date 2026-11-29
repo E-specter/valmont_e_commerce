@@ -21,7 +21,7 @@
 | T-191 | E2E con el proveedor simulado | qa-reviewer | T-185, T-189, T-190, T-194, T-198 | DONE (bf0665f) |
 | T-192 | Evaluación con el modelo real por OpenRouter (opt-in) | qa-reviewer | T-185; **la clave del usuario** | DONE (6e547be + corrida de confirmación, D-061) |
 | T-193 | Auditoría final de seguridad con Opus | qa-reviewer (Opus) | T-186, T-191, T-192 | DONE (3c879e7; APROBADO: 0 críticos, 0 altos) |
-| T-194 | Aviso de privacidad y `/privacidad` | frontend-dev + qa | **texto aprobado por el usuario** | DONE (dd1f276; pendiente de la confirmación del asesor legal, D-058) |
+| T-194 | Aviso de privacidad y `/privacidad` | frontend-dev + qa | **texto aprobado por el usuario** | DONE (dd1f276; aprobado por el asesor legal, D-066) |
 | T-195 | Migración `0015_assistant` (4 tablas, sin extensión) | backend-dev + qa | aprobación de la SPEC | DONE (72ab10c) |
 | T-196 | Purga programada: unidades `systemd`, exclusión del respaldo y documentación | backend-dev + qa | T-197; **ficha D-011** | DONE (c56d7c6; el usuario instala el temporizador en el servidor) |
 | T-197 | Almacenes SQL (gustos, chat, aviso, presupuesto) y script `purge_assistant` | backend-dev + qa | T-181, T-195 | DONE (72ab10c) |
@@ -32,6 +32,7 @@
 | T-202 | Página `/admin/asistente`: guía vigente, versión, aprobación y secciones (solo lectura) | frontend-dev + qa | T-201 (contrato) | DONE (f7166aa) |
 | T-204 | Correcciones de la auditoría T-193: M1 (gustos `materials`/`movements` solo con códigos activos del catálogo), M2 (detector de importes `soles`/`PEN`/`US$`/`$` y `VAL` sin guion), B1 (401 antes de analizar el cuerpo), B3 (SPEC con `max_tokens` 2048), B6 (estados en español en el degradado de pedidos), B7 (`SAFE_IMAGE` sin `//host`) | backend-dev + frontend-dev + qa | T-193 | DONE (ed43518) |
 | T-205 | Aviso del asistente versión 2: historial local informado (D-062) | frontend + backend + qa | T-193 (B5) | DONE (b6076a9) |
+| T-218 | Registro de la aprobación del asesor legal (D-066) | Leader (docs) | T-194, T-205 | DONE |
 
 No queda ningún ID libre en el rango T-180…T-199: una corrección posterior pide un ID nuevo al Leader.
 

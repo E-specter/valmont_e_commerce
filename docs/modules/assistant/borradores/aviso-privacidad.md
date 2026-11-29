@@ -1,5 +1,7 @@
 # Borrador: aviso de privacidad del asistente de IA (T-194)
 
+> **Antecedente histórico (D-066, 2026-11-29):** el texto publicado (aviso versión 2 y `/privacidad` 2026-11) lo aprobó el asesor legal; este borrador ya no es la fuente vigente.
+>
 > **BORRADOR. No es asesoría legal ni texto aprobado.** Lo deben aprobar el titular del negocio y su asesor legal antes de publicarlo (STATUS T-194; SPEC R10). Los marcadores entre corchetes (`[RAZÓN SOCIAL]`, etc.) no se rellenan con datos inventados.
 > Redactado el 2026-11-28. Todas las fuentes web se consultaron el **2026-11-28**.
 > Base técnica: `docs/modules/assistant/SPEC.md` (v2) y `CUMPLIMIENTO.md`.

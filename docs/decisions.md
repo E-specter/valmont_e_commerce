@@ -72,6 +72,7 @@
 | D-063 | 2026-11-29 | Fase 7 (endurecimiento y entrega): dominio por variable de entorno, catálogo realista versionado solo para desarrollo y pruebas, rendimiento con Playwright, orden docs y semilla → regresión y a11y/rendimiento → despliegue y runbook | APROBADA |
 | D-064 | 2026-11-29 | Alcance del backoffice para el MVP: Inventario y Promociones antes de cerrar; Clientes y Auditoría después del MVP | APROBADA |
 | D-065 | 2026-11-29 | Inventario y Promociones: frames aprobados; selector de 48 relojes con filtro local, detalle de inventario como página, confirmación solo en merma, alcance «Todo el catálogo», mapa de tonos y fechas en hora de Lima | APROBADA |
+| D-066 | 2026-11-29 | Aprobación del asesor legal: aviso del asistente versión 2 y sección «Asistente de IA» de `/privacidad` (política 2026-11) aprobados sin cambios; cierra lo pendiente de D-058.3 y D-062 | APROBADA |
 
 ---
 
@@ -715,7 +716,7 @@
 
 ### D-062 — Historial local del chat y aviso versión 2 (APROBADA, 2026-11-29)
 - **Contexto:** hallazgo B5 de la auditoría T-193: el navegador guarda hasta 200 mensajes sin la caducidad de 24 h del servidor y el aviso corto no lo decía (la política de `/privacidad` sí).
-- **Decisión del usuario (D-B8 = B):** se mantiene el historial local y se informa. El aviso del widget pasa a la **versión 2** (593 caracteres, añade «este navegador guarda tu historial hasta que cierres sesión»); frontend y backend suben `NOTICE_VERSION` a «2», y cada cliente lo acepta de nuevo (R10). Para caber en 600 caracteres el aviso dice «ver, borrar y exportar tus gustos» (corregir sigue disponible en «Mis gustos» y descrito en `/privacidad`, P7). `/privacidad`: P5 precisa «hasta 200 mensajes», P9 «versión 2, del 29 de noviembre de 2026», fecha de actualización 29-11-2026; la versión de la política sigue en `2026-11`. Implementado en T-205 (b6076a9). **Pendiente del asesor legal** junto con D-058.3.
+- **Decisión del usuario (D-B8 = B):** se mantiene el historial local y se informa. El aviso del widget pasa a la **versión 2** (593 caracteres, añade «este navegador guarda tu historial hasta que cierres sesión»); frontend y backend suben `NOTICE_VERSION` a «2», y cada cliente lo acepta de nuevo (R10). Para caber en 600 caracteres el aviso dice «ver, borrar y exportar tus gustos» (corregir sigue disponible en «Mis gustos» y descrito en `/privacidad`, P7). `/privacidad`: P5 precisa «hasta 200 mensajes», P9 «versión 2, del 29 de noviembre de 2026», fecha de actualización 29-11-2026; la versión de la política sigue en `2026-11`. Implementado en T-205 (b6076a9). Aprobado por el asesor legal junto con D-058.3 (D-066).
 
 ### D-063 — Plan de la Fase 7 (APROBADA, 2026-11-29)
 - **Decisiones del usuario:**
@@ -733,3 +734,9 @@
 - **Contexto:** frames de `backoffice-inv-promo` (`235:2039`, archivo `xRC4mg5JmdqlZ6mbv97kGO`), VIEWS §12.9 y ui/STATUS §12.7.
 - **Decisiones del usuario:** **D-IP0** frames aprobados por escrito (bo/07…bo/10, sus estados y las versiones móviles). **D-IP1 = A** selector de relojes con los primeros 48 y filtro local (H-P1). **D-IP2 = A** el detalle de inventario es una página `/admin/inventario/[product_id]`. **D-IP3 = A** solo la merma pide confirmación. **D-IP4 = A** se incluye el alcance «Todo el catálogo». **D-IP5 = A** tonos: Disponible = paid, Stock bajo = active, Agotado = cancelled, Bajo pedido = transit; Activa = paid, Programada = pending, Vencida = neutral, Desactivada = cancelled. **D-IP6 = A** campos `datetime-local` en hora de Lima.
 - **Consecuencias:** T-212, T-214, T-215 y T-216 pasan a READY (tras integrar T-211 y T-213); los huecos H-I1…H-I6 y H-P1…H-P5 se aceptan como están en VIEWS §12.9.
+
+### D-066 — Aprobación del asesor legal del aviso y de la política (APROBADA, 2026-11-29)
+- **Contexto:** D-058.3 (D-B2 = A) y D-062 cargaron el aviso del widget y la sección «Asistente de IA» de `/privacidad` pendientes de la confirmación del asesor legal (comunicación del flujo transfronterizo a la ANPD, REG art. 21.2, y si «Entendido» basta como consentimiento).
+- **Decisión:** el usuario informa que el asesor legal **aprobó** los textos publicados: aviso versión 2 (`NOTICE_VERSION` = «2», botón «Entendido» con la frase «Al pulsar «Entendido» aceptas este uso») y la política de privacidad versión `2026-11` (actualizada el 29-11-2026). No cambia ningún texto, así que **no se sube la versión** ni se vuelve a pedir el aviso (R10).
+- **Fuera del código (titular del negocio):** los trámites ante la ANPD que el asesor haya indicado (comunicación del flujo transfronterizo, inscripción o actualización del banco de datos) y comprobar en la cuenta de OpenRouter que el ZDR sigue activo. El repositorio no los verifica.
+- **Efecto:** T-194 y T-205 quedan sin pendientes legales; `borradores/aviso-privacidad.md` queda como antecedente histórico.
