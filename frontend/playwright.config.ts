@@ -10,6 +10,9 @@ const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: './e2e',
+  // T-208: rendimiento y latencia miden tiempos y levantan su propio backend y servidor de producción; en paralelo con el resto darían ruido.
+  // Se ejecutan aparte: `npx playwright test -c e2e/t208.config.ts e2e/t208-perf.spec.ts` (ver la cabecera de e2e/t208.config.ts).
+  testIgnore: ['**/t208-perf.spec.ts', '**/t208-api-latency.spec.ts'],
   outputDir: './test-results',
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   fullyParallel: true,

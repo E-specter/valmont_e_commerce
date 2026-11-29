@@ -111,8 +111,8 @@ const states = [
   <section aria-labelledby="s-link">
     <h2 id="s-link">TextLink</h2>
     <p>
-      Texto con <TextLink href="/dev/ui-a">un enlace en línea</TextLink>, <TextLink href="/dev/ui-a" tone="forest">forest</TextLink>
-      y <TextLink href="https://example.com" external>externo</TextLink>.
+      Texto con <TextLink inline href="/dev/ui-a">un enlace en línea</TextLink>, <TextLink inline href="/dev/ui-a" tone="forest">forest</TextLink>
+      y <TextLink inline href="https://example.com" external>externo</TextLink>.
     </p>
     <p><TextLink href="/dev/ui-a" arrow>Ver detalle</TextLink></p>
     <p class="dark on-dark"><TextLink href="/dev/ui-a" tone="ivory" arrow>Sobre verde</TextLink></p>
@@ -133,7 +133,7 @@ const states = [
       <Checkbox id="c-2" name="c2" label="Marcada" checked />
       <Checkbox id="c-3" name="c3" disabled label="Deshabilitada" />
       <Checkbox id="c-4" name="c4" error="Debes aceptar los términos.">
-        Acepto los <TextLink href="/terminos">términos</TextLink> y la <TextLink href="/privacidad">privacidad</TextLink>
+        Acepto los <TextLink inline href="/terminos">términos</TextLink> y la <TextLink inline href="/privacidad">privacidad</TextLink>
       </Checkbox>
     </form>
   </section>

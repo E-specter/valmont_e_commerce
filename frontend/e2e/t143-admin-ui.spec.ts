@@ -21,7 +21,9 @@ const SEVEN = 7;
 const TAB_PRESSES = 8;
 const WIDE = 1440;
 const WIDE_HEIGHT = 900;
-const SM_HEIGHT = 40; // --size-control-sm
+const SM_HEIGHT = 40; // --size-control-sm (escritorio con puntero fino, >= 800 px)
+const SM_HEIGHT_TOUCH = 44; // T-208: en móvil o táctil `sm` llega al objetivo de 44 px (--touch-target)
+const SM_DESKTOP_FROM = 800;
 const TH_HEIGHT = 44; // --size-th
 const ROW_HEIGHT = 56; // --size-row
 const PILL_HEIGHT = 24; // --size-pill
@@ -165,17 +167,20 @@ test.describe('Button · danger, ghost y sm', () => {
     expect(reports.filter((r) => r.ratio < MIN_TEXT_CONTRAST)).toEqual([]);
   });
 
-  test('con la misma página en contexto de tienda, los contornos de los botones sin relleno cumplen 3:1 y sm sigue midiendo 40 px', async ({ page }) => {
+  test('con la misma página en contexto de tienda, los contornos de los botones sin relleno cumplen 3:1 y sm mide 40 px en escritorio y 44 px en móvil (T-208)', async ({ page }) => {
     await open(page);
     await leaveBackoffice(page);
+    const expected = (page.viewportSize()?.width ?? SM_DESKTOP_FROM) >= SM_DESKTOP_FROM && !test.info().project.use.hasTouch ? SM_HEIGHT : SM_HEIGHT_TOUCH;
     const buttons = await all(main(page).locator('button:not([disabled]):not([aria-busy="true"]):visible, a[class*="btn"]:visible'));
     const reports = await sequence(buttons, async (loc) => {
       const info = await controlInfo(loc);
       const bordered = info.borderWidth > NONE && !isTransparent(info.border) && isTransparent(info.bg);
-      return { text: info.text, height: info.height, border_ratio: bordered ? await borderContrast(loc) : null };
+      // T-208: la altura de `sm` se exige solo al componente Button (clase `btn`); el botón «Cancelar pedido» de esta página de demostración es HTML propio de 40 px.
+      const isButton = await loc.evaluate((el) => el.classList.contains('btn'));
+      return { text: info.text, height: info.height, isButton, border_ratio: bordered ? await borderContrast(loc) : null };
     });
     expect(reports.filter((r) => r.border_ratio !== null && r.border_ratio < MIN_UI_CONTRAST)).toEqual([]);
-    expect(reports.every((r) => Math.abs(r.height - SM_HEIGHT) <= SIZE_TOLERANCE)).toBe(true);
+    expect(reports.filter((r) => r.isButton && Math.abs(r.height - expected) > SIZE_TOLERANCE), `alturas distintas de ${expected} px`).toEqual([]);
   });
 
   test('todo botón habilitado muestra un anillo de foco de 2 px con contraste 3:1 contra su entorno (backoffice; WCAG 2.4.11)', async ({ page }) => {

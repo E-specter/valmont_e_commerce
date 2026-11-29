@@ -90,8 +90,13 @@ const Tag = href ? 'a' : 'button';
       padding-inline: var(--space-32);
     }
     .btn[data-size='sm'] {
-      min-height: var(--size-control-sm);
+      min-height: var(--touch-target);
       padding-inline: var(--space-16);
+    }
+    @media (min-width: 800px) and (pointer: fine) {
+      .btn[data-size='sm'] {
+        min-height: var(--size-control-sm);
+      }
     }
     .btn[data-full] {
       display: flex;

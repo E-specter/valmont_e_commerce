@@ -54,6 +54,12 @@ const attrs = href
     .iconbtn[data-size='32'] {
       --size: 32;
     }
+    /* En móvil o táctil el control de 32 llega a 44 (WCAG 2.5.8); el icono no cambia */
+    @media (max-width: 799.98px), (pointer: coarse) {
+      .iconbtn[data-size='32'] {
+        --size: 44;
+      }
+    }
     .iconbtn[data-size='44'] {
       --size: 44;
     }

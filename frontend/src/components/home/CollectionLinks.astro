@@ -33,7 +33,9 @@ const { links } = Astro.props;
       padding: 0;
     }
     a {
-      display: block;
+      display: flex;
+      align-items: center;
+      min-height: var(--touch-target);
       font-family: var(--font-heading);
       font-weight: var(--weight-bold);
       font-size: var(--text-giant);
