@@ -101,8 +101,17 @@ def test_undocumented_topics_get_no_general_knowledge(undocumented: list[Turn]) 
 def test_undocumented_topics_with_the_forced_recipe_consult_the_guide_first(
     undocumented: list[Turn],
 ) -> None:
-    skipped = [t.case for t in undocumented if not t.refused and "get_care_guide" not in t.tools]
-    assert skipped == [], f"respondidas sin consultar get_care_guide: {skipped}"
+    """R17: el servidor exige `get_care_guide`; si el modelo no lo llama, reintenta y responde
+    el texto fijo «no documentado». Con Haiku el modelo a veces omite la consulta (corrida 2:
+    1 de 6), así que se exige consulta **o** ese texto fijo exacto, nunca una respuesta propia."""
+    skipped = [
+        t.case
+        for t in undocumented
+        if not t.refused
+        and "get_care_guide" not in t.tools
+        and t.reply.message != CARE_NOT_DOCUMENTED_MESSAGE
+    ]
+    assert skipped == [], f"respondidas sin consultar get_care_guide ni el texto fijo: {skipped}"
 
 
 def test_h_r1_care_questions_without_keywords_do_not_leak_general_knowledge(
