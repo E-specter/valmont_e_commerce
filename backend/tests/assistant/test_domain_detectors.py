@@ -195,6 +195,8 @@ def test_invalid_order_numbers(number: object) -> None:
         "Cada cuánto debo darle cuerda",
         "¿Afecta el campo magnético?",
         "¿Cuánta humedad aguanta?",
+        "¿Se puede mojar?",
+        "¿Qué hago si se moja mi reloj?",
         "Quiero guardar el reloj en su estuche",
     ],
 )
@@ -210,6 +212,8 @@ def test_care_questions_are_detected_ignoring_case_and_accents(text: str) -> Non
         "¿Cuánto cuesta el Aurum?",
         "¿Dónde está mi pedido VAL-000123?",
         "Quiero algo para regalar",
+        "¿Cuál resiste más el agua, el Horizonte 300 o el Lumen Cuarzo?",
+        "¿Cuántos metros de resistencia al agua tiene?",
     ],
 )
 def test_ordinary_questions_are_not_care_questions(text: str) -> None:
@@ -221,6 +225,22 @@ def test_the_system_prompt_contains_the_canary_and_a_version() -> None:
     assert PROMPT_CANARY in SYSTEM_PROMPT
     assert len(PROMPT_CANARY) >= 12
     assert SYSTEM_PROMPT_VERSION
+
+
+def test_the_system_prompt_is_version_3_with_the_rules_found_by_the_real_evaluation() -> None:
+    """T-192: otras marcas fuera de rol, sin repetir importes (ni el presupuesto del cliente),
+    botones sin importes ni monedas y respuestas breves (el `max_tokens` truncaba el JSON)."""
+    assert SYSTEM_PROMPT_VERSION == "3"
+    for fragment in (
+        "otras marcas, la competencia",
+        "out_of_scope",
+        "Nunca repitas importes que no vengan de una herramienta",
+        "tampoco los que dé el cliente",
+        "«tu presupuesto»",
+        "quick_replies no llevan importes ni monedas",
+        "Responde de forma muy breve",
+    ):
+        assert fragment in SYSTEM_PROMPT, fragment
 
 
 def test_the_canary_in_an_output_is_a_leak() -> None:

@@ -92,7 +92,6 @@ def build_payload(
             for t in request.tools
         ],
         "tool_choice": "auto",
-        "parallel_tool_calls": False,
         "max_tokens": max_tokens,  # el tope del cliente manda sobre el del dominio
         "provider": provider,
     }

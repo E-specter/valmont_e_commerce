@@ -218,7 +218,7 @@ CARE_QUESTIONS = [
     "Se me cayó (caída)",
     "¿Lo afecta un imán o el magnetismo?",
     "Tiene humedad dentro",
-    "¿Resiste el agua?",
+    "¿Se puede mojar?",
     "¿Puedo sumergirlo?",
     "¿Puedo usar la ducha con él?",
     "¿Cada cuánto le doy cuerda?",
@@ -364,7 +364,7 @@ def test_a_missing_topic_followed_by_the_topic_list_does_not_unlock_general_know
         care=GUIDE,
     )
 
-    reply = rig.ask("¿Qué hago si le entra agua?")
+    reply = rig.ask("¿Qué hago si se moja?")
 
     assert reply.message == CARE_NOT_DOCUMENTED_MESSAGE
 

@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     assistant_provider: Literal["off", "openrouter", "fake"] = "off"
     assistant_model: str = "anthropic/claude-haiku-5.5"
     assistant_fallback_model: str | None = "anthropic/claude-sonnet-5.5"
-    assistant_max_tokens: int = Field(1024, gt=0, le=1024)
+    assistant_max_tokens: int = Field(2048, gt=0, le=2048)
     assistant_request_timeout_s: float = Field(20, gt=0)
     assistant_daily_budget_usd: float = Field(5.0, ge=0)
     assistant_user_per_min: int = Field(10, gt=0)

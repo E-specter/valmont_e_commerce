@@ -125,7 +125,7 @@ def test_a_topic_the_guide_does_not_have_is_not_answered_from_the_model() -> Non
         tool_results={"get_care_guide": not_found},
         care=GUIDE,
     )
-    reply = rig.ask("¿Qué hago si le entra agua al reloj?")
+    reply = rig.ask("¿Qué hago si se moja mi reloj?")
     assert reply.message == CARE_NOT_DOCUMENTED_MESSAGE
     assert "vinagre" not in repr(reply)
 

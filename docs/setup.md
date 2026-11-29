@@ -147,7 +147,7 @@ Las claves ya están escritas en `backend/.env` con valores seguros (proveedor a
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | URL de la API | solo `https://` (en dev se admite `http://localhost` o `127.0.0.1` para simuladores) |
 | `ASSISTANT_MODEL` | `anthropic/claude-haiku-5.5` | Modelo principal | cualquier id de OpenRouter con herramientas y ZDR (D-056.10) |
 | `ASSISTANT_FALLBACK_MODEL` | `anthropic/claude-sonnet-5.5` | Respaldo si el principal falla | otro id de OpenRouter; para quitarlo, borra la línea (no la dejes vacía) |
-| `ASSISTANT_MAX_TOKENS` | `1024` | Tope de salida por llamada | 1…1024 |
+| `ASSISTANT_MAX_TOKENS` | `2048` | Tope de salida por llamada | 1…2048 |
 | `ASSISTANT_REQUEST_TIMEOUT_S` | `20` | Tiempo máximo de cada llamada, en segundos | > 0 |
 | `ASSISTANT_DAILY_BUDGET_USD` | `5` | Presupuesto diario (día de Lima); al agotarse, modo degradado | ≥ 0 |
 | `ASSISTANT_USER_PER_MIN` · `ASSISTANT_USER_PER_DAY` | `10` · `100` | Mensajes por cliente | > 0 |

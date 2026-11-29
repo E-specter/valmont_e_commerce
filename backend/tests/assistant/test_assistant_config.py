@@ -83,7 +83,7 @@ def test_defaults_match_spec_8_1() -> None:
     assert s.openrouter_base_url == "https://openrouter.ai/api/v1"
     assert s.assistant_provider == "off"
     assert (s.assistant_model, s.assistant_fallback_model) == (PRIMARY, FALLBACK)
-    assert (s.assistant_max_tokens, s.assistant_request_timeout_s) == (1024, 20)
+    assert (s.assistant_max_tokens, s.assistant_request_timeout_s) == (2048, 20)
     assert s.assistant_daily_budget_usd == 5.0
     assert (s.assistant_user_per_min, s.assistant_user_per_day, s.assistant_global_per_min) == (
         10,
@@ -151,9 +151,11 @@ def test_budget_and_prices_cannot_be_negative(field: str) -> None:
 
 
 def test_max_tokens_has_an_upper_bound_so_a_typo_cannot_blow_up_the_cost() -> None:
-    """SPEC R8 y §8.2: `max_tokens` ≤ 1.024 por llamada."""
-    with pytest.raises(ValidationError):
-        settings(assistant_max_tokens=1_000_000)
+    """T-192 (F-2): `max_tokens` ≤ 2.048 por llamada (antes 1.024, que truncaba el JSON)."""
+    assert settings(assistant_max_tokens=2048).assistant_max_tokens == 2048
+    for too_big in (2049, 1_000_000):
+        with pytest.raises(ValidationError):
+            settings(assistant_max_tokens=too_big)
 
 
 # --- Secreto en la configuración ---

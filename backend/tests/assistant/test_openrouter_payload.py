@@ -102,14 +102,14 @@ def test_exact_top_level_keys_with_fallback() -> None:
         "messages",
         "tools",
         "tool_choice",
-        "parallel_tool_calls",
         "max_tokens",
         "provider",
     }
     assert body["model"] == PRIMARY
     assert body["models"] == [PRIMARY, FALLBACK]
     assert body["tool_choice"] == "auto"
-    assert body["parallel_tool_calls"] is False
+    # T-192 (F-1): con `require_parameters` ese campo deja sin endpoints ZDR (404).
+    assert "parallel_tool_calls" not in body
     assert not set(body) & set(FORBIDDEN_KEYS)
 
 
