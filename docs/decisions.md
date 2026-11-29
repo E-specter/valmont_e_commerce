@@ -66,6 +66,7 @@
 | D-057 | 2026-11-28 | Asistente: guía de cuidado en JSON versionado, evidencia del aviso borrada con la cuenta, términos de relojería en breve, «Ayúdame a elegir» con recomendar y comparar (1 a 1, varios o los deseados), borradores del aviso y de la guía por el Leader, claves del asistente en `.env` | APROBADA |
 | D-058 | 2026-11-28 | Asistente: frames de T-187 aprobados, guía en «tú» firmada por el gerente y visible en el backoffice, aviso v1 cargado pendiente del asesor, borrador de los datos de servicio, stock de demostración repuesto, tope de presupuesto | APROBADA |
 | D-059 | 2026-11-29 | Asistente: puerta D-011 abierta para T-196 (purga programada y exclusión del chat del respaldo) y corrida de la evaluación real T-192 autorizada hasta US$ 5 | APROBADA |
+| D-060 | 2026-11-29 | Política de privacidad versión 2026-11 (28-11-2026) por la sección del asistente; los registros nuevos aceptan esa versión | APROBADA |
 
 ---
 
@@ -698,3 +699,7 @@
 - **Decisiones del usuario:**
   1. **«Confirmo T-196»:** se abre la puerta D-011 para crear `deploy/systemd/valmont-assistant-purge.{service,timer}`, añadir `--exclude-table-data=app.assistant_conversations` en `deploy/scripts/backup.sh` y documentarlo en `docs/setup.md`. No se toca el stack local, `restore.sh` ni producción; la prueba de copia y restauración se hace en una base temporal, nunca en la de desarrollo. El usuario instala el temporizador en el servidor al desplegar.
   2. **«Autorizo T-192 hasta US$ 5»:** una corrida de la evaluación con el modelo real (`-m llm_eval`) con un tope de gasto de US$ 5 medido con `usage`; QA corta si se acerca al tope. La clave nunca se imprime ni se registra.
+
+### D-060 — Versión de la política de privacidad (APROBADA, 2026-11-29)
+- **Contexto:** T-194 añadió la sección «Asistente de IA» a `/privacidad`, pero la cabecera seguía en «Versión 2026-10, 1 de octubre» (hallazgo de QA).
+- **Decisión del usuario (D-B7 = A):** `PRIVACY_VERSION = '2026-11'` y `updated = 2026-11-28` en la política (los términos no cambian). Los registros nuevos aceptan la 2026-11; los clientes existentes conservan la versión que aceptaron, y antes de usar el asistente aceptan además su aviso propio (R10). Implementado en T-203 (7b5ff31).
