@@ -1,6 +1,67 @@
 {
-  "version": "",
-  "reviewed_by": "",
-  "reviewed_on": "",
-  "sections": []
+  "version": "1",
+  "reviewed_by": "Victor Valmont, Gerente",
+  "reviewed_on": "2026-11-28",
+  "sections": [
+    {
+      "key": "resistencia_agua",
+      "title": "Resistencia al agua",
+      "body": "• La resistencia al agua figura en bar o en metros en el reloj o en su documentación. Si no figura ninguna cifra, la referencia general es 2 bar, unos 20 m.\n• Un reloj resistente al agua soporta el contacto cotidiano con el agua, como lavarse las manos. Antes de nadar con él, confirma en el manual de tu modelo que está preparado para eso.\n• La cifra en metros no es una profundidad de buceo. Para bucear se usan relojes de buceo que cumplen la norma ISO 6425, resistentes como mínimo a 100 m.\n• La resistencia al agua no es permanente: las juntas envejecen y un golpe en la corona, los pulsadores o el cristal puede afectarla.\n• Si usas el reloj en el agua con frecuencia, haz revisar su hermeticidad una vez al año, y siempre después de un golpe fuerte o de que se haya abierto la caja.\n• Después del mar o de la piscina, enjuaga el reloj con agua dulce, con la corona cerrada. Hazlo de preferencia en un recipiente con agua quieta y sécalo con un paño suave.\n• No lo pongas bajo el chorro del caño ni bajo agua a presión.\n• Si el manual de tu reloj dice otra cosa, sigue el manual."
+    },
+    {
+      "key": "corona_pulsadores",
+      "title": "Corona y pulsadores",
+      "body": "• Antes de cualquier contacto con el agua, comprueba que la corona esté completamente cerrada.\n• Si tu reloj tiene corona enroscada, después de darle cuerda o de ajustar la hora o la fecha, empújala y enróscala hasta el tope, sin forzarla. Solo enroscada recupera su hermeticidad.\n• No saques ni gires la corona con el reloj mojado ni bajo el agua.\n• No acciones los pulsadores del cronógrafo ni otros correctores bajo el agua, salvo que el manual de tu modelo lo permita expresamente.\n• Después de usar la corona o los pulsadores, verifica que hayan vuelto a su posición.\n• Si la corona cuesta enroscarla, queda floja o se siente distinta, no la fuerces. Consulta con nuestro equipo de asesores (en Nosotros → Contacto) antes de volver a usar el reloj en el agua."
+    },
+    {
+      "key": "cuerda_uso_diario",
+      "title": "Cuerda y uso diario",
+      "body": "• Reloj automático: si lo usas a diario, se da cuerda solo con el movimiento de la muñeca. Fuera de la muñeca sigue funcionando entre uno y tres días, según el modelo.\n• Si se detuvo, quítatelo de la muñeca, lleva la corona a la posición de cuerda y gírala con suavidad unas 20 a 40 vueltas, en el sentido que indique tu manual (en la mayoría de los modelos, el horario).\n• Reloj de cuerda manual: dale cuerda de preferencia cada mañana, con la misma rutina. Gira con suavidad y detente en cuanto sientas resistencia. No fuerces la corona más allá del tope.\n• Dale cuerda siempre con el reloj fuera de la muñeca, para no forzar la corona.\n• Al terminar, vuelve a empujar o a enroscar la corona.\n• Si el reloj estuvo guardado varios días, dale cuerda y pon la hora antes de usarlo."
+    },
+    {
+      "key": "fecha_hora",
+      "title": "Ajuste de fecha y hora",
+      "body": "• Por la noche, el reloj cambia la fecha solo y su mecanismo está en marcha. No uses el ajuste rápido de la fecha en esa franja, porque puede dañarlo.\n• Según el fabricante y el calibre, esa franja va más o menos de las 20:00 a las 4:00. Tu manual indica la franja exacta de tu modelo.\n• Forma prudente de ajustarla: primero lleva las agujas a una hora fuera de esa franja, por ejemplo las 6:00. Pon la fecha del día anterior. Luego avanza las agujas pasando la medianoche, hasta que la fecha cambie al día actual. Por último, pon la hora correcta y ten en cuenta si es de mañana o de tarde.\n• Evita retroceder las agujas dentro de esa franja.\n• Los calendarios anuales o perpetuos, las fases lunares y las funciones de segundo huso horario tienen reglas propias: sigue el manual de tu modelo.\n• Al terminar, vuelve a empujar o a enroscar la corona."
+    },
+    {
+      "key": "magnetismo",
+      "title": "Magnetismo",
+      "body": "• Los campos magnéticos pueden afectar el espiral del volante, que regula la marcha. El reloj empieza a adelantarse o atrasarse, y el efecto puede seguir aunque ya lo hayas alejado del imán.\n• Mantén el reloj al menos a 10 cm de estas fuentes:\n– parlantes de celulares, tablets, computadoras y televisores;\n– cierres magnéticos de carteras y fundas;\n– cargadores inalámbricos;\n– secadoras de cabello y máquinas de afeitar eléctricas;\n– partes imantadas de refrigeradoras.\n• No dejes el reloj sobre el celular ni junto a él.\n• Si después de estar cerca de un imán tu reloj se adelanta o se atrasa notablemente, puede necesitar una desmagnetización. La hace un taller especializado: consulta con nuestro equipo de asesores (en Nosotros → Contacto).\n• Hay relojes antimagnéticos, que la norma ISO 764 define como preparados para los campos magnéticos de la vida diaria. Aun así, conviene seguir estas precauciones."
+    },
+    {
+      "key": "golpes_caidas",
+      "title": "Golpes y caídas",
+      "body": "• Un reloj mecánico es un instrumento de precisión. Evita golpes fuertes, caídas sobre superficies duras y vibraciones prolongadas.\n• La norma ISO 1413 de relojes resistentes a los golpes simula una caída desde 1 m sobre un piso de madera. Cumplirla no protege al reloj de golpes más fuertes.\n• Si tu manual no dice lo contrario, quítatelo para actividades con impactos o vibraciones fuertes, como el uso de herramientas eléctricas o de percusión.\n• Después de un golpe fuerte, revisa si el reloj sigue en hora, si el cristal está intacto y si la corona funciona bien.\n• Un golpe también puede afectar la resistencia al agua. No lo uses en el agua hasta que lo revisen.\n• Si notas algún cambio, consulta con nuestro equipo de asesores (en Nosotros → Contacto)."
+    },
+    {
+      "key": "temperatura",
+      "title": "Temperatura, sauna y vapor",
+      "body": "• Evita las temperaturas extremas, por encima de 60 °C o por debajo de 0 °C, y los cambios bruscos de temperatura. El rango exacto depende del calibre: revisa tu manual.\n• No uses el reloj en el sauna, el baño turco, el jacuzzi, el baño caliente ni las aguas termales. El vapor, el jabón y algunos componentes de las aguas termales aceleran el deterioro de la resistencia al agua.\n• Por prudencia, no te duches con el reloj, sobre todo con agua caliente. Al cambio brusco de temperatura se suman el jabón, el vapor y el agua a presión.\n• No lo dejes mucho tiempo al sol directo, por ejemplo dentro de un auto estacionado: el calor y la luz pueden decolorarlo.\n• Tras un cambio brusco de temperatura puede aparecer un leve empañamiento bajo el cristal que desaparece en pocos minutos. Si no desaparece o ves gotas, lee la sección de señales de revisión."
+    },
+    {
+      "key": "limpieza",
+      "title": "Limpieza",
+      "body": "• Después de usarlo, pasa un paño suave y seco de microfibra para retirar el sudor y la suciedad.\n• De vez en cuando, si el reloj es resistente al agua y la corona está cerrada, limpia la caja y el brazalete metálico con un cepillo de cerdas suaves humedecido en agua tibia. Luego sécalo con un paño suave.\n• Por prudencia, no uses jabón ni detergentes, que pueden dejar residuos en las ranuras.\n• Nunca uses solventes, bencina, thinner, lejía ni abrasivos como pasta dental o bicarbonato.\n• No mojes las correas de cuero ni de tela: límpialas con un paño apenas húmedo.\n• Si usas perfume, cremas o cosméticos, espera a que se sequen sobre la piel antes de ponerte el reloj.\n• No pules el reloj por tu cuenta ni lo metas entero en un limpiador ultrasónico. El pulido y la limpieza ultrasónica son trabajos de taller: consulta con nuestro equipo de asesores (en Nosotros → Contacto)."
+    },
+    {
+      "key": "correas_brazaletes",
+      "title": "Correas y brazaletes",
+      "body": "• Cuero: evita el agua y la humedad, que lo deforman y lo decoloran. No nades con una correa de cuero.\n• Quítate el reloj con correa de cuero por la noche, para que el cuero respire.\n• Si la correa de cuero se moja, sécala con un paño y déjala secar al aire antes de volver a usarla.\n• El cuero envejece con el uso. Cámbialo cuando esté agrietado, deformado o haya perdido firmeza.\n• Los perfumes, las cremas y otros productos químicos pueden dañar la correa.\n• Caucho y metal: toleran mejor el agua, pero también hay que enjuagarlos con agua dulce después del mar o de la piscina.\n• Metal: el brazalete debe tener la talla de tu muñeca. Revisa y limpia con regularidad el cierre, y comprueba que cierre con firmeza.\n• Para ajustar la talla o cambiar la correa, escríbenos desde Nosotros → Contacto."
+    },
+    {
+      "key": "guardado_enrolladores",
+      "title": "Guardado y enrolladores",
+      "body": "• Guarda el reloj limpio y seco, en un lugar ventilado, sin polvo, sin mucha humedad y a temperatura moderada.\n• Si no lo vas a usar por un tiempo largo, guárdalo de preferencia en su estuche original o en uno similar.\n• Guárdalo lejos de fuentes magnéticas y del celular.\n• Es normal que un reloj mecánico guardado se detenga. Antes de volver a usarlo, dale cuerda y ponlo en hora.\n• Enrolladores: no son indispensables. Si usas uno, configura las vueltas por día y el sentido de giro según lo que indique el fabricante de tu reloj. Si no tienes esa información, consulta con nuestro equipo de asesores (en Nosotros → Contacto)."
+    },
+    {
+      "key": "servicio_mantenimiento",
+      "title": "Servicio y mantenimiento",
+      "body": "• Un reloj mecánico necesita un servicio completo periódico. En él se desmonta y se limpia el movimiento, se lubrica, se cambian las piezas desgastadas y las juntas, se regula la precisión y se prueba la resistencia al agua.\n• Intervalo recomendado: cada 5 años como referencia (los fabricantes recomiendan entre 3 y 10 años, según la marca, el modelo y el uso), o antes si notas alguna de las señales de esta guía. Sigue el intervalo que indique el fabricante de tu reloj.\n• Prueba de resistencia al agua: una vez al año, y siempre después de un golpe fuerte o de que se haya abierto la caja.\n• Confía el servicio al centro de servicio autorizado por la marca de tu reloj, o consulta con nuestro equipo de asesores (en Nosotros → Contacto). Abrir el reloj sin las herramientas y los controles adecuados puede afectar su resistencia al agua.\n• Antes de cualquier servicio, revisa las condiciones de garantía del fabricante y las que recibiste con tu reloj. Conviene confirmarlas con nuestro equipo. Abrir el reloj en un taller no autorizado puede afectar la garantía.\n• Esta guía es general: si el manual de tu reloj dice otra cosa, sigue el manual."
+    },
+    {
+      "key": "senales_revision",
+      "title": "Señales de que necesita revisión",
+      "body": "Lleva tu reloj a revisión si notas alguna de estas señales:\n• Se adelanta o se atrasa notablemente más de lo habitual.\n• Se detiene aunque lo uses a diario o le hayas dado cuerda.\n• Hay empañamiento que no desaparece en pocos minutos, o gotas dentro del cristal. En ese caso, no lo uses en el agua y llévalo a revisión cuanto antes.\n• La corona o los pulsadores están duros, flojos o no vuelven a su posición.\n• El cristal tiene una fisura o una pieza está suelta.\n• Recibió un golpe fuerte o estuvo cerca de un imán potente.\n• Ya se cumplió el plazo de servicio recomendado.\nNo abras el reloj ni intentes repararlo por tu cuenta. Consulta con nuestro equipo de asesores (en Nosotros → Contacto)."
+    }
+  ]
 }
