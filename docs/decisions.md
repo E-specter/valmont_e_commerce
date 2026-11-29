@@ -64,6 +64,7 @@
 | D-055 | 2026-11-28 | Asistente: replanteo con agente interno (OpenRouter, memoria y perfil en el sistema, búsqueda vectorial), httpx, perfil + último chat 24 h en servidor, todo con sesión, widget en casi todas las páginas, Figma, TypeScript, aviso y botones rápidos, evaluación opt-in, cumplimiento Perú → EE. UU. → ISO | APROBADA (plan v2 pendiente) |
 | D-056 | 2026-11-28 | Asistente plan v2: ideas de Hermes Agent sin instalarlo, ZDR estricto y rol estricto del asistente, sin embeddings en el MVP, chat 24 h desde el último mensaje, sin «Temporadas», cuidado solo con documentación oficial, lanzador sin sesión, inferidos 180 días, aviso por cuenta y versión, modelos de OpenRouter por configuración | APROBADA |
 | D-057 | 2026-11-28 | Asistente: guía de cuidado en JSON versionado, evidencia del aviso borrada con la cuenta, términos de relojería en breve, «Ayúdame a elegir» con recomendar y comparar (1 a 1, varios o los deseados), borradores del aviso y de la guía por el Leader, claves del asistente en `.env` | APROBADA |
+| D-058 | 2026-11-28 | Asistente: frames de T-187 aprobados, guía en «tú» firmada por el gerente y visible en el backoffice, aviso v1 cargado pendiente del asesor, borrador de los datos de servicio, stock de demostración repuesto, tope de presupuesto | APROBADA |
 
 ---
 
@@ -676,3 +677,17 @@
   - **E-A7:** se comparan **como máximo 3 relojes** por turno (igual que `MAX_CARDS`), con datos de `get_product_details`; no hay herramienta de comparación aparte. Si se piden más, el asistente pide elegir 3.
   - **E-A8:** «Ayúdame a elegir» abre tres opciones sin modelo («Recomiéndame un reloj», «Comparar relojes», «Comparar mis deseados»), y cada una envía un mensaje fijo en el modo `recommendations`.
 - **Consecuencias:** SPEC v2.1 (R20, la herramienta `list_my_wishlist`, §11.3, CA-ASSISTANT-48 y 49); T-182 amplía su alcance (también `domain.py`: `TOOLS` y prompt); T-187 añade las tres opciones; T-200 agrupa los pendientes técnicos (lectura única del carrito en el checkout y borrado del historial local al cerrar sesión).
+
+### D-058 — Asistente: D-B1…D-B6 (APROBADA, 2026-11-28)
+- **Contexto:** borradores de T-194 y T-199 (`docs/modules/assistant/borradores/`), frames de T-187 y QA de T-200.
+- **Decisiones del usuario:**
+  1. **D-B5 = A:** el usuario **aprueba por escrito los frames de T-187** (página `assistant` `221:13`), con los frames 12 (deseado «No disponible») y 17 (degradado de pedidos) como texto de `message`. T-189 pasa a READY.
+  2. **D-B1 = A:** la guía de cuidado tutea, como el resto del sitio.
+  3. **D-B2 = A:** el aviso del widget (versión 1) y la sección «Asistente de IA» de `/privacidad` se cargan ya, **pendientes de la confirmación del asesor legal** (comunicación del flujo transfronterizo a la ANPD, art. 21.2 del reglamento; si «Entendido» basta como consentimiento). Si el asesor pide cambios, se sube la versión y se vuelve a pedir el aviso (R10).
+  4. **D-B3:** el Leader redacta también los cuatro datos del negocio de la guía (plazo de servicio, prueba de hermeticidad, canal de servicio y garantía), con redacción prudente que no promete políticas que no existen.
+  5. **D-B4:** la guía la aprueba y firma **Victor Valmont, Gerente** (`reviewed_by`). Además, **la guía vigente y sus datos de aprobación deben verse en el backoffice**.
+  6. **D-B6 = A:** se repone el stock de demostración con ajustes auditados de inventory (DEMO-007 de 4 a 8; el resto ya estaba en su nivel; DEMO-005 y DEMO-012 están agotados por diseño de la semilla).
+- **Decisiones del Leader:**
+  - **E-A9:** `MAX_BUDGET_CENTS = 100_000_000_000` (S/ 1.000 millones) para `budget_min` y `budget_max`; fuera de rango → `InvalidTaste` (422). Hallazgo 4 de T-186.
+  - **E-A10:** la vista del backoffice es **de solo lectura** (D-N1 = A sigue: la guía se cambia con un commit revisado). Muestra el estado (vigente o pendiente), la versión, quién aprobó, la fecha y las secciones. Endpoint `GET /api/v1/admin/assistant/care-guide` (solo administrador, T-201) y página `/admin/asistente` (T-202). Reutiliza los componentes del backoffice sin un frame nuevo; frontend-lead la revisa.
+  - **E-A11:** el texto del aviso vive en `frontend/src/lib/assistant/notice.ts` (lo crea el Leader); T-194 queda en la sección de `/privacidad`, adaptada al estilo de `legal.ts` (sin marcadores de razón social: remite, como el resto de la política, al responsable y al correo de contacto ya publicados).

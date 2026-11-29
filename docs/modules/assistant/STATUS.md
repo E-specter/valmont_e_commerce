@@ -14,9 +14,9 @@
 | T-184 | Límites por usuario y globales (memoria) y circuito | backend-dev + qa | T-181 | DONE (df09cc7) |
 | T-185 | Endpoints `/api/v1/assistant/*` y cableado | backend-dev + qa | T-181…T-184, T-197 | DONE (668d673) |
 | T-186 | Verificación transversal del backend (seguridad, memoria, ZDR) | qa-reviewer | T-182…T-185, T-197 | BACKLOG |
-| T-187 | Figma: widget, aviso, botones, «Mis gustos», retomar chat, estados | frontend-lead | contrato §7 | **IN_REVIEW (frames pendientes de aprobación del usuario)** |
+| T-187 | Figma: widget, aviso, botones, «Mis gustos», retomar chat, estados | frontend-lead | contrato §7 | DONE (frames aprobados, D-058) |
 | T-188 | Cliente de API, almacén local y ruta SSR `bff/assistant/[...path]` | frontend-dev + qa | contrato §7 | DONE (a0d0884) |
-| T-189 | Widget TypeScript sin framework e inclusión en `StoreLayout` | frontend-dev + qa | T-187 aprobada, T-188 | BACKLOG |
+| T-189 | Widget TypeScript sin framework e inclusión en `StoreLayout` | frontend-dev + qa | T-187 aprobada, T-188 | READY |
 | T-190 | Entradas desde Mi cuenta y la ficha | frontend-dev + qa | T-189 | BACKLOG |
 | T-191 | E2E con el proveedor simulado | qa-reviewer | T-185, T-189, T-190, T-194, T-198 | BACKLOG |
 | T-192 | Evaluación con el modelo real por OpenRouter (opt-in) | qa-reviewer | T-185; **la clave del usuario** | **BLOCKED (clave)** |
@@ -28,6 +28,8 @@
 | T-198 | UI «Mis gustos» y «retomar tu último chat» | frontend-dev + qa | T-189, T-185 (contrato) | BACKLOG |
 | T-199 | Cargar el contenido oficial de «Cuidado de mi reloj» | backend-dev (carga) + negocio (texto) | T-182; **el texto del negocio** | **BLOCKED (contenido)** |
 | T-200 | Pendientes técnicos: lectura única del carrito en el checkout y borrado del historial local del asistente al cerrar sesión | Leader (código) + qa | T-188 | READY |
+| T-201 | Endpoint de solo lectura de la guía de cuidado para el backoffice (`GET /api/v1/admin/assistant/care-guide`) | backend-dev + qa | T-182 | READY |
+| T-202 | Página `/admin/asistente`: guía vigente, versión, aprobación y secciones (solo lectura) | frontend-dev + qa | T-201 (contrato) | READY |
 
 No queda ningún ID libre en el rango T-180…T-199: una corrección posterior pide un ID nuevo al Leader.
 
