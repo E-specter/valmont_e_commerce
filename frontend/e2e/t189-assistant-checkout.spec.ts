@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { liveEnv, type LiveEnv } from '../tests/helpers/supabase-live';
+import { ASSISTANT_NOTICE_VERSION } from '../src/lib/assistant/notice';
 import { browserCookies, createQaUser, deleteQaUser, type QaUser } from './helpers/admin';
 import { makeAdult, placeOrder, purgeSuiteOrders, stockOf, type OrderRef, type Stock } from './helpers/orders-live';
 import { CARDS, CVC, expiryText, pickQuietProduct } from './helpers/t098';
@@ -27,7 +28,7 @@ const DESKTOP = { width: DESKTOP_W, height: DESKTOP_H };
 const SMALL = { width: SMALL_W, height: SMALL_H };
 const STATE_URL = '**/bff/assistant/state';
 const CONVERSATION_URL = '**/bff/assistant/conversation';
-const NOTICE_VERSION = '1';
+const NOTICE_VERSION = ASSISTANT_NOTICE_VERSION;
 const STATE = {
   enabled: true,
   account_tag: '0123456789abcdef',

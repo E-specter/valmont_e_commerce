@@ -168,6 +168,34 @@ def test_ca34_an_acceptance_of_an_older_version_does_not_unlock_the_current_one(
     assert notice["current_version"] == NOTICE_VERSION and notice["accepted_version"] is None
 
 
+def test_t205_a_customer_who_accepted_version_1_must_accept_version_2(
+    make_live: MakeLive, env: Engine
+) -> None:
+    live = make_live()
+    user = live.user()
+    with env.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO app.assistant_notice_acceptances (user_id, version) VALUES (:u, '1')"
+            ),
+            {"u": user},
+        )
+
+    error = error_of(live.say(user, msg()), 403, "notice_required")
+    assert error["details"] == {"current_version": "2"}
+    state = live.ok("GET", STATE, user)["notice"]
+    assert state["current_version"] == "2" and state["accepted_version"] is None
+    old = live.send("POST", NOTICE, user, json={"version": "1"})
+    error_of(old, 409, "notice_version_mismatch")
+    assert count(env, "assistant_notice_acceptances") == 1, "solo la evidencia antigua"
+
+    accept(live, user)
+
+    assert live.say(user, msg()).status_code == 200
+    assert live.ok("GET", STATE, user)["notice"]["accepted_version"] == "2"
+    assert count(env, "assistant_notice_acceptances") == 2, "la evidencia de la v1 se conserva"
+
+
 def test_ca34_the_state_reports_the_accepted_version_and_its_date(make_live: MakeLive) -> None:
     live = make_live()
     user = live.user()

@@ -2,6 +2,7 @@
 // simulación del asistente en el navegador (como en T-189; el flujo con el proveedor simulado es T-191) y un «sondeo» que pulsa cada control de una
 // zona y anota qué hizo (abrir el widget con qué detalle, o navegar). No depende de clases ni de atributos internos: solo de roles, nombres y eventos.
 import { expect, type Locator, type Page } from '@playwright/test';
+import { ASSISTANT_NOTICE_VERSION } from '../../src/lib/assistant/notice';
 import { sequence } from './ui-a';
 
 export const NONE = 0;
@@ -12,7 +13,7 @@ export const TOLERANCE = 0.5;
 export const OPEN_EVENT = 'valmont:assistant:open';
 export const PANEL_EVENT = 'valmont:assistant:panel';
 const SETTLE_MS = 5000;
-const NOTICE_VERSION = '1';
+const NOTICE_VERSION = ASSISTANT_NOTICE_VERSION;
 const PRICE_CENTS = 1850050;
 const LABEL_CUT = 30;
 

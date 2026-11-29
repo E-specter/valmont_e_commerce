@@ -51,6 +51,8 @@ test.describe('/privacidad#asistente-ia', () => {
     await expect(section).toContainText('metadatos');
     await expect(section).toContainText('180 días');
     await expect(section).toContainText('24 horas');
+    await expect(section).toContainText('El historial completo (hasta 200 mensajes) vive solo en tu navegador');
+    await expect(section).toContainText('aviso del asistente, versión 2, del 29 de noviembre de 2026');
     await expect(section).toContainText('No decide precios, stock, disponibilidad ni el estado de tus pedidos');
     const text = (await page.locator('main').textContent()) ?? '';
     expect(text.includes('[') || text.includes(']')).toBe(false);

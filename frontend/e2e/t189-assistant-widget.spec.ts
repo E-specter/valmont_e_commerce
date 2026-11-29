@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { ASSISTANT_NOTICE_VERSION } from '../src/lib/assistant/notice';
 import { expectNoA11yViolations } from './helpers/axe';
 import { collectConsoleErrors } from './helpers/page';
 import { indices, sequence } from './helpers/ui-a';
@@ -29,7 +30,8 @@ const PRICE_CENTS = 1850050;
 const STATE_URL = '**/bff/assistant/state';
 const MESSAGES_URL = '**/bff/assistant/messages';
 const CONVERSATION_URL = '**/bff/assistant/conversation';
-const NOTICE_VERSION = '1';
+// La versión viene del código (T-205): el servidor y el widget deben coincidir (se comprueba en assistant-flow.spec.ts).
+const NOTICE_VERSION = ASSISTANT_NOTICE_VERSION;
 const HOSTILE = '<img src=x onerror="window.__xss=1"><script>window.__xss=1</script>';
 const STORE_PATHS = ['/', '/relojes', '/nosotros', '/privacidad', '/terminos', '/pagina-que-no-existe-t189'];
 const AUTH_PATHS = ['/ingresar', '/registro'];

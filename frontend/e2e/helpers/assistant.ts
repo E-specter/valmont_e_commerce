@@ -170,6 +170,15 @@ export function seedInferred(c: Customer, key: 'style' | 'usage', value: string,
   if (!out.includes(c.id)) throw new Error('no se sembró: el usuario no es de la suite');
 }
 
+/** Siembra la aceptación de una versión del aviso (p. ej. la 1 de antes de T-205): el backend ya no admite aceptarla por la API. Solo usuarios de la suite. */
+export function seedNotice(c: Customer, version: string): void {
+  if (!UUID.test(c.id) || !/^[0-9]{1,3}$/.test(version)) throw new Error('valor no admitido');
+  const out = psql(
+    `INSERT INTO app.assistant_notice_acceptances (user_id, version) SELECT p.user_id, '${version}' FROM app.profiles p WHERE p.user_id = '${c.id}' AND p.user_id IN (SELECT id FROM auth.users WHERE email LIKE 'qa-t126-t191%') RETURNING user_id`,
+  );
+  if (!out.includes(c.id)) throw new Error('no se sembró: el usuario no es de la suite');
+}
+
 /** Cookies de sesión en un contexto del navegador para el sitio `origin`. */
 export const loginAs = (context: BrowserContext, c: Customer, origin: string): Promise<void> =>
   context.addCookies(c.cookies.map((k) => ({ name: k.name, value: k.value, url: origin, httpOnly: true, sameSite: 'Lax' as const })));

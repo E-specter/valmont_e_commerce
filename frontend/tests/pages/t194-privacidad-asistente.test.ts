@@ -114,7 +114,7 @@ describe('/privacidad · datos de la sección «Asistente de IA»', () => {
     expect(has(p, '24 horas desde tu último mensaje')).toBe(true);
     expect(has(p, 'no entra en las copias de seguridad')).toBe(true);
     expect(has(p, 'Tus gustos y esa constancia sí entran en nuestras copias de seguridad')).toBe(true);
-    expect(has(p, 'solo en tu navegador')).toBe(true);
+    expect(has(p, 'El historial completo (hasta 200 mensajes) vive solo en tu navegador y se borra al cerrar sesión')).toBe(true);
     expect(has(p, 'Borrar conversación')).toBe(true);
     expect(has(p, 'no guardan el contenido de tus mensajes')).toBe(true);
   });
@@ -151,9 +151,11 @@ describe('/privacidad · datos de la sección «Asistente de IA»', () => {
     expect(has(p, 'Autoridad Nacional de Protección de Datos Personales')).toBe(true);
   });
 
-  test('P9 · versión 1 del aviso y nueva aceptación si cambia', () => {
+  test('P9 · versión 2 del aviso, del 29 de noviembre de 2026, y nueva aceptación si cambia (T-205)', () => {
     const p = para('Versión');
-    expect(has(p, 'versión 1')).toBe(true);
+    expect(has(p, 'versión 2, del 29 de noviembre de 2026')).toBe(true);
+    expect(has(p, 'versión 1')).toBe(false);
+    expect(has(p, '28 de noviembre')).toBe(false);
     expect(has(p, 'te pediremos aceptarlo de nuevo')).toBe(true);
   });
 
@@ -225,8 +227,8 @@ describe('T-194 · lo demás no cambia', () => {
     expect(sha(about)).toBe(ABOUT_HASH);
   });
 
-  test('las demás secciones de /privacidad, su título y descripción son idénticos a main; la fecha pasa a 2026-11-28 (T-203)', () => {
-    expect(privacy.updated).toBe('2026-11-28');
+  test('las demás secciones de /privacidad, su título y descripción son idénticos a main; la fecha pasa a 2026-11-29 (T-205)', () => {
+    expect(privacy.updated).toBe('2026-11-29');
     // La huella de main incluye la fecha anterior: se restituye solo ese campo para seguir comparando todo lo demás.
     const rest = { ...privacy, updated: '2026-10-01', sections: privacy.sections.filter((s) => s.id !== SECTION_ID) };
     expect(sha(rest)).toBe(PRIVACY_REST_HASH);

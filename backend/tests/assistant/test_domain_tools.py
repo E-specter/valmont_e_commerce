@@ -70,7 +70,7 @@ def test_the_limits_match_the_package_signature() -> None:
     assert domain.MAX_TOOL_CALLS == 8
     assert timedelta(hours=24) == domain.CONVERSATION_TTL
     assert timedelta(days=180) == domain.INFERRED_TTL
-    assert domain.NOTICE_VERSION == "1"
+    assert domain.NOTICE_VERSION == "2"  # D-B8: el aviso con el historial local es la versión 2
 
 
 def test_the_fixed_messages_fit_the_presentation_limits() -> None:

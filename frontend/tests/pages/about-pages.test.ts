@@ -192,9 +192,9 @@ describe('/privacidad · contenido exigido (RNF10, Ley 29733, D-041 P-8, D-043, 
     expect(t).toContain(PRIVACY_VERSION);
   });
 
-  test('cabecera literal: «Última actualización: 28 de noviembre de 2026 · Versión 2026-11» (T-203)', async () => {
-    expect(privacy.updated).toBe('2026-11-28');
-    expect(await body()).toContain('Última actualización: 28 de noviembre de 2026 · Versión 2026-11');
+  test('cabecera literal: «Última actualización: 29 de noviembre de 2026 · Versión 2026-11» (T-205)', async () => {
+    expect(privacy.updated).toBe('2026-11-29');
+    expect(await body()).toContain('Última actualización: 29 de noviembre de 2026 · Versión 2026-11');
   });
 
   test('declara las finalidades, con la fecha de nacimiento entre ellas (P-8)', async () => {

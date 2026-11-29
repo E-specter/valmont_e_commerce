@@ -8,7 +8,7 @@ import { FRONTEND } from '../helpers/css';
 // T-194 · aviso corto del widget (CA-ASSISTANT-34 y 37; SPEC R10; D-058.3; E-A11). Las constantes son contrato con el backend.
 const ONE = 1;
 const MAX_CHARS = 600;
-const APPROVED_CHARS = 551;
+const APPROVED_CHARS = 593;
 const DOMAIN_PY = resolve(FRONTEND, '../backend/src/valmont/modules/assistant/domain.py');
 // Marcas diacríticas Unicode: la "ó" descompuesta deja "o" + U+0301 y casa; "o" no.
 // Probar: https://regex101.com/?flavor=javascript&regex=%5Cp%7BM%7D&flags=gu
@@ -16,7 +16,7 @@ const DIACRITICS = /\p{M}/gu;
 const norm = (s: string): string => s.normalize('NFD').replace(DIACRITICS, '').toLowerCase();
 const has = (needle: string): boolean => norm(ASSISTANT_NOTICE).includes(norm(needle));
 const hasBracket = (s: string): boolean => s.includes('[') || s.includes(']');
-/** Valor de `NOTICE_VERSION = "1"` en domain.py (la línea que empieza por el nombre, entre comillas). */
+/** Valor de `NOTICE_VERSION = "2"` en domain.py (la línea que empieza por el nombre, entre comillas). */
 const backendVersion = (): string | undefined =>
   readFileSync(DOMAIN_PY, 'utf8')
     .split('\n')
@@ -24,13 +24,13 @@ const backendVersion = (): string | undefined =>
     ?.split('"')[ONE];
 
 describe('notice.ts · constantes', () => {
-  test('ASSISTANT_NOTICE_ACCEPT es exactamente «Entendido» y la versión es exactamente "1"', () => {
+  test('ASSISTANT_NOTICE_ACCEPT es exactamente «Entendido» y la versión es exactamente "2" (D-B8)', () => {
     expect(ASSISTANT_NOTICE_ACCEPT).toBe('Entendido');
-    expect(ASSISTANT_NOTICE_VERSION).toBe('1');
+    expect(ASSISTANT_NOTICE_VERSION).toBe('2');
     expect(typeof ASSISTANT_NOTICE_VERSION).toBe('string');
   });
 
-  test('ASSISTANT_NOTICE es un texto de 600 caracteres o menos (551 en la versión aprobada), sin saltos ni marcadores', () => {
+  test('ASSISTANT_NOTICE es un texto de 600 caracteres o menos (593 en la versión 2 aprobada), sin saltos ni marcadores', () => {
     expect(typeof ASSISTANT_NOTICE).toBe('string');
     expect(ASSISTANT_NOTICE.length).toBeGreaterThan(0);
     expect(ASSISTANT_NOTICE.length).toBeLessThanOrEqual(MAX_CHARS);
@@ -72,8 +72,12 @@ describe('notice.ts · contenido (SPEC R10 y R4)', () => {
     ['hasta que los borres', 'los deducidos, 180 días', 'último chat 24 h', 'fuera de las copias de seguridad'].forEach((t) => expect(has(t), t).toBe(true));
   });
 
-  test('menciona los derechos (ver, corregir, borrar y exportar los gustos) y el consentimiento «Entendido»', () => {
-    expect(has('Puedes ver, corregir, borrar y exportar tus gustos')).toBe(true);
+  test('dice que este navegador guarda el historial hasta cerrar sesión (D-B8, versión 2)', () => {
+    expect(has('este navegador guarda tu historial hasta que cierres sesión')).toBe(true);
+  });
+
+  test('menciona los derechos (ver, borrar y exportar los gustos) y el consentimiento «Entendido»', () => {
+    expect(has('Puedes ver, borrar y exportar tus gustos')).toBe(true);
     expect(ASSISTANT_NOTICE).toContain(`«${ASSISTANT_NOTICE_ACCEPT}»`);
     expect(has('aceptas este uso')).toBe(true);
   });

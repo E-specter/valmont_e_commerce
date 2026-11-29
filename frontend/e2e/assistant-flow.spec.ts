@@ -5,7 +5,7 @@ import { liveEnv, type LiveEnv } from '../tests/helpers/supabase-live';
 import { ASSISTANT_NOTICE, ASSISTANT_NOTICE_VERSION } from '../src/lib/assistant/notice';
 import { expectNoA11yViolations } from './helpers/axe';
 import {
-  acceptNotice, bubbles, cardsOf, createCustomer, dropCustomer, launcher, loginAs, logOf, openWidget, recordReplies, rowsOf, say, seedInferred, startBackend,
+  acceptNotice, bubbles, cardsOf, createCustomer, dropCustomer, launcher, loginAs, logOf, openWidget, recordReplies, rowsOf, say, seedInferred, seedNotice, startBackend,
   startStore, textbox, userBubbles, widget, windowOf, type Backend, type Customer, type Store,
 } from './helpers/assistant';
 import { ASESOR, INFO, ORDERS, RECOMMEND, TASTES, overflowX, smallTargets } from './helpers/t190';
@@ -132,7 +132,7 @@ test.beforeAll(async ({}, info) => {
   guide = (JSON.parse(readFileSync(GUIDE, 'utf8')) as { sections: Section[] }).sections;
   const res = await fetch(`${be.apiBase}/api/v1/catalog/products?page_size=24`);
   catalog = ((await res.json()) as { items: Product[] }).items;
-  const tags = ['notice', 'modes', 'care', 'cards', 'tastes', 'other', 'resume', 'entries', 'logout', 'misc'];
+  const tags = ['notice', 'modes', 'care', 'cards', 'tastes', 'other', 'resume', 'entries', 'logout', 'misc', 'legacy'];
   const made = await sequence(tags, (tag) => createCustomer(env, be.apiBase, tag));
   tags.forEach((tag, i) => (named[tag] = made[i]));
   admin = await createCustomer(env, be.apiBase, 'admin', 'admin');
@@ -213,7 +213,7 @@ test.describe('CA-ASSISTANT-35 y 41 · sin sesión la ruta SSR responde 401 sola
     await sequence(reads, async (path) => expect((await request.get(url(`/bff/assistant/${path}`))).status(), `GET ${path}`).toBe(UNAUTHORIZED));
     const writes: [string, string, unknown][] = [
       ['POST', 'messages', { mode: 'recommendations', message: 'hola' }],
-      ['POST', 'notice', { version: '1' }],
+      ['POST', 'notice', { version: '2' }],
       ['PUT', 'taste/style', { value: 'modern' }],
       ['DELETE', 'taste/style', undefined],
       ['DELETE', 'taste', undefined],
@@ -234,11 +234,11 @@ test.describe('CA-ASSISTANT-35 y 41 · sin sesión la ruta SSR responde 401 sola
 
 // --- 2. Aviso (R10, CA-ASSISTANT-34 y 37) -----------------------------------------------------------------------------------------------------------------
 test.describe('CA-ASSISTANT-34 y 37 · el aviso', () => {
-  test('versión 1 igual en el frontend y el backend; el widget no envía hasta pulsar «Entendido» y el servidor lo exige', async ({ page, context }) => {
+  test('versión 2 igual en el frontend y el backend; el widget no envía hasta pulsar «Entendido» y el servidor lo exige', async ({ page, context }) => {
     const c = named.notice;
     await ses(context, c);
     const state = await (await context.request.get(url('/bff/assistant/state'))).json();
-    expect(ASSISTANT_NOTICE_VERSION).toBe('1');
+    expect(ASSISTANT_NOTICE_VERSION).toBe('2');
     expect(state.notice.current_version, 'ASSISTANT_NOTICE_VERSION del frontend = state.notice.current_version del backend').toBe(ASSISTANT_NOTICE_VERSION);
     expect(state.notice.accepted_version).toBeNull();
     const messagesBefore = messageHits();
@@ -256,9 +256,34 @@ test.describe('CA-ASSISTANT-34 y 37 · el aviso', () => {
     expect((await refused.json()).error.code).toBe('notice_required');
     expect(latestTurn(), 'el turno rechazado queda registrado sin pasar por el modelo').toMatchObject({ outcome: 'notice_required', rounds: NONE, tools: '-' });
     expect(messageHits() - messagesBefore).toBe(ONE);
-    // Otra versión: 409 y nada guardado (CA-34).
-    expect((await post(context.request, 'notice', { version: '2' })).status()).toBe(CONFLICT);
+    // Otra versión, incluida la 1 anterior: 409 y nada guardado (CA-34).
+    expect((await post(context.request, 'notice', { version: '1' })).status()).toBe(CONFLICT);
+    expect((await post(context.request, 'notice', { version: '3' })).status()).toBe(CONFLICT);
     expect(rowsOf(c).notices).toBe(NONE);
+  });
+
+  test('T-205 · quien aceptó la versión 1 vuelve a ver el aviso con el historial local; «Entendido» envía la versión 2 y la 1 sigue como evidencia', async ({ page, context }) => {
+    const c = named.legacy;
+    seedNotice(c, '1');
+    await ses(context, c);
+    const state = await (await context.request.get(url('/bff/assistant/state'))).json();
+    expect(state.notice).toMatchObject({ current_version: '2', accepted_version: null });
+    const refused = await post(context.request, 'messages', { mode: 'recommendations', message: 'hola' });
+    expect(refused.status()).toBe(FORBIDDEN);
+    await openWidget(page, url('/'));
+    const section = windowOf(page).getByRole('region', { name: 'Aviso de privacidad del asistente' });
+    await expect(section).toBeVisible();
+    expect(norm(await section.innerText())).toContain('este navegador guarda tu historial hasta que cierres sesión');
+    await expect(textbox(page)).toBeHidden();
+    const sent: unknown[] = [];
+    page.on('request', (r) => r.method() === 'POST' && r.url().endsWith('/bff/assistant/notice') && sent.push(r.postDataJSON()));
+    await acceptNotice(page);
+    expect(sent).toEqual([{ version: '2' }]);
+    expect(rowsOf(c).notices, 'la evidencia de la versión 1 se conserva y se suma la 2').toBe(TWO);
+    await page.reload();
+    await launcher(page).click();
+    await expect(textbox(page)).toBeVisible();
+    await expect(windowOf(page).getByRole('region', { name: 'Aviso de privacidad del asistente' })).toHaveCount(NONE);
   });
 
   test('«Entendido» llama a POST /notice una vez, guarda la evidencia, es idempotente y no vuelve a pedirse (ni al recargar ni desde otro contexto)', async ({ page, context, browser }) => {
@@ -267,10 +292,11 @@ test.describe('CA-ASSISTANT-34 y 37 · el aviso', () => {
     await openWidget(page, url('/'));
     const noticeCalls: string[] = [];
     page.on('request', (r) => r.method() === 'POST' && r.url().endsWith('/bff/assistant/notice') && noticeCalls.push(r.url()));
+    const acceptedBefore = be.assistantHits().filter((h) => h.method === 'POST' && h.path.endsWith('/notice') && h.status === OK).length;
     await acceptNotice(page);
     await expect(shortcut(page, 'Catálogo')).toBeVisible();
     expect(noticeCalls).toHaveLength(ONE);
-    expect(be.assistantHits().filter((h) => h.method === 'POST' && h.path.endsWith('/notice') && h.status === OK)).toHaveLength(ONE);
+    expect(be.assistantHits().filter((h) => h.method === 'POST' && h.path.endsWith('/notice') && h.status === OK).length - acceptedBefore).toBe(ONE);
     expect(rowsOf(c).notices, 'evidencia (cuenta, versión, fecha) guardada').toBe(ONE);
     await page.reload();
     await launcher(page).click();

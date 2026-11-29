@@ -176,7 +176,7 @@ test.describe('pie · enlaces legales', () => {
     await expect(main).toContainText('4 dígitos');
     await expect(main).toContainText('httpOnly');
     await expect(main).toContainText('ARCO');
-    await expect(main).toContainText('Última actualización: 28 de noviembre de 2026 · Versión 2026-11');
+    await expect(main).toContainText('Última actualización: 29 de noviembre de 2026 · Versión 2026-11');
     expect(await main.locator('script').count()).toBe(NONE);
   });
 });

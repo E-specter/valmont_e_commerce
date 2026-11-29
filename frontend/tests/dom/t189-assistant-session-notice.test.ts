@@ -20,7 +20,7 @@ const NONE = 0;
 const ONE = 1;
 const TWO = 2;
 const LOGIN_TEXT = 'Ingresa para usar el asistente';
-const NOTICE_CHUNKS = ['exigimos cero retención de datos', 'no los escribas en el chat'];
+const NOTICE_CHUNKS = ['exigimos cero retención', 'no los escribas en el chat'];
 // Acepta el nombre del botón de aceptar: "Entendido" casa; "Cerrar" no.
 // https://regex101.com/?regex=%5Eentendido%24&flags=i
 const ACCEPT = /^entendido$/i;
@@ -153,8 +153,19 @@ describe('CA-ASSISTANT-37 · aviso antes del primer mensaje', () => {
     expect(control(ACCEPT)).toBeDefined();
   });
 
+  test('T-205 · quien aceptó la versión 1 vuelve a ver el aviso de la versión 2 y «Entendido» envía la 2', async () => {
+    arrange(api, { state: state({ notice: { current_version: '2', accepted_version: '1', accepted_at: '2026-11-28T12:00:00Z' } }) });
+    await ready();
+    expect(ASSISTANT_NOTICE_VERSION).toBe('2');
+    expect(control(ACCEPT), 'el aviso se muestra otra vez').toBeDefined();
+    expect(textbox()).toBeUndefined();
+    await press(ACCEPT);
+    expect(api.acceptNotice).toHaveBeenCalledWith('2');
+    expect(control(ACCEPT)).toBeUndefined();
+  });
+
   test('CA-ASSISTANT-37 · el servidor sube la versión (aceptada = antigua, vigente = nueva): se muestra el aviso y no se puede enviar', async () => {
-    arrange(api, { state: state({ notice: { current_version: '2', accepted_version: ASSISTANT_NOTICE_VERSION, accepted_at: '2026-01-01T00:00:00Z' } }) });
+    arrange(api, { state: state({ notice: { current_version: '3', accepted_version: ASSISTANT_NOTICE_VERSION, accepted_at: '2026-01-01T00:00:00Z' } }) });
     await ready();
     expect(control(ACCEPT), 'el aviso se muestra').toBeDefined();
     if (textbox()) {
@@ -165,8 +176,8 @@ describe('CA-ASSISTANT-37 · aviso antes del primer mensaje', () => {
     expect(calls(api).sendMessage).toBe(NONE);
   });
 
-  test('CA-ASSISTANT-37 · vigente distinta de la que conoce el frontend (aceptada = vigente = «2»): no avanza al chat hasta que coincidan', async () => {
-    arrange(api, { state: state({ notice: { current_version: '2', accepted_version: '2', accepted_at: '2026-01-01T00:00:00Z' } }) });
+  test('CA-ASSISTANT-37 · vigente distinta de la que conoce el frontend (aceptada = vigente = «3»): no avanza al chat hasta que coincidan', async () => {
+    arrange(api, { state: state({ notice: { current_version: '3', accepted_version: '3', accepted_at: '2026-01-01T00:00:00Z' } }) });
     await ready();
     expect(control(ACCEPT), 'el aviso se muestra').toBeDefined();
     await press(ACCEPT);

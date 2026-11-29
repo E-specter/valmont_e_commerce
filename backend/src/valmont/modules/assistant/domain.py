@@ -30,7 +30,7 @@ MAX_BUDGET_CENTS = 2_147_483_647  # máximo de products.price_cents (integer) (R
 CONVERSATION_TTL = timedelta(hours=24)
 INFERRED_TTL = timedelta(days=180)
 TURN_TIMEOUT = timedelta(seconds=25)
-NOTICE_VERSION = "1"
+NOTICE_VERSION = "2"
 STYLES = ("classic", "elegant", "sporty", "minimalist", "modern", "vintage")
 # Mismas etiquetas que el frontend (availability.ts, admin/status.ts): nunca códigos internos al cliente.
 AVAILABILITY_LABELS = {

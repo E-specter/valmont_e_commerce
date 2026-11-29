@@ -64,6 +64,16 @@ def test_an_older_notice_version_does_not_count() -> None:
     no_work_done(rig)
 
 
+def test_t205_an_acceptance_of_version_1_does_not_count_for_version_2() -> None:
+    notices = InMemoryNoticeStore()
+    notices.rows[USER_A] = [AcceptedNotice("1", NOW)]
+    rig = build_rig(submit_response(), notice_accepted=False, notices=notices)
+    with pytest.raises(NoticeRequired) as raised:
+        rig.ask("Hola")
+    assert raised.value.current_version == NOTICE_VERSION == "2"
+    no_work_done(rig)
+
+
 def test_the_notice_of_another_account_does_not_count() -> None:
     notices = InMemoryNoticeStore()
     notices.rows[USER_B] = [AcceptedNotice(NOTICE_VERSION, NOW)]

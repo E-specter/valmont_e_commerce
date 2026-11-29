@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { ASSISTANT_NOTICE_VERSION } from '../../src/lib/assistant/notice';
 
 // T-198 · ayudantes de los E2E de «Mis gustos» y «Retomaste tu último chat». El API del asistente se simula en el navegador (`page.route` sobre
 // /bff/assistant/*) con un estado en memoria que imita el servidor (SPEC §4 R6 y §7.1); el flujo con el proveedor simulado de punta a punta es T-191.
@@ -15,7 +16,7 @@ const SMALL_H = 740;
 const BUDGET_CENTS = 2_000_000;
 const DIAMETER_MM = 40;
 export const SMALL = { width: SMALL_W, height: SMALL_H };
-export const NOTICE_VERSION = '1';
+export const NOTICE_VERSION = ASSISTANT_NOTICE_VERSION;
 export const ACCOUNT_TAG = '0123456789abcdef';
 export const EXPORT_FILE = 'valmont-mis-datos-asistente.json';
 export const EXPIRES = '2026-11-29T20:30:00Z'; // 15:30 en Lima

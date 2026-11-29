@@ -190,6 +190,19 @@ def test_ca34_another_notice_version_is_409_and_saves_nothing(
     error_of(api.say(USER_A, msg()), 403, "notice_required")
 
 
+def test_t205_the_previous_notice_version_1_is_409_and_saves_nothing(
+    make_api: Callable[..., Api],
+) -> None:
+    api = make_api(notice_accepted=False)
+
+    response = api.send("POST", NOTICE, USER_A, json={"version": "1"})
+
+    error = error_of(response, 409, "notice_version_mismatch")
+    assert error["details"] == {"current_version": "2"}
+    assert api.rig.notices.accepts == [] and api.rig.notices.rows == {}
+    error_of(api.say(USER_A, msg()), 403, "notice_required")
+
+
 @pytest.mark.parametrize(
     "body",
     [

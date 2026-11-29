@@ -111,7 +111,7 @@ def test_accepting_the_notice_twice_is_idempotent() -> None:
     assert len(rig.notices.accepted(USER_A)) == 1
 
 
-@pytest.mark.parametrize("version", ["0", "2", "", "1 ", "01"])
+@pytest.mark.parametrize("version", ["0", "1", "3", "", "2 ", "02"])
 def test_another_version_is_a_mismatch_and_nothing_is_stored(version: str) -> None:
     rig = build_rig(notice_accepted=False)
     with pytest.raises(NoticeVersionMismatch) as raised:
