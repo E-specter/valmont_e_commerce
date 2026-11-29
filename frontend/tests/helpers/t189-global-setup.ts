@@ -20,6 +20,8 @@ export default async function setup(project: TestProject): Promise<void> {
   const g = globalThis as Record<string, unknown>;
   g.HTMLElement ??= class {};
   g.customElements ??= { get: () => undefined, define: () => undefined };
+  // T-198: la isla de gustos engancha un escuchador en `document` al cargarse; en Node basta un sustituto sin efecto.
+  g.document ??= { addEventListener: () => undefined, removeEventListener: () => undefined };
   const { default: ChatWidget } = await import('../../src/components/assistant/ChatWidget.astro');
   const container = await AstroContainer.create();
   const render = (props: Record<string, unknown>, path = '/'): Promise<string> =>

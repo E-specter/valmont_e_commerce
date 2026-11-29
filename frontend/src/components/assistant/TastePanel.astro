@@ -1,0 +1,212 @@
+---
+// Panel «Mis gustos» (T-198, SPEC §11.5). Plantillas fijas y estilos; la lógica y el pintado de las filas
+// están en `islands/assistant-tastes.ts`, que se registra con `registerPanel('tastes', …)`.
+import Button from '../ui/Button.astro';
+import Notice from '../ui/Notice.astro';
+---
+
+<template data-tpl="tastes-empty">
+  <div class="vmt-empty">
+    <Notice tone="info" title="Aún no guardamos gustos">
+      <p>Cuéntame qué buscas y lo iré anotando aquí. Tú decides qué se queda: puedes confirmarlo, cambiarlo o quitarlo.</p>
+    </Notice>
+    <Button size="sm" data-ta="choose">Ayúdame a elegir</Button>
+  </div>
+</template>
+
+<template data-tpl="tastes-confirm">
+  <div class="vmt-confirm" role="group" aria-labelledby="vmt-confirm-title">
+    <Notice tone="warning" title="¿Borrar todos tus gustos?" id="vmt-confirm-title">
+      <p data-slot="count"></p>
+      <p>No se puede deshacer.</p>
+      <div slot="actions" class="vmw-links">
+        <Button size="md" variant="danger" data-ta="clear-yes">Sí, borrar todos</Button>
+        <Button size="md" variant="secondary" data-ta="clear-no">Cancelar</Button>
+      </div>
+    </Notice>
+  </div>
+</template>
+
+<template data-tpl="tastes-error">
+  <Notice tone="error" title="No pudimos cargar tus gustos">
+    <p>Revisa tu conexión e inténtalo de nuevo.</p>
+    <Button slot="actions" size="sm" variant="secondary" data-ta="retry">Reintentar</Button>
+  </Notice>
+</template>
+
+<script>
+  import '../../islands/assistant-tastes';
+</script>
+
+<style is:global>
+  @layer components {
+    .vmt,
+    .vmt-list,
+    .vmt-edit,
+    .vmt-empty {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-12);
+    }
+    .vmt-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .vmt-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: var(--text-body-editorial);
+      line-height: 24px;
+      text-transform: uppercase;
+    }
+    .vmt-title:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .vmt-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      padding: var(--space-12);
+      border: 1px solid var(--stroke-control);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    /* El borde discontinuo refuerza el texto «Inferido» / «Descartado»: el estado no depende del color */
+    .vmt-row--inferred {
+      border-style: solid;
+    }
+    .vmt-row--rejected {
+      border-style: dashed;
+      color: var(--text-secondary);
+    }
+    .vmt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-8);
+    }
+    .vmt-value {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+    }
+    .vmt-small {
+      margin: 0;
+      font-size: var(--text-caption);
+      color: var(--text-secondary);
+    }
+    .vmt-foot {
+      display: flex;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+    }
+    .vmt-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      min-block-size: var(--touch-target);
+      padding: 12px var(--space-24);
+      border: 1.5px solid var(--color-ink);
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-heading);
+      font-size: var(--text-body-ui);
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .vmt-btn:is(:hover, :focus-visible) {
+      background: var(--color-ink);
+      color: var(--color-ivory);
+    }
+    .vmt-btn:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .vmt-btn--primary {
+      background: var(--color-yellow);
+    }
+    .vmt-btn--danger {
+      border-color: var(--color-red-strong);
+      color: var(--color-red-strong);
+    }
+    .vmt-confirm .btn {
+      min-block-size: var(--touch-target);
+    }
+    .vmt-btn:disabled,
+    .vmw-chip:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+    .vmt-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .vmt-opt {
+      position: relative;
+      display: inline-flex;
+    }
+    .vmt-opt input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+    .vmt-opt span {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--touch-target);
+      padding: 10px var(--space-16);
+      border: 1px solid var(--stroke-control);
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+    }
+    .vmt-opt input:checked + span {
+      background: var(--color-ink);
+      color: var(--color-ivory);
+    }
+    .vmt-opt input:checked + span::before {
+      content: '✓';
+      margin-inline-end: var(--space-4);
+    }
+    .vmt-opt input:focus-visible + span {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .vmt-field {
+      font-size: var(--text-caption);
+      font-weight: var(--weight-semibold);
+    }
+    .vmt-input {
+      min-block-size: var(--touch-target);
+      padding: 0 var(--space-16);
+      border: 1px solid var(--stroke-control);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font: inherit;
+    }
+    .vmt-input:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .vmt-error {
+      margin: 0;
+      color: var(--color-red-strong);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+    }
+  }
+</style>

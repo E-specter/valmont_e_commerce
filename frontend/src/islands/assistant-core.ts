@@ -20,6 +20,7 @@ import type {
   AssistantState,
   MatchCode,
   ProductCard,
+  ConversationView,
   QuickAction,
   StoredMessage,
   Taste,
@@ -28,7 +29,7 @@ import type {
 export type { AssistantMode };
 
 // --- Registro de paneles (T-198 registra «Mis gustos») ---------------------------------------------
-export type PanelContext = { state: AssistantState; refreshState(): Promise<void>; close(): void };
+export type PanelContext = { state: AssistantState; refreshState(): Promise<void>; close(): void; /** T-198: los gustos vigentes tras una acción, para los chips del chat. */ tastesChanged?(tastes: Taste[]): void };
 type PanelMount = (el: HTMLElement, ctx: PanelContext) => () => void;
 const panels = new Map<'tastes', PanelMount>();
 
@@ -118,6 +119,8 @@ export class AssistantController {
   pending = false;
   noticeBusy = false;
   noticeFailed = false;
+  /** Caducidad del chat retomado del servidor (T-198); `null` si no se muestra el aviso «Retomaste tu último chat». */
+  resumeExpiresAt: string | null = null;
   /** Marca de tiempo (ms) en que termina el 429; `null` si no hay límite activo. */
   retryAt: number | null = null;
   private tag: string | null = null;
@@ -192,6 +195,7 @@ export class AssistantController {
     this.state = null;
     this.tag = null;
     this.turns = [];
+    this.resumeExpiresAt = null;
     this.retryAt = null;
     clearAllAssistantStorage();
     this.view = 'nosession';
@@ -275,6 +279,7 @@ export class AssistantController {
     // No se envía sin sesión, sin estado, sin aceptar el aviso, con otra petición en curso ni en cuenta atrás.
     if (this.view !== 'chat' || this.pending || !this.state || this.retryActive()) return;
     this.mode = input.mode;
+    this.resumeExpiresAt = null;
     const ctx = input.context ?? (this.product && input.mode !== 'order' ? { product_slug: this.product.slug } : undefined);
     this.menu = null;
     this.pending = true;
@@ -350,6 +355,7 @@ export class AssistantController {
     if (this.tag) clearHistory(this.tag);
     this.turns = [];
     this.menu = null;
+    this.resumeExpiresAt = null;
     this.emit();
     try {
       await this.deps.deleteConversation();
@@ -357,6 +363,26 @@ export class AssistantController {
       if (e instanceof NoSessionError) this.dropSession();
       // otros errores: el historial local ya está vacío; el chat del servidor caduca solo (24 h)
     }
+  }
+
+  /** SPEC §11.6: si el chat del servidor es más reciente que el último mensaje local, lo adopta y muestra el aviso. */
+  adoptServerConversation(conv: ConversationView): boolean {
+    if (this.view !== 'chat' || !this.tag || this.pending) return false;
+    const last = this.turns.at(-1);
+    if (last && Date.parse(conv.updated_at) <= Date.parse(last.at)) return false;
+    this.turns = conv.messages.map((m) => ({ ...m, kind: 'normal', quickReplies: [], tastes: [] }));
+    this.resumeExpiresAt = conv.expires_at;
+    this.save();
+    this.emit();
+    return true;
+  }
+
+  /** T-198: tras confirmar, cambiar o quitar gustos, el último bloque de chips refleja los vigentes. */
+  updateTastes(tastes: Taste[]): void {
+    const last = this.turns.findLast((t) => t.role === 'assistant' && t.tastes.length > 0);
+    if (!last) return;
+    last.tastes = tastes.filter((t) => t.status !== 'rejected');
+    this.emit();
   }
 
   async refreshState(): Promise<void> {

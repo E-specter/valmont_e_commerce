@@ -1,0 +1,24 @@
+---
+// Aviso «Retomaste tu último chat» (T-198, SPEC §11.6). Solo la plantilla: el widget
+// la pinta al abrir el widget cuando el chat del servidor es más reciente que el local.
+import Notice from '../ui/Notice.astro';
+---
+
+<template data-tpl="resume">
+  <section class="vmt-resume" data-resume aria-label="Chat retomado">
+    <Notice tone="info" title="Retomaste tu último chat">
+      <p data-slot="expires"></p>
+    </Notice>
+    <button type="button" class="vmw-link" data-do="clear">Borrar y empezar de nuevo</button>
+  </section>
+</template>
+
+<style is:global>
+  @layer components {
+    .vmt-resume {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+    }
+  }
+</style>

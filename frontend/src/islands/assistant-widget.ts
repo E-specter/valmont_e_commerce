@@ -5,8 +5,8 @@ import { availabilityLabel, type Availability } from '../components/ui/availabil
 import { isValidSlug } from '../lib/assistant/slug';
 import { ASSISTANT_NOTICE, ASSISTANT_NOTICE_ACCEPT } from '../lib/assistant/notice';
 import { loginUrl } from '../lib/login-url';
-import { formatMoney } from '../lib/format';
-import type { ProductCard } from '../lib/assistant/types';
+import { formatDate, formatMoney } from '../lib/format';
+import type { ConversationView, ProductCard } from '../lib/assistant/types';
 import {
   AssistantController,
   CHOOSE_OPTIONS,
@@ -25,6 +25,7 @@ const MS_PER_S = 1000;
 const IME_KEYCODE = 229; // Safari entrega el Enter que confirma una composición con keyCode 229
 const OPEN_EVENT = 'valmont:assistant:open';
 const PANEL_EVENT = 'valmont:assistant:panel';
+const LOADED_EVENT = 'valmont:assistant:loaded'; // el estado ya cargó y el chat está listo (T-198 retoma el chat del servidor)
 // URL de imagen segura: acepta 'https://x/y.jpg' y '/media/a.jpg'; rechaza 'javascript:alert(1)'.
 // Probar: https://regex101.com/?regex=%5E(https%3F%3A%5C%2F%5C%2F%7C%5C%2F)&testString=https%3A%2F%2Fx%2Fy.jpg%0Ajavascript%3Aalert(1)
 const SAFE_IMAGE = /^(https?:\/\/|\/)/;
@@ -87,6 +88,12 @@ export class ValmontAssistant extends HTMLElement {
     this.focusFirst();
     await this.ctl.load();
     this.focusFirst();
+    if (this.ctl.view === 'chat') document.dispatchEvent(new CustomEvent(LOADED_EVENT));
+  }
+
+  /** T-198: adopta el chat del servidor si es más reciente que el local. */
+  adoptConversation(conv: ConversationView): boolean {
+    return this.ctl.adoptServerConversation(conv);
   }
 
   close(): void {
@@ -149,6 +156,7 @@ export class ValmontAssistant extends HTMLElement {
       retry: () => this.ctl.load(),
       menu_back: () => this.ctl.setMenu(null),
       panel_back: () => this.hidePanel(),
+      clear: () => this.ctl.clearConversation(),
     };
     void actions[act ?? '']?.();
   }
@@ -179,6 +187,7 @@ export class ValmontAssistant extends HTMLElement {
       state: this.ctl.state,
       refreshState: () => this.ctl.refreshState(),
       close: () => this.close(),
+      tastesChanged: (t) => this.ctl.updateTastes(t),
     });
   }
 
@@ -235,6 +244,7 @@ export class ValmontAssistant extends HTMLElement {
   private chatView(): Node[] {
     const { turns, pending } = this.ctl;
     const out: Node[] = turns.length === 0 ? this.emptyView() : turns.flatMap((t) => this.turnView(t));
+    if (this.ctl.resumeExpiresAt) out.unshift(this.tpl('resume', (n) => this.setSlot(n, 'expires', `Caduca el ${formatDate(this.ctl.resumeExpiresAt ?? '', 'datetime')}, 24 h después de tu último mensaje.`)));
     if (pending) out.push(this.status('El asistente está escribiendo…'));
     if (this.ctl.retryActive()) out.push(this.tpl('ratelimit', (n) => this.fillCountdown(n)));
     const last = turns[turns.length - 1];
