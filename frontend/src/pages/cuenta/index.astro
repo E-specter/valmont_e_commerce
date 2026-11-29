@@ -1,12 +1,16 @@
 ---
 import StoreLayout from '../../layouts/StoreLayout.astro';
+import AssistantEntry from '../../components/assistant/AssistantEntry.astro';
 import ProfileForm from '../../components/account/ProfileForm.astro';
 import PageTitle from '../../components/layout/PageTitle.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Icon from '../../components/ui/Icon.astro';
 import Button from '../../components/ui/Button.astro';
 import Card from '../../components/ui/Card.astro';
 import Notice from '../../components/ui/Notice.astro';
 import TextLink from '../../components/ui/TextLink.astro';
 import { ApiError } from '../../lib/api/http';
+import { EXPORT_URL } from '../../lib/api/assistant';
 import { getProfile, updateProfile, type Profile } from '../../lib/api/identity';
 import { loginUrl } from '../../lib/server/guard';
 import { apiFor, endSession } from '../../lib/server/session';
@@ -148,6 +152,7 @@ if (profile) {
               saved={saved}
             />
           </Card>
+          <div class="account__side">
           <Card as="section" padding="lg" aria-labelledby="account-links">
             <h2 id="account-links" class="account__h2">Tu actividad</h2>
             <ul class="account__links">
@@ -167,6 +172,27 @@ if (profile) {
               <Button type="submit" variant="secondary">Cerrar sesión</Button>
             </form>
           </Card>
+          <Card as="section" padding="lg" aria-labelledby="account-assistant">
+            <div class="account__ahead">
+              <span class="account__avatar" aria-hidden="true"><Icon name="watch" size={24} /></span>
+              <h2 id="account-assistant" class="account__h2">Asistente VALMONT</h2>
+              <Badge tone="mint">Asistente con IA</Badge>
+            </div>
+            <p class="account__lead">
+              Pide recomendaciones, compara relojes y consulta tus pedidos. Tus gustos y tu último chat son tuyos: puedes verlos,
+              cambiarlos, exportarlos y borrarlos.
+            </p>
+            <div class="account__assistant">
+              <AssistantEntry variant="primary" label="Abrir asistente" mode="product" />
+              <AssistantEntry panel="tastes" label="Mis gustos" href="/cuenta" />
+              <Button href={EXPORT_URL} variant="secondary">Exportar mis datos</Button>
+              <AssistantEntry mode="order" label="Mis pedidos" href="/cuenta/pedidos" />
+              <AssistantEntry mode="recommendations" label="Recomendaciones" />
+            </div>
+            <p class="account__note">Borrar tus datos del asistente se hace desde «Mis gustos». Más información en la <TextLink href="/privacidad">Política de privacidad</TextLink>.</p>
+            <TextLink href="/nosotros#contacto" arrow>Consultar con un asesor</TextLink>
+          </Card>
+          </div>
         </div>
       )
     }
@@ -191,6 +217,43 @@ if (profile) {
       font-family: var(--font-heading);
       font-size: var(--text-h3);
       text-transform: uppercase;
+    }
+    .account__side,
+    .account__assistant {
+      display: grid;
+      gap: var(--space-16);
+    }
+    .account__assistant {
+      grid-auto-flow: row;
+      gap: var(--space-8);
+      margin-block-end: var(--space-16);
+    }
+    .account__ahead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-12);
+      margin-block-end: var(--space-16);
+    }
+    .account__ahead .account__h2 {
+      flex: 1;
+      margin: 0;
+    }
+    .account__avatar {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--color-ink);
+      color: var(--color-yellow);
+    }
+    .account__note {
+      margin: 0 0 var(--space-16);
+      font-size: var(--text-caption);
+    }
+    .account__lead {
+      margin: 0 0 var(--space-16);
     }
     .account__links {
       display: grid;

@@ -4,6 +4,7 @@ import Breadcrumb from '../../components/ui/Breadcrumb.astro';
 import Button from '../../components/ui/Button.astro';
 import DefinitionList from '../../components/ui/DefinitionList.astro';
 import Notice from '../../components/ui/Notice.astro';
+import AssistantEntry from '../../components/assistant/AssistantEntry.astro';
 import BuyActions from '../../components/catalog/BuyActions.astro';
 import BuyBox from '../../components/catalog/BuyBox.astro';
 import ProductGallery from '../../components/catalog/ProductGallery.astro';
@@ -132,7 +133,9 @@ const description = product?.description.replace(/\s+/g, ' ').trim().slice(0, 15
 
 {
   product ? (
-    <StoreLayout title={`${product.name} — Valmont`} description={description || undefined}>
+    <StoreLayout title={`${product.name} — Valmont`} description={description || undefined}
+      assistantProduct={{ slug, name: product.name }}
+    >
       {product.images?.[0] || product.main_image?.url ? (
         <meta slot="head" property="og:image" content={(product.images?.[0] ?? product.main_image).url} />
       ) : null}
@@ -148,16 +151,26 @@ const description = product?.description.replace(/\s+/g, ' ').trim().slice(0, 15
         <div class="hero">
           <ProductGallery images={images} productName={product.name} />
           <BuyBox product={product}>
-            <BuyActions
-              slot="actions"
-              productId={product.id}
-              slug={slug}
-              availability={product.availability}
-              inWishlist={inWishlist}
-              signedIn={signedIn}
-              error={actionError}
-              notice={savedFlash ?? undefined}
-            />
+            <div slot="actions" class="buy">
+              <BuyActions
+                productId={product.id}
+                slug={slug}
+                availability={product.availability}
+                inWishlist={inWishlist}
+                signedIn={signedIn}
+                error={actionError}
+                notice={savedFlash ?? undefined}
+              />
+              <hr class="buy__rule" />
+              <p class="buy__ask">¿Dudas sobre este reloj?</p>
+              <AssistantEntry
+                mode="product"
+                productSlug={slug}
+                label="Preguntar al asistente"
+                description="Abre el chat con «Información de este reloj»"
+                href="/nosotros#contacto"
+              />
+            </div>
           </BuyBox>
         </div>
         <section class="specs" aria-labelledby="specs-title">
@@ -197,6 +210,21 @@ const description = product?.description.replace(/\s+/g, ' ').trim().slice(0, 15
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-32);
+    }
+    .buy {
+      display: grid;
+      gap: var(--space-16);
+    }
+    .buy__rule {
+      width: 100%;
+      margin: 0;
+      border: 0;
+      border-top: 1px solid var(--color-forest);
+    }
+    .buy__ask {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-weight: var(--weight-semibold);
     }
     .section-title {
       margin: 0 0 var(--space-16);

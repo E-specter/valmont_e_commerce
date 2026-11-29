@@ -8,7 +8,9 @@ import { collectConsoleErrors, collectExternalRequests } from './helpers/page';
 // cierre de sesión). Requiere `npm run db:start` y el backend en :8000. Los usuarios `qa-t129-*` los crea y borra esta suite (API de
 // administración); nunca se tocan otros. Cada grupo `serial` usa un único usuario y un único inicio de sesión (límite de Supabase).
 // T-189: el lanzador del asistente se llama "Chat con IA" y contiene "at ", la marca que estas pruebas buscan como rastro de una traza; se quita antes de comprobar.
-const WIDGET_LABEL = 'Chat con IA';
+// T-190: el bloque «Asistente VALMONT» de /cuenta dice «último chat» (también contiene "at "); se quita igual.
+const BENIGN_AT = ['Chat con IA', 'último chat'];
+const withoutBenign = (html: string): string => BENIGN_AT.reduce((acc, w) => acc.split(w).join(''), html);
 const PORT = process.env.E2E_PORT ?? '4321';
 const BASE = `http://localhost:${PORT}`;
 const EVIL_ORIGIN = 'https://evil.test';
@@ -118,7 +120,8 @@ test.describe('cuenta · cliente sin fecha de nacimiento', () => {
     await expect(dateBox(page)).toHaveAttribute('type', 'date');
     await expect(dateBox(page)).toBeEditable();
     await expect(page.getByLabel('Fecha de nacimiento')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Mis pedidos' })).toHaveAttribute('href', '/cuenta/pedidos');
+    // T-190: el bloque del asistente trae su propio acceso «Mis pedidos»; el enlace de actividad es el de la sección «Tu actividad».
+    await expect(page.getByRole('region', { name: 'Tu actividad' }).getByRole('link', { name: 'Mis pedidos' })).toHaveAttribute('href', '/cuenta/pedidos');
     await expect(page.getByRole('link', { name: 'Lista de deseos' }).last()).toHaveAttribute('href', '/cuenta/lista-de-deseos');
     await expect(logoutButton(page)).toBeVisible();
     await expect(page.locator('main a[href="/salir"]')).toHaveCount(0);
@@ -320,7 +323,7 @@ test.describe('cuenta · editar el perfil', () => {
     expect(res.status()).toBe(UNPROCESSABLE);
     const html = await res.text();
     expect(html).toContain('aria-invalid="true"');
-    ['value_error', 'string_too_long', 'at '].forEach((w) => expect(html.split(WIDGET_LABEL).join('')).not.toContain(w));
+    ['value_error', 'string_too_long', 'at '].forEach((w) => expect(withoutBenign(html)).not.toContain(w));
     expect((await me(actor.token)).full_name).toBe(NEW_NAME);
     await request.dispose();
   });
@@ -404,7 +407,7 @@ test.describe('cuenta · fijar la fecha de nacimiento una vez (D-045)', () => {
     expect(html.toLowerCase()).toContain('fecha');
     expect(html).not.toContain('Datos guardados');
     expect(html).not.toContain(OTHER_BIRTH);
-    ['birth_date_locked', 'at ', '.ts:'].forEach((w) => expect(html.split(WIDGET_LABEL).join('')).not.toContain(w));
+    ['birth_date_locked', 'at ', '.ts:'].forEach((w) => expect(withoutBenign(html)).not.toContain(w));
     expect((await me(actor.token)).birth_date).toBe(BIRTH);
     await request.dispose();
   });
@@ -478,7 +481,7 @@ test.describe('cuenta · fecha de nacimiento no válida (422 por campo)', () => 
     results.forEach((res) => expect(res.status()).toBe(UNPROCESSABLE));
     bodies.forEach((html) => {
       expect(html).toContain('aria-invalid="true"');
-      ['value_error', 'Value error', 'at ', '.ts:'].forEach((w) => expect(html.split(WIDGET_LABEL).join('')).not.toContain(w));
+      ['value_error', 'Value error', 'at ', '.ts:'].forEach((w) => expect(withoutBenign(html)).not.toContain(w));
     });
     await unsaved();
     await request.dispose();

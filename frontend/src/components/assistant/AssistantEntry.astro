@@ -1,0 +1,82 @@
+---
+// Entrada al asistente (T-190): abre el widget con `valmont:assistant:open`. Sin JavaScript es un enlace a `href`.
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { isValidSlug } from '../../lib/assistant/slug';
+import type { AssistantMode } from '../../lib/assistant/types';
+
+interface Props {
+  mode?: AssistantMode;
+  panel?: 'tastes';
+  label: string;
+  productSlug?: string;
+  /** Destino sin JavaScript. */
+  href?: string;
+  variant?: 'primary' | 'secondary';
+  fullWidth?: boolean;
+  /** Con descripción se pinta como fila (QuickAction de la ficha, frame 228:1942). */
+  description?: string;
+}
+const { mode, panel, label, productSlug, href = '/relojes', variant = 'secondary', fullWidth = false, description } = Astro.props;
+const slug = productSlug && isValidSlug(productSlug) ? productSlug : undefined;
+---
+
+{
+  description ? (
+    <a class="row" href={href} data-assistant-entry data-mode={mode} data-panel={panel} data-product-slug={slug}>
+      <Icon name="message-circle" size={24} />
+      <span class="row__text">
+        <span class="row__title">{label}</span>
+        <span class="row__desc">{description}</span>
+      </span>
+      <Icon name="arrow-right" size={20} />
+    </a>
+  ) : (
+    <Button href={href} variant={variant} fullWidth={fullWidth} data-assistant-entry data-mode={mode} data-panel={panel} data-product-slug={slug}>
+      {label}
+    </Button>
+  )
+}
+
+<script>
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element | null)?.closest<HTMLElement>('[data-assistant-entry]');
+    if (!t) return;
+    e.preventDefault();
+    const { mode, panel, productSlug } = t.dataset;
+    document.dispatchEvent(new CustomEvent('valmont:assistant:open', { detail: { mode, panel, productSlug } }));
+  });
+</script>
+
+<style>
+  @layer components {
+    .row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+      min-height: var(--touch-target);
+      padding: var(--space-8) var(--space-16) var(--space-8) var(--space-12);
+      border: 1px solid var(--color-ink);
+      border-radius: var(--radius-md);
+      background: var(--color-white);
+      color: var(--color-ink);
+      text-decoration: none;
+    }
+    .row:hover {
+      background: var(--color-yellow);
+    }
+    .row__text {
+      display: grid;
+      flex: 1;
+      min-width: 0;
+    }
+    .row__title {
+      font-weight: var(--weight-semibold);
+      font-size: var(--text-body-ui);
+    }
+    .row__desc {
+      font-size: var(--text-caption);
+      color: var(--color-slate);
+    }
+  }
+</style>
