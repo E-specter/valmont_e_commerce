@@ -16,14 +16,15 @@
 # Todo lo que puede fallar se comprueba ANTES de la primera escritura en el destino: suma del archivo cifrado,
 # proyecto de Compose, volumen de Storage, imagen de apoyo, permiso para session_replication_role, destino
 # vacío, contraseñas de deploy/.env, descifrado, sumas internas y versión de Postgres igual a la del MANIFEST.
-# Las imágenes del MANIFEST que difieran de las del destino solo dan un aviso.
+# Las imágenes con etiqueta del MANIFEST que difieran de las del destino solo dan un aviso.
 # Orden de la carga (guía "Restore a Platform Project to Self-Hosted" de Supabase: esquema, luego datos con
 # `SET session_replication_role = replica`, todo con --single-transaction y ON_ERROR_STOP):
 #   a. crea el rol valmont_app (como la migración 0006), para que los permisos de la copia lo encuentren;
-#   b. esquema app completo, desde db-app.dump (--no-owner: los objetos son del usuario postgres), sin las
-#      ACL de la extensión unaccent, que son de supabase_admin;
-#   c. datos de auth y storage, con los disparadores desactivados (replica), como indica la guía de
+#   b. datos de auth y storage, con los disparadores desactivados (replica), como indica la guía de
 #      Supabase, para que cargar filas ya existentes no vuelva a ejecutar los disparadores de esas tablas;
+#      van antes que app porque app.profiles tiene una FK a auth.users (migración 0013, T-018g);
+#   c. esquema app completo, desde db-app.dump (--no-owner: los objetos son del usuario postgres), sin las
+#      ACL de la extensión unaccent, que son de supabase_admin;
 #   d. archivos de Storage en el volumen, con sus atributos extendidos (ver backup.sh);
 #   e. scripts/migrate.sh: migraciones pendientes (ninguna si la copia es de la misma versión),
 #      LOGIN y contraseña de valmont_app desde deploy/.env y bucket products.
@@ -73,7 +74,7 @@ done
 [ -n "$src" ] || usage
 [ -f "$src" ] || { echo "No existe el archivo de la copia: $src" >&2; exit 1; }
 [ -f "$src.sha256" ] || { echo "Falta $src.sha256 junto a la copia." >&2; exit 1; }
-src_dir=$(cd "$(dirname "$src")" && pwd)
+src_dir=$(cd "$(dirname "$src")" && pwd -P)
 src_name=$(basename "$src")
 if [ "$confirmed" -ne 1 ]; then
   echo "Restaurar es destructivo: carga la copia $src_name en la BD y el volumen de Storage del destino." >&2
@@ -96,7 +97,13 @@ cleanup() {
     compose exec -T db rm -rf "$stage" </dev/null >/dev/null 2>&1 || true
   fi
   if [ "$rc" -ne 0 ] && [ "$touched" -eq 1 ]; then
-    if [ "$phase" = borrado ]; then
+    if [ "$phase" = borrado ] && [ "$rc" -ge 129 ]; then
+      # Una señal puede llegar tras el COMMIT o con el cliente muerto: no se sabe si el borrado se confirmó.
+      echo "BORRADO INTERRUMPIDO por una señal (código $rc): el estado del destino puede ser parcial o ya borrado." >&2
+      echo "Verifica: docker compose -p ${COMPOSE_PROJECT_NAME:-<proyecto>} exec -T db psql -U postgres -d postgres -qAt -c \"select to_regnamespace('app')\"" >&2
+      echo "(vacío: el borrado se confirmó; 'app': se revirtió y el destino sigue como estaba)." >&2
+      echo "Reintenta con --sobrescribir (el borrado es repetible) o recrea el stack vacío (puerta D-011)." >&2
+    elif [ "$phase" = borrado ]; then
       # El borrado va en una sola transacción: si falla, el destino sigue como estaba.
       echo "FALLÓ EL BORRADO de --sobrescribir y se revirtió: el destino no ha cambiado." >&2
       echo "Corrige la causa que indica el error o recrea el stack vacío (puerta D-011)." >&2
@@ -150,7 +157,10 @@ fi
 # --- Descifrado y comprobaciones de la copia ---
 work=$(mktemp -d)
 # El texto en claro nunca debe quedar junto a las copias: si TMPDIR apunta a su carpeta, aborta.
-case $work/ in
+# Se compara la ruta canónica (pwd -P) de ambos: TMPDIR puede venir como C:/... o C:\... en Git Bash y
+# mktemp la devuelve tal cual, mientras que src_dir es /c/...; sin normalizar, la guarda no vería el solape.
+work_real=$(cd "$work" && pwd -P)
+case $work_real/ in
   "${src_dir%/}"/*) echo "El temporal en claro ($work) cae dentro de la carpeta de las copias: cambia TMPDIR." >&2; exit 1 ;;
 esac
 p=$work/payload
@@ -158,7 +168,7 @@ mkdir "$p"
 echo "Descifrando (gpg puede pedir la frase de paso de la clave privada)..."
 gpg --decrypt --output "$work/valmont.tar" "$src"
 # Solo estos cinco nombres: tar rechaza rutas absolutas y con .., pero así no extrae nada más.
-tar -xf "$work/valmont.tar" -C "$p" db-app.dump db-supabase-data.dump storage-objects.tar.gz MANIFEST SHA256SUMS
+tar --force-local -xf "$work/valmont.tar" -C "$p" db-app.dump db-supabase-data.dump storage-objects.tar.gz MANIFEST SHA256SUMS
 rm -f "$work/valmont.tar"
 # Los cinco miembros deben ser archivos regulares: un enlace simbólico podría apuntar fuera del temporal.
 for f in db-app.dump db-supabase-data.dump storage-objects.tar.gz MANIFEST SHA256SUMS; do
@@ -175,8 +185,10 @@ if [ -z "$want_pg" ] || [ "$have_pg" != "$want_pg" ]; then
   exit 1
 fi
 # Solo un aviso: la misma versión de Postgres no garantiza las mismas de Auth y Storage (sus tablas cambian).
-want_img=$(sed -n 's/^imagen=//p' "$p/MANIFEST" | sort)
-have_img=$(compose config --images | sort)
+# Solo las imágenes con etiqueta (nombre:versión): las construidas en local se llaman <proyecto>-<servicio>
+# y siempre difieren si el destino usa otro nombre de proyecto.
+want_img=$(sed -n 's/^imagen=//p' "$p/MANIFEST" | grep -E ':[^/]+$' | sort || true)
+have_img=$(compose config --images | grep -E ':[^/]+$' | sort || true)
 if [ "$want_img" != "$have_img" ]; then
   echo "AVISO: las imágenes del destino difieren de las de la copia; sigo adelante." >&2
   echo "Copia:" >&2
@@ -195,6 +207,7 @@ if [ "$used" != f ]; then
   # de ellas). Solo se vacían las tablas donde postgres tiene TRUNCATE: las de vectores, que Valmont no usa,
   # quedan fuera. El resto de storage (s3_multipart_*, iceberg_*) sí entra, porque tiene FK a buckets.
   psql_db -1 <<'SQL'
+SET LOCAL client_min_messages = warning;
 DROP SCHEMA IF EXISTS app CASCADE;
 DO $$
 DECLARE
@@ -227,6 +240,14 @@ for f in db-app.dump db-supabase-data.dump; do
   compose exec -T db sh -c "cat > $stage/$f" <"$p/$f"
 done
 
+echo "Restaurando usuarios (auth) y metadatos de Storage (storage)..."
+# Antes que el esquema app: app.profiles tiene una FK a auth.users (migración 0013, T-158) y sus filas
+# fallarían sin los usuarios. Los disparadores de app sobre auth.users aún no existen aquí.
+compose exec -T db pg_restore --data-only -f "$stage/supabase-data.sql" "$stage/db-supabase-data.dump" </dev/null
+# -o /dev/null descarta el ruido de set_config y setval; los errores siguen saliendo por stderr.
+compose exec -T db psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -o /dev/null --single-transaction \
+  -c 'SET session_replication_role = replica' -f "$stage/supabase-data.sql" </dev/null
+
 echo "Restaurando el esquema app..."
 # -e unaccent arrastra las ACL de sus funciones (extensions FUNCTION unaccent...), que son de supabase_admin y
 # no se pueden reconceder como postgres ("grant options cannot be granted back to your own grantor"). Se quitan
@@ -235,12 +256,6 @@ compose exec -T db sh -c "pg_restore -l $stage/db-app.dump > $stage/app.all" </d
 compose exec -T db sh -c "grep -v ' ACL extensions ' $stage/app.all > $stage/app.list" </dev/null
 compose exec -T db pg_restore -h localhost -U postgres -d postgres \
   --single-transaction --exit-on-error --no-owner -L "$stage/app.list" "$stage/db-app.dump" </dev/null
-
-echo "Restaurando usuarios (auth) y metadatos de Storage (storage)..."
-compose exec -T db pg_restore --data-only -f "$stage/supabase-data.sql" "$stage/db-supabase-data.dump" </dev/null
-# -o /dev/null descarta el ruido de set_config y setval; los errores siguen saliendo por stderr.
-compose exec -T db psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -o /dev/null --single-transaction \
-  -c 'SET session_replication_role = replica' -f "$stage/supabase-data.sql" </dev/null
 
 echo "Restaurando los archivos de Storage..."
 docker run --rm -i --network none -u 0 --entrypoint tar -v "$vol:/data" "$helper_img" \

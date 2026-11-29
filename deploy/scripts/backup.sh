@@ -115,8 +115,11 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 # El texto en claro nunca debe quedar junto a las copias: si TMPDIR apunta dentro de BACKUP_DIR, aborta.
-case $work/ in
-  "${out_root%/}"/*) echo "El temporal en claro ($work) cae dentro de BACKUP_DIR: cambia TMPDIR." >&2; exit 1 ;;
+# Ruta canónica (pwd -P) de ambos: TMPDIR puede venir como C:/... en Git Bash y out_root como /c/...
+work_real=$(cd "$work" && pwd -P)
+out_real=$(cd "$out_root" && pwd -P)
+case $work_real/ in
+  "${out_real%/}"/*) echo "El temporal en claro ($work) cae dentro de BACKUP_DIR: cambia TMPDIR." >&2; exit 1 ;;
 esac
 p=$work/payload
 mkdir "$p"
@@ -179,7 +182,7 @@ images=$(compose config --images)
   printf 'imagen=%s\n' $images
 } >"$p/MANIFEST"
 (cd "$p" && sha256sum db-app.dump db-supabase-data.dump storage-objects.tar.gz MANIFEST >SHA256SUMS)
-tar -cf "$work/valmont.tar" -C "$p" db-app.dump db-supabase-data.dump storage-objects.tar.gz MANIFEST SHA256SUMS
+tar --force-local -cf "$work/valmont.tar" -C "$p" db-app.dump db-supabase-data.dump storage-objects.tar.gz MANIFEST SHA256SUMS
 rm -rf "$p"
 
 echo "5/5 Cifrado, suma del archivo cifrado y retención..."

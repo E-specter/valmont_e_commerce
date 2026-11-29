@@ -14,7 +14,7 @@ Transversal: no es un módulo con SPEC propia. Cada paquete corrige hallazgos de
 | T-018f | Limpieza de archivos huérfanos de Storage (`dry-run` por defecto) | backend-dev + qa-reviewer | ninguna | DONE (42af4eb) |
 
 | T-018e | Límites de longitud en el OpenAPI (solo documentación) | backend-dev + qa-reviewer | ninguna | DONE (45ae4c1) |
-| T-018g | Copias de seguridad: 4 MENOR de T-103 en `deploy/scripts/` | backend-dev + qa-reviewer | **ficha de auditoría Docker y confirmación del usuario** (D-011) | BLOCKED |
+| T-018g | Copias de seguridad: 4 MENOR de T-103 en `deploy/scripts/` | backend-dev + qa-reviewer | **ficha de auditoría Docker y confirmación del usuario** (D-011) | IN_REVIEW (ficha D-011 confirmada el 2026-11-29; falta la prueba real de QA) |
 | T-018h | Despliegue con dominio real: `security.allowedDomains` de Astro, cabeceras y 502 en Caddy, HSTS, `--forwarded-allow-ips`, comentarios de `compose.yml` (MENOR de T-104, ui N-9) | frontend-dev + backend-dev + qa-reviewer | dominio real y T-104 desplegada | DONE (7a413d0; QA con Docker APROBADO, D-067) |
 | T-018i | Imágenes de producto subidas: WebP optimizado y sin metadatos con Pillow `==13.0.0` (D-047 D-H3, D-048) | backend-dev + qa-reviewer | ninguna (D-048 aprobada); integrar después de T-018f | DONE (43d070f) |
 | T-018q | QA: estabilizar las dos pruebas inestables de payments (QA de T-138) | qa-reviewer | ninguna | DONE (0d653d2) |
@@ -234,7 +234,7 @@ Lista de revisión de la skill: importes del servidor (sin cambio) · identidad 
 - IDs reservados: ninguno.
 - Escalar si: la API de listado de Storage v1.81.0 no devuelve `created_at` por objeto (verificar con el stack real; sin él no hay gracia segura y se detiene).
 
-### T-018g — Copias de seguridad: MENOR de T-103 (BLOCKED)
+### T-018g — Copias de seguridad: MENOR de T-103 (IN_REVIEW)
 - Objetivo: (1) `deploy/scripts/restore.sh` compara solo las imágenes con etiqueta del MANIFEST (el aviso de la línea ~177-185 salta con otro nombre de proyecto); (2) `client_min_messages = warning` en el borrado de `--sobrescribir` (línea ~191-200); (3) aviso más prudente si una señal interrumpe el borrado (traps de las líneas ~108-111); (4) la guarda de `TMPDIR` con rutas de Windows (`restore.sh` ~152 y `backup.sh` ~114).
 - Responsable: backend-dev (shell) + qa-reviewer · Módulo: deploy · Requisitos: RNF12 · Ficha §C-10 de `docs/deploy.md`.
 - Leer: `deploy/scripts/backup.sh`, `deploy/scripts/restore.sh`; `docs/agents/tasks.md` traspaso de T-103 (ronda 3); `docs/deploy.md` §C-10.
