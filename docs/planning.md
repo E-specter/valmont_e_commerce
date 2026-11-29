@@ -6,7 +6,7 @@
 
 ## Estado actual (2026-11-29)
 
-- **MVP entregado: `v1.0.0`** (T-210, `CHANGELOG.md`). Fases 0 a 7 completadas. La etiqueta es local: el push de `main` y de la etiqueta lo hace el usuario.
+- **Versión actual: `v1.1.0`** (T-223, `CHANGELOG.md`): recuperación de contraseña (T-221) y correos de Auth en español en producción (T-222), D-068. MVP `v1.0.0` (T-210) con las Fases 0 a 7 completadas. Las etiquetas son locales: el push lo hace el usuario.
 - **Fase 7 cerrada (D-063):**
   - estado de `docs/` (T-206) y semilla (T-209);
   - regresión completa (T-207): 5848 unitarias, 4021 de integración, 13300 de Vitest y 2634 E2E;
@@ -20,7 +20,6 @@
 - **Después de `v1.0.0` (BACKLOG):**
   - Clientes y Auditoría en el backoffice (D-049);
   - T-141, endpoint de resumen del panel;
-  - recuperación de contraseña (RF01.04);
   - `connect_timeout` en `get_engine()`;
   - un archivo suelto en la raíz del bucket se trata como huérfano;
   - `TMPDIR` con barras invertidas en `restore.sh`.

@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). Detalle por tarea en `docs/agents/tasks.md` y decisiones en `docs/decisions.md`.
 
+## [1.1.0] — 2026-11-29
+
+### Añadido
+- Recuperación de contraseña (RF01.04, D-068): enlace «¿Olvidaste tu contraseña?» en el ingreso, `/recuperar` y `/nueva-contrasena` (T-221).
+  - La respuesta es la misma exista o no la cuenta, así que no revela qué correos están registrados.
+  - La contraseña nueva solo se acepta desde una sesión creada por el enlace del correo hace 15 minutos o menos.
+  - Al cambiarla se cierran las demás sesiones del cliente.
+
+### Corregido
+- En el stack de lanzamiento, los correos de Auth (confirmación, recuperación y los demás) salían con la plantilla por defecto de Supabase, en inglés. Ahora usan las plantillas y los asuntos de Valmont en español (T-222).
+- La contraseña se limita a 72 bytes, el máximo real de Auth, también en el registro. Antes, una contraseña de entre 73 y 1024 caracteres daba un error genérico sin indicar el campo.
+
+### Límites conocidos
+- El enlace de recuperación solo funciona en el navegador donde se pidió (PKCE).
+
 ## [1.0.0] — 2026-11-29
 
 Primera versión del MVP de Valmont, tienda de alta relojería mecánica (Fases 0 a 7 de `docs/planning.md`).
@@ -43,6 +58,6 @@ Primera versión del MVP de Valmont, tienda de alta relojería mecánica (Fases 
 ### Límites conocidos
 - La operación en Linux (`docs/deploy.md` §B y §E) está descrita, pero aún no se ha probado en un servidor Linux real.
 - Los límites del asistente viven en la memoria del proceso, así que valen para una sola réplica del backend.
-- Aún no hay recuperación de contraseña (RF01.04, POSTERIOR).
+- Aún no hay recuperación de contraseña (RF01.04, POSTERIOR); llega en la 1.1.0.
 - Clientes y Auditoría del backoffice aparecen como «Pronto», y los reportes no se exportan.
 
