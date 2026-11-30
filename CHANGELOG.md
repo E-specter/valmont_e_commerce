@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). Detalle por tarea en `docs/agents/tasks.md` y decisiones en `docs/decisions.md`.
 
+## [1.4.0] — 2026-11-30
+
+### Añadido
+- **Túnel de demostración** (T-236, D-074): `sh deploy/scripts/tunnel.sh up|down|status` publica el stack en una URL `https://….trycloudflare.com` con un túnel rápido de Cloudflare, gratuito y sin cuenta. El túnel entra por un puerto interno de Caddy que no se publica, así que el sitio de producción no cambia.
+- **Arte relojero animado** en ingreso, registro y recuperación (T-235): segundero, volante y muelle real. Tiene un botón «Pausar animación» y se detiene con «reducir movimiento».
+- **Datos de demostración completos** (T-237): descripción de las categorías, 5 cuentas de invitado para el público, carritos con productos y conversaciones reales del asistente.
+- **Pitch** (T-238): `docs/presentacion/ficha-pitch.md`, con el guion, los datos verificados y las preguntas probables, y `diapositivas.html`, con 18 diapositivas de la marca.
+
+### Cambiado
+- Las páginas de acceso caben en la ventana sin desplazarse, de 1280×720 a 1920×1080, también con errores (T-235). En registro, con ventanas de 920 px de alto o menos, se omiten el antetítulo y la descripción.
+
 ## [1.3.1] — 2026-11-30
 
 ### Añadido

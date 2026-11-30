@@ -79,6 +79,7 @@
 | D-070 | 2026-11-29 | Decisiones técnicas de T-225: correo por la vista `app.auth_emails`, nº de pedidos con lectura SQL (excepción 10), `customer_viewed` con `{"scope": "profile"}`, filtro de actor por nombre o correo, dos índices de auditoría y `GET /audit/filters` | APROBADA |
 | D-071 | 2026-11-29 | Frontend de Clientes y Auditoría: la búsqueda (`q`, `actor_q`) viaja en la URL de la lista; la ficha avisa de que abrirla queda auditado | APROBADA |
 | D-073 | 2026-11-30 | Resumen del panel (T-141): `GET /reports/dashboard` compone los casos de uso de orders e inventory; sin alerta de vencimiento; todo o nada | APROBADA |
+| D-074 | 2026-11-30 | Demostración pública con un túnel rápido de Cloudflare (T-236): servicio `tunnel` en el perfil `tunnel` y puerto interno `:8081` de Caddy, sin publicar. `deploy/scripts/tunnel.sh` cambia `PUBLIC_URL` y reconstruye. El público entra con 5 cuentas invitado; la de administración, solo el presentador. Los datos de la demo se completan sin borrar (T-237). | APROBADA |
 | D-072 | 2026-11-30 | v1.2.1: la ficha del cliente deja de mostrar la fecha de nacimiento (corrige D-069.2, recomendación del asesor legal); la BD caída responde 503 `db_unavailable` | APROBADA |
 
 ---
