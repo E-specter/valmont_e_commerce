@@ -467,7 +467,25 @@ def find_orphan_files(
     grace: timedelta = ORPHAN_GRACE,
 ) -> list[StoredFile]:
     cutoff = now - grace
-    return [f for f in files if f.path not in referenced and f.created_at < cutoff]
+    return [
+        f
+        for f in files
+        if _is_product_image_path(f.path) and f.path not in referenced and f.created_at < cutoff
+    ]
+
+
+def _is_product_image_path(path: str) -> bool:
+    """Solo `<uuid del producto>/<archivo>` es de la app (T-224).
+
+    La raíz del bucket y las demás carpetas no se tocan nunca.
+    """
+    folder, sep, name = path.partition("/")
+    if not sep or not name or "/" in name:
+        return False
+    try:
+        return str(UUID(folder)) == folder
+    except ValueError:
+        return False
 
 
 class CleanupOrphanImages:

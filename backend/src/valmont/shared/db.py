@@ -27,7 +27,10 @@ def get_engine() -> Engine:
     if not url:
         raise RuntimeError("Falta DATABASE_URL en el entorno (backend/.env).")
     # hide_parameters: los errores de BD (y por tanto los logs) no llevan los valores enviados.
-    return create_engine(url, pool_pre_ping=True, hide_parameters=True)
+    # connect_timeout: con la BD caída falla en 10 s, no en el tiempo límite de TCP (T-224).
+    return create_engine(
+        url, pool_pre_ping=True, hide_parameters=True, connect_args={"connect_timeout": 10}
+    )
 
 
 def get_session() -> Iterator[Session]:

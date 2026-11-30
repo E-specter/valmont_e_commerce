@@ -78,7 +78,7 @@ navegador ──HTTPS──► Caddy (D-029; el único que publica puertos)
 - fallo forzado, seguido de `--sobrescribir`.
 
 **Vuelto a probar el 2026-11-29 (T-018g)** con stacks aparte (`valmont-t018h` → `valmont-t018g`): restauración idéntica en las 61 tablas de `app`, `auth` y `storage` (huella por tabla), imagen byte a byte, login de un cliente restaurado, `--sobrescribir` sin `NOTICE`, aviso de borrado interrumpido y guarda de `TMPDIR`. **Desde la migración 0013 los datos de `auth` se cargan antes que `app`**; las copias anteriores a T-018g no se podían restaurar con el `restore.sh` antiguo.
-- **Git Bash:** escribe `TMPDIR` con barras normales (`/c/…` o `C:/…`). Con barras invertidas (`C:\…`) `restore.sh` falla antes de escribir nada en el destino.
+- **Git Bash:** desde T-224, `TMPDIR` admite barras invertidas (`C:\…`); los scripts las convierten en normales.
 
 **Una vez, en el servidor:**
 1. Genera tu par de claves GPG **en tu equipo**, no en el servidor, y guarda la privada fuera del servidor.
@@ -216,7 +216,6 @@ Estado: 🧭. El paso 3 se verificó en Windows (§C-11).
 - **Asistente apagado por defecto:** sin `ASSISTANT_PROVIDER=openrouter` y la clave, responde en modo degradado (E.1-4). Sus demás opciones (modelo, presupuesto diario, límites) quedan con los valores por defecto del backend (`docs/setup.md`); para cambiarlas, añade la variable al servicio `backend` de `deploy/compose.yml` (T-220).
 - **Los límites del asistente viven en la memoria del proceso** (H-A2): sirven para una sola réplica del backend.
 - **Sin aviso externo de fallos:** `valmont-alert@` solo escribe en journald (E.2).
-- **En Git Bash, `restore.sh`** necesita `TMPDIR` con barras normales (§C).
 
 ## F. Estado actual
 

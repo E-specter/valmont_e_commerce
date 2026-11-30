@@ -4,6 +4,7 @@ import re
 from uuid import uuid4
 
 import pytest
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
@@ -19,6 +20,7 @@ from valmont.shared.logs import (
     SafeFormatter,
     configure_logging,
     redact_db_detail,
+    request_id_middleware,
 )
 
 UUID_ID = "7e3a1c5d-0b2f-4c8e-9d41-5a6b7c8d9e0f"
@@ -149,7 +151,7 @@ def test_a_replaced_request_id_is_the_one_audit_records(bad: str) -> None:
 
 
 def test_quiet_loggers_are_the_expected_ones() -> None:
-    assert set(QUIET_LOGGERS) == {"sqlalchemy.engine", "httpcore"}
+    assert set(QUIET_LOGGERS) == {"sqlalchemy.engine", "httpcore", "uvicorn.access"}
 
 
 @pytest.mark.parametrize("level", ["DEBUG", "INFO", "WARNING"])
@@ -163,6 +165,8 @@ def test_configure_logging_keeps_the_quiet_loggers_at_warning(
         assert logging.getLogger(name).getEffectiveLevel() == logging.WARNING
     assert logging.getLogger("sqlalchemy.engine.Engine").getEffectiveLevel() == logging.WARNING
     assert logging.getLogger("httpcore.http11").getEffectiveLevel() == logging.WARNING
+    # T-224: uvicorn.access duplicaba el registro del middleware (que lleva el request_id).
+    assert logging.getLogger("uvicorn.access").getEffectiveLevel() == logging.WARNING
 
 
 def test_the_quiet_loggers_stay_quiet_when_the_handler_already_existed(
@@ -406,3 +410,135 @@ def test_an_error_that_is_not_from_the_database_is_logged_as_usual(
 
 def test_log_format_is_unchanged() -> None:
     assert LOG_FORMAT == "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"
+
+
+# --- T-224: el healthcheck sano no se registra; todo lo demás, sí ---
+
+
+def access_lines(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [r.getMessage() for r in caplog.records if r.name.startswith("valmont")]
+
+
+def test_uvicorn_access_is_quiet_after_configure_logging_even_if_it_was_raised(
+    valmont_log: io.StringIO,
+) -> None:
+    logging.getLogger("uvicorn.access").setLevel(logging.INFO)
+
+    configure_logging("DEBUG")
+
+    assert logging.getLogger("uvicorn.access").getEffectiveLevel() == logging.WARNING
+    assert not logging.getLogger("uvicorn.access").isEnabledFor(logging.INFO)
+
+
+def test_a_healthy_health_get_is_not_logged(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert access_lines(caplog) == []
+
+
+def test_a_healthy_health_get_is_not_logged_in_the_handler_output_either(
+    client: TestClient, valmont_log: io.StringIO
+) -> None:
+    client.get("/health", headers={"X-Request-ID": UUID_ID})
+
+    assert "GET /health" not in valmont_log.getvalue()  # httpx registra la URL completa; no es esto
+
+
+def test_a_healthy_health_get_still_carries_the_request_id_header(client: TestClient) -> None:
+    response = client.get("/health", headers={"X-Request-ID": UUID_ID})
+
+    assert response.headers["X-Request-ID"] == UUID_ID
+
+
+def test_a_normal_route_is_still_logged(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+
+    client.get("/test/logs")
+
+    assert "GET /test/logs 200" in access_lines(caplog)
+
+
+def test_a_missing_route_is_still_logged_as_404(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+
+    client.get("/no-existe")
+
+    assert access_lines(caplog) == ["GET /no-existe 404"]
+
+
+@pytest.mark.parametrize("path", ["/healthz", "/health/", "/health/x", "/api/health", "/Health"])
+def test_only_the_exact_health_path_is_exempt(
+    client: TestClient, caplog: pytest.LogCaptureFixture, path: str
+) -> None:
+    caplog.set_level(logging.INFO)
+
+    response = client.get(path, follow_redirects=False)
+
+    assert access_lines(caplog) == [f"GET {path} {response.status_code}"]
+
+
+def test_a_non_get_to_health_is_logged(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+
+    response = client.post("/health")  # 405: el estado no es 200
+
+    assert response.status_code == 405
+    assert access_lines(caplog) == ["POST /health 405"]
+
+
+def health_app(status: int | None) -> TestClient:
+    """El middleware real con un `/health` que responde `status` (None: lanza una excepción)."""
+    app = FastAPI()
+    app.middleware("http")(request_id_middleware)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        if status is None:
+            raise RuntimeError("la BD no responde")
+        if status != 200:
+            raise HTTPException(status_code=status)
+        return {"status": "ok"}
+
+    return TestClient(app, raise_server_exceptions=False)
+
+
+@pytest.mark.parametrize("status", [404, 500, 503])
+def test_a_failing_health_is_still_logged(caplog: pytest.LogCaptureFixture, status: int) -> None:
+    caplog.set_level(logging.INFO)
+
+    response = health_app(status).get("/health")
+
+    assert response.status_code == status
+    assert f"GET /health {status}" in access_lines(caplog)
+
+
+def test_a_health_that_raises_is_logged_as_500_with_the_error(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
+
+    response = health_app(None).get("/health")
+
+    assert response.status_code == 500
+    lines = access_lines(caplog)
+    assert "Error no controlado" in lines and "GET /health 500" in lines
+
+
+def test_a_healthy_health_in_the_minimal_app_is_not_logged(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
+
+    assert health_app(200).get("/health").status_code == 200
+    assert access_lines(caplog) == []

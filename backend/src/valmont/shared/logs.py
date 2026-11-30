@@ -14,7 +14,8 @@ _HANDLER_NAME = "valmont"
 _VALID_REQUEST_ID = re.compile(
     r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{32}"
 )
-QUIET_LOGGERS = ("sqlalchemy.engine", "httpcore")
+# uvicorn.access: request_id_middleware ya registra cada solicitud, con su id (T-224).
+QUIET_LOGGERS = ("sqlalchemy.engine", "httpcore", "uvicorn.access")
 # Hasta la siguiente marca de SQLAlchemy o el final: un valor puede traer saltos de línea.
 _DB_END = r"(?=\n\s*(?:\[SQL:|\[parameters:|\(Background on this error)|\Z)"
 _DB_KEY = re.compile(r"Key \(([^)]*)\)=\(.*?" + _DB_END, re.DOTALL)
@@ -88,7 +89,9 @@ async def request_id_middleware(
         # Aquí y no en exception_handler(Exception): Starlette lo ejecuta fuera de los middlewares.
         logger.exception("Error no controlado")
         response = error_response(500, "internal_error", "Error interno del servidor.")
-    logger.info("%s %s %s", request.method, request.url.path, response.status_code)
+    # El healthcheck sano (cada 30 s) no se registra; sus fallos sí (T-224).
+    if not (request.url.path == "/health" and response.status_code == 200):
+        logger.info("%s %s %s", request.method, request.url.path, response.status_code)
     request_id_var.reset(token)
     response.headers[REQUEST_ID_HEADER] = request_id
     return response

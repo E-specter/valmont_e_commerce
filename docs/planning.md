@@ -20,9 +20,6 @@
 - **Después de `v1.0.0` (BACKLOG):**
   - Clientes y Auditoría en el backoffice (D-049);
   - T-141, endpoint de resumen del panel;
-  - `connect_timeout` en `get_engine()`;
-  - un archivo suelto en la raíz del bucket se trata como huérfano;
-  - `TMPDIR` con barras invertidas en `restore.sh`.
 
 ## Ruta al MVP (desde 2026-11-26): dos pistas en paralelo
 

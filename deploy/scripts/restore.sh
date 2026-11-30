@@ -155,6 +155,8 @@ if [ "$used" != f ] && [ "$overwrite" -ne 1 ]; then
 fi
 
 # --- Descifrado y comprobaciones de la copia ---
+# Git Bash: un TMPDIR con barras invertidas (C:\...) rompe tar; se pasa a barras normales (T-224).
+if [ -n "${TMPDIR:-}" ]; then TMPDIR=$(printf '%s' "$TMPDIR" | tr '\\' '/'); export TMPDIR; fi
 work=$(mktemp -d)
 # El texto en claro nunca debe quedar junto a las copias: si TMPDIR apunta a su carpeta, aborta.
 # Se compara la ruta canónica (pwd -P) de ambos: TMPDIR puede venir como C:/... o C:\... en Git Bash y

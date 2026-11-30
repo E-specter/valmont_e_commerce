@@ -8,7 +8,7 @@ import pytest
 
 from valmont.shared.logs import configure_logging
 
-QUIET = ("sqlalchemy.engine", "httpcore")
+QUIET = ("sqlalchemy.engine", "httpcore", "uvicorn.access")
 
 
 @pytest.fixture

@@ -108,6 +108,8 @@ mkdir -p "$out_root"
 # con nombre válido.
 part_gpg=$out_root/.$name.tar.gpg.partial
 part_sum=$out_root/.$name.tar.gpg.sha256.partial
+# Git Bash: un TMPDIR con barras invertidas (C:\...) rompe tar; se pasa a barras normales (T-224).
+if [ -n "${TMPDIR:-}" ]; then TMPDIR=$(printf '%s' "$TMPDIR" | tr '\\' '/'); export TMPDIR; fi
 work=$(mktemp -d)
 cleanup() { rm -rf "$work"; rm -f "$part_gpg" "$part_sum"; }
 trap cleanup EXIT

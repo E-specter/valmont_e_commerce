@@ -43,6 +43,7 @@ from valmont.modules.catalog.application import (
     OrphanReport,
     StorageUnavailable,
     StoredFile,
+    _is_product_image_path,
     find_orphan_files,
 )
 from valmont.modules.catalog.domain import ProductImage
@@ -52,6 +53,8 @@ NOW = datetime(2026, 11, 27, 12, 0, tzinfo=UTC)
 OLD = timedelta(days=3)
 BACKEND = Path(__file__).resolve().parents[2]
 FAKE_KEY = "clave-ficticia-de-t018f"
+# Carpetas con formato de producto de la app (T-224: solo `<uuid>/<archivo>` puede ser huérfano).
+P, Q, W, R, Y = (f"{c * 8}-{c * 4}-4{c * 3}-8{c * 3}-{c * 12}" for c in "abcde")
 
 
 def stored(path: str, age: timedelta = OLD) -> StoredFile:
@@ -106,17 +109,17 @@ def test_the_package_constants_are_24_hours_and_50_deletions() -> None:
 def test_find_orphan_files_table(
     age: timedelta, referenced: bool, grace: timedelta, is_orphan: bool
 ) -> None:
-    file = stored("p/a.webp", age)
+    file = stored(f"{P}/a.webp", age)
 
-    found = find_orphan_files([file], {"p/a.webp"} if referenced else set(), NOW, grace)
+    found = find_orphan_files([file], {f"{P}/a.webp"} if referenced else set(), NOW, grace)
 
     assert found == ([file] if is_orphan else [])
 
 
 def test_find_orphan_files_default_grace_is_24_hours() -> None:
     young, old = (
-        stored("p/young.webp", timedelta(hours=23)),
-        stored("p/old.webp", timedelta(hours=25)),
+        stored(f"{P}/young.webp", timedelta(hours=23)),
+        stored(f"{P}/old.webp", timedelta(hours=25)),
     )
 
     assert find_orphan_files([young, old], set(), NOW) == [old]
@@ -124,34 +127,43 @@ def test_find_orphan_files_default_grace_is_24_hours() -> None:
 
 def test_find_orphan_files_picks_only_the_old_unreferenced_in_a_mixed_list() -> None:
     files = [
-        stored("p/ref-old.webp"),
-        stored("p/orphan-old.webp"),
-        stored("p/orphan-young.webp", timedelta(hours=2)),
-        stored("q/other-old.webp", timedelta(days=30)),
+        stored(f"{P}/ref-old.webp"),
+        stored(f"{P}/orphan-old.webp"),
+        stored(f"{P}/orphan-young.webp", timedelta(hours=2)),
+        stored(f"{Q}/other-old.webp", timedelta(days=30)),
     ]
 
-    found = find_orphan_files(files, frozenset({"p/ref-old.webp"}), NOW)
+    found = find_orphan_files(files, frozenset({f"{P}/ref-old.webp"}), NOW)
 
-    assert paths(found) == {"p/orphan-old.webp", "q/other-old.webp"}
+    assert paths(found) == {f"{P}/orphan-old.webp", f"{Q}/other-old.webp"}
 
 
 @pytest.mark.parametrize(
     "reference",
-    ["p/a.png", "P/A.WEBP", "p/a.webp ", "p/", "p", "a.webp", "/p/a.webp", "p/a.webp.bak"],
+    [
+        f"{P}/a.png",
+        f"{P.upper()}/A.WEBP",
+        f"{P}/a.webp ",
+        f"{P}/",
+        P,
+        "a.webp",
+        f"/{P}/a.webp",
+        f"{P}/a.webp.bak",
+    ],
 )
 def test_a_reference_only_protects_the_exact_same_path(reference: str) -> None:
     # Coincidir por prefijo, mayúsculas, extensión o recorte protegería de más o de menos.
-    assert paths(find_orphan_files([stored("p/a.webp")], {reference}, NOW)) == {"p/a.webp"}
+    assert paths(find_orphan_files([stored(f"{P}/a.webp")], {reference}, NOW)) == {f"{P}/a.webp"}
 
 
 def test_find_orphan_files_accepts_a_generator_and_does_not_mutate_its_inputs() -> None:
-    files = [stored("p/a.webp"), stored("p/b.webp")]
-    referenced = {"p/a.webp"}
+    files = [stored(f"{P}/a.webp"), stored(f"{P}/b.webp")]
+    referenced = {f"{P}/a.webp"}
 
     found = find_orphan_files((f for f in files), referenced, NOW)
 
-    assert paths(found) == {"p/b.webp"}
-    assert referenced == {"p/a.webp"}
+    assert paths(found) == {f"{P}/b.webp"}
+    assert referenced == {f"{P}/a.webp"}
     assert find_orphan_files([], set(), NOW) == []
 
 
@@ -175,6 +187,106 @@ def test_find_orphan_files_matches_an_independent_oracle_on_random_data() -> Non
         f.path for f in files if f.path not in referenced and NOW - f.created_at > ORPHAN_GRACE
     }
     assert paths(found) == expected
+
+
+# --- T-224: solo `<uuid del producto>/<archivo>` puede ser huérfano ---------------------------
+
+UPPER = P.upper()
+NO_DASHES = P.replace("-", "")
+FOREIGN_PATHS = [
+    pytest.param("logo.webp", id="raiz-del-bucket"),
+    pytest.param("a.webp", id="raiz-corta"),
+    pytest.param("carpeta-ajena/a.webp", id="carpeta-no-uuid"),
+    pytest.param("p/a.webp", id="carpeta-de-una-letra"),
+    pytest.param(f"{UPPER}/a.webp", id="uuid-en-mayusculas"),
+    pytest.param(f"{NO_DASHES}/a.webp", id="uuid-sin-guiones"),
+    pytest.param(f"{{{P}}}/a.webp", id="uuid-entre-llaves"),
+    pytest.param(f"urn:uuid:{P}/a.webp", id="uuid-urn"),
+    pytest.param(f" {P}/a.webp", id="uuid-con-espacio-antes"),
+    pytest.param(f"{P} /a.webp", id="uuid-con-espacio-despues"),
+    pytest.param(f"{P}/sub/a.webp", id="anidada"),
+    pytest.param(f"{P}/sub/otra/a.webp", id="muy-anidada"),
+    pytest.param(f"x/{P}/a.webp", id="uuid-bajo-otra-carpeta"),
+    pytest.param(f"{P}/", id="uuid-con-nombre-vacio"),
+    pytest.param(P, id="solo-uuid"),
+    pytest.param(f"/{P}/a.webp", id="barra-inicial"),
+    pytest.param(f"{P}//a.webp", id="doble-barra"),
+    pytest.param("", id="vacia"),
+    pytest.param("/", id="solo-barra"),
+    pytest.param("../a.webp", id="escape"),
+]
+
+
+@pytest.mark.parametrize("path", FOREIGN_PATHS)
+def test_a_path_that_is_not_the_apps_format_is_never_a_candidate(path: str) -> None:
+    assert _is_product_image_path(path) is False
+    old = stored(path, timedelta(days=400))
+
+    assert find_orphan_files([old], set(), NOW) == []
+    assert find_orphan_files([old], set(), NOW, grace=timedelta(0)) == []
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        f"{P}/{uuid4()}.webp",  # el formato exacto que genera la app
+        f"{P}/a.webp",
+        f"{P}/imagen con espacios.png",
+        f"{P}/.oculto",
+        f"{uuid4()}/{uuid4()}.webp",
+    ],
+)
+def test_the_apps_own_path_format_is_a_candidate(path: str) -> None:
+    assert _is_product_image_path(path) is True
+
+
+def test_an_old_unreferenced_path_of_the_app_is_an_orphan() -> None:
+    file = stored(f"{P}/{uuid4()}.webp", timedelta(days=30))
+
+    assert find_orphan_files([file], set(), NOW) == [file]
+
+
+def test_a_referenced_path_of_the_app_is_not_an_orphan_however_old() -> None:
+    file = stored(f"{P}/{uuid4()}.webp", timedelta(days=400))
+
+    assert find_orphan_files([file], {file.path}, NOW) == []
+
+
+def test_a_recent_path_of_the_app_stays_inside_the_grace() -> None:
+    file = stored(f"{P}/{uuid4()}.webp", timedelta(hours=1))
+
+    assert find_orphan_files([file], set(), NOW) == []
+
+
+def test_only_the_apps_paths_are_found_in_a_mixed_old_list() -> None:
+    mine = stored(f"{P}/{uuid4()}.webp", timedelta(days=9))
+    foreign = [
+        stored(case.values[0], timedelta(days=9)) for case in FOREIGN_PATHS if case.values[0]
+    ]
+
+    assert find_orphan_files([*foreign, mine], set(), NOW) == [mine]
+
+
+def test_the_cleanup_with_apply_never_deletes_foreign_files_and_does_not_count_them() -> None:
+    mine = stored(f"{P}/{uuid4()}.webp")
+    foreign = [stored(f"carpeta-ajena/{i}.webp") for i in range(MAX_ORPHAN_DELETIONS + 5)]
+    backend = Backend([mine, stored("logo.webp"), stored(f"{P}/sub/a.webp"), *foreign])
+
+    report = backend.case()(apply=True)  # 1 candidato: no supera el tope aunque haya 50+ ajenos
+
+    assert backend.deleted == [mine.path]
+    assert report.orphans == (mine.path,)
+    assert (report.scanned, report.deleted, report.failed) == (len(foreign) + 3, 1, 0)
+    assert "logo.webp" in backend.files and len(backend.files) == len(foreign) + 2
+
+
+def test_a_bucket_of_foreign_files_is_a_clean_dry_run() -> None:
+    backend = Backend([stored("logo.webp"), stored("x/y.webp"), stored(f"{UPPER}/a.webp")])
+
+    report = backend.case()()
+
+    assert report.orphans == () and (report.deleted, report.failed) == (0, 0)
+    assert report.scanned == 3
 
 
 # ---------------------------------------------------------------------------------------------
@@ -224,21 +336,25 @@ class Backend:
         return CleanupOrphanImages(self, self, self, lambda: NOW)
 
 
-def orphans(count: int, prefix: str = "o") -> list[StoredFile]:
+def orphans(count: int, prefix: str = W) -> list[StoredFile]:
     return [stored(f"{prefix}/{i}.webp") for i in range(count)]
 
 
 def test_dry_run_is_the_default_and_never_deletes() -> None:
     backend = Backend(
-        [stored("p/ref.webp"), stored("p/orphan.webp"), stored("p/young.webp", timedelta(hours=1))],
-        {"p/ref.webp"},
+        [
+            stored(f"{P}/ref.webp"),
+            stored(f"{P}/orphan.webp"),
+            stored(f"{P}/young.webp", timedelta(hours=1)),
+        ],
+        {f"{P}/ref.webp"},
     )
 
     report = backend.case()()  # sin argumentos: apply=False
 
-    assert report == OrphanReport(scanned=3, orphans=("p/orphan.webp",), deleted=0, failed=0)
+    assert report == OrphanReport(scanned=3, orphans=(f"{P}/orphan.webp",), deleted=0, failed=0)
     assert not any(event.startswith("delete:") for event in backend.events)
-    assert set(backend.files) == {"p/ref.webp", "p/orphan.webp", "p/young.webp"}
+    assert set(backend.files) == {f"{P}/ref.webp", f"{P}/orphan.webp", f"{P}/young.webp"}
 
 
 def test_dry_run_with_explicit_false_lists_every_candidate_and_changes_nothing() -> None:
@@ -246,7 +362,7 @@ def test_dry_run_with_explicit_false_lists_every_candidate_and_changes_nothing()
 
     report = backend.case()(apply=False)
 
-    assert set(report.orphans) == {f"o/{i}.webp" for i in range(5)}
+    assert set(report.orphans) == {f"{W}/{i}.webp" for i in range(5)}
     assert (report.deleted, report.failed) == (0, 0)
     assert len(backend.files) == 5
 
@@ -254,25 +370,31 @@ def test_dry_run_with_explicit_false_lists_every_candidate_and_changes_nothing()
 def test_apply_deletes_only_the_old_files_without_a_row() -> None:
     backend = Backend(
         [
-            stored("p/ref-old.webp"),
-            stored("p/orphan-old.webp"),
-            stored("q/orphan-old.webp", timedelta(days=9)),
-            stored("p/orphan-young.webp", timedelta(hours=3)),
-            stored("p/orphan-limit.webp", ORPHAN_GRACE),
+            stored(f"{P}/ref-old.webp"),
+            stored(f"{P}/orphan-old.webp"),
+            stored(f"{Q}/orphan-old.webp", timedelta(days=9)),
+            stored(f"{P}/orphan-young.webp", timedelta(hours=3)),
+            stored(f"{P}/orphan-limit.webp", ORPHAN_GRACE),
         ],
-        {"p/ref-old.webp"},
+        {f"{P}/ref-old.webp"},
     )
 
     report = backend.case()(apply=True)
 
-    assert sorted(backend.deleted) == ["p/orphan-old.webp", "q/orphan-old.webp"]
-    assert set(backend.files) == {"p/ref-old.webp", "p/orphan-young.webp", "p/orphan-limit.webp"}
+    assert sorted(backend.deleted) == [f"{P}/orphan-old.webp", f"{Q}/orphan-old.webp"]
+    assert set(backend.files) == {
+        f"{P}/ref-old.webp",
+        f"{P}/orphan-young.webp",
+        f"{P}/orphan-limit.webp",
+    }
     assert (report.scanned, report.deleted, report.failed) == (5, 2, 0)
-    assert sorted(report.orphans) == ["p/orphan-old.webp", "q/orphan-old.webp"]
+    assert sorted(report.orphans) == [f"{P}/orphan-old.webp", f"{Q}/orphan-old.webp"]
 
 
 def test_apply_with_nothing_orphaned_deletes_nothing() -> None:
-    backend = Backend([stored("p/a.webp"), stored("p/b.webp")], {"p/a.webp", "p/b.webp"})
+    backend = Backend(
+        [stored(f"{P}/a.webp"), stored(f"{P}/b.webp")], {f"{P}/a.webp", f"{P}/b.webp"}
+    )
 
     report = backend.case()(apply=True)
 
@@ -281,13 +403,13 @@ def test_apply_with_nothing_orphaned_deletes_nothing() -> None:
 
 
 def test_apply_with_an_empty_bucket_is_a_quiet_success() -> None:
-    report = Backend([], {"p/a.webp"}).case()(apply=True)
+    report = Backend([], {f"{P}/a.webp"}).case()(apply=True)
 
     assert report == OrphanReport(scanned=0, orphans=(), deleted=0, failed=0)
 
 
 def test_grace_argument_moves_the_protection_window() -> None:
-    young = stored("p/young.webp", timedelta(hours=1))
+    young = stored(f"{P}/young.webp", timedelta(hours=1))
 
     protected = Backend([young])
     protected.case()(apply=True, grace=timedelta(hours=2))
@@ -295,7 +417,7 @@ def test_grace_argument_moves_the_protection_window() -> None:
 
     expired = Backend([young])
     expired.case()(apply=True, grace=timedelta(0))
-    assert expired.deleted == ["p/young.webp"]
+    assert expired.deleted == [f"{P}/young.webp"]
 
 
 def test_apply_never_deletes_a_referenced_path_nor_a_path_that_was_not_listed() -> None:
@@ -354,7 +476,7 @@ def test_custom_limit(found: int, limit: int, raises: bool) -> None:
 
 
 def test_the_limit_counts_orphans_not_scanned_files() -> None:
-    referenced = [stored(f"r/{i}.webp") for i in range(200)]
+    referenced = [stored(f"{R}/{i}.webp") for i in range(200)]
     backend = Backend([*referenced, *orphans(3)], {f.path for f in referenced})
 
     report = backend.case()(apply=True)
@@ -364,7 +486,7 @@ def test_the_limit_counts_orphans_not_scanned_files() -> None:
 
 
 def test_young_files_do_not_count_towards_the_limit() -> None:
-    young = [stored(f"y/{i}.webp", timedelta(hours=1)) for i in range(MAX_ORPHAN_DELETIONS + 10)]
+    young = [stored(f"{Y}/{i}.webp", timedelta(hours=1)) for i in range(MAX_ORPHAN_DELETIONS + 10)]
     backend = Backend([*young, *orphans(2)])
 
     assert backend.case()(apply=True).deleted == 2
@@ -430,21 +552,21 @@ def test_a_storage_listing_error_propagates_and_nothing_is_deleted() -> None:
 
 
 def test_a_failed_deletion_is_counted_and_the_rest_continue() -> None:
-    backend = Backend([stored("p/a.webp"), stored("p/b.webp"), stored("p/c.webp")])
-    backend.fail_delete = {"p/b.webp"}
+    backend = Backend([stored(f"{P}/a.webp"), stored(f"{P}/b.webp"), stored(f"{P}/c.webp")])
+    backend.fail_delete = {f"{P}/b.webp"}
 
     report = backend.case()(apply=True)
 
     assert (report.deleted, report.failed) == (2, 1)
-    assert set(backend.files) == {"p/b.webp"}
-    assert sorted(report.orphans) == ["p/a.webp", "p/b.webp", "p/c.webp"]
+    assert set(backend.files) == {f"{P}/b.webp"}
+    assert sorted(report.orphans) == [f"{P}/a.webp", f"{P}/b.webp", f"{P}/c.webp"]
     # b se intentó entre a y c: el fallo no detuvo el bucle.
-    assert backend.events.count("delete:p/c.webp") == 1
+    assert backend.events.count(f"delete:{P}/c.webp") == 1
 
 
 def test_every_deletion_failing_is_reported_without_raising() -> None:
     backend = Backend(orphans(3))
-    backend.fail_delete = {f"o/{i}.webp" for i in range(3)}
+    backend.fail_delete = {f"{W}/{i}.webp" for i in range(3)}
 
     report = backend.case()(apply=True)
 
@@ -456,7 +578,7 @@ def test_every_deletion_failing_is_reported_without_raising() -> None:
 
 
 def test_the_file_listing_is_fully_consumed_before_the_database_is_read() -> None:
-    backend = Backend([stored("p/a.webp")], {"p/a.webp"})
+    backend = Backend([stored(f"{P}/a.webp")], {f"{P}/a.webp"})
 
     backend.case()()
 
@@ -464,27 +586,27 @@ def test_the_file_listing_is_fully_consumed_before_the_database_is_read() -> Non
 
 
 def test_a_file_uploaded_between_listing_and_reading_is_never_deleted() -> None:
-    backend = Backend([stored("p/old-orphan.webp")])
+    backend = Backend([stored(f"{P}/old-orphan.webp")])
 
     def upload_meanwhile(
         b: Backend,
     ) -> None:  # llega después del listado y aún sin fila en el snapshot
-        b.files["p/uploaded-meanwhile.webp"] = StoredFile(
-            "p/uploaded-meanwhile.webp", NOW - timedelta(seconds=1)
+        b.files[f"{P}/uploaded-meanwhile.webp"] = StoredFile(
+            f"{P}/uploaded-meanwhile.webp", NOW - timedelta(seconds=1)
         )
 
     backend.on_read = upload_meanwhile
 
     report = backend.case()(apply=True, grace=timedelta(0))  # incluso sin gracia
 
-    assert backend.deleted == ["p/old-orphan.webp"]
-    assert "p/uploaded-meanwhile.webp" in backend.files
-    assert "p/uploaded-meanwhile.webp" not in report.orphans
+    assert backend.deleted == [f"{P}/old-orphan.webp"]
+    assert f"{P}/uploaded-meanwhile.webp" in backend.files
+    assert f"{P}/uploaded-meanwhile.webp" not in report.orphans
 
 
 def test_the_report_and_the_logs_only_carry_paths(caplog: pytest.LogCaptureFixture) -> None:
-    backend = Backend([stored("p/a.webp"), stored("p/b.webp")])
-    backend.fail_delete = {"p/b.webp"}
+    backend = Backend([stored(f"{P}/a.webp"), stored(f"{P}/b.webp")])
+    backend.fail_delete = {f"{P}/b.webp"}
 
     with caplog.at_level(logging.DEBUG):
         report = backend.case()(apply=True)
@@ -690,6 +812,7 @@ class FakeStorage:
 
     def __init__(self) -> None:
         self.tree: dict[str, dict[str, datetime]] = {}
+        self.root: dict[str, datetime] = {}  # archivos sueltos en la raíz del bucket
         self.requests: list[tuple[str, str]] = []
         self.list_status = 200
         owner = self
@@ -716,6 +839,10 @@ class FakeStorage:
                 prefix = str(body.get("prefix", "")).strip("/")
                 if prefix == "":
                     entries = [{"name": n, "id": None, "created_at": None} for n in owner.tree]
+                    entries += [
+                        {"name": n, "id": str(uuid4()), "created_at": iso(at)}
+                        for n, at in owner.root.items()
+                    ]
                 else:
                     entries = [
                         {"name": n, "id": str(uuid4()), "created_at": iso(at)}
@@ -745,11 +872,16 @@ class FakeStorage:
         return [path for method, path in self.requests if method == "DELETE"]
 
     def remaining(self) -> set[str]:
-        return {f"{folder}/{name}" for folder, files in self.tree.items() for name in files}
+        nested = {f"{folder}/{name}" for folder, files in self.tree.items() for name in files}
+        return nested | set(self.root)
 
     def put(self, path: str, age: timedelta = OLD) -> None:
-        folder, _, name = path.partition("/")
-        self.tree.setdefault(folder, {})[name] = (datetime.now(UTC) - age).replace(microsecond=0)
+        folder, sep, name = path.partition("/")
+        moment = (datetime.now(UTC) - age).replace(microsecond=0)
+        if not sep:
+            self.root[path] = moment
+            return
+        self.tree.setdefault(folder, {})[name] = moment
 
     def close(self) -> None:
         self.server.shutdown()
@@ -980,6 +1112,69 @@ def test_script_does_not_refuse_prod_but_still_never_deletes_without_apply(
     assert fake_storage.deleted == [] and fake_storage.remaining() == before
 
 
+def foreign_files(refs: dict[str, object]) -> list[str]:
+    """Archivos viejos y sin fila que NO son del formato de la app (T-224): jamás se tocan."""
+    folder = str(refs["published"]).split("/")[0]
+    return [
+        "logo-de-la-marca.webp",  # raíz del bucket
+        "carpeta-ajena/informe.pdf",  # carpeta que no es un UUID
+        f"{folder.upper()}/a.webp",  # UUID en mayúsculas
+        f"{folder.replace('-', '')}/a.webp",  # UUID sin guiones
+        f"{folder}/anidada/a.webp",  # un nivel de más
+    ]
+
+
+@pytest.mark.parametrize("flags", [["--apply"], ["--apply", "--grace-hours", "0"]])
+def test_script_apply_never_touches_files_outside_the_apps_path_format(
+    script_db: dict[str, object], fake_storage: FakeStorage, flags: list[str]
+) -> None:
+    names = populate(fake_storage, script_db)
+    foreign = foreign_files(script_db)
+    for path in foreign:
+        fake_storage.put(path, timedelta(days=400))
+    before = fake_storage.remaining()
+
+    result = run_script(str(script_db["url"]), fake_storage.url, *flags)
+
+    assert result.returncode == 0, result.stderr
+    assert set(foreign) <= fake_storage.remaining()
+    deleted = {path.removeprefix("/storage/v1/object/products/") for path in fake_storage.deleted}
+    assert names["old_orphan"] in deleted and names["stray"] in deleted
+    assert deleted.isdisjoint(foreign)
+    assert fake_storage.remaining() == before - deleted
+
+
+def test_script_dry_run_does_not_even_list_foreign_files_as_candidates(
+    script_db: dict[str, object], fake_storage: FakeStorage
+) -> None:
+    names = populate(fake_storage, script_db)
+    foreign = foreign_files(script_db)
+    for path in foreign:
+        fake_storage.put(path, timedelta(days=400))
+
+    result = run_script(str(script_db["url"]), fake_storage.url, "--json")
+
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout.strip().splitlines()[-1])
+    assert sorted(report["orphans"]) == sorted([names["old_orphan"], names["stray"]])
+    assert report["scanned"] == 5 + len(foreign)
+    assert fake_storage.deleted == []
+
+
+def test_script_with_a_bucket_full_of_foreign_files_is_not_over_the_limit(
+    script_db: dict[str, object], fake_storage: FakeStorage
+) -> None:
+    for n in range(MAX_ORPHAN_DELETIONS + 20):  # 70 archivos ajenos viejos: no son candidatos
+        fake_storage.put(f"carpeta-ajena/{n}.webp", timedelta(days=400))
+    fake_storage.put("raiz.webp", timedelta(days=400))
+    before = fake_storage.remaining()
+
+    result = run_script(str(script_db["url"]), fake_storage.url, "--apply")
+
+    assert result.returncode == 0, result.stderr  # no es el exit 2 del tope
+    assert fake_storage.deleted == [] and fake_storage.remaining() == before
+
+
 def test_script_json_report_is_one_line_with_paths_only(
     script_db: dict[str, object], fake_storage: FakeStorage
 ) -> None:
@@ -1048,12 +1243,13 @@ def test_cleanup_with_the_real_repository_keeps_every_referenced_image(
         path = f"{product.id}/{uuid4()}.webp"
         repo.add_image(ProductImage(uuid4(), product.id, path, "Vista", 0))
         kept.append(path)
-    backend = Backend([stored(p, timedelta(days=30)) for p in kept] + [stored("x/huerfano.webp")])
+    orphan = f"{uuid4()}/huerfano.webp"
+    backend = Backend([stored(p, timedelta(days=30)) for p in kept] + [stored(orphan)])
     case = CleanupOrphanImages(backend, repo, backend, lambda: NOW)
 
     report = case(apply=True)
 
-    assert backend.deleted == ["x/huerfano.webp"]
+    assert backend.deleted == [orphan]
     assert set(kept) <= set(backend.files)
     assert report.deleted == 1
 
