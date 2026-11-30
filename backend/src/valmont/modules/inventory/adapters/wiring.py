@@ -7,12 +7,14 @@ from valmont.modules.inventory.adapters.persistence import (
     SqlMovementRepository,
     SqlProductPolicies,
     SqlReservationRepository,
+    SqlStockReader,
     SqlStockRepository,
 )
 from valmont.modules.inventory.application import (
     ConsumeReservations,
     ReleaseReservations,
     ReserveStock,
+    StockReader,
 )
 from valmont.shared.db import SessionDep
 
@@ -33,3 +35,8 @@ def get_consume_reservations(session: SessionDep) -> ConsumeReservations:
 
 def get_release_reservations(session: SessionDep) -> ReleaseReservations:
     return ReleaseReservations(SqlReservationRepository(session))
+
+
+def get_stock_reader(session: SessionDep) -> StockReader:
+    """Listado de stock del admin; también lo compone el resumen del panel (reports, T-141)."""
+    return SqlStockReader(session)

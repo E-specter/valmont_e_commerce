@@ -1,7 +1,7 @@
 """Rutas de reportes de administración (SPEC §7): solo lectura, solo admin, sin caché."""
 
 from collections.abc import Callable, Coroutine
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -10,6 +10,14 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field
 
 from valmont.modules.identity.adapters.http import require_admin  # excepción (1) de modules.md §3
+
+# Resumen del panel (T-141): compone casos de uso de orders e inventory, excepción (7).
+from valmont.modules.inventory.adapters.wiring import get_stock_reader
+from valmont.modules.inventory.application import StockReader
+from valmont.modules.inventory.domain import AvailabilityStatus, StockQuery
+from valmont.modules.orders.adapters.wiring import get_list_admin_orders
+from valmont.modules.orders.application import AdminOrderQuery, ListAdminOrders
+from valmont.modules.orders.domain import OrderStatus, format_order_number
 from valmont.modules.reports.adapters.persistence import SqlClock, SqlReportsReadModel
 from valmont.modules.reports.application import (
     GetOrdersByStatus,
@@ -140,6 +148,40 @@ class OrdersByStatusOut(_Out):
     items: list[StatusCountOut]
 
 
+class DashboardOrderOut(BaseModel):
+    """Solo lo que pinta el panel (minimización, SPEC §13): sin cliente ni dirección."""
+
+    id: UUID
+    number: str
+    status: OrderStatusName
+    total: Money
+    recipient_name: str
+    created_at: datetime
+
+
+class DashboardStockOut(BaseModel):
+    product_id: UUID
+    name: str
+    available: int
+
+
+class DashboardSalesOut(_Out):
+    date_from: date = Field(alias="from")
+    date_to: date = Field(alias="to")
+    net: Money
+    orders: int = Field(ge=0)
+
+
+class DashboardOut(BaseModel):
+    to_prepare: int = Field(ge=0)
+    pending_payment: int = Field(ge=0)
+    low_stock: int = Field(ge=0)
+    out_of_stock: int = Field(ge=0)
+    orders_to_prepare: list[DashboardOrderOut]
+    low_stock_items: list[DashboardStockOut]
+    sales: DashboardSalesOut
+
+
 # --- Proveedores ---
 
 
@@ -254,4 +296,57 @@ def orders_by_status(
         date_to=r.period.date_to,
         total=r.total,
         items=[StatusCountOut(status=i.status, count=i.count) for i in r.items],  # type: ignore[arg-type]
+    )
+
+
+# Filas de las tablas del panel (VIEWS §12, `bo/02-panel`).
+DASHBOARD_ORDER_ROWS = 5
+DASHBOARD_STOCK_ROWS = 4
+
+
+@router.get(
+    "/dashboard",
+    response_model=DashboardOut,
+    responses={s: ERROR_RESPONSES[s] for s in (401, 403, 503)},
+    dependencies=[Depends(require_admin)],
+)
+def dashboard(
+    orders: Annotated[ListAdminOrders, Depends(get_list_admin_orders)],
+    stock: Annotated[StockReader, Depends(get_stock_reader)],
+    sales_report: Annotated[GetSalesReport, Depends(get_get_sales_report)],
+) -> DashboardOut:
+    """Resumen del panel en una llamada y una transacción (T-141, D-073): las mismas cifras que
+    los listados de pedidos, stock y ventas. Si algo falla, falla todo (error común)."""
+
+    paid = orders(AdminOrderQuery(OrderStatus.PAID, None, None, None, 1, DASHBOARD_ORDER_ROWS))
+    pending = orders(AdminOrderQuery(OrderStatus.PENDING_PAYMENT, None, None, None, 1, 1))
+    low = stock.list_all(StockQuery(None, AvailabilityStatus.LOW_STOCK, 1, DASHBOARD_STOCK_ROWS))
+    out = stock.list_all(StockQuery(None, AvailabilityStatus.OUT_OF_STOCK, 1, 1))
+    report = sales_report(None, None, ReportGroup.MONTH)  # sin fechas: últimos 30 días (D-R5)
+    return DashboardOut(
+        to_prepare=paid.total,
+        pending_payment=pending.total,
+        low_stock=low.total,
+        out_of_stock=out.total,
+        orders_to_prepare=[
+            DashboardOrderOut(
+                id=o.id,
+                number=format_order_number(o.number),
+                status=o.status,
+                total=_money(o.total_amount),
+                recipient_name=o.recipient_name,
+                created_at=o.created_at,
+            )
+            for o in paid.items
+        ],
+        low_stock_items=[
+            DashboardStockOut(product_id=i.product_id, name=i.name, available=i.available)
+            for i in low.items
+        ],
+        sales=DashboardSalesOut(
+            date_from=report.period.date_from,
+            date_to=report.period.date_to,
+            net=_money(report.totals.net),
+            orders=report.totals.orders,
+        ),
     )

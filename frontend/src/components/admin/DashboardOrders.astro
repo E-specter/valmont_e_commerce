@@ -6,10 +6,10 @@ import Notice from '../ui/Notice.astro';
 import Button from '../ui/Button.astro';
 import { orderPill } from '../../lib/admin/status';
 import { formatDateTimeNumeric, formatMoney } from '../../lib/format';
-import type { AdminOrderSummary } from '../../lib/api/admin-orders';
+import type { DashboardOrder } from '../../lib/api/admin-reports';
 
 interface Props {
-  items: AdminOrderSummary[] | null;
+  items: DashboardOrder[] | null;
 }
 const { items } = Astro.props;
 const MSG_FAILED = 'No se pudieron cargar los pedidos';

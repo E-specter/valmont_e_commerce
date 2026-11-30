@@ -17,27 +17,26 @@ const lines = (file: string): string =>
 describe('lib/admin/dashboard.ts', () => {
   const src = lines(LIB);
 
-  test('reutiliza getSalesReport de lib/api/admin-reports (no arma la ruta ni usa fetch)', () => {
-    expect(src).toContain('getSalesReport(');
+  test('usa getDashboard de lib/api/admin-reports (no arma la ruta ni usa fetch)', () => {
+    expect(src).toContain('getDashboard(');
     expect(src).toContain('/api/admin-reports');
     expect(src.toLowerCase()).not.toContain("'/reports");
     expect(src).not.toContain('fetch(');
   });
 
-  test('la llamada de reportes no recibe from ni to', () => {
-    const at = src.indexOf('getSalesReport(');
-    const call = src.slice(at, src.indexOf(')', at));
-    expect(at).toBeGreaterThan(-ONE);
-    ['from', 'to'].forEach((k) => expect(call.replaceAll(' ', ''), k).not.toContain(`${k}:`));
+  test('hace una sola llamada, sin parámetros (el período lo fija el servidor, D-R5): getDashboard(t)', () => {
+    expect(src.split('getDashboard(')).toHaveLength(ONE + ONE);
+    expect(src).toContain('getDashboard(t)');
   });
 
-  test('va dentro del MISMO Promise.allSettled que los listados (en paralelo)', () => {
-    const at = src.indexOf('Promise.allSettled');
-    const block = src.slice(at, src.indexOf(']);', at));
-    expect(at).toBeGreaterThan(-ONE);
-    expect(block).toContain('getSalesReport(');
-    expect(block).toContain('listAdminOrders(');
-    expect(block).toContain('listStock(');
+  test('T-141: ya no compone cinco llamadas (sin allSettled ni los listados ni getSalesReport)', () => {
+    ['Promise.allSettled', 'Promise.all', 'listAdminOrders', 'listStock', 'getSalesReport', 'admin-orders', 'admin-inventory'].forEach((n) => expect(src, n).not.toContain(n));
+  });
+
+  test('todo o nada: no captura errores (sin try/catch ni .catch) y no degrada con { ok: false }', () => {
+    // Solo el cuerpo de la función: los tipos Count y Sales conservan { ok: false } a propósito (no se tocan los componentes).
+    const body = src.slice(src.indexOf('export async function loadDashboard'));
+    ['catch', 'try {', 'ok: false', 'rejected', 'settle'].forEach((n) => expect(body, n).not.toContain(n));
   });
 
   test('no calcula importes: sin restas de bruto y reembolsado ni sumas de la serie', () => {

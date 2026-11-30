@@ -15,9 +15,9 @@ from valmont.modules.inventory.adapters.persistence import (
     SqlAvailabilityReader,
     SqlMovementRepository,
     SqlSettingsRepository,
-    SqlStockReader,
     SqlStockRepository,
 )
+from valmont.modules.inventory.adapters.wiring import get_stock_reader
 from valmont.modules.inventory.application import (
     Actor,
     ChangeThreshold,
@@ -53,10 +53,6 @@ MOVEMENTS_MAX = 50  # últimos movimientos del detalle (SPEC §7)
 
 def current_actor(user: Annotated[CurrentUser, Depends(require_admin)]) -> Actor:
     return Actor(user.user_id, user.role.value)  # sale del token y del perfil, nunca del cuerpo
-
-
-def get_stock_reader(session: SessionDep) -> StockReader:
-    return SqlStockReader(session)
 
 
 def get_movement_repository(session: SessionDep) -> MovementRepository:

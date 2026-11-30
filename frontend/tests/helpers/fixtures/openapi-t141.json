@@ -1,0 +1,257 @@
+{
+  "paths": {
+    "/api/v1/reports/dashboard": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Dashboard",
+        "description": "Resumen del panel en una llamada y una transacción (T-141, D-073): las mismas cifras que\nlos listados de pedidos, stock y ventas. Si algo falla, falla todo (error común).",
+        "operationId": "dashboard_api_v1_reports_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: falta el token o no es válido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`: el rol no basta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`auth_unavailable` (Auth no responde) o `db_unavailable` (la BD no responde).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DashboardOut": {
+        "properties": {
+          "to_prepare": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "To Prepare"
+          },
+          "pending_payment": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pending Payment"
+          },
+          "low_stock": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Low Stock"
+          },
+          "out_of_stock": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Out Of Stock"
+          },
+          "orders_to_prepare": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardOrderOut"
+            },
+            "type": "array",
+            "title": "Orders To Prepare"
+          },
+          "low_stock_items": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardStockOut"
+            },
+            "type": "array",
+            "title": "Low Stock Items"
+          },
+          "sales": {
+            "$ref": "#/components/schemas/DashboardSalesOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_prepare",
+          "pending_payment",
+          "low_stock",
+          "out_of_stock",
+          "orders_to_prepare",
+          "low_stock_items",
+          "sales"
+        ],
+        "title": "DashboardOut"
+      },
+      "DashboardOrderOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pendiente_pago",
+              "pagado",
+              "en_preparacion",
+              "enviado",
+              "listo_para_recojo",
+              "entregado",
+              "cancelado",
+              "expirado"
+            ],
+            "title": "Status"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money-Output"
+          },
+          "recipient_name": {
+            "type": "string",
+            "title": "Recipient Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "total",
+          "recipient_name",
+          "created_at"
+        ],
+        "title": "DashboardOrderOut",
+        "description": "Solo lo que pinta el panel (minimización, SPEC §13): sin cliente ni dirección."
+      },
+      "DashboardStockOut": {
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Product Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product_id",
+          "name",
+          "available"
+        ],
+        "title": "DashboardStockOut"
+      },
+      "DashboardSalesOut": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "title": "To"
+          },
+          "net": {
+            "$ref": "#/components/schemas/Money-Output"
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Orders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "net",
+          "orders"
+        ],
+        "title": "DashboardSalesOut"
+      },
+      "Money-Output": {
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "const": "PEN",
+            "title": "Currency",
+            "default": "PEN"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "title": "Money",
+        "description": "Dinero en la API: céntimos enteros (sin float) y una sola moneda en el MVP."
+      },
+      "ErrorOut": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorOut",
+        "description": "Formato común de error (modules.md §4.4), para declararlo en el OpenAPI."
+      }
+    }
+  }
+}

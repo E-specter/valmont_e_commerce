@@ -8,7 +8,7 @@ import { describe, expect, test } from 'vitest';
 const FRONTEND = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const EOL = '\n';
 const NONE = 0;
-const ROUTES = 3;
+const ROUTES = 4; // T-141 añade getDashboard a las tres de T-166
 // Acepta "from './http'"; rechaza una línea sin origen.
 const FROM = /from '([^']+)'/;
 // Acepta "export function f(" y "export async function f("; rechaza "function f(".
@@ -68,9 +68,9 @@ describe('cliente de API: solo por el transporte', () => {
     expect(exported.filter((chunk) => !chunk.slice(chunk.indexOf('(') + 1).trimStart().startsWith('t: Transport'))).toEqual([]);
   });
 
-  test('las tres rutas exactas del contrato y solo GET', () => {
+  test('las cuatro rutas exactas del contrato (T-141 añade /reports/dashboard) y solo GET', () => {
     const c = code(FILES.api);
-    ['/reports/sales', '/reports/top-products', '/reports/orders-by-status'].forEach((p) => expect(c).toContain(`'${p}'`));
+    ['/reports/sales', '/reports/top-products', '/reports/orders-by-status', '/reports/dashboard'].forEach((p) => expect(c).toContain(`'${p}'`));
     expect(["method: 'POST'", "method: 'PUT'", "method: 'PATCH'", "method: 'DELETE'"].filter((m) => c.includes(m))).toEqual([]);
     expect(c.match(GET)?.length).toBe(ROUTES);
   });

@@ -78,6 +78,7 @@
 | D-069 | 2026-11-29 | Backoffice Clientes y Auditoría (v1.2.0): solo consulta; detalle con todo el perfil; abrir el detalle de un cliente se audita; patrones del backoffice sin frames nuevos | APROBADA |
 | D-070 | 2026-11-29 | Decisiones técnicas de T-225: correo por la vista `app.auth_emails`, nº de pedidos con lectura SQL (excepción 10), `customer_viewed` con `{"scope": "profile"}`, filtro de actor por nombre o correo, dos índices de auditoría y `GET /audit/filters` | APROBADA |
 | D-071 | 2026-11-29 | Frontend de Clientes y Auditoría: la búsqueda (`q`, `actor_q`) viaja en la URL de la lista; la ficha avisa de que abrirla queda auditado | APROBADA |
+| D-073 | 2026-11-30 | Resumen del panel (T-141): `GET /reports/dashboard` compone los casos de uso de orders e inventory; sin alerta de vencimiento; todo o nada | APROBADA |
 | D-072 | 2026-11-30 | v1.2.1: la ficha del cliente deja de mostrar la fecha de nacimiento (corrige D-069.2, recomendación del asesor legal); la BD caída responde 503 `db_unavailable` | APROBADA |
 
 ---
@@ -789,3 +790,9 @@ Propuestas por frontend-lead (`docs/design_ui/VIEWS.md` §12.10, T-226):
 ### D-072 — v1.2.1: sin fecha de nacimiento en la ficha y 503 con la BD caída (APROBADA, 2026-11-30)
 - **Fecha de nacimiento (corrige D-069.2):** el asesor legal recomendó mostrar solo la edad o no mostrar el dato. **Decisión del usuario: no mostrarlo.** `CustomerDetailOut` deja de incluir `birth_date` y la ficha `/admin/clientes/[user_id]` ya no tiene esa fila. El dato sigue guardándose solo para verificar la mayoría de edad (IDENTITY-R7b), como dice `/privacidad`. `GET /me` no cambia: el cliente sigue viendo su propia fecha (T-228).
 - **BD caída (BACKLOG de T-224):** si la base de datos no responde o corta la conexión, la API responde **503 `db_unavailable`** («Servicio no disponible temporalmente.») en lugar de 500 `internal_error`. Cuenta como «no responde»: el pool agotado, un error de psycopg sin SQLSTATE (no hubo respuesta del servidor), SQLSTATE de clase 08 y 57P01-57P03, o una conexión invalidada. Un error de la consulta sigue siendo 500. La traza sigue en el log con su `X-Request-ID` (T-229).
+
+### D-073 — Resumen del panel en una sola llamada, T-141 (APROBADA, 2026-11-30)
+Cierra D-B3 «después B» (D-049). Decisiones del usuario, todas en su opción recomendada:
+1. **Componer lo existente:** `GET /api/v1/reports/dashboard` llama en una sola transacción a `ListAdminOrders` (orders) y `StockReader` (inventory), a través de sus `adapters/wiring.py` (`modules.md` §3, excepción 7), y a `GetSalesReport` de reports. Las cifras son las mismas que las de los listados. No hay SQL nuevo entre módulos, y el dominio y la aplicación de reports no cambian.
+2. **Sin alerta de «pedidos que vencen pronto»** (H-B2): el administrador no puede hacer nada para evitar el vencimiento.
+3. **Todo o nada:** si falla alguna parte, la respuesta es el error común (503 `db_unavailable`, 500) y el panel muestra «No disponible», con «Reintentar».

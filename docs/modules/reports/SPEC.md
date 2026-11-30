@@ -255,3 +255,37 @@ Las escribe y ejecuta solo `qa-reviewer` (D-028, D-033).
 | H-3 | El reporte cuenta como `expirado` el pedido pendiente ya vencido sin escribir (R9) | Sí: es la verdad de D-017 y evita escribir en una lectura | Leader |
 | H-4 | `total_amount` incluye el envío (0 en el MVP); si algún día se cobra, ¿las ventas incluyen el envío? | Sí (R3); el contrato no cambia | Leader (cuando exista el cobro de envío) |
 | H-5 | La zona `America/Lima` está fija en código (D-015), no es configurable | Fija | — |
+
+## 13. Ampliación T-141: resumen del panel (D-073)
+
+- **UC-REPORTS-04:** un administrador pide `GET /api/v1/reports/dashboard`, sin parámetros, y recibe en una llamada los KPI, las alertas y las dos tablas del panel `/admin`. Sustituye las cinco llamadas de T-145 y T-168.
+- **Composición** (`modules.md` §3, excepción 7): el adaptador HTTP de reports compone, con la sesión y la transacción de la solicitud:
+  - `ListAdminOrders` (`orders/adapters/wiring.py: get_list_admin_orders`), que expira antes los pedidos vencidos, como el listado;
+  - `StockReader` (`inventory/adapters/wiring.py: get_stock_reader`, el mismo proveedor que usa el listado de stock);
+  - `GetSalesReport` de reports.
+
+  `domain.py` y `application.py` no cambian ni importan otros módulos.
+- **REPORTS-D1 (cifras idénticas a los listados):**
+  - `to_prepare` y `pending_payment` son el `total` del listado de pedidos con `status=pagado` y `status=pendiente_pago`;
+  - `low_stock` y `out_of_stock` son el `total` del listado de stock con `status=low_stock` y `status=out_of_stock`;
+  - `orders_to_prepare` son los 5 primeros pagados, en el orden del listado; `low_stock_items`, los 4 primeros con stock bajo, en el orden del listado;
+  - `sales` son `totals.net` y `totals.orders` de `GET /reports/sales` sin fechas (últimos 30 días, D-R5), con su `from` y su `to`.
+- **REPORTS-D2 (minimización):** cada pedido lleva solo `id`, `number`, `status`, `total`, `recipient_name` y `created_at`, y cada producto solo `product_id`, `name` y `available`. No van el `user_id`, el distrito, el correo, el SKU ni el stock físico.
+- **REPORTS-D3 (todo o nada):** no hay respuestas parciales. Un fallo es el error común (401, 403, 503 `db_unavailable`, 500), y el panel lo muestra con `/admin/no-disponible`.
+- **REPORTS-D4:** solo GET y solo administradores. `Cache-Control: private, no-store` en el 200 y en los errores, como el resto de rutas de reports.
+
+```json
+{"to_prepare": 3, "pending_payment": 1, "low_stock": 2, "out_of_stock": 0,
+ "orders_to_prepare": [{"id": "…", "number": "VAL-000123", "status": "pagado",
+   "total": {"amount": 1250000, "currency": "PEN"}, "recipient_name": "Ana Torres",
+   "created_at": "2026-11-30T15:00:00Z"}],
+ "low_stock_items": [{"product_id": "…", "name": "Valmont Héritage 38", "available": 1}],
+ "sales": {"from": "2026-11-01", "to": "2026-11-30", "net": {"amount": 14170000, "currency": "PEN"}, "orders": 12}}
+```
+
+**Criterios de aceptación:**
+- [ ] **CA-REPORTS-D1:** con datos sembrados, cada cifra y cada fila coincide con la del listado equivalente (pedidos, stock y ventas) en la misma base de datos.
+- [ ] **CA-REPORTS-D2:** las filas tienen exactamente las claves de REPORTS-D2; el OpenAPI las declara así.
+- [ ] **CA-REPORTS-D3:** sin token → 401; cliente → 403; BD caída → 503 `db_unavailable`. Todos con `no-store`.
+- [ ] **CA-REPORTS-D4:** un pedido pendiente ya vencido no cuenta en `pending_payment`, igual que en el listado.
+- [ ] **CA-REPORTS-D5 (frontend):** `/admin` hace una sola petición al backend para sus datos. El panel se ve igual que antes con datos y vacío. Un 5xx o una forma inválida → «No disponible»; 401 → ingreso; 403 → sin permiso.

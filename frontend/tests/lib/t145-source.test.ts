@@ -87,10 +87,11 @@ describe('capas y privacidad (RT-B6, RT-B7, RT-B9)', () => {
 describe('lib/admin/dashboard.ts', () => {
   const src = code(LIB);
 
-  test('exporta loadDashboard y reutiliza listAdminOrders y listStock (no arma rutas a mano)', () => {
+  test('exporta loadDashboard y reutiliza getDashboard (T-141: una sola llamada; no arma rutas a mano)', () => {
     expect(src).toContain('export');
-    ['loadDashboard', 'listAdminOrders', 'listStock', 'Promise.allSettled'].forEach((n) => expect(src, n).toContain(n));
-    expect(hasAny(src, ["'/orders/admin", "'/inventory/admin", '"/orders/admin"'])).toEqual([]);
+    ['loadDashboard', 'getDashboard'].forEach((n) => expect(src, n).toContain(n));
+    expect(hasAny(src, ['listAdminOrders', 'listStock', 'Promise.allSettled'])).toEqual([]);
+    expect(hasAny(src, ["'/orders/admin", "'/inventory/admin", '"/orders/admin"', "'/reports/dashboard"])).toEqual([]);
   });
 
   test('es de solo lectura: no importa transitionOrder ni escribe', () => {

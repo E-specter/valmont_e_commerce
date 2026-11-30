@@ -28,6 +28,18 @@ export type TopProduct = {
 export type TopProductsReport = { from: string; to: string; sort: TopSort; items: TopProduct[] };
 export type StatusCount = { status: OrderStatus; count: number };
 export type OrdersByStatusReport = { from: string; to: string; total: number; items: StatusCount[] };
+/** Resumen del panel (reports SPEC §13, T-141): solo los campos que pinta el panel. */
+export type DashboardOrder = { id: string; number: string; status: OrderStatus; total: Money; recipient_name: string; created_at: string };
+export type DashboardStockItem = { product_id: string; name: string; available: number };
+export type Dashboard = {
+  to_prepare: number;
+  pending_payment: number;
+  low_stock: number;
+  out_of_stock: number;
+  orders_to_prepare: DashboardOrder[];
+  low_stock_items: DashboardStockItem[];
+  sales: { from: string; to: string; net: Money; orders: number };
+};
 /** Fechas 'YYYY-MM-DD'; sin ellas el servidor aplica sus últimos 30 días. */
 export type ReportRange = { from?: string; to?: string };
 
@@ -118,6 +130,37 @@ export async function getOrdersByStatus(t: Transport, q: ReportRange = {}): Prom
       Array.isArray(r.items) &&
       r.items.length === STATUSES.length &&
       r.items.every((i, n) => isStatusCount(i) && (i as StatusCount).status === STATUSES[n]),
+    r,
+  );
+}
+
+const isDashOrder = (o: unknown): boolean =>
+  isObj(o) &&
+  isStr(o.id) &&
+  isStr(o.number) &&
+  typeof o.status === 'string' &&
+  STATUSES.includes(o.status) &&
+  isMoney(o.total) &&
+  isStr(o.recipient_name) &&
+  isStr(o.created_at);
+const isDashStock = (i: unknown): boolean =>
+  isObj(i) && isStr(i.product_id) && isStr(i.name) && typeof i.available === 'number' && Number.isInteger(i.available);
+
+/** GET /reports/dashboard (T-141). Sin parámetros: las ventas son las de los últimos 30 días del servidor. */
+export async function getDashboard(t: Transport): Promise<Dashboard> {
+  const r = await t<unknown>({ method: 'GET', path: '/reports/dashboard' });
+  return check<Dashboard>(
+    isObj(r) &&
+      [r.to_prepare, r.pending_payment, r.low_stock, r.out_of_stock].every(isCount) &&
+      Array.isArray(r.orders_to_prepare) &&
+      r.orders_to_prepare.every(isDashOrder) &&
+      Array.isArray(r.low_stock_items) &&
+      r.low_stock_items.every(isDashStock) &&
+      isObj(r.sales) &&
+      isStr(r.sales.from) &&
+      isStr(r.sales.to) &&
+      isMoney(r.sales.net) &&
+      isCount(r.sales.orders),
     r,
   );
 }

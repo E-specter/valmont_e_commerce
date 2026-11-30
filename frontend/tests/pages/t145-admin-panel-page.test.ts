@@ -1,6 +1,8 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import Panel from '../../src/pages/admin/index.astro';
+import NotFound from '../../src/pages/404.astro';
+import Unavailable from '../../src/pages/admin/no-disponible.astro';
 import { ADMIN_NAV } from '../../src/lib/admin/nav';
 import { formatDateTimeNumeric, formatMoney } from '../../src/lib/format';
 import { parseHtml } from '../helpers/render';
@@ -8,8 +10,8 @@ import { ST } from '../helpers/t142';
 import { BEARER, NO_STORE, ORIGIN, SESSION, USER_ID, json } from '../helpers/t129';
 import { HOSTILE, OTHER_USER } from '../helpers/t084';
 import {
-  BACKEND_MSG, EXPECTED_SIGNATURES, KEYS, KPI_LABELS, LOW_ROWS, PREPARE_ROWS, TOTALS, apiError, errorKpis, installPanelBackend, kpi, kpiState, kpiValue,
-  lowStockItems, ordersToPrepare, signature, stockItem, summary, type Key,
+  BACKEND_MSG, DASHBOARD_PATH, KPI_LABELS, LOW_ROWS, OLD_ROUTES, PREPARE_ROWS, TOTALS, apiError, dashboardBody, emptyDashboard, errorKpis, installPanelBackend, kpiState, kpiValue,
+  lowStockItems, ordersToPrepare,
 } from '../helpers/t145';
 import { text } from '../helpers/ui';
 
@@ -51,13 +53,12 @@ const OK = ST.OK;
 const FOUND = ST.FOUND;
 const FORBIDDEN = ST.FORBIDDEN;
 const UNAVAILABLE = ST.UNAVAILABLE;
-const NOT_FOUND = ST.NOT_FOUND;
+const UNPROCESSABLE = 422;
+const HALF = 1.5;
 const PATH = '/admin';
-const TIMEOUT_MS = 4000;
 const SERVER_ERRORS = [ST.SERVER_ERROR, ST.BAD_GATEWAY, ST.UNAVAILABLE, ST.GATEWAY_TIMEOUT];
 const LEAK_WORDS = ['fetch failed', 'TypeError', 'ECONNREFUSED', 'stack', '.ts:', 'api.test', BACKEND_MSG, BEARER];
 const COOKIE_HEADER = 'sb-127-auth-token=base64-QUJD; sb-127-auth-token.1=REVG; theme=dark';
-const KPI_BY_KEY: Partial<Record<Key, string>> = { pagado: KPI_LABELS.toPrepare, pendiente_pago: KPI_LABELS.pendingPayment, low_stock: KPI_LABELS.lowStock };
 const DATA_LABELS = [KPI_LABELS.toPrepare, KPI_LABELS.pendingPayment, KPI_LABELS.lowStock];
 const GARBAGE = ['NaN', 'undefined', '[object'];
 
@@ -69,6 +70,9 @@ async function get(init: Init = {}) {
   const session = 'session' in init ? init.session : SESSION;
   const supabase = { auth: { signOut } };
   const container = await AstroContainer.create();
+  // El `Astro.rewrite` de la propia página (todo o nada) se resuelve contra la página real de «No disponible».
+  container.insertPageRoute('/404', NotFound);
+  container.insertPageRoute('/admin/no-disponible', Unavailable);
   const res = await container.renderToResponse(Panel, { request, locals: { session, supabase } as never, routeType: 'page' });
   const html = await res.text();
   return { res, html, doc: parseHtml(html) };
@@ -83,6 +87,16 @@ const stockRows = (d: Document): Element[] => rows(d, 'stock');
 const links = (d: ParentNode): HTMLAnchorElement[] => [...d.querySelectorAll('a')] as HTMLAnchorElement[];
 const path = (a: Element | undefined | null): string => new URL(a?.getAttribute('href') ?? '', 'http://x.test').pathname;
 const retries = (d: ParentNode): Element[] => [...d.querySelectorAll('a, button')].filter((el) => text(el).toLowerCase().includes('reintentar'));
+const MSG_UNAVAILABLE = 'No pudimos conectar con el servidor.';
+/** El panel quedó en «No disponible» (503) con «Reintentar» a /admin, y sin ningún dato del panel. */
+const expectUnavailable = (r: { res: Response; html: string; doc: Document }): void => {
+  expect(r.res.status).toBe(UNAVAILABLE);
+  expect(r.res.headers.get('cache-control')).toBe(NO_STORE);
+  expect(r.html).toContain(MSG_UNAVAILABLE);
+  expect(retries(r.doc).map((a) => path(a))).toEqual(['/admin']);
+  expect(r.doc.querySelectorAll('.kpi')).toHaveLength(NONE);
+  expect(r.doc.querySelectorAll('table')).toHaveLength(NONE);
+};
 const noLeaks = (html: string): void => LEAK_WORDS.forEach((w) => expect(html, w).not.toContain(w));
 const noGarbage = (html: string): void => GARBAGE.forEach((g) => expect(html, g).not.toContain(g));
 const throwNetwork = (): never => {
@@ -206,42 +220,41 @@ describe('GET /admin · con la API sana', () => {
   });
 });
 
-describe('GET /admin · las llamadas al backend', () => {
-  test('pide /identity/me, exactamente 4 GET de listados con sus consultas exactas y 1 de reportes, todas con el Bearer de la sesión', async () => {
+describe('GET /admin · las llamadas al backend (T-141: una sola petición de datos, CA-REPORTS-D5)', () => {
+  test('pide /identity/me y UNA sola petición de datos: GET /reports/dashboard sin cuerpo ni parámetros, con el Bearer de la sesión', async () => {
     const be = installPanelBackend();
     await get();
     expect(be.me()).toHaveLength(ONE);
-    expect(be.reports()).toHaveLength(ONE);
-    expect(be.calls).toHaveLength(ONE + EXPECTED_SIGNATURES.length + ONE);
-    expect(be.data().map(signature).sort()).toEqual([...EXPECTED_SIGNATURES].sort());
+    expect(be.data()).toHaveLength(ONE);
+    expect(be.calls).toHaveLength(ONE + ONE);
+    const [call] = be.data();
+    expect(call.url.pathname).toBe(DASHBOARD_PATH);
+    expect(call.params).toEqual({});
+    expect(call.body).toBeNull();
     expect(be.calls.every((c) => c.auth === `Bearer ${BEARER}`)).toBe(true);
     expect(be.calls.every((c) => c.method === 'GET')).toBe(true);
     expect(be.others()).toHaveLength(NONE);
+  });
+
+  test('ninguna de las cinco llamadas antiguas: ni pedidos, ni stock, ni ventas', async () => {
+    const be = installPanelBackend();
+    await get();
+    expect(be.calls.filter((c) => OLD_ROUTES.includes(c.url.pathname as never))).toEqual([]);
+    expect(be.calls.filter((c) => c.url.pathname.includes('/orders/') || c.url.pathname.includes('/inventory/') || c.url.pathname.endsWith('/reports/sales'))).toEqual([]);
   });
 
   test('«identity/me» se resuelve antes de pedir datos (los datos no se piden sin un administrador verificado)', async () => {
     const be = installPanelBackend();
     await get();
     expect(be.calls[NONE].url.pathname).toBe('/api/v1/identity/me');
+    expect(be.calls[ONE].url.pathname).toBe(DASHBOARD_PATH);
   });
 
-  test('las 5 llamadas de datos (4 listados y reportes) salen a la vez (ninguna espera a otra)', async () => {
-    installPanelBackend({ barrier: true });
-    const { res } = await get();
-    expect(res.status).toBe(OK);
-  }, TIMEOUT_MS);
-
-  test('ninguna llamada a otros recursos; reportes se pide una sola vez (T-168 lo prueba a fondo)', async () => {
+  test('los parámetros de la URL no viajan al backend ni cambian la consulta (?status, ?page, ?user_id, ?role, ?from, ?to)', async () => {
     const be = installPanelBackend();
-    await get();
-    expect(be.calls.filter((c) => c.url.pathname.includes('report'))).toHaveLength(ONE);
-    expect(be.data()).toHaveLength(EXPECTED_SIGNATURES.length);
-  });
-
-  test('los parámetros de la URL no viajan al backend ni cambian la consulta (?status, ?page, ?user_id, ?role)', async () => {
-    const be = installPanelBackend();
-    await get({ query: `?status=cancelado&page=3&user_id=${OTHER_USER}&role=admin&page_size=500&q=x` });
-    expect(be.data().map(signature).sort()).toEqual([...EXPECTED_SIGNATURES].sort());
+    await get({ query: `?status=cancelado&page=3&user_id=${OTHER_USER}&role=admin&page_size=500&q=x&from=2020-01-01&to=2020-12-31` });
+    expect(be.data()).toHaveLength(ONE);
+    expect(be.data()[NONE].params).toEqual({});
   });
 
   test('solo lectura: ninguna llamada distinta de GET y ningún cuerpo', async () => {
@@ -252,10 +265,8 @@ describe('GET /admin · las llamadas al backend', () => {
 });
 
 describe('GET /admin · vacíos', () => {
-  const empty = () => ({ items: [], total: NONE, page: ONE, page_size: ONE });
-
   test('sin pedidos pagados: «Nada por preparar» y KPI 0 (un dato, no un error)', async () => {
-    installPanelBackend({ replies: { pagado: empty } });
+    installPanelBackend({ dashboard: () => dashboardBody({ to_prepare: NONE, orders_to_prepare: [] }) });
     const { res, doc } = await get();
     expect(res.status).toBe(OK);
     expect(text(doc.body)).toContain('Nada por preparar');
@@ -265,7 +276,7 @@ describe('GET /admin · vacíos', () => {
   });
 
   test('sin stock bajo: «Sin productos con stock bajo», KPI 0 y sin alerta «con stock bajo»', async () => {
-    installPanelBackend({ replies: { low_stock: empty } });
+    installPanelBackend({ dashboard: () => dashboardBody({ low_stock: NONE, low_stock_items: [] }) });
     const { doc } = await get();
     expect(text(doc.body)).toContain('Sin productos con stock bajo');
     expect(kpiValue(doc, KPI_LABELS.lowStock)).toBe('0');
@@ -274,152 +285,108 @@ describe('GET /admin · vacíos', () => {
   });
 
   test('sin agotados: no hay alerta de agotados', async () => {
-    installPanelBackend({ replies: { out_of_stock: empty } });
+    installPanelBackend({ dashboard: () => dashboardBody({ out_of_stock: NONE }) });
     const { doc } = await get();
     expect(text(doc.body).toLowerCase()).not.toContain('productos agotados');
   });
 
-  test('todo vacío: 200, KPI en 0, ambos estados vacíos y ninguna alerta', async () => {
-    installPanelBackend({ replies: { pagado: empty, pendiente_pago: empty, low_stock: empty, out_of_stock: empty } });
+  test('todo vacío: 200, KPI en 0, ambos estados vacíos, ninguna alerta ni «Reintentar»', async () => {
+    installPanelBackend({ dashboard: emptyDashboard });
     const { res, doc } = await get();
     expect(res.status).toBe(OK);
     DATA_LABELS.forEach((l) => expect(kpiValue(doc, l), l).toBe('0'));
+    expect(kpiState(doc, KPI_LABELS.sales)).toBe('data');
     expect(text(doc.body)).toContain('Nada por preparar');
     expect(text(doc.body)).toContain('Sin productos con stock bajo');
     expect(retries(doc)).toHaveLength(NONE);
+    expect(hoisted.rewrites).toEqual([]);
   });
 });
 
-describe('GET /admin · un fallo parcial degrada solo su bloque (la página responde 200)', () => {
-  const failures = KEYS.flatMap((key) => [
-    ...SERVER_ERRORS.map((status) => [key, `HTTP ${status}`, fail(status)] as const),
-    [key, 'red caída', throwNetwork] as const,
-  ]);
+describe('GET /admin · todo o nada (REPORTS-D3): un fallo de la llamada única es «No disponible», nunca un panel parcial', () => {
+  const failures = [
+    ...SERVER_ERRORS.map((status) => [`HTTP ${status}`, fail(status)] as const),
+    ['HTTP 422', fail(UNPROCESSABLE)] as const,
+    ['red caída', throwNetwork] as const,
+    ['503 db_unavailable', () => apiError(UNAVAILABLE, 'db_unavailable')] as const,
+  ];
 
-  test.each(failures)('%s · %s: 200, sin trazas, y los otros KPI conservan su total', async (key, _kind, reply) => {
-    installPanelBackend({ replies: { [key]: reply } });
-    const { res, html, doc } = await get();
-    expect(res.status).toBe(OK);
-    expect(res.headers.get('cache-control')).toBe(NO_STORE);
-    noLeaks(html);
-    noGarbage(html);
-    const label = KPI_BY_KEY[key];
-    if (label) {
-      expect(kpiState(doc, label)).toBe('error');
-      expect(text(kpi(doc, label)?.querySelector('.value'))).toBe('No disponible');
-      DATA_LABELS.filter((l) => l !== label).forEach((l) => {
-        expect(kpiState(doc, l), l).toBe('data');
-        expect(kpiValue(doc, l), l).not.toBe('No disponible');
-      });
-      expect(errorKpis(doc)).toHaveLength(ONE);
-    } else {
-      DATA_LABELS.forEach((l) => expect(kpiState(doc, l), l).toBe('data'));
-      expect(errorKpis(doc).length).toBeLessThanOrEqual(ONE);
-    }
-    expect(kpiState(doc, KPI_LABELS.sales)).toBe('data');
+  test.each(failures)('%s: «No disponible» (503) con «Reintentar», sin cifras, tablas ni KPI, y sin trazas', async (_kind, reply) => {
+    installPanelBackend({ dashboard: reply });
+    const r = await get();
+    expectUnavailable(r);
+    noLeaks(r.html);
+    noGarbage(r.html);
   });
 
-  test('«pagado» falla: el bloque de pedidos muestra el error con «Reintentar» (a la propia página) y no dice «Nada por preparar»; el stock sigue', async () => {
-    installPanelBackend({ replies: { pagado: fail(ST.SERVER_ERROR) } });
-    const { doc } = await get();
-    expect(orderRows(doc)).toHaveLength(NONE);
-    expect(text(doc.body)).not.toContain('Nada por preparar');
-    const retry = retries(doc);
-    expect(retry.length).toBeGreaterThanOrEqual(ONE);
-    retry.forEach((r) => r.tagName === 'A' && expect(path(r)).toBe(PATH));
-    expect(stockRows(doc)).toHaveLength(LOW_ROWS);
+  test('un fallo no pinta nada del panel: ni los KPI, ni los pedidos, ni el stock', async () => {
+    installPanelBackend({ dashboard: fail(ST.SERVER_ERROR) });
+    const { html } = await get();
+    [String(TOTALS.toPrepare), 'Por preparar', 'Pedidos por preparar', 'Stock bajo', 'Ventas del período'].forEach((w) => expect(html, w).not.toContain(w));
+    ordersToPrepare().forEach((o) => expect(html).not.toContain(o.number));
   });
 
-  test('«low_stock» falla: la mini tabla muestra el error con «Reintentar» y no dice «Sin productos con stock bajo»; los pedidos siguen', async () => {
-    installPanelBackend({ replies: { low_stock: throwNetwork } });
-    const { doc } = await get();
-    expect(stockRows(doc)).toHaveLength(NONE);
-    expect(text(doc.body)).not.toContain('Sin productos con stock bajo');
-    expect(retries(doc).length).toBeGreaterThanOrEqual(ONE);
-    expect(orderRows(doc)).toHaveLength(PREPARE_ROWS);
-  });
-
-  test('«pendiente_pago» o «out_of_stock» caen: las dos tablas siguen completas y sin «Reintentar»', async () => {
-    installPanelBackend({ replies: { pendiente_pago: fail(ST.SERVER_ERROR), out_of_stock: throwNetwork } });
-    const { res, doc } = await get();
-    expect(res.status).toBe(OK);
-    expect(orderRows(doc)).toHaveLength(PREPARE_ROWS);
-    expect(stockRows(doc)).toHaveLength(LOW_ROWS);
-    expect(retries(doc)).toHaveLength(NONE);
-  });
-
-  test('«out_of_stock» cae: no se inventa la alerta de agotados', async () => {
-    installPanelBackend({ replies: { out_of_stock: fail(ST.SERVER_ERROR) } });
-    const { doc } = await get();
-    expect(text(doc.body).toLowerCase()).not.toContain('productos agotados');
-  });
-
-  test('las 4 caen: 200 con el panel en pie (sin cifras), sin trazas', async () => {
-    const boom = fail(ST.UNAVAILABLE);
-    installPanelBackend({ replies: { pagado: boom, pendiente_pago: boom, low_stock: boom, out_of_stock: boom } });
-    const { res, html, doc } = await get();
-    expect(res.status).toBe(OK);
-    expect(text(doc.querySelector('h1'))).toBe('Panel');
-    [TOTALS.toPrepare, TOTALS.pendingPayment, TOTALS.lowStock].forEach((n) => expect(text(doc.body)).not.toContain(String(n)));
-    noLeaks(html);
-  });
-
-  test('el mensaje del backend nunca se muestra (se traduce)', async () => {
-    installPanelBackend({ replies: { pagado: fail(ST.SERVER_ERROR) } });
+  test('el mensaje del backend nunca se muestra', async () => {
+    installPanelBackend({ dashboard: fail(ST.SERVER_ERROR) });
     const { html } = await get();
     expect(html).not.toContain(BACKEND_MSG);
   });
+
+  test('un 5xx no se convierte en un 500 mudo ni en un 200 con tarjetas de error', async () => {
+    installPanelBackend({ dashboard: fail(ST.SERVER_ERROR) });
+    const { res, doc } = await get();
+    expect(res.status).toBe(UNAVAILABLE);
+    expect(errorKpis(doc)).toHaveLength(NONE);
+    expect(hoisted.rewrites).toEqual([]); // ni 401 ni 403: no pasó por adminErrorResponse
+  });
+
+  test('un cuerpo que no es JSON (200 con HTML) cuenta como fallo: «No disponible»', async () => {
+    installPanelBackend({ dashboard: () => new Response('<html>oops</html>', { status: OK, headers: { 'content-type': 'text/html' } }) });
+    const r = await get();
+    expectUnavailable(r);
+    expect(r.html).not.toContain('oops');
+  });
+
+  test('la consola del servidor queda limpia aun con fallos', async () => {
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => undefined));
+    installPanelBackend({ dashboard: fail(ST.SERVER_ERROR) });
+    await get();
+    spies.forEach((s) => expect(s).not.toHaveBeenCalled());
+  });
 });
 
-describe('GET /admin · 200 con forma inesperada: ese KPI no está disponible, nunca un 500', () => {
-  const shapes: [string, unknown][] = [
-    ['null', null],
-    ['un objeto vacío', {}],
-    ['un arreglo', []],
-    ['un texto', 'texto'],
-    ['total como texto', { items: [], total: '7', page: ONE, page_size: ONE }],
-    ['sin total', { items: [], page: ONE, page_size: ONE }],
+describe('GET /admin · 200 con forma inesperada (invalid_response): «No disponible», nunca un 500 ni un panel a medias', () => {
+  const dropped = (key: string) => () => {
+    const b = dashboardBody();
+    delete b[key];
+    return b;
+  };
+  const salesWith = (over: Record<string, unknown>) => () => ({ ...dashboardBody(), sales: { ...(dashboardBody().sales as object), ...over } });
+  const shapes: [string, () => unknown][] = [
+    ['null', () => null],
+    ['un objeto vacío', () => ({})],
+    ['un arreglo', () => []],
+    ['un texto', () => 'texto'],
+    ['to_prepare como texto', () => dashboardBody({ to_prepare: '7' })],
+    ['pending_payment negativo', () => dashboardBody({ pending_payment: -ONE })],
+    ['low_stock decimal', () => dashboardBody({ low_stock: HALF })],
+    ['sin out_of_stock', dropped('out_of_stock')],
+    ['sin sales', dropped('sales')],
+    ['orders_to_prepare que no es un arreglo', () => dashboardBody({ orders_to_prepare: { 0: 'x' } })],
+    ['filas de pedido con campos faltantes o null', () => dashboardBody({ orders_to_prepare: [null, {}, { id: 'x' }] })],
+    ['una fila de pedido inválida entre válidas', () => dashboardBody({ orders_to_prepare: [...ordersToPrepare(), {}] })],
+    ['low_stock_items con filas inválidas', () => dashboardBody({ low_stock_items: [null, {}, { product_id: 'x' }] })],
+    ['neto con otra moneda', salesWith({ net: { amount: ONE, currency: 'USD' } })],
+    ['neto negativo', salesWith({ net: { amount: -ONE, currency: 'PEN' } })],
   ];
-  const matrix = (['pagado', 'pendiente_pago', 'low_stock'] as Key[]).flatMap((k) => shapes.map(([n, b]) => [k, n, b] as const));
 
-  test.each(matrix)('%s con %s: 200, su KPI en «No disponible» y los demás intactos', async (key, _name, body) => {
-    installPanelBackend({ replies: { [key]: () => body } });
-    const { res, html, doc } = await get();
-    expect(res.status).toBe(OK);
-    noGarbage(html);
-    noLeaks(html);
-    const label = KPI_BY_KEY[key] as string;
-    expect(kpiState(doc, label)).toBe('error');
-    DATA_LABELS.filter((l) => l !== label).forEach((l) => expect(kpiState(doc, l), l).toBe('data'));
-  });
-
-  test('«out_of_stock» con forma inesperada: 200 y sin alerta de agotados', async () => {
-    installPanelBackend({ replies: { out_of_stock: () => ({ unexpected: true }) } });
-    const { res, doc } = await get();
-    expect(res.status).toBe(OK);
-    expect(text(doc.body).toLowerCase()).not.toContain('productos agotados');
-  });
-
-  test('filas de pedido con campos faltantes o null: nunca un 500 y la página sigue', async () => {
-    installPanelBackend({ replies: { pagado: () => ({ items: [null, {}, { id: 'x' }], total: TOTALS.toPrepare, page: ONE, page_size: PREPARE_ROWS }) } });
-    const { res, html } = await get();
-    expect(res.status).toBeLessThan(ST.SERVER_ERROR);
-    noGarbage(html);
-  });
-
-  test('filas de stock con campos faltantes o null: nunca un 500', async () => {
-    installPanelBackend({ replies: { low_stock: () => ({ items: [null, {}, { product_id: 'x' }], total: TOTALS.lowStock, page: ONE, page_size: LOW_ROWS }) } });
-    const { res, html } = await get();
-    expect(res.status).toBeLessThan(ST.SERVER_ERROR);
-    noGarbage(html);
-  });
-
-  test('un cuerpo que no es JSON (200 con HTML) cuenta como fallo de ese bloque', async () => {
-    installPanelBackend({ replies: { pendiente_pago: () => new Response('<html>oops</html>', { status: OK, headers: { 'content-type': 'text/html' } }) } });
-    const { res, html, doc } = await get();
-    expect(res.status).toBe(OK);
-    expect(kpiState(doc, KPI_LABELS.pendingPayment)).toBe('error');
-    expect(html).not.toContain('oops');
+  test.each(shapes)('%s: «No disponible» (503) y nada del panel', async (_name, body) => {
+    installPanelBackend({ dashboard: body });
+    const r = await get();
+    expectUnavailable(r);
+    noGarbage(r.html);
+    noLeaks(r.html);
+    expect(r.html).not.toContain('invalid_response');
   });
 });
 
@@ -481,8 +448,8 @@ describe('GET /admin · autorización (sesión, rol, 401 y 403)', () => {
     expect(be.data()).toHaveLength(NONE);
   });
 
-  test.each(KEYS)('el listado «%s» responde 401 → endSession (signOut) y 302 al ingreso con next; sin datos en la respuesta', async (key) => {
-    installPanelBackend({ replies: { [key]: () => apiError(ST.UNAUTHORIZED, 'unauthenticated') } });
+  test('el resumen responde 401 → endSession (signOut) y 302 al ingreso con next; sin datos en la respuesta', async () => {
+    installPanelBackend({ dashboard: () => apiError(ST.UNAUTHORIZED, 'unauthenticated') });
     const { res, html } = await get();
     expect(res.status).toBe(FOUND);
     expect(res.headers.get('location')).toBe('/ingresar?next=%2Fadmin');
@@ -491,8 +458,8 @@ describe('GET /admin · autorización (sesión, rol, 401 y 403)', () => {
     expect(html).not.toContain(String(TOTALS.toPrepare));
   });
 
-  test.each(KEYS)('el listado «%s» responde 403 (rol retirado a media sesión) → 403 «Sin permiso», sin tablas ni cifras', async (key) => {
-    installPanelBackend({ replies: { [key]: () => apiError(ST.FORBIDDEN, 'forbidden') } });
+  test('el resumen responde 403 (rol retirado a media sesión) → 403 «Sin permiso», sin tablas ni cifras', async () => {
+    installPanelBackend({ dashboard: () => apiError(ST.FORBIDDEN, 'forbidden') });
     const { res, html } = await get();
     expect(res.status).toBe(FORBIDDEN);
     expect(hoisted.rewrites).toContain('/admin/sin-permiso');
@@ -500,17 +467,16 @@ describe('GET /admin · autorización (sesión, rol, 401 y 403)', () => {
     ordersToPrepare().forEach((o) => expect(html).not.toContain(o.number));
   });
 
-  test('un 403 manda sobre un 5xx de otra llamada: 403 (no se muestra un panel degradado a quien no debe verlo)', async () => {
-    installPanelBackend({ replies: { pagado: fail(ST.SERVER_ERROR), low_stock: () => apiError(ST.FORBIDDEN, 'forbidden') } });
-    const { res } = await get();
-    expect(res.status).toBe(FORBIDDEN);
+  test('el 401 del resumen no deja nada pintado ni un rewrite a «No disponible»', async () => {
+    installPanelBackend({ dashboard: () => apiError(ST.UNAUTHORIZED, 'unauthenticated') });
+    await get();
+    expect(hoisted.rewrites).not.toContain('/admin/no-disponible');
   });
 
-  test('un 401 manda sobre un 5xx de otra llamada: 302 al ingreso', async () => {
-    installPanelBackend({ replies: { pendiente_pago: fail(ST.UNAVAILABLE), out_of_stock: () => apiError(ST.UNAUTHORIZED, 'unauthenticated') } });
-    const { res } = await get();
-    expect(res.status).toBe(FOUND);
-    expect(signOut).toHaveBeenCalledTimes(ONE);
+  test('el 403 del resumen no degrada a «No disponible»: es «Sin permiso» (rewrite a /admin/sin-permiso)', async () => {
+    installPanelBackend({ dashboard: () => apiError(ST.FORBIDDEN, 'forbidden') });
+    await get();
+    expect(hoisted.rewrites).toEqual(['/admin/sin-permiso']);
   });
 
   test('el rol sale del perfil del backend, no de la URL ni de la sesión: ?role=admin no abre nada a un cliente', async () => {
@@ -532,12 +498,9 @@ describe('GET /admin · privacidad y respuestas sin filtraciones', () => {
   });
 
   test('destinatario y nombre de producto hostiles se pintan como texto, sin scripts ni elementos inyectados', async () => {
-    installPanelBackend({
-      replies: {
-        pagado: () => ({ items: [summary({ recipient_name: HOSTILE })], total: ONE, page: ONE, page_size: PREPARE_ROWS }),
-        low_stock: () => ({ items: [stockItem(NONE, { name: HOSTILE })], total: ONE, page: ONE, page_size: LOW_ROWS }),
-      },
-    });
+    const order = { ...ordersToPrepare()[NONE], recipient_name: HOSTILE };
+    const low = { ...lowStockItems()[NONE], name: HOSTILE };
+    installPanelBackend({ dashboard: () => dashboardBody({ orders_to_prepare: [order], low_stock_items: [low] }) });
     const { html, doc } = await get();
     expect(html).not.toContain('<script>window.__pwn');
     expect(doc.querySelector('tbody img')).toBeNull();
@@ -547,7 +510,7 @@ describe('GET /admin · privacidad y respuestas sin filtraciones', () => {
 
   test('console limpia: la página no escribe en la consola del servidor (ni con fallos)', async () => {
     const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => undefined));
-    installPanelBackend({ replies: { pagado: fail(ST.SERVER_ERROR), low_stock: throwNetwork } });
+    installPanelBackend({ dashboard: fail(ST.SERVER_ERROR) });
     await get();
     spies.forEach((s) => expect(s).not.toHaveBeenCalled());
   });
@@ -558,12 +521,12 @@ describe('GET /admin · privacidad y respuestas sin filtraciones', () => {
     ['phone', 'address_line', '+51987654321', 'Av. Larco'].forEach((w) => expect(html).not.toContain(w));
   });
 
-  test('«Reintentar» es de la propia página: no apunta a un host ajeno ni al API', async () => {
-    installPanelBackend({ replies: { pagado: fail(ST.SERVER_ERROR) } });
-    const { doc } = await get();
-    retries(doc).forEach((r) => {
-      const href = r.getAttribute('href');
-      if (href) expect(href.startsWith('/') && !href.startsWith('//')).toBe(true);
-    });
+  test('REPORTS-D2: aunque el servidor mandara user_id, distrito, SKU o stock físico en las filas, la página no los pinta', async () => {
+    const order = { ...ordersToPrepare()[NONE], user_id: OTHER_USER, district: 'Distrito-Secreto', phone: '+51987654321' };
+    const low = { ...lowStockItems()[NONE], sku: 'SKU-SECRETO-1', on_hand: 987_654, reserved: 3 };
+    installPanelBackend({ dashboard: () => dashboardBody({ orders_to_prepare: [order], low_stock_items: [low] }) });
+    const { res, html } = await get();
+    expect(res.status).toBe(OK);
+    ['Distrito-Secreto', 'SKU-SECRETO-1', '987654', '987,654', OTHER_USER].forEach((w) => expect(html, w).not.toContain(w));
   });
 });

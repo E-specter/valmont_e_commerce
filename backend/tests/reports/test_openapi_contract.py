@@ -32,6 +32,12 @@ TOP_KEYS = {"from", "to", "sort", "items"}
 TOP_ITEM_KEYS = {"rank", "product_id", "sku", "name", "status", "units", "revenue"}
 STATUS_KEYS = {"from", "to", "total", "items"}
 STATUS_ITEM_KEYS = {"status", "count"}
+# T-141: la cuarta ruta (resumen del panel). Sus claves las fija test_dashboard_http.py.
+DASHBOARD = "/api/v1/reports/dashboard"
+DASHBOARD_READ_KEYS = {
+    "to_prepare", "pending_payment", "low_stock", "out_of_stock", "orders_to_prepare",
+    "low_stock_items", "sales", "available",
+}  # fmt: skip
 
 routes = pytest.mark.parametrize("path", ROUTES, ids=ROUTE_IDS)
 
@@ -82,10 +88,11 @@ def money_ref(node: dict[str, Any]) -> bool:
 # --------------------------------------------------------------------------------------------
 # Rutas y parámetros
 def test_exactly_three_report_routes_all_get_without_a_trailing_slash(spec: dict[str, Any]) -> None:
+    # T-141 añade el resumen del panel: tres reportes y /dashboard, todas GET y sin barra final.
     mine = {p for p in spec["paths"] if p.startswith("/api/v1/reports")}
 
-    assert mine == set(ROUTES)
-    for path in ROUTES:
+    assert mine == {*ROUTES, DASHBOARD}
+    for path in (*ROUTES, DASHBOARD):
         assert set(spec["paths"][path]) == {"get"}
 
 
@@ -250,7 +257,7 @@ def all_api_routes(app: Any) -> list[APIRoute]:
 def test_every_report_route_of_the_app_requires_admin_at_route_level(app: Any) -> None:
     reports = [r for r in all_api_routes(app) if r.path.startswith("/api/v1/reports")]
 
-    assert {r.path for r in reports} == set(ROUTES) and len(reports) == 3
+    assert {r.path for r in reports} == {*ROUTES, DASHBOARD} and len(reports) == 4
     for route in reports:
         assert route.methods == {"GET"}
         assert any(d.dependency is require_admin for d in route.dependencies), route.path
@@ -301,6 +308,7 @@ def test_the_keys_the_client_reads_are_exactly_the_ones_the_contract_publishes()
         | STATUS_KEYS
         | STATUS_ITEM_KEYS
         | {"amount", "currency"}
+        | DASHBOARD_READ_KEYS
     )
     assert read == expected
 

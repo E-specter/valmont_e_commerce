@@ -19,7 +19,7 @@ let data: DashboardData;
 try {
   data = await loadDashboard(api);
 } catch (e) {
-  // loadDashboard solo relanza 401 y 403; cualquier otro fallo inesperado nunca es un 500 mudo.
+  // Todo o nada (T-141): 401 y 403 los trata adminErrorResponse; cualquier otro fallo, «No disponible».
   const handled = await adminErrorResponse(Astro, e);
   if (handled) return handled;
   return Astro.rewrite('/admin/no-disponible');

@@ -20,6 +20,7 @@ from valmont.modules.orders.application import (
     ExpireOverdueOrders,
     GetMyOrder,
     GetPayableOrder,
+    ListAdminOrders,
     ListMyOrders,
 )
 from valmont.shared.db import SessionDep
@@ -43,6 +44,16 @@ def get_confirm_order_payment(
     return ConfirmOrderPayment(
         SqlOrderRepository(session), consume, release, audit, SqlClock(session)
     )
+
+
+def get_list_admin_orders(
+    session: SessionDep,
+    release: Annotated[ReleaseReservations, Depends(get_release_reservations)],
+    audit: AuditRecorderDep,
+) -> ListAdminOrders:
+    """El listado del admin, para el resumen del panel (reports, T-141)."""
+    orders = SqlOrderRepository(session)
+    return ListAdminOrders(orders, ExpireOverdueOrders(orders, release, audit, SqlClock(session)))
 
 
 # Fábricas para el asistente (modules.md §3, excepción 9): reciben una `Session` ya abierta.
