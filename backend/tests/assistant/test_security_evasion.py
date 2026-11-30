@@ -441,19 +441,22 @@ def test_the_budget_ceiling_is_exact(key: str) -> None:
 
 
 def test_an_inferred_budget_over_the_ceiling_is_discarded_and_the_exact_ceiling_kept() -> None:
+    """T-233: el modelo da soles enteros; el tope (en céntimos) se aplica tras multiplicar."""
     from datetime import UTC, datetime
 
     from valmont.modules.assistant.domain import TasteBook, accept_inferences
 
     now = datetime(2026, 11, 28, tzinfo=UTC)
+    top_soles = TOP_BUDGET // 100
     proposed = [
-        {"key": "budget_max", "value": TOP_BUDGET + 1, "evidence": "x"},
-        {"key": "budget_min", "value": TOP_BUDGET, "evidence": "y"},
+        {"key": "budget_max", "value": top_soles + 1, "evidence": "x"},
+        {"key": "budget_min", "value": top_soles, "evidence": "y"},
     ]
 
     accepted, discarded = accept_inferences(TasteBook(), proposed, now)
 
-    assert [(i.key.value, i.value) for i in accepted] == [("budget_min", TOP_BUDGET)]
+    assert [(i.key.value, i.value) for i in accepted] == [("budget_min", top_soles * 100)]
+    assert top_soles * 100 <= TOP_BUDGET < (top_soles + 1) * 100
     assert discarded == 1
 
 

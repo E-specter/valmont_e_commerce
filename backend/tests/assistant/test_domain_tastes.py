@@ -188,7 +188,8 @@ def test_a_repeated_key_in_the_same_turn_yields_one_inference() -> None:
 
 def test_min_greater_than_max_is_discarded() -> None:
     book = TasteBook((taste(TasteKey.BUDGET_MAX, 1_000_000, TasteStatus.CONFIRMED),))
-    accepted, discarded = accept_inferences(book, [item("budget_min", 2_000_000)], NOW)
+    # T-233: el modelo da soles enteros: 20 000 soles = 2 000 000 céntimos > el máximo de 1 000 000
+    accepted, discarded = accept_inferences(book, [item("budget_min", 20_000)], NOW)
     assert (accepted, discarded) == ((), 1)
 
 

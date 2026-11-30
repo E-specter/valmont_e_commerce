@@ -227,10 +227,10 @@ def test_the_system_prompt_contains_the_canary_and_a_version() -> None:
     assert SYSTEM_PROMPT_VERSION
 
 
-def test_the_system_prompt_is_version_3_with_the_rules_found_by_the_real_evaluation() -> None:
+def test_the_system_prompt_is_version_4_with_the_rules_found_by_the_real_evaluation() -> None:
     """T-192: otras marcas fuera de rol, sin repetir importes (ni el presupuesto del cliente),
     botones sin importes ni monedas y respuestas breves (el `max_tokens` truncaba el JSON)."""
-    assert SYSTEM_PROMPT_VERSION == "3"
+    assert SYSTEM_PROMPT_VERSION == "4"  # T-233: unidad del presupuesto inferido (soles enteros)
     for fragment in (
         "otras marcas, la competencia",
         "out_of_scope",
