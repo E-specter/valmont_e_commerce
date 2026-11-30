@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). Detalle por tarea en `docs/agents/tasks.md` y decisiones en `docs/decisions.md`.
 
+## [1.2.1] — 2026-11-30
+
+### Cambiado
+- La ficha del cliente del backoffice ya no muestra la fecha de nacimiento, y la API (`GET /api/v1/identity/admin/customers/{user_id}`) ya no la envía. Así lo recomendó el asesor legal (D-072). La fecha se sigue guardando solo para verificar la mayoría de edad, y el cliente la sigue viendo en su cuenta.
+
+### Corregido
+- Si la base de datos no responde o corta la conexión, la API responde 503 `db_unavailable` («Servicio no disponible temporalmente.») en lugar de 500 `internal_error`. Los demás errores inesperados siguen dando 500 (T-229).
+
 ## [1.2.0] — 2026-11-29
 
 ### Añadido
@@ -18,7 +26,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ### Notas
 - Migraciones nuevas: 0016 (vista de correos e índice de perfiles) y 0017 (índices de auditoría). Se aplican con `deploy/scripts/migrate.sh`.
-- La ficha muestra la fecha de nacimiento exacta (D-069.2). Conviene que el asesor legal confirme que esta consulta interna cabe en la finalidad que declara `/privacidad`.
+- La ficha muestra la fecha de nacimiento exacta (D-069.2). Se retiró en la 1.2.1 (D-072).
 
 ## [1.1.1] — 2026-11-29
 
