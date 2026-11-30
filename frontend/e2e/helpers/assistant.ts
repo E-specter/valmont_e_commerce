@@ -22,9 +22,10 @@ const PSQL_TIMEOUT_MS = 30_000;
 // Acepta "3f1c2a9e-5b7d-4c1e-9a10-0123456789ab"; rechaza cualquier otra cosa (se interpola en SQL).
 // https://regex101.com/?regex=%5E%5B0-9a-f%5D%7B8%7D(-%5B0-9a-f%5D%7B4%7D)%7B3%7D-%5B0-9a-f%5D%7B12%7D%24&testString=3f1c2a9e-5b7d-4c1e-9a10-0123456789ab
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-// Acepta una línea de acceso de uvicorn: '127.0.0.1:5 - "POST /api/v1/assistant/messages HTTP/1.1" 200 OK' captura método, ruta y estado.
-// https://regex101.com/?regex=%22(GET%7CPOST%7CPUT%7CDELETE%7CPATCH%7CHEAD%7COPTIONS)%20(%5CS%2B)%20HTTP%5C%2F1%5C.1%22%20(%5Cd%7B3%7D)&flags=g
-const ACCESS = /"(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS) (\S+) HTTP\/1\.1" (\d{3})/g;
+// Acepta la línea de acceso de la solicitud y captura método, ruta y estado. Desde T-224 el backend registra cada solicitud él mismo (nivel INFO, `valmont.shared.logs`) y
+// silencia `uvicorn.access`; se mantiene también el formato de uvicorn por si se reactiva:
+//   '2026-11-30 14:20:54,205 INFO [<id>] valmont.shared.logs: POST /api/v1/assistant/messages 401'  y  '127.0.0.1:5 - "POST /api/v1/assistant/messages HTTP/1.1" 200 OK'
+const ACCESS = /(?:"|valmont\.shared\.logs: )(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS) (\S+?)(?: HTTP\/1\.1")? (\d{3})/g;
 
 // Acepta la línea de un turno del asistente (R15, sin contenido): "assistant turn mode=product quick_action=catalog provider=X ... rounds=0 tools=- ... outcome=ok".
 // https://regex101.com/?regex=assistant%20turn%20mode%3D(%5CS%2B)%20quick_action%3D(%5CS%2B)%20provider%3D(%5CS%2B)%20model%3D(%5CS%2B)%20served_by%3D(%5CS%2B)%20rounds%3D(%5Cd%2B)%20tools%3D(%5CS%2B).*%3F%20outcome%3D(%5CS%2B)&flags=g
