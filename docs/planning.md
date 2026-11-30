@@ -6,10 +6,10 @@
 
 ## Estado actual (2026-11-30)
 
-- **Versión actual: `v1.3.0`** (T-231): resumen del panel en una sola llamada (T-141, D-073). Antes, `v1.2.1` (T-230): la ficha del cliente sin fecha de nacimiento y 503 con la BD caída (T-228, T-229; D-072); `v1.2.0` (T-227): Clientes y Auditoría en el backoffice (T-225, T-226; D-069, D-070, D-071); `v1.1.1` (T-224, deuda técnica) y `v1.1.0` (T-223, `CHANGELOG.md`): recuperación de contraseña (T-221) y correos de Auth en español en producción (T-222), D-068. MVP `v1.0.0` (T-210) con las Fases 0 a 7 completadas. Las etiquetas son locales: el push lo hace el usuario.
+- **Versión actual: `v1.3.1`** (T-234): evidencias de la entrega del MVP, dataset de demostración y README general (T-232), y unidad del presupuesto del asistente (T-233). Antes, `v1.3.0` (T-231): resumen del panel en una sola llamada (T-141, D-073); `v1.2.1` (T-230): la ficha del cliente sin fecha de nacimiento y 503 con la BD caída (T-228, T-229; D-072); `v1.2.0` (T-227): Clientes y Auditoría en el backoffice (T-225, T-226; D-069, D-070, D-071); `v1.1.1` (T-224, deuda técnica) y `v1.1.0` (T-223, `CHANGELOG.md`): recuperación de contraseña (T-221) y correos de Auth en español en producción (T-222), D-068. MVP `v1.0.0` (T-210) con las Fases 0 a 7 completadas. Las etiquetas son locales: el push lo hace el usuario.
 - **Fase 7 cerrada (D-063):**
   - estado de `docs/` (T-206) y semilla (T-209);
-  - regresión completa (T-207): 5848 unitarias, 4021 de integración, 13300 de Vitest y 2634 E2E;
+  - regresión completa (T-207): 5848 unitarias, 4021 de integración, 13300 de Vitest y 2634 E2E (en T-232: 6087, 4385, 14400 y 2659);
   - accesibilidad y rendimiento (T-208);
   - inventario y promociones en el backoffice (T-211…T-217);
   - endurecimiento T-018: dominio y proxy (T-018h) y copias (T-018g);

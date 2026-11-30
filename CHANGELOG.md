@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). Detalle por tarea en `docs/agents/tasks.md` y decisiones en `docs/decisions.md`.
 
+## [1.3.1] — 2026-11-30
+
+### Añadido
+- **Evidencias de la entrega del MVP** en `docs/evidencias/` (T-232), con un índice que cubre los 11 requisitos de la entrega:
+  - 32 capturas de navegador y de terminal del stack de lanzamiento;
+  - 18 capturas de las suites de pruebas y de seguridad, con sus logs.
+- **Dataset de demostración** en `scripts/demo/` (T-232):
+  - 18 relojes con 3 fotografías generadas con Figma;
+  - `seed.py`, que lo carga por la API con 11 usuarios ficticios y 33 pedidos repartidos en 60 días;
+  - `capture.mjs`, que genera las capturas.
+- **`README.md` general del proyecto:** objetivos, arquitectura, puesta en marcha, despliegue (con un túnel de Cloudflare opcional), operación, pruebas, seguridad y evidencias.
+
+### Corregido
+- **Asistente:** el presupuesto que deduce de la conversación se guardaba 100 veces menor. Por ejemplo, «S/ 50 000» quedaba como S/ 500, porque el modelo da soles y el dominio esperaba céntimos (T-233).
+- **Asistente:** la búsqueda de productos pasa la categoría, el movimiento, el material, el precio y el diámetro como filtros, no como texto. Así, «buceo automático» ya encuentra relojes (T-233).
+- **Accesibilidad:** el enlace «¿Olvidaste tu contraseña?» de `/ingresar` tiene ahora el área táctil mínima de 24 px (WCAG 2.5.8).
+
 ## [1.3.0] — 2026-11-30
 
 ### Añadido
