@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # ruff: noqa: E501  (textos en español y SQL: se prefiere no partirlos)
-"""Carga de demostración de Valmont (T-232b): catálogo, stock, promociones, clientes y pedidos.
+"""Carga de demostración de Valmont (T-232b, T-237): catálogo, stock, promociones, clientes,
+pedidos, invitados, carritos y conversaciones del asistente.
 
     uv run --project backend python scripts/demo/seed.py \
         --base-url https://localhost:18443 --credentials-out <ruta>/demo.env
@@ -72,6 +73,44 @@ CUSTOMERS = [
     ("Daniela Ochoa Zevallos", "+51 991 123 456", "2001-02-19", True),
     ("Sebastián Ramírez Lozano", "+51 902 234 567", "1988-06-30", False),
 ]
+
+# Cuentas «invitado» para el público (T-237): nombre, teléfono, nacimiento. Sin pedidos.
+GUESTS = [
+    ("Rocío Alvarado Meza", "+51 914 220 301", "1991-03-09"),
+    ("Fabrizio Salas Ugarte", "+51 925 330 412", "1986-10-21"),
+    ("Milagros Paucar Rojas", "+51 936 440 523", "1995-06-14"),
+    ("Renzo Calderón Vidal", "+51 947 550 634", "1983-12-02"),
+    ("Karla Espinoza Neyra", "+51 958 660 745", "1999-09-27"),
+]
+GUEST_EMAILS = [f"invitado{i:02d}@example.com" for i in range(1, len(GUESTS) + 1)]
+GUEST_CART_SKUS = ("VMT-AUR-40S", "VMT-PAC-300", "VMT-AND-40V", "VMT-HUM-40PN", "VMT-NAZ-43")
+# Palabras para las contraseñas dictables de los invitados (el sufijo numérico sale de `secrets`).
+WORDS = (
+    "Reloj Corona Esfera Bisel Cuerda Rubi Zafiro Marea Cumbre Brujula Faro Ancla Pluma Vidrio "
+    "Bronce Aurora Nazca Pacifico Condor Quena Lucero Marfil Ambar Cobre Delta Acero Perla Roble"
+).split()
+# Clientes (índice) con 1-2 productos en el carrito; Camila (0) queda siempre con el carrito vacío.
+CART_CUSTOMERS = {1: ("VMT-AUR-40S",), 4: ("VMT-PAC-300", "VMT-HUM-40PN"), 6: ("VMT-AND-40V",)}
+# Conversaciones del asistente (cliente → modo y mensajes). Máximo 15 mensajes en total.
+CONVERSATIONS = {
+    2: ("recommendations", (
+        "Busco un regalo de aniversario para mi esposa. Mi presupuesto es de hasta 40 000 soles, ¿qué me recomiendas?",
+        "De esas opciones, ¿cuál es más delicada para llevar todos los días?",
+    )),
+    3: ("recommendations", (
+        "Quiero un reloj de buceo que pueda usar a diario en la oficina. ¿Qué modelos tienen?",
+        "¿Cuál de ellos tiene la mayor resistencia al agua?",
+    )),
+    5: ("recommendations", (
+        "Viajo seguido por trabajo a otros husos horarios. ¿Me conviene más un cronógrafo o uno con GMT?",
+        "¿Qué opciones con GMT tienen disponibles ahora?",
+        "¿Cuál es la más económica de esas?",
+    )),
+    7: ("product", (
+        "Acabo de comprar un reloj automático. ¿Cómo debo cuidarlo si no lo uso varios días?",
+        "¿Es recomendable llevarlo al gimnasio?",
+    )),
+}  # fmt: skip
 
 MOVEMENT_LABELS = {"automatic": "Automático", "manual": "Manual"}
 MATERIAL_LABELS = {
@@ -234,6 +273,12 @@ def make_password() -> str:
             return password
 
 
+def make_guest_password() -> str:
+    """Legible para dictarla: Palabra-palabra-NNNN (≥12 caracteres)."""
+    first, second = secrets.choice(WORDS), secrets.choice(WORDS).lower()
+    return f"{first}-{second}-{secrets.randbelow(9000) + 1000}"
+
+
 def email_of(full_name: str) -> str:
     first, _, rest = full_name.partition(" ")
     surname = rest.split()[0]
@@ -367,24 +412,27 @@ class Seed:
 
     # 1. Usuarios ---------------------------------------------------------------------------
     def users(self) -> None:
-        say("[1/7] Usuarios y perfiles")
+        say("[1/10] Usuarios y perfiles")
         existing = {
             u["email"]: u["id"]
             for u in self.api.service("GET", "/auth/v1/admin/users?page=1&per_page=200")["users"]
         }
         saved = self.load_credentials()
-        people = [(self.admin_email, ADMIN["name"], ADMIN["phone"], ADMIN["birth"], False)] + [
-            (CUSTOMER_EMAILS[i], n, p, b, m) for i, (n, p, b, m) in enumerate(CUSTOMERS)
-        ]
+        people = (
+            [(self.admin_email, ADMIN["name"], ADMIN["phone"], ADMIN["birth"], False)]
+            + [(CUSTOMER_EMAILS[i], n, p, b, m) for i, (n, p, b, m) in enumerate(CUSTOMERS)]
+            + [(GUEST_EMAILS[i], n, p, b, False) for i, (n, p, b) in enumerate(GUESTS)]
+        )
         for email, name, phone, birth, marketing in people:
-            password = saved.get(email) or make_password()
+            new_password = make_guest_password if email in GUEST_EMAILS else make_password
+            password = saved.get(email) or new_password()
             if email in existing:
                 self.user_ids[email] = existing[email]
                 try:
                     self.api.login(email, password)
                     self.count("Usuarios", False)
                 except ApiError:  # sin su contraseña guardada: se regenera (solo demostración)
-                    password = make_password()
+                    password = new_password()
                     self.api.service(
                         "PUT",
                         f"/auth/v1/admin/users/{existing[email]}",
@@ -455,6 +503,9 @@ class Seed:
         for i, email in enumerate(CUSTOMER_EMAILS, start=1):
             lines += [f"DEMO_CUSTOMER_{i:02d}_EMAIL={email}"]
             lines += [f"DEMO_CUSTOMER_{i:02d}_PASSWORD={self.passwords[email]}"]
+        for i, email in enumerate(GUEST_EMAILS, start=1):
+            lines += [f"DEMO_GUEST_{i:02d}_EMAIL={email}"]
+            lines += [f"DEMO_GUEST_{i:02d}_PASSWORD={self.passwords[email]}"]
         self.credentials.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(self.credentials, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -462,7 +513,7 @@ class Seed:
 
     # 2. Catálogo ---------------------------------------------------------------------------
     def catalog_step(self) -> None:
-        say("[2/7] Catálogo")
+        say("[2/10] Catálogo")
         token = self.admin
         base = "/api/v1/catalog/admin"
         attrs = self.api.request("GET", f"{base}/attributes", token=token)
@@ -478,15 +529,21 @@ class Seed:
                 body = {"code": code, "label": labels[code], "position": position}
                 self.api.request("POST", f"{base}/{route}", token=token, json=body)
                 self.stats["Valores de atributo creados"] += 1
-        found = {
-            c["slug"]: c["id"] for c in self.api.request("GET", f"{base}/categories", token=token)
-        }
+        found = {c["slug"]: c for c in self.api.request("GET", f"{base}/categories", token=token)}
         for position, cat in enumerate(self.catalog["categories"]):
+            description = cat.get("description")
             if cat["slug"] in found:
-                self.category_ids[cat["slug"]] = found[cat["slug"]]
+                have = found[cat["slug"]]
+                self.category_ids[cat["slug"]] = have["id"]
                 self.count("Categorías", False)
+                if description and have.get("description") != description:
+                    path = f"{base}/categories/{have['id']}"
+                    self.api.request("PATCH", path, token=token, json={"description": description})
+                    self.stats["Categorías con descripción completada"] += 1
                 continue
             body = {"slug": cat["slug"], "name": cat["name"], "position": position}
+            if description:
+                body["description"] = description
             made = self.api.request("POST", f"{base}/categories", token=token, json=body)
             self.category_ids[cat["slug"]] = made["id"]
             self.count("Categorías", True)
@@ -528,7 +585,7 @@ class Seed:
 
     # 3. Inventario -------------------------------------------------------------------------
     def inventory(self) -> None:
-        say("[3/7] Inventario")
+        say("[3/10] Inventario")
         token = self.admin
         base = "/api/v1/inventory/admin"
         settings = self.api.request("GET", f"{base}/settings", token=token)
@@ -655,7 +712,7 @@ class Seed:
         return t
 
     def run_orders(self) -> None:
-        say("[4/7] Promociones y pedidos")
+        say("[4/10] Promociones y pedidos")
         total = self.api.request("GET", "/api/v1/orders/admin?page_size=1", token=self.admin)[
             "total"
         ]
@@ -763,7 +820,7 @@ class Seed:
 
     # 6. Listas de deseos -------------------------------------------------------------------
     def wishlists(self) -> None:
-        say("[5/7] Listas de deseos")
+        say("[5/10] Listas de deseos")
         skus = list(self.product_ids)
         for index in range(8):
             token = self.as_customer(index)
@@ -775,10 +832,66 @@ class Seed:
                 self.api.request("POST", "/api/v1/wishlist/items", token=token, json=body)
             self.count("Listas de deseos", True)
 
+    # 6b. Invitados, carritos y asistente (T-237) --------------------------------------------
+    def put_in_cart(self, token: str, skus: tuple[str, ...]) -> bool:
+        if self.api.request("GET", "/api/v1/cart", token=token)["items"]:
+            return False
+        for sku in skus:
+            body = {"product_id": self.product_ids[sku], "quantity": 1}
+            self.api.request("POST", "/api/v1/cart/items", token=token, json=body)
+        return True
+
+    def guests(self) -> None:
+        say("[6/10] Invitados: deseos y carrito")
+        skus = [s for s in self.product_ids if s in STOCK]  # solo piezas con stock propio
+        for number, email in enumerate(GUEST_EMAILS):
+            token = self.api.token(email)
+            if self.api.request("GET", "/api/v1/wishlist", token=token)["items"]:
+                self.count("Deseos de invitados", False)
+            else:
+                for sku in self.rng.sample(skus, self.rng.randint(2, 3)):
+                    body = {"product_id": self.product_ids[sku]}
+                    self.api.request("POST", "/api/v1/wishlist/items", token=token, json=body)
+                self.count("Deseos de invitados", True)
+            added = self.put_in_cart(token, (GUEST_CART_SKUS[number],))
+            self.count("Carritos de invitados", added)
+
+    def carts(self) -> None:
+        say("[7/10] Carritos de clientes")
+        for index, skus in CART_CUSTOMERS.items():
+            self.count("Carritos de clientes", self.put_in_cart(self.as_customer(index), skus))
+
+    def assistant(self) -> None:
+        say("[8/10] Conversaciones del asistente (llamadas reales al proveedor)")
+        base = "/api/v1/assistant"
+        for index, (mode, messages) in CONVERSATIONS.items():
+            token = self.as_customer(index)
+            state = self.api.request("GET", f"{base}/state", token=token)
+            if state["has_conversation"] or not state["enabled"]:
+                self.count("Conversaciones del asistente", False)
+                continue
+            version = state["notice"]["current_version"]
+            self.api.request("POST", f"{base}/notice", token=token, json={"version": version})
+            for text in messages:
+                body = {"mode": mode, "message": text}
+                try:
+                    reply = self.api.request(
+                        "POST", f"{base}/messages", token=token, json=body, timeout=120.0
+                    )
+                except SeedError as exc:  # p. ej. 429: se avisa y se sigue, sin reintentar
+                    say(f"      AVISO: cliente {index + 1}: {exc}")
+                    break
+                self.stats["Mensajes al asistente"] += 1
+                if reply["degraded"]:
+                    why = reply["degraded_reason"]
+                    say(f"      AVISO: cliente {index + 1}: respuesta degradada ({why})")
+                    break
+            self.count("Conversaciones del asistente", True)
+
     # 7. Historia en el tiempo --------------------------------------------------------------
     def backdate(self) -> None:
         """Solo para la instancia de demostración: ver el docstring del módulo."""
-        say("[6/7] Retrofecha de la historia (solo demostración)")
+        say("[9/10] Retrofecha de la historia (solo demostración)")
         orders = self.orders
         expired = next((o for o in orders if o.final == "expired"), None)
         if not orders or expired is None:
@@ -815,7 +928,7 @@ class Seed:
 
     # Resumen -------------------------------------------------------------------------------
     def summary(self) -> None:
-        say("[7/7] Resumen")
+        say("[10/10] Resumen")
         token = self.admin
         statuses = Counter[str]()
         for status in (
@@ -966,6 +1079,9 @@ def main() -> int:
     seed.inventory()
     seed.run_orders()
     seed.wishlists()
+    seed.guests()
+    seed.carts()
+    seed.assistant()
     seed.backdate()
     seed.summary()
     return 0

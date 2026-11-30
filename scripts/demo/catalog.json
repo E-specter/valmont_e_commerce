@@ -2,23 +2,28 @@
  "categories": [
   {
    "slug": "vestir",
-   "name": "Vestir"
+   "name": "Vestir",
+   "description": "Relojes de líneas sobrias y esfera depurada, pensados para acompañar el traje y las ocasiones formales. Cajas delgadas, acabados cuidados y movimientos mecánicos de manufactura."
   },
   {
    "slug": "deportivos",
-   "name": "Deportivos"
+   "name": "Deportivos",
+   "description": "Piezas robustas para el día a día activo: cajas resistentes, correas versátiles y buena legibilidad. Un reloj mecánico que acompaña tanto la oficina como el fin de semana."
   },
   {
    "slug": "buceo",
-   "name": "Buceo"
+   "name": "Buceo",
+   "description": "Relojes de buceo con alta resistencia al agua, bisel giratorio y esferas luminosas. Diseñados para el mar, y también para quien busca una pieza firme y de carácter."
   },
   {
    "slug": "aviador",
-   "name": "Aviador"
+   "name": "Aviador",
+   "description": "Inspirados en la cabina de vuelo: esferas de lectura clara, cajas amplias y, en algunos modelos, un segundo huso horario para quien viaja con frecuencia."
   },
   {
    "slug": "cronografos",
-   "name": "Cronógrafos"
+   "name": "Cronógrafos",
+   "description": "Relojes con cronógrafo mecánico para medir el tiempo con precisión. Pulsadores de tacto firme, contadores en la esfera y una construcción pensada para durar."
   }
  ],
  "products": [
