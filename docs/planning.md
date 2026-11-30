@@ -6,7 +6,7 @@
 
 ## Estado actual (2026-11-29)
 
-- **Versión actual: `v1.1.0`** (T-223, `CHANGELOG.md`): recuperación de contraseña (T-221) y correos de Auth en español en producción (T-222), D-068. MVP `v1.0.0` (T-210) con las Fases 0 a 7 completadas. Las etiquetas son locales: el push lo hace el usuario.
+- **Versión actual: `v1.1.1`** (T-224, deuda técnica). Antes, `v1.1.0` (T-223, `CHANGELOG.md`): recuperación de contraseña (T-221) y correos de Auth en español en producción (T-222), D-068. MVP `v1.0.0` (T-210) con las Fases 0 a 7 completadas. Las etiquetas son locales: el push lo hace el usuario.
 - **Fase 7 cerrada (D-063):**
   - estado de `docs/` (T-206) y semilla (T-209);
   - regresión completa (T-207): 5848 unitarias, 4021 de integración, 13300 de Vitest y 2634 E2E;
