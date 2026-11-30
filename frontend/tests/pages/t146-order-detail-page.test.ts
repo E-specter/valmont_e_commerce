@@ -206,9 +206,12 @@ describe('GET · lectura del pedido', () => {
     expect(t).toContain('S/ 84,500');
   });
 
-  test('el cliente se muestra con el id abreviado: el user_id completo no sale en el HTML', async () => {
+  test('el cliente se muestra con el id abreviado: el user_id completo solo sale en el href de «Ver cliente» (T-226c)', async () => {
     installOrderBackend(detail('pagado'));
-    expect((await get()).html).not.toContain(OTHER_USER_ID);
+    const { html, doc } = await get();
+    expect(main(doc)).not.toContain(OTHER_USER_ID);
+    expect(html.split(OTHER_USER_ID)).toHaveLength(TWO);
+    expect([...doc.querySelectorAll('main a')].find((a) => text(a) === 'Ver cliente')?.getAttribute('href')).toBe(`/admin/clientes/${OTHER_USER_ID}`);
   });
 
   test('recojo: tienda y «Recojo en tienda»; sin dirección de envío', async () => {

@@ -1,6 +1,7 @@
 ---
 import Card from '../ui/Card.astro';
 import DefinitionList from '../ui/DefinitionList.astro';
+import TextLink from '../ui/TextLink.astro';
 import type { AdminDelivery } from '../../lib/api/admin-orders';
 import { formatDateTimeNumeric } from '../../lib/format';
 
@@ -32,6 +33,7 @@ const items = [
 <Card as="section" aria-labelledby="entrega-title">
   <h2 id="entrega-title">Entrega</h2>
   <DefinitionList items={items} />
+  <TextLink href={`/admin/clientes/${encodeURIComponent(userId)}`} data-astro-prefetch="false">Ver cliente</TextLink>
 </Card>
 
 <style>

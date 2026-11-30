@@ -67,8 +67,7 @@ const NEW_PATH = '/admin/promociones/nueva';
 const STATUS_CHIPS: [string, string][] = [['Activas', 'active'], ['Programadas', 'scheduled'], ['Vencidas', 'expired'], ['Desactivadas', 'inactive']];
 const SCOPE_CHIPS: [string, string][] = [['Productos', 'products'], ['Categoría', 'category'], ['Catálogo', 'catalog']];
 const OK_NOTICES = ['creada', 'guardada', 'activada', 'desactivada'];
-const SOON = ['clientes', 'auditoria'];
-const SHIPPED = ['panel', 'pedidos', 'productos', 'reportes', 'asistente'];
+const SHIPPED = ['panel', 'pedidos', 'productos', 'reportes', 'asistente', 'clientes', 'auditoria']; // T-226d y T-226f habilitan «Clientes» y «Auditoría»: ya no queda ninguna en «Pronto»
 
 let signOut: ReturnType<typeof vi.fn>;
 type Init = { session?: unknown; cookie?: string };
@@ -620,15 +619,6 @@ describe('GET /admin/promociones · menú del backoffice', () => {
     expect(li.querySelector('a[href]'), section).not.toBeNull();
     expect(li.querySelector('[aria-current]'), section).toBeNull();
     expect(text(li)).not.toContain('Pronto');
-  });
-
-  test.each(SOON)('«%s» sigue deshabilitada: «Pronto», sin href', async (section) => {
-    listing();
-    const { doc } = await get();
-    const li = entry(doc, section);
-    expect(li.querySelector('a[href]'), section).toBeNull();
-    expect(li.querySelector('[aria-disabled="true"]'), section).not.toBeNull();
-    expect(text(li)).toContain('Pronto');
   });
 
   test('Inventario es coherente con ADMIN_NAV (enlace si está habilitado, «Pronto» si no); no se fija aquí', async () => {

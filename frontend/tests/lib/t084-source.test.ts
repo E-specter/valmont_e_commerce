@@ -125,9 +125,8 @@ describe('nav.ts · entrega acotada a una línea', () => {
     expect(ADMIN_NAV.find((e) => e.section === 'panel')?.enabled).toBe(true);
   });
 
-  test('las pantallas sin paquete en esta ola siguen «Pronto» (clientes, auditoría); «Reportes» se habilitó en T-167, «Inventario» en T-212 y «Promociones» en T-214', () => {
+  test('ninguna pantalla queda en «Pronto»: «Reportes» se habilitó en T-167, «Inventario» en T-212, «Promociones» en T-214, «Clientes» en T-226d y «Auditoría» en T-226f', () => {
     const enabled = ADMIN_NAV.filter((e) => e.enabled).map((e) => e.section);
-    ['clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
-    expect(enabled).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente']);
+    expect(enabled).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente', 'clientes', 'auditoria']);
   });
 });

@@ -1,0 +1,68 @@
+---
+// Tabla de Clientes. Datos por props; rol y recuento son los del servidor. Ningún dato personal fuera de las celdas.
+import DataTable, { type DataTableColumn } from '../ui/DataTable.astro';
+import StatusPill from '../ui/StatusPill.astro';
+import { customerEmail, customerName, rolePill } from '../../lib/admin/customers';
+import type { CustomerSummary } from '../../lib/api/admin-customers';
+import { formatDateTimeNumeric } from '../../lib/format';
+
+interface Props {
+  items: readonly CustomerSummary[];
+  /** `customerBackQuery` de la consulta actual: nunca lleva `q` (PV-3). */
+  backQuery: string;
+}
+const { items, backQuery } = Astro.props;
+
+const columns: DataTableColumn[] = [
+  { key: 'name', header: 'Cliente' },
+  { key: 'email', header: 'Correo' },
+  { key: 'role', header: 'Rol' },
+  { key: 'orders', header: 'Pedidos', align: 'end' },
+  { key: 'created', header: 'Alta' },
+];
+const detailHref = (id: string) =>
+  `/admin/clientes/${encodeURIComponent(id)}${backQuery ? `?volver=${encodeURIComponent(backQuery)}` : ''}`;
+---
+
+<DataTable columns={columns} caption="Clientes">
+  {
+    items.map((c) => {
+      const pill = rolePill(c.role);
+      return (
+        <tr>
+          <td class="name"><a href={detailHref(c.user_id)} data-astro-prefetch="false">{customerName(c)}</a></td>
+          <td class="email">{customerEmail(c)}</td>
+          <td><StatusPill label={pill.label} tone={pill.tone} /></td>
+          <td data-align="end">{c.order_count}</td>
+          <td class="created">{formatDateTimeNumeric(c.created_at)}</td>
+        </tr>
+      );
+    })
+  }
+</DataTable>
+
+<style>
+  @layer components {
+    .name a {
+      min-block-size: var(--touch-target);
+      display: inline-flex;
+      align-items: center;
+      color: var(--text-primary);
+      font-weight: var(--weight-semibold);
+      text-decoration: none;
+    }
+    .name a:hover {
+      text-decoration: underline;
+    }
+    .name a:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .email {
+      overflow-wrap: anywhere;
+    }
+    .created {
+      white-space: nowrap;
+    }
+  }
+</style>

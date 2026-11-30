@@ -7,17 +7,20 @@ import { ORDER_STATUSES, ORDER_STATUS_LABEL } from '../../lib/admin/status';
 import type { OrderStatus } from '../../lib/api/admin-orders';
 
 interface Props {
-  values: { status?: OrderStatus; q?: string; created_from?: string; created_to?: string };
+  values: { status?: OrderStatus; q?: string; created_from?: string; created_to?: string; user_id?: string };
   errors?: { q?: string; created_from?: string; created_to?: string };
   action: string;
   hrefForStatus: (s: OrderStatus | null) => string;
+  /** Quita solo el filtro de cliente (conserva el resto y vuelve a la página 1). */
+  removeCustomerHref?: string;
 }
-const { values, errors = {}, action, hrefForStatus } = Astro.props;
+const { values, errors = {}, action, hrefForStatus, removeCustomerHref } = Astro.props;
 ---
 
 <form class="filters" method="get" action={action} role="search" aria-label="Filtrar pedidos">
   <!-- Aplicar conserva el estado activo; no envía `page`, así que vuelve a la página 1 -->
   {values.status && <input type="hidden" name="status" value={values.status} />}
+  {values.user_id && <input type="hidden" name="user_id" value={values.user_id} />}
   <div class="row">
     <div class="search">
       <Field id="f-q" name="q" type="search" label="Número o destinatario" value={values.q} maxlength={100} error={errors.q} tone="dark" />
@@ -38,6 +41,14 @@ const { values, errors = {}, action, hrefForStatus } = Astro.props;
     <Chip label="Todos" href={hrefForStatus(null)} active={!values.status} />
     {ORDER_STATUSES.map((s) => <Chip label={ORDER_STATUS_LABEL[s]} href={hrefForStatus(s)} active={values.status === s} />)}
   </nav>
+  {
+    values.user_id && (
+      <div class="customer">
+        <span class="label">Filtro</span>
+        <Chip href={removeCustomerHref} active label={`Cliente: ${values.user_id.slice(0, 8)}…`} removeHref={removeCustomerHref} />
+      </div>
+    )
+  }
 </form>
 
 <style>
@@ -72,7 +83,8 @@ const { values, errors = {}, action, hrefForStatus } = Astro.props;
       gap: var(--space-8);
       margin-block-start: calc(var(--space-24) + var(--space-4));
     }
-    .states {
+    .states,
+    .customer {
       display: flex;
       flex-wrap: wrap;
       align-items: center;

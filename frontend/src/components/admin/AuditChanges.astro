@@ -1,0 +1,105 @@
+---
+// Tabla de antes y después (Campo · Antes · Después). `before` y `after` son datos no confiables:
+// se pintan siempre como texto, nunca como HTML, y no se interpretan (H-C6).
+import Card from '../ui/Card.astro';
+import DataTable, { type DataTableColumn } from '../ui/DataTable.astro';
+import EmptyState from '../ui/EmptyState.astro';
+import { cellText, changeRows, MSG_AUD_NO_VALUES, type ChangeCell } from '../../lib/admin/audit';
+
+interface Props {
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+}
+const { before, after } = Astro.props;
+
+const rows = changeRows(before, after);
+const columns: DataTableColumn[] = [
+  { key: 'field', header: 'Campo' },
+  { key: 'before', header: 'Antes' },
+  { key: 'after', header: 'Después' },
+];
+const sides = (r: (typeof rows)[number]): { side: string; cell: ChangeCell }[] => [
+  { side: 'Antes', cell: r.before },
+  { side: 'Después', cell: r.after },
+];
+---
+
+<Card as="section" aria-labelledby="cambios-title">
+  <h2 id="cambios-title">Cambios</h2>
+  {
+    rows.length === 0 ? (
+      <EmptyState icon="search" title={MSG_AUD_NO_VALUES} headingLevel={3} />
+    ) : (
+      <DataTable columns={columns} caption="Campos modificados">
+        {
+          rows.map((r) => (
+            <tr>
+              <td class="field"><code>{r.field}</code></td>
+              {
+                sides(r).map(({ side, cell }) => (
+                  <td>
+                    {cell.kind === 'json' ? (
+                      <div class="json" role="region" aria-label={`${side} de ${r.field}`} tabindex="0">
+                        <code>{cell.value}</code>
+                      </div>
+                    ) : cell.kind === 'absent' ? (
+                      <span class="absent">
+                        <span aria-hidden="true">—</span>
+                        <span class="sr-only">No existía</span>
+                      </span>
+                    ) : (
+                      <span class="val" data-kind={cell.kind}>{cellText(cell)}</span>
+                    )}
+                  </td>
+                ))
+              }
+            </tr>
+          ))
+        }
+      </DataTable>
+    )
+  }
+</Card>
+
+<style>
+  @layer components {
+    h2 {
+      margin: 0 0 var(--space-12);
+      font-family: var(--font-ui);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+    }
+    td {
+      padding-block: var(--space-8);
+      vertical-align: top;
+    }
+    .field code {
+      overflow-wrap: anywhere;
+    }
+    .val {
+      overflow-wrap: anywhere;
+    }
+    .val[data-kind='null'],
+    .val[data-kind='empty'] {
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+    .json {
+      max-inline-size: 28rem;
+      max-block-size: 16rem;
+      overflow: auto;
+      padding: var(--space-8);
+      border: 1px solid var(--stroke-soft);
+      border-radius: var(--radius-sm, 4px);
+    }
+    .json:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .json code {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: var(--text-caption);
+    }
+  }
+</style>

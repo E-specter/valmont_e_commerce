@@ -28,9 +28,8 @@ const FOREST_DEEP = 'rgb(0, 26, 11)';
 const IVORY = 'rgb(255, 253, 228)';
 const ADMIN_LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría'];
 // Pantallas ya entregadas del menú: cada tarea del backoffice añade la suya (T-084 → Pedidos). El resto sigue «Pronto» (D-B1).
-// T-167 habilitó «Reportes», T-202 «Asistente», T-212 «Inventario», T-214 «Promociones»; solo clientes y auditoría siguen con «Pronto» (D-B1).
-const SHIPPED = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente'];
-const SOON = ['Clientes', 'Auditoría'];
+// T-167 habilitó «Reportes», T-202 «Asistente», T-212 «Inventario», T-214 «Promociones», T-226d «Clientes» y T-226f «Auditoría»: ya no queda ninguna en «Pronto» (D-B1).
+const SHIPPED = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría'];
 const MENU_WORDS = ['Pedidos', 'Productos', 'Inventario', 'Promociones', 'Reportes', 'Asistente', 'Clientes', 'Auditoría', 'Pronto'];
 const WIDTHS = [1280, 1440];
 const MAX_TABS = 24;
@@ -343,7 +342,7 @@ test.describe('backoffice · administrador', () => {
     expect(s.ring.toLowerCase()).not.toContain('#0f0f0f');
   });
 
-  test('navegación: 9 entradas en orden; Panel (página actual) y las pantallas entregadas son enlaces; el resto sin href con «Pronto»', async ({ page }) => {
+  test('navegación: 9 entradas en orden; Panel (página actual) y las pantallas entregadas son enlaces; ninguna con «Pronto»', async ({ page }) => {
     await openLayout(page, admin!);
     const items = nav(page).locator('li');
     expect(await items.count()).toBe(ADMIN_LABELS.length);
@@ -354,24 +353,20 @@ test.describe('backoffice · administrador', () => {
     await expect(panel).toHaveAttribute('href', '/admin');
     await expect(panel).toHaveAttribute('aria-current', 'page');
     await Promise.all(SHIPPED.map((l) => expect(nav(page).locator('li', { hasText: l }).locator('a[href]')).toHaveCount(1)));
-    await Promise.all(SOON.map((l) => expect(nav(page).locator('li', { hasText: l }).locator('[aria-disabled="true"]')).toHaveCount(1)));
-    await Promise.all(SOON.map((l) => expect(nav(page).locator('li', { hasText: l })).toContainText('Pronto')));
+    await expect(nav(page).locator('[aria-disabled="true"]')).toHaveCount(0);
+    await expect(nav(page)).not.toContainText('Pronto');
     await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1);
   });
 
-  ['Clientes', 'Auditoría'].forEach((label) =>
-  test(`«${label}» muestra «Pronto», no es enlace, no navega y no recibe el foco (D-B1)`, async ({ page }) => {
+  [['Clientes', '/admin/clientes'], ['Auditoría', '/admin/auditoria']].forEach(([label, href]) =>
+  test(`«${label}» es un enlace a ${href}, sin «Pronto» y recibe el foco (T-226)`, async ({ page }) => {
     await openLayout(page, admin!);
-    const item = nav(page).locator('li', { hasText: label });
-    await expect(item).toContainText('Pronto');
-    await expect(item).toBeVisible();
-    await expect(page.getByRole('link', { name: new RegExp(label) })).toHaveCount(0);
-    await expect(item.locator('[aria-disabled="true"]')).toHaveCount(1);
-    const before = page.url();
-    await item.click({ force: true });
-    expect(page.url()).toBe(before);
+    const link = nav(page).getByRole('link', { name: label });
+    await expect(link).toHaveAttribute('href', href);
+    await expect(nav(page).locator('li', { hasText: label })).not.toContainText('Pronto');
+    await expect(nav(page).locator('li', { hasText: label }).locator('[aria-disabled="true"]')).toHaveCount(0);
     const order = await tabOrder(page);
-    expect(order.some((f) => f.includes(`|${label}`) || f.includes(label))).toBe(false);
+    expect(order.some((f) => f.includes(label))).toBe(true);
   }));
 
   test('teclado: el primer Tab es «Saltar al contenido»; recorre Panel, «Ver tienda» y el menú de usuario; nunca una entrada deshabilitada; el foco es amarillo de 2 px', async ({ page }) => {
@@ -385,7 +380,6 @@ test.describe('backoffice · administrador', () => {
     expect(order.some((f) => f.endsWith('|/admin') && f.includes('Panel'))).toBe(true);
     expect(order.some((f) => /Ver tienda/.test(f))).toBe(true);
     expect(order.some((f) => /Administrador|Cuenta/.test(f))).toBe(true);
-    SOON.forEach((l) => expect(order.filter((f) => f.includes(l) && f.startsWith('A|')), l).toEqual([]));
     await page.reload();
     const panel = nav(page).getByRole('link', { name: /Panel/ });
     await page.keyboard.press('Tab');

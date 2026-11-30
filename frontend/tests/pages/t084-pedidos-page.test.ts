@@ -187,9 +187,9 @@ describe('GET /admin/pedidos · la consulta sale solo de parseOrderQuery (lista 
     },
   );
 
-  test('claves ajenas se descartan: user_id, sort, page_size=500, role, offset, order_by, limit, id', async () => {
+  test('claves ajenas se descartan: sort, page_size=500, role, offset, order_by, limit, id (user_id es un filtro válido desde T-226c: ver t226c-pedidos-page)', async () => {
     const be = installAdminBackend({ list: () => json(pageOf([summary()])) });
-    await get(`?user_id=${OTHER_USER}&sort=asc&page_size=${OVERSIZE_PAGE}&role=admin&offset=40&order_by=total&limit=999&id=1&status=pagado`);
+    await get(`?sort=asc&page_size=${OVERSIZE_PAGE}&role=admin&offset=40&order_by=total&limit=999&id=1&status=pagado`);
     expect(be.lists()[NONE].params).toEqual({ status: 'pagado', page_size: String(PAGE_SIZE) });
   });
 

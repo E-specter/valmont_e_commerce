@@ -273,9 +273,9 @@ test.describe('listado de pedidos · administrador real y pedidos sembrados por 
       await setRole(demoted, 'admin'); // por si hay reintentos: el resto del archivo no lo usa
     });
 
-    test('el backend filtra: ?user_id=… y claves ajenas no cambian el resultado ni se reflejan en la página', async ({ page }) => {
+    test('el backend filtra: las claves ajenas (role, sort, page_size) no cambian el resultado ni se reflejan en la página (user_id es un filtro válido desde T-226c: ver t226)', async ({ page }) => {
       const base = await (await get(page.request, q('&status=pagado'), admin.cookie)).text();
-      const tampered = await (await get(page.request, q(`&status=pagado&user_id=${buyer.id}&role=customer&page_size=${OVERSIZE}&sort=asc`), admin.cookie)).text();
+      const tampered = await (await get(page.request, q(`&status=pagado&role=customer&page_size=${OVERSIZE}&sort=asc`), admin.cookie)).text();
       const numbers = (html: string): string[] => own().map((o) => o.number).filter((n) => html.includes(n));
       expect(numbers(tampered)).toEqual(numbers(base));
       expect(tampered).not.toContain(buyer.id);

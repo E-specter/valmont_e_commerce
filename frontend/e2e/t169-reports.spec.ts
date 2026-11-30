@@ -24,7 +24,7 @@ const NONE = 0;
 const ONE = 1;
 const TWO = 2;
 const FOUR = 4;
-const SOON_MODULES = 2; // Clientes y Auditoría siguen «Pronto» (T-212 habilitó «Inventario»; T-214, «Promociones»)
+const SOON_MODULES = 0; // T-226 habilitó «Clientes» y «Auditoría»: ya no queda ninguna entrada en «Pronto»
 const SIX = 6;
 const EIGHT = 8;
 const NINE = 9;
@@ -437,7 +437,7 @@ test.describe('5 · menú del backoffice', () => {
       const dead = nav.locator('[aria-disabled="true"]');
       await expect(dead).toHaveCount(SOON_MODULES);
       await expect(nav.getByRole('link', { name: 'Promociones' })).toHaveAttribute('href', '/admin/promociones'); // T-214
-      await Promise.all(['Clientes', 'Auditoría'].map((l) => expect(nav.locator('li', { hasText: l }).locator('[aria-disabled="true"]')).toHaveCount(1)));
+      await Promise.all(['Clientes', 'Auditoría'].map((l) => expect(nav.getByRole('link', { name: l })).toBeVisible())); // T-226: habilitadas
       (await dead.allInnerTexts()).forEach((t) => expect(squash(t).toLowerCase()).toContain('pronto')); // el rótulo va en mayúsculas por CSS
     });
   });

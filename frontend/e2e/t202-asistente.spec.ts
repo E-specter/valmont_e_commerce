@@ -26,7 +26,7 @@ const TWO = 2;
 const NINE = 9;
 const WIDTHS = [DESKTOP, MOBILE, SMALL];
 const H3 = 3;
-const SOON_MODULES = 2; // Clientes y Auditoría siguen «Pronto» (T-212 habilitó «Inventario»; T-214, «Promociones»)
+const SOON_MODULES = 0; // T-226 habilitó «Clientes» y «Auditoría»: ya no queda ninguna entrada en «Pronto»
 // Acepta "No tienes permiso"; rechaza "Sin acceso".
 // https://regex101.com/?regex=no%20tienes%20permiso&flags=i&testString=No%20tienes%20permiso
 const NO_PERMISSION = /no tienes permiso/i;
@@ -150,10 +150,10 @@ test.describe('administrador: la guía', () => {
     await expect(link).toHaveAttribute('aria-current', 'page');
     await expect(link).toHaveAttribute('href', PATH);
     await expect(link).not.toContainText('Pronto');
-    // T-212 y T-214 habilitaron «Inventario» y «Promociones»: solo clientes y auditoría siguen «Pronto».
+    // T-212 y T-214 habilitaron «Inventario» y «Promociones»: T-226 habilitó «Clientes» y «Auditoría»: ninguna sigue «Pronto».
     await expect(nav.locator('[aria-disabled="true"]')).toHaveCount(SOON_MODULES);
     await expect(nav.getByRole('link', { name: 'Promociones' })).toHaveAttribute('href', '/admin/promociones');
-    await Promise.all(['Clientes', 'Auditoría'].map((l) => expect(nav.locator('li', { hasText: l }).locator('[aria-disabled="true"]')).toHaveCount(1)));
+    await Promise.all(['Clientes', 'Auditoría'].map((l) => expect(nav.getByRole('link', { name: l })).toBeVisible())); // T-226: habilitadas
     const main = page.locator('main');
     await expect(main).toContainText('Vigente');
     await expect(main).not.toContainText('Pendiente');

@@ -363,7 +363,10 @@ describe('OrderDelivery', () => {
   test('la cuenta se muestra con el id abreviado (8 primeros), nunca completo', async () => {
     const body = await view();
     expect(flat(text(body))).toContain(OTHER_USER_ID.slice(NONE, SHORT_ID));
-    expect(body.innerHTML).not.toContain(OTHER_USER_ID);
+    // T-226c: el id completo solo viaja en el href de «Ver cliente»; nunca en texto visible ni en otro atributo.
+    expect(flat(text(body))).not.toContain(OTHER_USER_ID);
+    expect(body.innerHTML.split(OTHER_USER_ID)).toHaveLength(TWO);
+    expect(body.querySelector('a[href]')?.getAttribute('href')).toBe(`/admin/clientes/${OTHER_USER_ID}`);
   });
 
   test('un user_id sin forma de UUID se abrevia igual y no rompe', async () => {

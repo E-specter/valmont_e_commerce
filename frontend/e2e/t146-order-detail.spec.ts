@@ -226,7 +226,10 @@ test.describe('envío: pagado → en preparación → enviado → entregado', ()
     await expect(page.locator('main')).toContainText(HOSTILE_NAME);
     expect(await page.locator('main i').count()).toBe(0);
     await expect(page.locator('main')).toContainText(customer.id.slice(0, SHORT_ID));
-    expect(await page.content()).not.toContain(customer.id);
+    // T-226c: el id completo solo viaja en el href de «Ver cliente» (una vez), nunca en texto visible ni en otro atributo.
+    expect(await page.content()).toContain(`/admin/clientes/${customer.id}`);
+    expect((await page.content()).split(customer.id)).toHaveLength(2);
+    await expect(page.locator('main')).not.toContainText(customer.id);
     expect(await actionLabels(page)).toEqual(expect.arrayContaining(['Preparar pedido', 'Cancelar y reembolsar']));
     expect(await actionLabels(page)).not.toContain('Marcar como enviado');
     expect(await page.locator('meta[name="robots"]').getAttribute('content')).toContain('noindex');

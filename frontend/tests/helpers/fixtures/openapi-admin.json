@@ -1,7 +1,7 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "copia recortada de /openapi.json (2026-11-27, T-144)"
+  "title": "copia recortada de /openapi.json (2026-11-27, T-144; GET /orders/admin con user_id desde T-225c, ORDERS-R22)"
  },
  "paths": {
   "/api/v1/orders/admin": {
@@ -31,6 +31,23 @@
         }
        ],
        "title": "Status"
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "User Id"
       }
      },
      {

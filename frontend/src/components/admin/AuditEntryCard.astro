@@ -1,0 +1,52 @@
+---
+// Datos de una entrada del registro de auditoría. Todo es texto; el servidor ya resolvió el actor.
+import Card from '../ui/Card.astro';
+import DefinitionList from '../ui/DefinitionList.astro';
+import TextLink from '../ui/TextLink.astro';
+import {
+  actionLabel,
+  actorView,
+  entityHref,
+  entityLabel,
+  MSG_AUD_NO_REQUEST,
+  roleLabel,
+} from '../../lib/admin/audit';
+import type { AuditEntryDetail } from '../../lib/api/admin-audit';
+import { formatDateTimeNumeric } from '../../lib/format';
+
+interface Props {
+  entry: AuditEntryDetail;
+}
+const { entry: e } = Astro.props;
+
+const actor = actorView(e.actor);
+const href = entityHref(e.entity_type, e.entity_id);
+const items = [
+  { term: 'Fecha y hora', description: formatDateTimeNumeric(e.occurred_at) },
+  { term: 'Acción', description: `${actionLabel(e.action)} (${e.action})` },
+  { term: 'Entidad', description: `${entityLabel(e.entity_type)} · ${e.entity_id}` },
+  { term: 'Actor', description: actor.secondary ? `${actor.primary} · ${actor.secondary}` : actor.primary },
+  { term: 'Rol al registrar', description: roleLabel(e.actor_role) ?? '—' },
+  { term: 'Identificador de solicitud', description: e.request_id || MSG_AUD_NO_REQUEST },
+];
+---
+
+<Card as="section" aria-labelledby="entrada-title">
+  <h2 id="entrada-title">Entrada</h2>
+  <DefinitionList items={items} columns={2} variant="rows" />
+  {href && <p class="link"><TextLink href={href} data-astro-prefetch="false">Ver {entityLabel(e.entity_type).toLowerCase()}</TextLink></p>}
+</Card>
+
+<style>
+  @layer components {
+    h2 {
+      margin: 0 0 var(--space-8);
+      font-family: var(--font-ui);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+    }
+    .link {
+      margin: var(--space-12) 0 0;
+    }
+  }
+</style>

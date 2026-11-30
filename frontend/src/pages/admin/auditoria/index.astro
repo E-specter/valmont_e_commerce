@@ -1,0 +1,125 @@
+---
+// Auditoría del backoffice (T-226f, D-069): registro de solo lectura. SSR, formularios GET, sin JavaScript de cliente.
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AuditFilters from '../../../components/admin/AuditFilters.astro';
+import AuditTable from '../../../components/admin/AuditTable.astro';
+import Button from '../../../components/ui/Button.astro';
+import EmptyState from '../../../components/ui/EmptyState.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import Pagination from '../../../components/ui/Pagination.astro';
+import {
+  auditBackQuery,
+  auditFieldErrors,
+  auditQueryString,
+  MSG_AUD_DESCRIPTION,
+  MSG_AUD_EMPTY,
+  MSG_AUD_EMPTY_FILTERED,
+  MSG_AUD_EMPTY_FILTERED_HINT,
+  MSG_AUD_EMPTY_HINT,
+  MSG_AUD_LOAD_FAILED,
+  MSG_AUD_LOAD_HINT,
+  MSG_AUD_NO_PAGE,
+  MSG_AUD_NO_PAGE_HINT,
+  MSG_AUD_TITLE,
+  parseAuditQuery,
+} from '../../../lib/admin/audit';
+import {
+  getAuditFilters,
+  listAuditLog,
+  type AuditEntrySummary,
+  type AuditFilterOptions,
+  type AuditQuery,
+} from '../../../lib/api/admin-audit';
+import { ApiError, type Page } from '../../../lib/api/http';
+import { adminErrorResponse, requireAdmin } from '../../../lib/server/admin';
+
+export const prerender = false;
+
+const NO_STORE = 'private, no-store';
+const PATH = '/admin/auditoria';
+
+Astro.response.headers.set('Cache-Control', NO_STORE);
+// Solo GET (RT-CA1): también HEAD. Antes de cualquier llamada a la API.
+if (Astro.request.method !== 'GET') {
+  return new Response(null, { status: 405, headers: { Allow: 'GET', 'Cache-Control': NO_STORE } });
+}
+
+const gate = await requireAdmin(Astro);
+if (!gate.ok) return gate.response;
+const { api, profile } = gate.ctx;
+
+const { query } = parseAuditQuery(Astro.url.searchParams);
+const withQuery = (q: AuditQuery) => {
+  const s = auditQueryString(q);
+  return s ? `${PATH}?${s}` : PATH;
+};
+
+// Lista y opciones de filtro en paralelo; solo el resultado de la lista decide la página.
+const [listed, filtered] = await Promise.allSettled([listAuditLog(api, query), getAuditFilters(api)]);
+
+let result: Page<AuditEntrySummary> | null = null;
+let errors: ReturnType<typeof auditFieldErrors> = {};
+let failed = false;
+if (listed.status === 'fulfilled') {
+  const r = listed.value;
+  // Un 200 con otra forma es un fallo del servicio, nunca un 500 de la página.
+  if (r && Array.isArray(r.items) && typeof r.total === 'number') result = r;
+  else failed = true;
+} else {
+  const handled = await adminErrorResponse(Astro, listed.reason);
+  if (handled) return handled;
+  if (listed.reason instanceof ApiError && listed.reason.status === 422) {
+    errors = auditFieldErrors(listed.reason);
+    Astro.response.status = 422;
+  } else {
+    failed = true;
+  }
+}
+if (failed) Astro.response.status = 503;
+
+// Si /audit/filters falla (o llega con otra forma), la lista sigue y acción y entidad pasan a texto libre.
+const f = filtered.status === 'fulfilled' ? (filtered.value as Partial<AuditFilterOptions> | null) : null;
+const options: AuditFilterOptions | null =
+  f && Array.isArray(f.actions) && Array.isArray(f.entity_types) ? { actions: f.actions, entity_types: f.entity_types } : null;
+
+const hasFilters = Boolean(
+  query.occurred_from || query.occurred_to || query.action || query.entity_type || query.entity_id || query.actor_id || query.actor_q,
+);
+const removeActorHref = withQuery({ ...query, page: undefined, actor_id: undefined });
+const hrefForPage = (n: number) => withQuery({ ...query, page: n });
+---
+
+<AdminLayout title={MSG_AUD_TITLE} section="auditoria" userName={profile.full_name} description={MSG_AUD_DESCRIPTION}>
+  {
+    failed ? (
+      <Notice tone="error" title={MSG_AUD_LOAD_FAILED}>
+        <p>{MSG_AUD_LOAD_HINT}</p>
+        <Button slot="actions" href={Astro.url.pathname + Astro.url.search} variant="secondary" size="sm">Reintentar</Button>
+      </Notice>
+    ) : (
+      <>
+        <AuditFilters values={query} options={options} errors={errors} action={PATH} removeActorHref={removeActorHref} />
+        {result && result.items.length > 0 && <AuditTable items={result.items} backQuery={auditBackQuery(query)} />}
+        {
+          result && result.items.length === 0 && result.total > 0 && (
+            <EmptyState icon="search" title={MSG_AUD_NO_PAGE} description={MSG_AUD_NO_PAGE_HINT}>
+              <Button slot="action" href={withQuery({ ...query, page: undefined })} variant="secondary">Ir a la página 1</Button>
+            </EmptyState>
+          )
+        }
+        {
+          result && result.items.length === 0 && result.total === 0 && (
+            <EmptyState
+              icon="search"
+              title={hasFilters ? MSG_AUD_EMPTY_FILTERED : MSG_AUD_EMPTY}
+              description={hasFilters ? MSG_AUD_EMPTY_FILTERED_HINT : MSG_AUD_EMPTY_HINT}
+            >
+              {hasFilters && <Button slot="action" href={PATH} variant="secondary">Limpiar filtros</Button>}
+            </EmptyState>
+          )
+        }
+        {result && <Pagination page={result.page} pageSize={result.page_size} total={result.total} hrefFor={hrefForPage} />}
+      </>
+    )
+  }
+</AdminLayout>

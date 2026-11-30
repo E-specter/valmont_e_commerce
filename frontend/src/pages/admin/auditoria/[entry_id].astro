@@ -1,0 +1,96 @@
+---
+// Detalle de una entrada de auditoría (T-226g, D-069): solo lectura. SSR, sin JavaScript de cliente.
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import AuditChanges from '../../../components/admin/AuditChanges.astro';
+import AuditEntryCard from '../../../components/admin/AuditEntryCard.astro';
+import Button from '../../../components/ui/Button.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import {
+  auditBackQuery,
+  MSG_AUD_DETAIL_FAILED,
+  MSG_AUD_DETAIL_TITLE,
+  MSG_AUD_LOAD_HINT,
+  parseAuditQuery,
+  parseEntryId,
+} from '../../../lib/admin/audit';
+import { getAuditEntry, type AuditEntryDetail } from '../../../lib/api/admin-audit';
+import { adminErrorResponse, requireAdmin } from '../../../lib/server/admin';
+
+export const prerender = false;
+
+const NO_STORE = 'private, no-store';
+
+Astro.response.headers.set('Cache-Control', NO_STORE);
+// Solo GET (RT-CA1): antes de cualquier llamada a la API.
+if (Astro.request.method !== 'GET') {
+  return new Response(null, { status: 405, headers: { Allow: 'GET', 'Cache-Control': NO_STORE } });
+}
+
+// Un identificador que no es un entero positivo hasta 2^63-1 no llega a la API.
+const entryId = parseEntryId(Astro.params.entry_id ?? '');
+if (!entryId) return Astro.rewrite('/404');
+
+const gate = await requireAdmin(Astro);
+if (!gate.ok) return gate.response;
+const { api, profile } = gate.ctx;
+
+// `volver` nunca es URL ni ruta: se reconstruye con la lista blanca (sin `actor_q`) y el destino lo monto yo.
+const backQuery = auditBackQuery(parseAuditQuery(new URLSearchParams(Astro.url.searchParams.get('volver') ?? '')).query);
+const backHref = `/admin/auditoria${backQuery ? `?${backQuery}` : ''}`;
+
+let entry: AuditEntryDetail | null = null;
+try {
+  const got = (await getAuditEntry(api, entryId)) as Partial<AuditEntryDetail> | null;
+  // Un 200 con otra forma es un fallo del servicio, no una entrada.
+  if (got && typeof got === 'object' && typeof got.action === 'string' && typeof got.entity_type === 'string') {
+    entry = got as AuditEntryDetail;
+  }
+} catch (e) {
+  const handled = await adminErrorResponse(Astro, e);
+  if (handled) return handled;
+}
+if (!entry) Astro.response.status = 503;
+---
+
+<AdminLayout
+  title={MSG_AUD_DETAIL_TITLE}
+  section="auditoria"
+  crumbs={[{ label: 'Auditoría', href: '/admin/auditoria' }, { label: `Entrada ${entryId}` }]}
+  userName={profile.full_name}
+>
+  <a slot="actions" class="back" href={backHref}><Icon name="back" size={16} />Volver a auditoría</a>
+
+  {
+    !entry ? (
+      <Notice tone="error" title={MSG_AUD_DETAIL_FAILED}>
+        <p>{MSG_AUD_LOAD_HINT}</p>
+        <Button slot="actions" href={`${Astro.url.pathname}${Astro.url.search}`} variant="mint">Reintentar</Button>
+      </Notice>
+    ) : (
+      <div class="detail">
+        <AuditEntryCard entry={entry} />
+        <AuditChanges before={entry.before ?? null} after={entry.after ?? null} />
+      </div>
+    )
+  }
+</AdminLayout>
+
+<style>
+  @layer components {
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      min-block-size: var(--touch-target);
+      color: var(--color-mint);
+      font-weight: var(--weight-semibold);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+    .detail {
+      display: grid;
+      gap: var(--space-24);
+    }
+  }
+</style>

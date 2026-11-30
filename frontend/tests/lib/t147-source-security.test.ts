@@ -98,11 +98,11 @@ describe('archivos del paquete', () => {
 });
 
 describe('navegación del backoffice', () => {
-  test('«Productos» queda habilitado y no se habilita ningún otro módulo de esta tarea', () => {
+  test('«Productos» queda habilitado; «Clientes» y «Auditoría» los habilita T-226 (D-069)', () => {
     const enabled = (s: string) => ADMIN_NAV.find((n) => n.section === s)?.enabled;
     expect(enabled('productos')).toBe(true);
     expect(enabled('panel')).toBe(true);
-    ['clientes', 'auditoria'].forEach((s) => expect(enabled(s), s).toBe(false));
+    ['clientes', 'auditoria'].forEach((s) => expect(enabled(s), s).toBe(true)); // T-226d y T-226f
     expect(enabled('inventario')).toBe(true); // T-212 habilita «Inventario»
     expect(enabled('promociones')).toBe(true); // T-214 habilita «Promociones»
     expect(enabled('reportes')).toBe(true); // T-167 habilita «Reportes»

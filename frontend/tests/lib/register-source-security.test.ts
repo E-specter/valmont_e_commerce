@@ -53,7 +53,9 @@ describe('la fecha de nacimiento no se registra ni viaja por URL', () => {
 
   test('solo el registro, el callback, la cuenta (T-129) y los tipos de identity manejan birth_date', () => {
     // T-082: /checkout solo pregunta si el perfil NO tiene fecha (`birth_date === null`) para avisar y deshabilitar el botón; no la pinta ni la envía (lo comprueba t082-checkout-security).
-    const allowed = new Set([...BIRTH_FILES, 'src/lib/api/identity.ts', 'src/pages/checkout/index.astro'].map((f) => f.replaceAll('\\', '/')));
+    // T-226 (D-069.2): el detalle de cliente del backoffice muestra la fecha exacta al administrador: solo el tipo `CustomerDetail` y la tarjeta `CustomerProfile` (nunca la página, la lista ni auditoría).
+    const adminDetail = ['src/lib/api/admin-customers.ts', 'src/components/admin/CustomerProfile.astro'];
+    const allowed = new Set([...BIRTH_FILES, 'src/lib/api/identity.ts', 'src/pages/checkout/index.astro', ...adminDetail].map((f) => f.replaceAll('\\', '/')));
     // T-081: el código de error 409 `birth_date_required` (lib/api/orders.ts, mensajes de la compra) no es el dato: se descarta antes de buscar.
     const withoutErrorCode = (f: string) => code(readFileSync(f, 'utf8')).replaceAll('birth_date_required', '');
     const users = SOURCES.filter((f) => /birth_date|birthDate/.test(withoutErrorCode(f))).map(rel);

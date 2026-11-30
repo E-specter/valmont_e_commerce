@@ -136,9 +136,9 @@ describe('nav.ts · «Productos» habilitado', () => {
     expect(ADMIN_NAV.map((e) => e.section)).toEqual(['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente', 'clientes', 'auditoria']);
   });
 
-  test('las pantallas sin paquete siguen «Pronto» (clientes y auditoría; «Inventario» y «Promociones» las habilitan T-212 y T-214)', () => {
+  test('ninguna pantalla queda en «Pronto» («Inventario» y «Promociones» las habilitan T-212 y T-214; «Clientes» y «Auditoría», T-226d y T-226f)', () => {
     const enabled = ADMIN_NAV.filter((e) => e.enabled).map((e) => e.section);
-    ['clientes', 'auditoria'].forEach((s) => expect(enabled, s).not.toContain(s));
+    ['clientes', 'auditoria'].forEach((s) => expect(enabled, s).toContain(s));
   });
 });
 

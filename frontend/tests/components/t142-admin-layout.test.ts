@@ -18,7 +18,6 @@ const FAR_FUTURE = 4102444800;
 // /admin/sin-permiso y /admin/no-disponible. Seguridad: un cliente que recibe el 403 no ve ninguna entrada de administración.
 const ONE = 1;
 const NINE = 9;
-const NONE_CURRENT = 0;
 const FORBIDDEN = 403;
 const UNAVAILABLE = 503;
 const ORIGIN = 'http://localhost:4321';
@@ -27,8 +26,8 @@ const LABELS = ['Panel', 'Pedidos', 'Productos', 'Inventario', 'Promociones', 'R
 const MENU_ONLY = LABELS.filter((l) => l !== 'Panel');
 // Pantallas ya entregadas del menú (cada tarea del backoffice añade su sección: T-084 pedidos, T-212 inventario, T-214 promociones). El resto sigue «Pronto» (D-B1).
 // Se afirma por entrada (y el orden de ADMIN_NAV), no solo por recuento.
-const SHIPPED = ['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente']; // T-202 «Asistente», T-212 «Inventario», T-214 «Promociones»
-const SOON = ['clientes', 'auditoria']; // siguen «Pronto» (no tienen tarea en el MVP, D-064)
+const SHIPPED = ['panel', 'pedidos', 'productos', 'inventario', 'promociones', 'reportes', 'asistente', 'clientes', 'auditoria']; // T-202 «Asistente», T-212 «Inventario», T-214 «Promociones», T-226d «Clientes», T-226f «Auditoría»
+const SOON: string[] = []; // T-226 (D-069, D-070): ya no queda ninguna entrada en «Pronto»; el estado deshabilitado se sigue probando en NavItem
 const label = (section: string) => ADMIN_NAV.find((e) => e.section === section)!.label;
 const NAV_ENABLED = ADMIN_NAV.filter((e) => e.enabled);
 const NAV_DISABLED = ADMIN_NAV.filter((e) => !e.enabled);
@@ -139,10 +138,12 @@ describe('AdminLayout · marco completo', () => {
     disabled.forEach((el) => expect(text(el)).toContain('Pronto'));
   });
 
-  test('section de un módulo aún sin pantalla (clientes): nada marca aria-current (no hay enlace al que apuntar) y sigue habiendo 9 entradas', async () => {
+  test('T-226: con section="clientes", «Clientes» es el único enlace actual (ya no hay módulos sin pantalla) y sigue habiendo 9 entradas', async () => {
     const doc = await layout({ section: 'clientes', title: 'Clientes' });
     const nav = doc.querySelector('nav[aria-label="Administración"]')!;
-    expect(nav.querySelectorAll('[aria-current="page"]').length).toBe(NONE_CURRENT);
+    const current = [...nav.querySelectorAll('[aria-current="page"]')];
+    expect(current.length).toBe(ONE);
+    expect(current[0].getAttribute('href')).toBe('/admin/clientes');
     expect(nav.querySelectorAll('li').length).toBe(NINE);
     expect(nav.querySelectorAll('[href]').length).toBe(NAV_ENABLED.length);
   });

@@ -155,7 +155,12 @@ describe('importes (RN-09, D-015, D-B6 = B)', () => {
     // Los cuerpos se arman con lo recibido: no hay operaciones aritméticas sobre `amount`.
     expect(['.amount *', '.amount +', '.amount -', '.amount /'].filter((b) => c.includes(b))).toEqual([]);
     expect(c.includes('body: { user_id')).toBe(false);
-    expect(c.includes('user_id,')).toBe(false);
+    // T-226c (ORDERS-R22): `admin-orders.ts` es el único que lleva `user_id`, y solo como FILTRO de la consulta (nunca en un cuerpo ni la identidad del solicitante).
+    if (f.endsWith('admin-orders.ts')) {
+      expect(c.split(EOL).filter((l) => l.includes('body') && l.includes('user_id'))).toEqual([]);
+    } else {
+      expect(c.includes('user_id,')).toBe(false);
+    }
   });
 });
 

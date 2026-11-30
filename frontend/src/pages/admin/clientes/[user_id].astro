@@ -1,0 +1,153 @@
+---
+// Detalle de cliente (T-226e, D-069): lectura CON efecto (cada apertura queda en la auditoría, IDENTITY-R18).
+// Solo GET, una lectura por solicitud, sin reintentos ni precarga; sin JavaScript de cliente.
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import CustomerProfile from '../../../components/admin/CustomerProfile.astro';
+import OrdersTable from '../../../components/admin/OrdersTable.astro';
+import Button from '../../../components/ui/Button.astro';
+import Card from '../../../components/ui/Card.astro';
+import EmptyState from '../../../components/ui/EmptyState.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import TextLink from '../../../components/ui/TextLink.astro';
+import {
+  customerBackQuery,
+  MSG_CUS_AUDIT_NOTICE,
+  MSG_CUS_DETAIL_FAILED,
+  MSG_CUS_DETAIL_TITLE,
+  MSG_CUS_LOAD_HINT,
+  MSG_CUS_ORDERS_EMPTY,
+  MSG_CUS_ORDERS_FAILED,
+  parseCustomerQuery,
+} from '../../../lib/admin/customers';
+import { getCustomer, type CustomerDetail } from '../../../lib/api/admin-customers';
+import { listAdminOrders, type AdminOrderSummary } from '../../../lib/api/admin-orders';
+import { ApiError, type Page } from '../../../lib/api/http';
+import { adminErrorResponse, isUuid, requireAdmin } from '../../../lib/server/admin';
+
+export const prerender = false;
+
+const NO_STORE = 'private, no-store';
+const ORDERS_SHOWN = 5;
+const UNAUTHORIZED = 401;
+const FORBIDDEN = 403;
+
+Astro.response.headers.set('Cache-Control', NO_STORE);
+// Solo GET: HEAD también se renderizaría y registraría una apertura. Antes de cualquier llamada.
+if (Astro.request.method !== 'GET') {
+  return new Response(null, { status: 405, headers: { Allow: 'GET', 'Cache-Control': NO_STORE } });
+}
+
+// Un identificador que no es UUID no llega a la API.
+const userId = Astro.params.user_id ?? '';
+if (!isUuid(userId)) return Astro.rewrite('/404');
+
+const gate = await requireAdmin(Astro);
+if (!gate.ok) return gate.response;
+const { api, profile } = gate.ctx;
+
+// `volver` nunca es URL ni ruta: se reconstruye con la lista blanca (sin `q`) y el destino lo monto yo.
+const backQuery = customerBackQuery(parseCustomerQuery(new URLSearchParams(Astro.url.searchParams.get('volver') ?? '')).query);
+const backHref = `/admin/clientes${backQuery ? `?${backQuery}` : ''}`;
+
+// Perfil y pedidos en paralelo: el perfil decide la página; los pedidos solo degradan su bloque.
+const [got, orders] = await Promise.allSettled([getCustomer(api, userId), listAdminOrders(api, { user_id: userId, page_size: ORDERS_SHOWN })]);
+
+let customer: CustomerDetail | null = null;
+if (got.status === 'fulfilled') {
+  const c = got.value as Partial<CustomerDetail> | null;
+  if (c && typeof c === 'object' && typeof c.user_id === 'string' && typeof c.role === 'string') customer = c as CustomerDetail;
+} else {
+  const handled = await adminErrorResponse(Astro, got.reason);
+  if (handled) return handled;
+}
+if (!customer) Astro.response.status = 503;
+
+let page: Page<AdminOrderSummary> | null = null;
+if (customer) {
+  if (orders.status === 'fulfilled') {
+    const o = orders.value;
+    if (o && Array.isArray(o.items) && typeof o.total === 'number') page = o;
+  } else if (
+    orders.reason instanceof ApiError &&
+    (orders.reason.status === UNAUTHORIZED || orders.reason.status === FORBIDDEN)
+  ) {
+    const handled = await adminErrorResponse(Astro, orders.reason);
+    if (handled) return handled;
+  }
+}
+const retryHref = `${Astro.url.pathname}${Astro.url.search}`;
+---
+
+<AdminLayout
+  title={MSG_CUS_DETAIL_TITLE}
+  section="clientes"
+  crumbs={[{ label: 'Clientes', href: '/admin/clientes' }, { label: 'Detalle' }]}
+  userName={profile.full_name}
+  description={MSG_CUS_AUDIT_NOTICE}
+>
+  <a slot="actions" class="back" href={backHref}><Icon name="back" size={16} />Volver a clientes</a>
+
+  {
+    !customer ? (
+      <Notice tone="error" title={MSG_CUS_DETAIL_FAILED}>
+        <p>{MSG_CUS_LOAD_HINT}</p>
+        <Button slot="actions" href={retryHref} variant="mint">Reintentar</Button>
+      </Notice>
+    ) : (
+      <div class="detail">
+        <CustomerProfile customer={customer} />
+        <Card as="section" aria-labelledby="pedidos-title">
+          <h2 id="pedidos-title">Pedidos</h2>
+          {
+            !page ? (
+              <Notice tone="error" title={MSG_CUS_ORDERS_FAILED}>
+                <p>{MSG_CUS_LOAD_HINT}</p>
+                <Button slot="actions" href={retryHref} variant="secondary" size="sm">Reintentar</Button>
+              </Notice>
+            ) : page.items.length === 0 ? (
+              <EmptyState icon="search" title={MSG_CUS_ORDERS_EMPTY} headingLevel={3} />
+            ) : (
+              <>
+                <OrdersTable items={page.items} backQuery="" />
+                <p class="all">
+                  <TextLink href={`/admin/pedidos?user_id=${encodeURIComponent(customer.user_id)}`}>
+                    Ver todos los pedidos ({page.total})
+                  </TextLink>
+                </p>
+              </>
+            )
+          }
+        </Card>
+      </div>
+    )
+  }
+</AdminLayout>
+
+<style>
+  @layer components {
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-8);
+      min-block-size: var(--touch-target);
+      color: var(--color-mint);
+      font-weight: var(--weight-semibold);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+    .detail {
+      display: grid;
+      gap: var(--space-24);
+    }
+    h2 {
+      margin: 0 0 var(--space-12);
+      font-family: var(--font-ui);
+      font-size: var(--text-body-ui);
+      font-weight: var(--weight-semibold);
+    }
+    .all {
+      margin: var(--space-12) 0 0;
+    }
+  }
+</style>

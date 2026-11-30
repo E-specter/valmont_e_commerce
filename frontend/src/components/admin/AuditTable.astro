@@ -1,0 +1,99 @@
+---
+// Tabla del registro de auditoría. El listado no trae `before` ni `after`; todo se pinta como texto.
+import DataTable, { type DataTableColumn } from '../ui/DataTable.astro';
+import { actionLabel, actorView, entityHref, entityLabel, roleLabel } from '../../lib/admin/audit';
+import { shortId } from '../../lib/admin/inventory';
+import type { AuditEntrySummary } from '../../lib/api/admin-audit';
+import { formatDateTimeNumeric } from '../../lib/format';
+
+interface Props {
+  items: readonly AuditEntrySummary[];
+  /** `auditBackQuery` de la consulta actual: nunca lleva `actor_q` (PV-3). */
+  backQuery: string;
+}
+const { items, backQuery } = Astro.props;
+
+const columns: DataTableColumn[] = [
+  { key: 'at', header: 'Fecha' },
+  { key: 'action', header: 'Acción' },
+  { key: 'entity', header: 'Entidad' },
+  { key: 'actor', header: 'Actor' },
+];
+const detailHref = (id: number) =>
+  `/admin/auditoria/${encodeURIComponent(String(id))}${backQuery ? `?volver=${encodeURIComponent(backQuery)}` : ''}`;
+---
+
+<DataTable columns={columns} caption="Registro de auditoría">
+  {
+    items.map((e) => {
+      const actor = actorView(e.actor);
+      const href = entityHref(e.entity_type, e.entity_id);
+      const role = roleLabel(e.actor_role);
+      return (
+        <tr>
+          <td class="at">{formatDateTimeNumeric(e.occurred_at)}</td>
+          <td class="action">
+            <a href={detailHref(e.id)}>{actionLabel(e.action)}</a>
+            <code>{e.action}</code>
+          </td>
+          <td class="entity">
+            <span>{entityLabel(e.entity_type)}</span>
+            {href ? <a class="ref" href={href} data-astro-prefetch="false">{shortId(e.entity_id)}</a> : <code>{shortId(e.entity_id)}</code>}
+          </td>
+          <td class="actor">
+            <span data-system={actor.system ? '' : undefined}>{actor.primary}</span>
+            {actor.secondary && <small>{actor.secondary}</small>}
+            {role && <small>{role}</small>}
+          </td>
+        </tr>
+      );
+    })
+  }
+</DataTable>
+
+<style>
+  @layer components {
+    td {
+      padding-block: var(--space-8);
+      vertical-align: top;
+    }
+    .at {
+      white-space: nowrap;
+    }
+    .action a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--touch-target);
+      color: var(--text-primary);
+      font-weight: var(--weight-semibold);
+      text-decoration: none;
+    }
+    .action a:hover {
+      text-decoration: underline;
+    }
+    .action code,
+    .entity code,
+    .actor small,
+    .entity .ref {
+      display: block;
+      font-size: var(--text-caption);
+    }
+    .actor small {
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+    .entity .ref {
+      color: var(--text-primary);
+      font-family: var(--font-mono, monospace);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+    a:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+    .actor [data-system] {
+      font-style: italic;
+    }
+  }
+</style>

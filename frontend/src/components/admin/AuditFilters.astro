@@ -1,0 +1,136 @@
+---
+// Filtros de Auditoría: formulario GET (funciona sin JavaScript). Con `options: null` (falló /audit/filters),
+// acción y entidad pasan a texto libre y el servidor valida.
+import Button from '../ui/Button.astro';
+import Chip from '../ui/Chip.astro';
+import Field from '../ui/Field.astro';
+import Select from '../ui/Select.astro';
+import { actionOption, entityLabel, type AuditField } from '../../lib/admin/audit';
+import type { AuditFilterOptions, AuditQuery } from '../../lib/api/admin-audit';
+
+interface Props {
+  values: AuditQuery;
+  options: AuditFilterOptions | null;
+  errors?: Partial<Record<AuditField, string>>;
+  action: string;
+  removeActorHref?: string;
+}
+const { values, options, errors = {}, action, removeActorHref } = Astro.props;
+
+// Un valor de la URL ausente de la lista se añade para que el filtro activo se vea.
+const withCurrent = (list: readonly string[], current?: string) => (current && !list.includes(current) ? [...list, current] : list);
+const actionOptions = options
+  ? withCurrent(options.actions, values.action).map((code) => ({ value: code, label: actionOption(code) }))
+  : [];
+const entityOptions = options
+  ? withCurrent(options.entity_types, values.entity_type).map((type) => ({ value: type, label: entityLabel(type) }))
+  : [];
+---
+
+<form class="filters" method="get" action={action} role="search" aria-label="Filtrar el registro de auditoría">
+  <!-- Aplicar conserva el actor activo; no envía `page`, así que vuelve a la página 1 -->
+  {values.actor_id && <input type="hidden" name="actor_id" value={values.actor_id} />}
+  <div class="row">
+    <div class="date">
+      <Field id="f-desde" name="occurred_from" type="date" label="Desde" value={values.occurred_from} error={errors.occurred_from} tone="dark" />
+    </div>
+    <div class="date">
+      <Field id="f-hasta" name="occurred_to" type="date" label="Hasta" value={values.occurred_to} error={errors.occurred_to} tone="dark" />
+    </div>
+    <div class="select">
+      {
+        options ? (
+          <Select id="f-action" name="action" label="Acción" placeholder="Todas las acciones" options={actionOptions} value={values.action ?? ''} error={errors.action} />
+        ) : (
+          <Field id="f-action" name="action" label="Acción" value={values.action} maxlength={80} error={errors.action} tone="dark" />
+        )
+      }
+    </div>
+    <div class="select">
+      {
+        options ? (
+          <Select id="f-entity-type" name="entity_type" label="Entidad" placeholder="Todas las entidades" options={entityOptions} value={values.entity_type ?? ''} error={errors.entity_type} />
+        ) : (
+          <Field id="f-entity-type" name="entity_type" label="Entidad" value={values.entity_type} maxlength={60} error={errors.entity_type} tone="dark" />
+        )
+      }
+    </div>
+  </div>
+  <div class="row">
+    <div class="wide">
+      <Field id="f-entity-id" name="entity_id" label="Identificador de la entidad" value={values.entity_id} maxlength={120} hint="Requiere elegir una entidad" error={errors.entity_id} tone="dark" />
+    </div>
+    <div class="wide">
+      <Field id="f-actor-q" name="actor_q" type="search" label="Actor (nombre o correo)" value={values.actor_q} maxlength={100} error={errors.actor_q} tone="dark" />
+    </div>
+    <div class="actions">
+      <Button type="submit">Aplicar</Button>
+      <Button href={action} variant="ghost">Limpiar filtros</Button>
+    </div>
+  </div>
+  {
+    values.actor_id && (
+      <div class="active">
+        <span class="label">Filtro</span>
+        <Chip href={removeActorHref} active label={`Actor: ${values.actor_id.slice(0, 8)}…`} removeHref={removeActorHref} />
+        {errors.actor_id && <span class="err">{errors.actor_id}</span>}
+      </div>
+    )
+  }
+</form>
+
+<style>
+  @layer components {
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-16);
+      padding: var(--space-16) var(--space-24);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--space-16);
+    }
+    .date {
+      flex: 0 1 12.5rem;
+      min-inline-size: 10rem;
+    }
+    .select {
+      flex: 1 1 14rem;
+      min-inline-size: 0;
+    }
+    .wide {
+      flex: 1 1 16rem;
+      min-inline-size: 0;
+    }
+    /* Alineados con la caja de los campos: la etiqueta ocupa la fila superior */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      margin-block-start: calc(var(--space-24) + var(--space-4));
+    }
+    .active {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-8);
+    }
+    .label {
+      color: var(--color-mint);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .err {
+      color: var(--color-red-strong);
+      font-size: var(--text-caption);
+    }
+  }
+</style>

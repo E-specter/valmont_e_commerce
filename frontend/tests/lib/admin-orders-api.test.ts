@@ -26,9 +26,9 @@ describe('listAdminOrders', () => {
     expect(cleanQuery(last().query)).toEqual({ status: 'pagado', q: 'ana díaz', created_from: '2026-11-01', created_to: '2026-11-27', page: PAGE_TWO, page_size: PAGE_SIZE });
   });
 
-  test('lista cerrada: una clave ajena (user_id, sort, evil) no viaja', async () => {
+  test('lista cerrada: una clave ajena (actor_id, email, sort, evil) no viaja; user_id sí es un filtro desde T-226c', async () => {
     const { transport, last } = recorder();
-    const hostile = { status: 'enviado', page: PAGE_THREE, user_id: 'x', sort: 'asc', evil: '1' } as never;
+    const hostile = { status: 'enviado', page: PAGE_THREE, actor_id: 'x', email: 'a@b.test', sort: 'asc', evil: '1' } as never;
     await listAdminOrders(transport, hostile);
     expect(Object.keys(cleanQuery(last().query)).sort()).toEqual(['page', 'status']);
   });

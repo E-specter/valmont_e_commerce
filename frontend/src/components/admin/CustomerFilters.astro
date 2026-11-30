@@ -1,0 +1,79 @@
+---
+// Filtros de Clientes: formulario GET (funciona sin JavaScript) + chips de rol como enlaces.
+import Button from '../ui/Button.astro';
+import Chip from '../ui/Chip.astro';
+import Field from '../ui/Field.astro';
+import { CUSTOMER_ROLES, CUSTOMER_ROLE_FILTER_LABEL } from '../../lib/admin/customers';
+import type { CustomerRole } from '../../lib/api/admin-customers';
+
+interface Props {
+  values: { q?: string; role?: CustomerRole };
+  error?: string;
+  action: string;
+  hrefForRole: (r: CustomerRole | null) => string;
+}
+const { values, error, action, hrefForRole } = Astro.props;
+---
+
+<form class="filters" method="get" action={action} role="search" aria-label="Filtrar clientes">
+  <!-- Aplicar conserva el rol activo; no envía `page`, así que vuelve a la página 1 -->
+  {values.role && <input type="hidden" name="role" value={values.role} />}
+  <div class="row">
+    <div class="search">
+      <Field id="f-q" name="q" type="search" label="Nombre o correo" value={values.q} maxlength={100} error={error} tone="dark" />
+    </div>
+    <div class="actions">
+      <Button type="submit">Aplicar</Button>
+      <Button href={action} variant="ghost">Limpiar filtros</Button>
+    </div>
+  </div>
+  <nav class="roles" aria-label="Filtrar por rol">
+    <span class="label">Rol</span>
+    <Chip label="Todos" href={hrefForRole(null)} active={!values.role} />
+    {CUSTOMER_ROLES.map((r) => <Chip label={CUSTOMER_ROLE_FILTER_LABEL[r]} href={hrefForRole(r)} active={values.role === r} />)}
+  </nav>
+</form>
+
+<style>
+  @layer components {
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-16);
+      padding: var(--space-16) var(--space-24);
+      border: 1px solid var(--stroke-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--space-16);
+    }
+    .search {
+      flex: 1 1 18rem;
+      min-inline-size: 0;
+    }
+    /* Alineados con la caja del campo: la etiqueta ocupa la fila superior */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      margin-block-start: calc(var(--space-24) + var(--space-4));
+    }
+    .roles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-8);
+    }
+    .label {
+      color: var(--color-mint);
+      font-size: var(--text-caption);
+      font-weight: var(--weight-bold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+  }
+</style>

@@ -32,6 +32,8 @@ export type AdminOrderQuery = {
   q?: string;
   created_from?: string;
   created_to?: string;
+  /** UUID de la cuenta (ORDERS-R22): filtro de administrador, nunca la identidad del solicitante. */
+  user_id?: string;
   page?: number;
   page_size?: number;
 };
@@ -85,11 +87,11 @@ export type AdminOrderDetail = Omit<AdminOrderSummary, 'recipient_name' | 'distr
 
 /** GET /orders/admin. Lista cerrada de claves: no se reenvía nada ajeno a AdminOrderQuery. */
 export function listAdminOrders(t: Transport, q: AdminOrderQuery = {}): Promise<Page<AdminOrderSummary>> {
-  const { status, q: text, created_from, created_to, page, page_size } = q;
+  const { status, q: text, created_from, created_to, user_id, page, page_size } = q;
   return t({
     method: 'GET',
     path: '/orders/admin',
-    query: { status, q: text, created_from, created_to, page, page_size },
+    query: { status, q: text, created_from, created_to, user_id, page, page_size },
   });
 }
 
