@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). Detalle por tarea en `docs/agents/tasks.md` y decisiones en `docs/decisions.md`.
 
+## [1.2.0] — 2026-11-29
+
+### Añadido
+- **Clientes en el backoffice** (RF13.04, D-069): `/admin/clientes`, con búsqueda por nombre o correo, filtro de rol, paginación y número de pedidos. La ficha de solo lectura reúne el perfil completo y los pedidos del cliente, y enlaza con su actividad.
+  - **Auditoría:** abrir una ficha queda registrado (`identity.customer_viewed`, sin copiar los datos vistos), y la propia ficha lo avisa.
+- **Auditoría en el backoffice** (lectura de RF14, D-069): `/admin/auditoria`, con filtros por fecha (Lima), acción, entidad y actor (nombre o correo), y el detalle de cada entrada con los campos antes y después. El actor puede ser una persona o «Sistema». El registro sigue siendo de solo inserción.
+- **Pedidos del administrador:** filtro por cliente (`user_id`) y enlace «Ver cliente» en el detalle.
+- **API:** `GET /api/v1/identity/admin/customers` (y `/{user_id}`), `GET /api/v1/audit/log` (y `/{entry_id}`), `GET /api/v1/audit/filters` y el parámetro `user_id` en `GET /api/v1/orders/admin`. Solo para administradores.
+
+### Seguridad y privacidad
+- El backend lee los correos por una vista mínima (`app.auth_emails`, solo id y correo, migración 0016), sin acceso a las tablas de Auth.
+- Las páginas nuevas son `no-store` y `noindex` y solo admiten GET. La búsqueda viaja solo en la URL de la lista (D-071) y nunca pasa a la ficha, y la ficha no se precarga.
+- Verificación transversal con mutaciones (T-225f): la suite detecta que falte la autorización, el registro de auditoría o los escapes.
+
+### Notas
+- Migraciones nuevas: 0016 (vista de correos e índice de perfiles) y 0017 (índices de auditoría). Se aplican con `deploy/scripts/migrate.sh`.
+- La ficha muestra la fecha de nacimiento exacta (D-069.2). Conviene que el asesor legal confirme que esta consulta interna cabe en la finalidad que declara `/privacidad`.
+
 ## [1.1.1] — 2026-11-29
 
 ### Corregido

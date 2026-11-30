@@ -186,7 +186,7 @@
 | RF13.01 | Definir como mínimo los roles `customer` y `admin`. | MVP | IMPLEMENTADO (backend, T-016) |
 | RF13.02 | Proteger en el backend todo endpoint administrativo; ocultar controles en el frontend no cuenta como autorización. | MVP | IMPLEMENTADO (backend, `require_admin`, T-016) |
 | RF13.03 | Permitir al administrador consultar pedidos y cambiar su estado solo por transiciones válidas (RN-07). | MVP | PROPUESTO |
-| RF13.04 | Permitir al administrador consultar clientes según los permisos de su rol. | MVP | APROBADO (v1.2.0, D-069, D-070, T-225) |
+| RF13.04 | Permitir al administrador consultar clientes según los permisos de su rol. | MVP | IMPLEMENTADO (v1.2.0: T-225 backend, T-226 backoffice; D-069, D-070, D-071) |
 
 ### RF14 — Auditoría · módulo `audit`
 

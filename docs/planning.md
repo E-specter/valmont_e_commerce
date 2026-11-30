@@ -6,7 +6,7 @@
 
 ## Estado actual (2026-11-29)
 
-- **Versión actual: `v1.1.1`** (T-224, deuda técnica). Antes, `v1.1.0` (T-223, `CHANGELOG.md`): recuperación de contraseña (T-221) y correos de Auth en español en producción (T-222), D-068. MVP `v1.0.0` (T-210) con las Fases 0 a 7 completadas. Las etiquetas son locales: el push lo hace el usuario.
+- **Versión actual: `v1.2.0`** (T-227): Clientes y Auditoría en el backoffice (T-225, T-226; D-069, D-070, D-071). Antes, `v1.1.1` (T-224, deuda técnica) y `v1.1.0` (T-223, `CHANGELOG.md`): recuperación de contraseña (T-221) y correos de Auth en español en producción (T-222), D-068. MVP `v1.0.0` (T-210) con las Fases 0 a 7 completadas. Las etiquetas son locales: el push lo hace el usuario.
 - **Fase 7 cerrada (D-063):**
   - estado de `docs/` (T-206) y semilla (T-209);
   - regresión completa (T-207): 5848 unitarias, 4021 de integración, 13300 de Vitest y 2634 E2E;
@@ -18,7 +18,6 @@
 - **Aprobaciones:** el asesor legal aprobó el aviso del asistente y `/privacidad` (D-066).
 - **Pendiente del usuario en el servidor:** probar la operación Linux (`docs/deploy.md` §B y §E, 🧭), instalar los temporizadores y la copia diaria, y los trámites ANPD que indique el asesor.
 - **Después de `v1.0.0` (BACKLOG):**
-  - Clientes y Auditoría en el backoffice (D-049);
   - T-141, endpoint de resumen del panel;
 
 ## Ruta al MVP (desde 2026-11-26): dos pistas en paralelo
