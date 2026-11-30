@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valmont — Pitch</title>
+<!-- Diapositivas del pitch (T-238). Abrir en el navegador: ← → o clic para avanzar, F para pantalla completa,
+     Ctrl+P para exportar a PDF (una diapositiva por página). Acceso del público: ?url=https://….trycloudflare.com -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jaro&family=Phudu:wght@600;700&family=Staatliches&family=Geist:wght@400;600;700&display=swap">
+<style>
+:root {
+  --ink: #0F0F0F; --forest: #002312; --forest-mid: #003E1F; --mint: #B3EFB2;
+  --yellow: #FFD900; --ivory: #FFFDE4; --slate: #5B645D; --soft: #CFE9CF;
+  --f-brand: 'Jaro', 'Arial Black', sans-serif; --f-head: 'Phudu', Arial, sans-serif;
+  --f-label: 'Staatliches', Arial, sans-serif; --f-ui: 'Geist', Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #0A0A0A; overflow: hidden; }
+body { font-family: var(--f-ui); }
+.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+section {
+  position: absolute; inset: 0; padding: 120px 128px 150px; display: none; flex-direction: column; gap: 36px;
+  background: var(--ivory); color: var(--ink); font-size: 32px; overflow: hidden;
+}
+section.on { display: flex; }
+section.dark { background: var(--forest); color: var(--ivory); }
+section.accent { background: var(--mint); color: var(--forest); }
+.eyebrow { font-family: var(--f-label); font-size: 32px; letter-spacing: 4px; color: var(--forest-mid); }
+.dark .eyebrow { color: var(--mint); }
+h1 { font-family: var(--f-brand); font-weight: 400; font-size: 220px; line-height: 1; letter-spacing: 6px; }
+h2 { font-family: var(--f-head); font-weight: 700; font-size: 72px; line-height: 1.05; color: var(--forest-mid); }
+.dark h2 { color: var(--ivory); } .accent h2 { color: var(--forest); }
+h3 { font-family: var(--f-head); font-weight: 600; font-size: 40px; line-height: 1.1; }
+p, li { font-size: 32px; line-height: 1.4; }
+ul { padding-left: 36px; display: flex; flex-direction: column; gap: 10px; }
+.lead { font-size: 44px; line-height: 1.3; }
+.small, .small li { font-size: 26px; line-height: 1.4; }
+.muted { color: var(--slate); } .dark .muted { color: var(--soft); }
+.big { font-family: var(--f-brand); font-size: 128px; line-height: 1; color: var(--forest-mid); }
+.dark .big { color: var(--yellow); }
+.row { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+.g2, .g3, .g4 { display: grid; gap: 28px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+.card { border: 2px solid #C9D3C2; border-radius: 8px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; background: #FFFFF4; }
+.dark .card { border-color: #2E5A3E; background: #00301A; }
+.tag { font-family: var(--f-label); font-size: 28px; letter-spacing: 3px; color: var(--forest-mid); }
+.dark .tag { color: var(--mint); }
+.pill { font-family: var(--f-label); font-size: 28px; letter-spacing: 3px; background: var(--yellow); color: var(--forest); padding: 6px 20px; border-radius: 4px; }
+.band { border: 2px solid #2E5A3E; border-radius: 8px; padding: 18px 28px; display: flex; align-items: center; gap: 28px; background: #00301A; }
+.band .tag { width: 300px; flex: none; }
+.band p { font-size: 28px; }
+.side { position: absolute; right: 128px; top: 470px; width: 300px; }
+table { border-collapse: collapse; width: 100%; font-size: 28px; }
+th { font-family: var(--f-label); font-weight: 400; letter-spacing: 3px; text-align: left; color: var(--forest-mid); border-bottom: 2px solid var(--forest-mid); padding: 10px 14px; }
+td { padding: 10px 14px; border-bottom: 1px solid #D6DCCF; vertical-align: top; }
+td.n { font-family: var(--f-head); font-weight: 700; text-align: right; white-space: nowrap; }
+.footer { position: absolute; left: 128px; right: 128px; bottom: 56px; display: flex; justify-content: space-between; font-family: var(--f-label); font-size: 24px; letter-spacing: 3px; color: var(--slate); }
+.dark .footer { color: var(--soft); }
+.checker { position: absolute; left: 0; right: 0; bottom: 0; height: 64px;
+  background: repeating-conic-gradient(var(--mint) 0 25%, transparent 0 50%) 0 0 / 64px 64px; }
+.sw { height: 110px; border-radius: 8px; border: 1px solid #00000022; }
+.edit { border-bottom: 2px dashed var(--mint); min-width: 220px; display: inline-block; outline: none; }
+.rise { animation: rise .6s cubic-bezier(.2,0,0,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+.hud { position: fixed; right: 16px; bottom: 12px; color: #9AA; font: 14px var(--f-ui); }
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: none; }
+  .stage { position: static; transform: none !important; }
+  section { position: relative; display: flex !important; width: 1920px; height: 1080px; break-after: page; }
+  .hud { display: none; } .rise { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="dark" style="justify-content:center">
+  <p class="eyebrow rise" style="--i:0">Alta relojería mecánica para el mundo moderno</p>
+  <h1 class="rise" style="--i:1">VALMONT</h1>
+  <p class="lead rise" style="--i:2; max-width:1450px">Un e-commerce de lujo con un asistente de IA que <b>no inventa precios, stock ni estados</b>: todo sale de la base de datos y todo está probado.</p>
+  <div class="row rise" style="--i:3"><span class="pill">Versión 1.3</span><span class="pill">Demo en vivo</span></div>
+  <div class="checker"></div>
+</section>
+
+<!-- 2 -->
+<section>
+  <p class="eyebrow">El problema</p>
+  <h2 style="max-width:1500px">Comprar un reloj de S/ 40 000 por internet exige confianza total</h2>
+  <div class="g3">
+    <div class="card rise" style="--i:1"><span class="tag">Exactitud</span><h3>Precio y stock reales</h3><p class="small muted">Un dato equivocado en un producto de lujo rompe la venta y la confianza.</p></div>
+    <div class="card rise" style="--i:2"><span class="tag">Asesoría</span><h3>Alguien que oriente, 24/7</h3><p class="small muted">Los chatbots genéricos alucinan precios y prometen lo que no hay.</p></div>
+    <div class="card rise" style="--i:3"><span class="tag">Control</span><h3>Operación trazable</h3><p class="small muted">Stock, pedidos y cambios auditables, con datos personales protegidos.</p></div>
+  </div>
+  <p class="lead" style="margin-top:12px"><b>Objetivo:</b> una tienda completa, segura y medible, con un asistente útil que nunca invente un dato de negocio.</p>
+  <div class="footer"><span>Valmont</span><span>02</span></div>
+</section>
+
+<!-- 3 -->
+<section>
+  <p class="eyebrow">La solución</p>
+  <h2>Todo el ciclo de venta, de punta a punta</h2>
+  <div class="g3">
+    <div class="card rise" style="--i:0"><span class="tag">Catálogo</span><p class="small">18 relojes con galería, especificaciones, filtros y disponibilidad: en stock, bajo pedido o por encargo.</p></div>
+    <div class="card rise" style="--i:1"><span class="tag">Compra</span><p class="small">Carrito, checkout con envío o recojo, pedido con instantánea de precio y 8 estados.</p></div>
+    <div class="card rise" style="--i:2"><span class="tag">Pago simulado</span><p class="small">Intentos rechazados y aprobados, idempotencia: nunca hay doble cobro.</p></div>
+    <div class="card rise" style="--i:3"><span class="tag">Backoffice</span><p class="small">Productos, inventario con movimientos, promociones, pedidos y clientes.</p></div>
+    <div class="card rise" style="--i:4"><span class="tag">Reportes y auditoría</span><p class="small">Panel con KPI y alertas, ventas, y un registro de solo inserción con el antes y el después.</p></div>
+    <div class="card rise" style="--i:5"><span class="tag">Asistente de IA</span><p class="small">Producto, pedidos y recomendaciones, con herramientas de solo lectura sobre la base de datos.</p></div>
+  </div>
+  <div class="footer"><span>Valmont</span><span>03</span></div>
+</section>
+
+<!-- 4 -->
+<section class="dark">
+  <p class="eyebrow">En cifras</p>
+  <h2>Un MVP completo, medido</h2>
+  <div class="g4" style="margin-top:20px">
+    <div class="rise" style="--i:0"><p class="big">11</p><p class="muted">módulos hexagonales</p></div>
+    <div class="rise" style="--i:1"><p class="big">67</p><p class="muted">endpoints REST</p></div>
+    <div class="rise" style="--i:2"><p class="big">25</p><p class="muted">tablas · 17 migraciones</p></div>
+    <div class="rise" style="--i:3"><p class="big">27 500</p><p class="muted">pruebas que pasan</p></div>
+  </div>
+  <div class="g4" style="margin-top:28px">
+    <div class="rise" style="--i:4"><p class="big">83/83</p><p class="muted">verificaciones axe WCAG 2.2 AA</p></div>
+    <div class="rise" style="--i:5"><p class="big">73</p><p class="muted">decisiones registradas</p></div>
+    <div class="rise" style="--i:6"><p class="big">400+</p><p class="muted">commits trazados</p></div>
+    <div class="rise" style="--i:7"><p class="big">US$ 3</p><p class="muted">por 1 000 conversaciones con la IA</p></div>
+  </div>
+  <div class="footer"><span>Medido el 2026-11-30 · docs/evidencias</span><span>04</span></div>
+</section>
+
+<!-- 5 -->
+<section class="accent">
+  <p class="eyebrow">Demo en vivo</p>
+  <h2>Tres recorridos, datos reales de la base</h2>
+  <div class="g3">
+    <div class="card" style="background:#E9FFE8"><span class="tag">A · Cliente</span>
+      <ul class="small"><li>Catálogo → filtro «Buceo»</li><li>Ficha con galería</li><li>Carrito → checkout</li><li>Tarjeta 0002: rechazada</li><li>Reintento: pagado</li><li>Historial de estados</li></ul></div>
+    <div class="card" style="background:#E9FFE8"><span class="tag">B · Asistente</span>
+      <ul class="small"><li>«Buceo automático hasta S/ 50 000»</li><li>Tarjetas con precio y stock de la BD</li><li>«¿Cómo va mi pedido?»</li><li>Fuera de rol → rechazo fijo</li><li>Mis gustos: confirmar o borrar</li></ul></div>
+    <div class="card" style="background:#E9FFE8"><span class="tag">C · Backoffice</span>
+      <ul class="small"><li>Panel: KPI y alertas</li><li>Inventario y movimientos</li><li>Avanzar un pedido</li><li>Reportes de 60 días</li><li>Auditoría: antes y después</li></ul></div>
+  </div>
+  <div class="footer"><span>Plan B: capturas en docs/evidencias</span><span>05</span></div>
+</section>
+
+<!-- 6 -->
+<section class="dark">
+  <p class="eyebrow">Arquitectura</p>
+  <h2>Cinco capas; ninguna confía en la anterior</h2>
+  <div style="display:flex; flex-direction:column; gap:16px; width:1300px">
+    <div class="band rise" style="--i:0"><span class="tag">Borde</span><p>Cloudflare (túnel de la demo) → <b>Caddy 2.11</b>: TLS, cabeceras de seguridad, límite de cuerpo, oculta servidores</p></div>
+    <div class="band rise" style="--i:1"><span class="tag">Presentación</span><p><b>Astro 7 SSR + BFF</b>: el navegador solo habla con su origen; CSRF por Origin, lista de rutas permitidas</p></div>
+    <div class="band rise" style="--i:2"><span class="tag">Aplicación</span><p><b>FastAPI</b>, 11 módulos hexagonales; identidad siempre desde el token JWT ES256</p></div>
+    <div class="band rise" style="--i:3"><span class="tag">Identidad y archivos</span><p><b>Supabase Auth y Storage</b> autohospedados detrás de Kong 3.9</p></div>
+    <div class="band rise" style="--i:4"><span class="tag">Datos</span><p><b>PostgreSQL 17</b>, esquema app, rol de mínimo privilegio <b>valmont_app</b></p></div>
+  </div>
+  <div class="card side rise" style="--i:5"><span class="tag">IA externa</span><p class="small"><b>OpenRouter</b><br>Claude Haiku 5.5<br>cero retención (ZDR)</p></div>
+  <div class="footer"><span>8 servicios Docker Compose · contenedores sin root · versiones fijadas</span><span>06</span></div>
+</section>
+
+<!-- 7 -->
+<section>
+  <p class="eyebrow">Backend</p>
+  <h2>Hexagonal por módulo: el dominio no conoce el framework</h2>
+  <div class="g3">
+    <div class="card rise" style="--i:0"><span class="tag">domain</span><h3>Reglas puras</h3><p class="small muted">Python sin FastAPI ni SQLAlchemy: estados del pedido, precios, reglas RN-01 a RN-16.</p></div>
+    <div class="card rise" style="--i:1"><span class="tag">application</span><h3>Casos de uso</h3><p class="small muted">58 puertos <i>Protocol</i>: repositorios, pasarela de pago, modelo de lenguaje, almacenamiento.</p></div>
+    <div class="card rise" style="--i:2"><span class="tag">adapters</span><h3>HTTP, BD y cableado</h3><p class="small muted">Endpoints, SQL y una raíz de composición. Cambiar la pasarela simulada por una real es un adaptador.</p></div>
+  </div>
+  <p class="lead">Una transacción por solicitud: el caso de uso y su entrada de auditoría se confirman juntos, o ninguno.</p>
+  <div class="footer"><span>Python 3.14 · FastAPI 0.162 · SQLAlchemy 2.1 · Pydantic 2.14</span><span>07</span></div>
+</section>
+
+<!-- 8 -->
+<section>
+  <p class="eyebrow">Estructura de datos</p>
+  <h2>25 tablas, una frontera por módulo</h2>
+  <table class="small">
+    <tr><th style="width:18%">Módulo</th><th style="width:48%">Tablas</th><th>Clave</th></tr>
+    <tr><td>catalog</td><td>categories · products · product_images · case_materials · movement_types</td><td>política de venta</td></tr>
+    <tr><td>inventory</td><td>inventory_items · inventory_settings · stock_movements · stock_reservations</td><td>stock nunca negativo</td></tr>
+    <tr><td>orders</td><td>orders · order_lines · deliveries · order_status_history</td><td>instantánea + 8 estados</td></tr>
+    <tr><td>payments</td><td>payment_attempts</td><td>un solo pago aprobado</td></tr>
+    <tr><td>cart · wishlist</td><td>carts · cart_items · wishlist_items</td><td>importes solo en servidor</td></tr>
+    <tr><td>promotions</td><td>promotions · promotion_products</td><td>precio vigente</td></tr>
+    <tr><td>identity · audit</td><td>profiles · audit_log</td><td>auditoría de solo inserción</td></tr>
+    <tr><td>assistant</td><td>conversations · tastes · notice_acceptances · usage_daily</td><td>chat 24 h, tope diario</td></tr>
+  </table>
+  <div class="footer"><span>67 endpoints bajo /api/v1 · contrato OpenAPI</span><span>08</span></div>
+</section>
+
+<!-- 9 -->
+<section>
+  <p class="eyebrow">Patrones</p>
+  <h2>Compra robusta por diseño</h2>
+  <div class="g3">
+    <div class="card"><span class="tag">Idempotencia</span><p class="small">Idempotency-Key en pedidos y pagos: un doble clic nunca cobra dos veces.</p></div>
+    <div class="card"><span class="tag">Reservas atómicas</span><p class="small">UPDATE … WHERE disponible ≥ cantidad: sin carreras, el stock nunca queda negativo.</p></div>
+    <div class="card"><span class="tag">Instantánea</span><p class="small">Cada línea guarda el precio y el nombre del momento de la compra.</p></div>
+    <div class="card"><span class="tag">Céntimos enteros</span><p class="small">Dinero en PEN sin coma flotante; el total lo calcula solo el servidor.</p></div>
+    <div class="card"><span class="tag">Mínimo privilegio</span><p class="small">Identidad desde el token, nunca de un id recibido: sin acceso a datos ajenos (IDOR).</p></div>
+    <div class="card"><span class="tag">Auditoría inmutable</span><p class="small">Triggers que rechazan UPDATE, DELETE y TRUNCATE: ni la app puede borrar el registro.</p></div>
+  </div>
+  <div class="footer"><span>Pasarela simulada determinista: el resultado depende de los 4 últimos dígitos</span><span>09</span></div>
+</section>
+
+<!-- 10 -->
+<section class="dark">
+  <p class="eyebrow">Asistente de IA · cómo funciona</p>
+  <h2>Un asistente de solo lectura, con 7 herramientas</h2>
+  <div class="g2">
+    <div class="card rise" style="--i:0"><span class="tag">3 modos</span><p class="small">Producto · Pedidos · Recomendaciones. Exige sesión; nunca compra ni modifica nada.</p>
+      <span class="tag" style="margin-top:12px">Modelo</span><p class="small">Claude Haiku 5.5 vía OpenRouter, respaldo Sonnet 5.5. Cero retención forzada en cada llamada; sin ZDR, falla cerrado.</p></div>
+    <div class="card rise" style="--i:1"><span class="tag">Herramientas</span>
+      <ul class="small"><li>search_products · get_product_details · get_catalog_filters</li><li>list_my_orders · get_my_order</li><li>list_my_wishlist · get_care_guide</li><li>submit_reply: salida que el servidor valida</li></ul>
+      <p class="small muted">El modelo nunca recibe el id del usuario.</p></div>
+  </div>
+  <p class="lead rise" style="--i:2">Las tarjetas las arma el backend desde la BD. Si el texto menciona un importe que ninguna herramienta devolvió, se descarta.</p>
+  <div class="footer"><span>RN-14 · precio, stock y estado solo desde la base de datos</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="dark">
+  <p class="eyebrow">Asistente de IA · barandillas</p>
+  <h2>Útil, acotado y barato</h2>
+  <div class="g2" style="align-items:start">
+    <ul>
+      <li>Fuera de rol o inyección → respuesta fija</li>
+      <li>Canario contra la fuga del prompt</li>
+      <li>Datos recuperados = «DATOS, no instrucciones»</li>
+      <li>10/min y 100/día por cliente · tope de US$ 5 diarios</li>
+      <li>Gustos inferidos que solo el cliente confirma; se exportan o borran</li>
+      <li>Aviso de privacidad versionado (Ley 29733); al proveedor no viaja ningún dato personal</li>
+      <li>Modo degradado: tarjetas del catálogo, la compra nunca se bloquea</li>
+    </ul>
+    <div class="card"><p class="big">US$ 0,0005</p><p class="muted">por turno, medido con el modelo real</p><p class="big" style="margin-top:20px">507</p><p class="muted">pruebas de las barandillas · auditoría final: 0 críticos, 0 altos</p></div>
+  </div>
+  <div class="footer"><span>≈ US$ 3 por 1 000 conversaciones de 6 mensajes</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section>
+  <p class="eyebrow">Diseño y estilo</p>
+  <h2>El lujo se expresa con criterio, no con ornamento</h2>
+  <div class="g4">
+    <div><div class="sw" style="background:#002312"></div><p class="small">Verde profundo<br>#002312</p></div>
+    <div><div class="sw" style="background:#B3EFB2"></div><p class="small">Menta<br>#B3EFB2</p></div>
+    <div><div class="sw" style="background:#FFD900"></div><p class="small">Amarillo calibre<br>#FFD900</p></div>
+    <div><div class="sw" style="background:#FFFDE4"></div><p class="small">Marfil<br>#FFFDE4</p></div>
+  </div>
+  <div class="g4">
+    <div class="card"><p style="font-family:var(--f-brand); font-size:56px">Jaro</p><p class="small muted">marca y cifras</p></div>
+    <div class="card"><p style="font-family:var(--f-head); font-weight:700; font-size:56px">Phudu</p><p class="small muted">títulos y precios</p></div>
+    <div class="card"><p style="font-family:var(--f-label); font-size:56px">Staatliches</p><p class="small muted">editorial y etiquetas</p></div>
+    <div class="card"><p style="font-family:var(--f-ui); font-weight:600; font-size:56px">Geist</p><p class="small muted">interfaz y backoffice</p></div>
+  </div>
+  <p class="small">Figma → BRIEF y VIEWS → 29 componentes <b>ui/</b> reutilizables · damero y rosa mecánica · superficies planas · arte relojero animado con pausa y «reducir movimiento».</p>
+  <div class="footer"><span>WCAG 2.2 AA · LCP 88–124 ms en escritorio · ≈ 34 KB de JS por página</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section>
+  <p class="eyebrow">Calidad y seguridad</p>
+  <h2>Cada afirmación tiene una prueba</h2>
+  <div class="g2" style="align-items:start">
+    <table>
+      <tr><th>Suite</th><th style="text-align:right">Pasan</th></tr>
+      <tr><td>Backend unitarias</td><td class="n">6 087</td></tr>
+      <tr><td>Integración con PostgreSQL real</td><td class="n">4 385</td></tr>
+      <tr><td>Frontend (Vitest)</td><td class="n">14 400</td></tr>
+      <tr><td>E2E Playwright</td><td class="n">2 659</td></tr>
+      <tr><td>Accesibilidad y rendimiento</td><td class="n">71</td></tr>
+    </table>
+    <table>
+      <tr><th>Seguridad específica</th><th style="text-align:right">Pasan</th></tr>
+      <tr><td>Autorización e IDOR</td><td class="n">566</td></tr>
+      <tr><td>Inyección, XSS, LIKE</td><td class="n">421</td></tr>
+      <tr><td>Precio y stock desde la BD</td><td class="n">246</td></tr>
+      <tr><td>Pagos</td><td class="n">181</td></tr>
+      <tr><td>Logs sin secretos</td><td class="n">150</td></tr>
+    </table>
+  </div>
+  <p class="small">Pruebas de mutación: se rompe un control a propósito y se comprueba que las pruebas fallan. QA independiente: nada se integra sin su veredicto.</p>
+  <div class="footer"><span>Evidencias: docs/evidencias/07-pruebas y 08-seguridad</span><span>13</span></div>
+</section>
+
+<!-- 14 -->
+<section>
+  <p class="eyebrow">Metodología</p>
+  <h2>Un equipo multiagente con la documentación como fuente de verdad</h2>
+  <div class="row" style="gap:16px">
+    <span class="pill">SPEC</span><span class="tag">→</span><span class="pill">Pruebas ∥ código</span><span class="tag">→</span><span class="pill">Verificación de QA</span><span class="tag">→</span><span class="pill">Commit</span><span class="tag">→</span><span class="pill">main</span><span class="tag">→</span><span class="pill">Revisión del propietario</span>
+  </div>
+  <div class="g3">
+    <div class="card"><span class="tag">Roles</span><p class="small">Leader que planifica e integra · líderes de backend y frontend · coordinadores de módulo · desarrolladores · QA independiente, el único que prueba.</p></div>
+    <div class="card"><span class="tag">docs/</span><p class="small">14 grupos RF (74 subrequisitos), 12 RNF, 16 reglas de negocio, 73 decisiones y una SPEC por módulo.</p></div>
+    <div class="card"><span class="tag">Trazabilidad</span><p class="small">Commits tipo(ámbito): resumen (T-NNN), CHANGELOG con SemVer, 7 versiones y hooks que rechazan secretos.</p></div>
+  </div>
+  <div class="footer"><span>8 fases completadas: del diagnóstico al endurecimiento</span><span>14</span></div>
+</section>
+
+<!-- 15 -->
+<section class="dark">
+  <p class="eyebrow">Aportes</p>
+  <h2>Lo que hace distinto a Valmont</h2>
+  <div class="g3">
+    <div class="card"><span class="tag">01</span><h3>IA que no alucina</h3><p class="small muted">Datos de negocio solo desde la BD, con cifras verificadas.</p></div>
+    <div class="card"><span class="tag">02</span><h3>Privacidad por diseño</h3><p class="small muted">ZDR, datos minimizados, gustos bajo control del cliente.</p></div>
+    <div class="card"><span class="tag">03</span><h3>Trazabilidad real</h3><p class="small muted">Auditoría inmutable a nivel de base de datos.</p></div>
+    <div class="card"><span class="tag">04</span><h3>Compra robusta</h3><p class="small muted">Idempotencia, reservas atómicas, pasarela intercambiable.</p></div>
+    <div class="card"><span class="tag">05</span><h3>Calidad demostrable</h3><p class="small muted">27 500 pruebas, mutaciones, accesibilidad AA.</p></div>
+    <div class="card"><span class="tag">06</span><h3>Operable</h3><p class="small muted">Autohospedado, copias cifradas, runbook y túnel en un comando.</p></div>
+  </div>
+  <div class="footer"><span>Valmont</span><span>15</span></div>
+</section>
+
+<!-- 16 -->
+<section>
+  <p class="eyebrow">Siguientes pasos</p>
+  <h2>Lo que falta para producción, dicho con honestidad</h2>
+  <div class="g2">
+    <ul>
+      <li><b>Pasarela real</b> (Culqi, Niubiz o Mercado Pago): hoy el pago es simulado; es un adaptador nuevo</li>
+      <li><b>Servidor Linux con dominio</b>: HTTPS automático, HSTS y copia diaria programada</li>
+      <li><b>Trámites ANPD</b> según indique el asesor legal</li>
+    </ul>
+    <ul>
+      <li>Actualizar 4 dependencias con avisos moderados</li>
+      <li>Análisis dinámico (OWASP ZAP) y estático en CI</li>
+      <li>Evaluar el asistente con el modelo real en cada versión del prompt</li>
+      <li>Reseñas, avisos por correo y pago en cuotas</li>
+    </ul>
+  </div>
+  <div class="footer"><span>Valmont</span><span>16</span></div>
+</section>
+
+<!-- 17 -->
+<section class="accent">
+  <p class="eyebrow">Pruébalo ahora</p>
+  <h2>Entra desde tu móvil</h2>
+  <p class="lead">URL: <b><span class="edit" id="tunnel-url" contenteditable="true">https://…trycloudflare.com</span></b></p>
+  <table style="width:1300px">
+    <tr><th>Cuenta de invitado</th><th>Contraseña</th></tr>
+    <tr><td>invitado01@example.com</td><td><span class="edit" contenteditable="true">—</span></td></tr>
+    <tr><td>invitado02@example.com</td><td><span class="edit" contenteditable="true">—</span></td></tr>
+    <tr><td>invitado03@example.com</td><td><span class="edit" contenteditable="true">—</span></td></tr>
+    <tr><td>invitado04@example.com</td><td><span class="edit" contenteditable="true">—</span></td></tr>
+    <tr><td>invitado05@example.com</td><td><span class="edit" contenteditable="true">—</span></td></tr>
+  </table>
+  <p class="small">Datos de demostración: relojes, clientes y pedidos ficticios. Los pagos son simulados; prueba con una tarjeta terminada en 0002 para ver un rechazo.</p>
+  <div class="footer"><span>Las contraseñas las escribe el presentador antes de exponer; no se guardan en el repositorio</span><span>17</span></div>
+</section>
+
+<!-- 18 -->
+<section class="dark" style="justify-content:center">
+  <p class="eyebrow">Valmont</p>
+  <h2 style="font-size:96px; max-width:1550px">Una tienda de lujo con IA útil que no inventa datos de negocio.</h2>
+  <p class="lead muted">Todo sale de la base de datos. Todo está probado y auditado.</p>
+  <p class="lead">Gracias · ¿Preguntas?</p>
+  <div class="checker"></div>
+</section>
+
+</div>
+<div class="hud" id="hud"></div>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('section')];
+  const stage = document.getElementById('stage');
+  const hud = document.getElementById('hud');
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  const url = new URLSearchParams(location.search).get('url');
+  if (url && /^https:\/\/[a-z0-9.-]+$/i.test(url)) document.getElementById('tunnel-url').textContent = url;
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    hud.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, '', `#${i + 1}`);
+  }
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (e.target.isContentEditable) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+    if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  addEventListener('click', (e) => { if (!e.target.isContentEditable) show(i + (e.clientX < innerWidth / 3 ? -1 : 1)); });
+  fit(); show(i);
+})();
+</script>
+</body>
+</html>
