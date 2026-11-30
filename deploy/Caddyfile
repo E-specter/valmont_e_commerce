@@ -25,7 +25,8 @@
 	}
 }
 
-{$SITE_ADDRESS:localhost} {
+# Rutas comunes del sitio público y del túnel (T-236): todo menos el proxy al frontend.
+(sitio) {
 	# Cabeceras en todas las respuestas (T-018h). El backend ya añade Cache-Control: no-store (T-018a).
 	import cabeceras
 	# HSTS solo con dominio real: HSTS_MAX_AGE vacío (localhost) no activa el matcher (D-063 D-F1).
@@ -66,9 +67,27 @@
 			import sin_huella_kong
 		}
 	}
+}
+
+{$SITE_ADDRESS:localhost} {
+	import sitio
 
 	handle {
 		reverse_proxy frontend:4321
+	}
+}
+
+# Túnel de Cloudflare para una demostración (T-236, perfil `tunnel` de compose.yml). Puerto interno sin
+# publicar: solo lo alcanza el contenedor cloudflared por la red de Docker. Cloudflare termina el TLS y
+# reenvía en HTTP con el Host público (…trycloudflare.com); el frontend necesita X-Forwarded-Proto https
+# para que su origen coincida con el Origin del navegador (security.allowedDomains, T-018h).
+http://:8081 {
+	import sitio
+
+	handle {
+		reverse_proxy frontend:4321 {
+			header_up X-Forwarded-Proto https
+		}
 	}
 }
 

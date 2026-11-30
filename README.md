@@ -138,13 +138,15 @@ sh deploy/scripts/migrate.sh                                       # migraciones
 - **Resultado:** 8 servicios en marcha (7 con healthcheck `healthy`). La app queda en `PUBLIC_URL` (por ejemplo `https://localhost:18443`, con el certificado de la CA interna de Caddy).
 - **Primer administrador:** se registra en la app y se le da el rol por SQL (§C, paso 8).
 - **Dominio público con HTTPS automático:** `SITE_ADDRESS=<dominio>`, puertos 80/443 y `HSTS_MAX_AGE=31536000`.
-- **Exposición temporal sin abrir puertos, con un túnel gratuito de Cloudflare:**
-  1. Instala `cloudflared`.
-  2. Ejecuta `cloudflared tunnel --url https://localhost:<HTTPS_PORT> --no-tls-verify`.
-  3. Pon la URL `https://….trycloudflare.com` que devuelve en `PUBLIC_URL` y `SITE_ADDRESS`.
-  4. Reconstruye el frontend (`docker compose -f deploy/compose.yml build frontend` y `up -d`), porque `PUBLIC_URL` se graba al compilar.
-
-  En esta entrega **no** se publicó un túnel, por decisión del propietario: la evidencia de despliegue es el stack en ejecución en local.
+- **Demostración pública sin abrir puertos, con un túnel rápido de Cloudflare (gratuito, sin cuenta, T-236):**
+  ```bash
+  sh deploy/scripts/tunnel.sh up      # arranca cloudflared (perfil tunnel), pone la URL https://….trycloudflare.com en PUBLIC_URL y reconstruye el frontend
+  sh deploy/scripts/tunnel.sh status  # URL pública actual
+  sh deploy/scripts/tunnel.sh down    # detiene el túnel y devuelve PUBLIC_URL a su valor anterior
+  ```
+  - Cloudflare termina el TLS y entra por el puerto interno `:8081` de Caddy, que no se publica: el sitio de producción no cambia.
+  - La URL cambia en cada `up`. Mientras el túnel está activo, la app solo admite formularios desde esa URL.
+  - Sin SLA: solo para demostraciones. Para un uso estable, un túnel con nombre y dominio propio.
 
 ## Operación y mantenimiento
 
@@ -249,4 +251,4 @@ Evidencias de la entrega del MVP, tomadas el 2026-11-30 en el stack de lanzamien
 | 10 | Auditoría, logs y métricas | [Registro de auditoría](docs/evidencias/10-auditoria-metricas/01-auditoria.png) · [Detalle antes y después](docs/evidencias/10-auditoria-metricas/02-detalle-entrada.png) · [Reportes de ventas (60 días)](docs/evidencias/10-auditoria-metricas/03-reportes.png) · [Pedidos del admin](docs/evidencias/10-auditoria-metricas/04-pedidos.png) · [Clientes](docs/evidencias/10-auditoria-metricas/05-clientes.png) · [Ficha de cliente auditada](docs/evidencias/10-auditoria-metricas/06-ficha-cliente.png) |
 | 11 | Mantenimiento: migración, copias y documentación | [Migraciones 0001 → 0017](docs/evidencias/11-mantenimiento/01-migraciones.png) · [Copia cifrada con GPG y su suma](docs/evidencias/11-mantenimiento/02-copia-cifrada.png) · [Versión del esquema](docs/evidencias/11-mantenimiento/03-version-esquema.png) · [Manual: cómo actualizar](docs/evidencias/11-mantenimiento/04-manual-actualizar.png) |
 
-**Túnel de Cloudflare:** no se publicó, por decisión del propietario. Cómo hacerlo está en [Despliegue](#despliegue).
+**Túnel de Cloudflare:** las capturas se tomaron en local. Para la exposición, el stack se publica con `sh deploy/scripts/tunnel.sh up` (ver [Despliegue](#despliegue)).

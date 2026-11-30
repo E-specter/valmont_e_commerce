@@ -263,6 +263,17 @@ services:
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
+  # Solo para una demostración (--profile tunnel, T-236): túnel rápido de Cloudflare, sin cuenta ni
+  # dominio. Lo arranca y detiene deploy/scripts/tunnel.sh, que pone su URL en PUBLIC_URL. Sale por
+  # el puerto interno :8081 de Caddy (sin publicar). Sin reinicio: un túnel nuevo tendría otra URL.
+  tunnel:
+    image: cloudflare/cloudflared:2026.10.7
+    profiles: ["tunnel"]
+    restart: "no"
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:8081"]
+    depends_on:
+      - caddy
+
 volumes:
   db-data:
   db-config:
