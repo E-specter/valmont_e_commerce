@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). Detalle por tarea en `docs/agents/tasks.md` y decisiones en `docs/decisions.md`.
 
+## [1.3.0] — 2026-11-30
+
+### Añadido
+- **API:** `GET /api/v1/reports/dashboard`, solo para administradores y sin caché (T-141, D-073). Reúne en una llamada los KPI, las alertas y las tablas del panel, con las mismas cifras que los listados de pedidos, stock y ventas. Cada fila trae solo lo que muestra el panel.
+
+### Cambiado
+- El panel `/admin` hace una sola petición en lugar de cinco. Si el resumen falla, muestra «No disponible» con «Reintentar», en lugar de dejar sin datos solo la tarjeta afectada.
+
 ## [1.2.1] — 2026-11-30
 
 ### Cambiado

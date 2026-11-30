@@ -272,7 +272,7 @@ Las escribe y ejecuta solo `qa-reviewer` (D-028, D-033).
   - `sales` son `totals.net` y `totals.orders` de `GET /reports/sales` sin fechas (últimos 30 días, D-R5), con su `from` y su `to`.
 - **REPORTS-D2 (minimización):** cada pedido lleva solo `id`, `number`, `status`, `total`, `recipient_name` y `created_at`, y cada producto solo `product_id`, `name` y `available`. No van el `user_id`, el distrito, el correo, el SKU ni el stock físico.
 - **REPORTS-D3 (todo o nada):** no hay respuestas parciales. Un fallo es el error común (401, 403, 503 `db_unavailable`, 500), y el panel lo muestra con `/admin/no-disponible`.
-- **REPORTS-D4:** solo GET y solo administradores. `Cache-Control: private, no-store` en el 200 y en los errores, como el resto de rutas de reports.
+- **REPORTS-D4:** solo GET y solo administradores. `Cache-Control: private, no-store` en el 200 y en los errores 401, 403, 404 y 405. El 500 y el 503 inesperados salen del middleware común con `no-store` (igual que en el resto de rutas de reports).
 
 ```json
 {"to_prepare": 3, "pending_payment": 1, "low_stock": 2, "out_of_stock": 0,
