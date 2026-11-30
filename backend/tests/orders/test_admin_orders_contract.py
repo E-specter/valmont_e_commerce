@@ -86,9 +86,11 @@ def test_the_customer_routes_keep_their_shape(spec: dict[str, Any]) -> None:
 
 # --------------------------------------------------------------------------------------------
 # Parámetros del listado
-def test_the_list_takes_exactly_the_six_filters_and_no_user_id_nor_body(
+def test_the_list_takes_exactly_the_six_filters_plus_user_id_and_no_body(
     spec: dict[str, Any],
 ) -> None:
+    # T-225c (ORDERS-R22): `user_id` es el séptimo parámetro; su contrato está en
+    # `test_admin_orders_user_filter.py` (CA-ORDERS-28).
     operation = spec["paths"][LIST]["get"]
 
     assert set(params(operation, "query")) == {
@@ -98,6 +100,7 @@ def test_the_list_takes_exactly_the_six_filters_and_no_user_id_nor_body(
         "created_to",
         "page",
         "page_size",
+        "user_id",
     }
     assert not params(operation, "path") and not params(operation, "header")
     assert "requestBody" not in operation
@@ -241,8 +244,8 @@ def test_the_admin_user_id_exists_only_in_the_admin_output_schemas(spec: dict[st
 
     assert {"AdminOrderSummaryOut", "AdminOrderDetailOut"} <= holders
     assert not holders & {"OrderSummaryOut", "OrderDetailOut", "OrderPageOut", "CreateOrderIn"}
-    # ninguna ruta de pedidos recibe `user_id` como parámetro
+    # ninguna ruta de pedidos, salvo el listado de administración (ORDERS-R22), recibe `user_id`
     for path, item in spec["paths"].items():
-        if path.startswith("/api/v1/orders"):
+        if path.startswith("/api/v1/orders") and path != LIST:
             for operation in item.values():
                 assert "user_id" not in {p["name"] for p in operation.get("parameters", [])}

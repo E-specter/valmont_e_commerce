@@ -117,6 +117,7 @@ _MAX_DAY = date(2100, 12, 31)
 def list_orders(
     use_case: Annotated[ListAdminOrders, Depends(get_list_admin_orders)],
     status: Annotated[OrderStatus | None, Query()] = None,
+    user_id: Annotated[UUID | None, Query()] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
     created_from: Annotated[date | None, Query(ge=_MIN_DAY, le=_MAX_DAY)] = None,
     created_to: Annotated[date | None, Query(ge=_MIN_DAY, le=_MAX_DAY)] = None,
@@ -129,7 +130,9 @@ def list_orders(
             {"loc": ["query", "q"], "type": "value_error", "msg": "Caracteres no permitidos."}
         ]
         raise AppError("validation_error", "Datos de entrada no válidos.", 422, detail)
-    result = use_case(AdminOrderQuery(status, q, created_from, created_to, page, page_size))
+    result = use_case(
+        AdminOrderQuery(status, q, created_from, created_to, page, page_size, user_id)
+    )
     return AdminOrderPageOut(
         items=[
             AdminOrderSummaryOut(

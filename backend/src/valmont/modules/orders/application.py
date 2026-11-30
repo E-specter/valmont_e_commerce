@@ -80,6 +80,7 @@ class AdminOrderQuery:
     created_to: date | None
     page: int
     page_size: int
+    user_id: UUID | None = None  # ORDERS-R22: solo los pedidos de ese cliente
 
 
 class OrderRepository(Protocol):

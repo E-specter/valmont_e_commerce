@@ -284,15 +284,19 @@ def test_an_empty_result_is_an_empty_page_with_the_real_envelope(shop: OrderShop
     assert page == {"items": [], "total": 0, "page": 1, "page_size": 20}
 
 
-def test_the_list_does_not_accept_a_user_id_to_narrow_or_widen_the_result(shop: OrderShop) -> None:
+def test_the_list_does_not_accept_a_customer_id_alias_to_narrow_or_widen_the_result(
+    shop: OrderShop,
+) -> None:
+    # T-225c (ORDERS-R22): `user_id` ya filtra (test_admin_orders_user_filter.py); cualquier otro
+    # nombre sigue sin estar declarado y se ignora.
     admin, ana, luis = admin_of(shop), shop.user(), shop.user()
     label = tag()
     named_order(shop, ana, f"Ana {label}")
     named_order(shop, luis, f"Luis {label}")
 
-    page = admin_page(shop, admin, ("q", label), ("user_id", str(ana)))
+    page = admin_page(shop, admin, ("q", label), ("customer_id", str(ana)), ("userId", str(ana)))
 
-    assert page["total"] == 2  # el parámetro se ignora: el contrato no lo declara
+    assert page["total"] == 2
 
 
 # --------------------------------------------------------------------------------------------

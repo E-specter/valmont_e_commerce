@@ -11,7 +11,8 @@ IDENTITY = MODULES / "identity"
 # Lo único que otro módulo puede importar de identity sobre la edad (SPEC §13.8, firmas de T-138).
 ALLOWED_FROM_IDENTITY = {
     "valmont.modules.identity.application": {"EnsureAdult", "BirthDateRequired", "Underage"},
-    "valmont.modules.identity.adapters.wiring": {"get_ensure_adult"},
+    # T-225a: audit usa el directorio de actores de identity (modules.md §3, excepción 7).
+    "valmont.modules.identity.adapters.wiring": {"get_ensure_adult", "get_actor_directory"},
 }
 
 
@@ -79,6 +80,18 @@ def test_other_modules_import_from_identity_only_what_the_spec_allows() -> None:
                 violations.append((str(path.relative_to(MODULES)), module, sorted(names)))
 
     assert violations == []
+
+
+def test_only_the_audit_admin_router_imports_the_actor_directory() -> None:
+    importers = sorted(
+        str(path.relative_to(MODULES))
+        for path in python_files(MODULES)
+        if IDENTITY not in path.parents
+        for module, names in identity_imports(path)
+        if "get_actor_directory" in names
+    )
+
+    assert importers == [str(Path("audit") / "adapters" / "admin_http.py")]
 
 
 @pytest.mark.parametrize("layer", ["domain.py", "application.py"])

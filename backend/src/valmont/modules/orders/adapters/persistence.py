@@ -513,6 +513,8 @@ class SqlOrderRepository:
         conditions = []
         if query.status is not None:
             conditions.append(OrderRow.status == query.status.value)
+        if query.user_id is not None:
+            conditions.append(OrderRow.user_id == query.user_id)
         if query.created_from is not None:
             conditions.append(OrderRow.created_at >= _lima_midnight(query.created_from))
         if query.created_to is not None:

@@ -551,6 +551,6 @@ def test_undeclared_query_parameters_do_not_filter(shop: OrderShop) -> None:
     order = named_order(shop, shop.user(), f"Ana {label}")
     bogus: UUID = UUID(int=0)
 
-    page = admin_page(shop, admin, ("q", label), ("user_id", str(bogus)), ("id", str(bogus)))
+    page = admin_page(shop, admin, ("q", label), ("customer_id", str(bogus)), ("id", str(bogus)))
 
     assert found(page, order)

@@ -171,3 +171,31 @@ def check_birth_date_range(birth_date: date, today: date) -> None:
 
 def is_adult(birth_date: date, today: date) -> bool:
     return age_on(birth_date, today) >= MAJORITY_AGE
+
+
+@dataclass(frozen=True)
+class CustomerSummary:
+    user_id: UUID
+    full_name: str | None
+    email: str | None
+    role: Role
+    created_at: datetime
+    order_count: int  # D-070 P-IDENTITY-10 = D
+
+
+@dataclass(frozen=True)
+class CustomerDetail:
+    profile: Profile
+    email: str | None
+
+
+@dataclass(frozen=True)
+class ActorInfo:
+    user_id: UUID
+    role: str
+    name: str | None
+    email: str | None
+
+
+class CustomerNotFound(Exception):
+    """El perfil no existe. Sin datos en el mensaje."""

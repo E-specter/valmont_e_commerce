@@ -1,15 +1,24 @@
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Protocol, TypedDict
 from uuid import UUID
 
+from valmont.modules.audit.application import AuditRecorder
+from valmont.modules.audit.domain import AuditEntry
 from valmont.modules.identity.domain import (
+    ActorInfo,
     BirthDateInvalid,
     BirthDateLocked,
     BirthDateRequired,
     BirthDateUnderage,
+    CurrentUser,
+    CustomerDetail,
+    CustomerNotFound,
+    CustomerSummary,
     Preferences,
     Profile,
+    Role,
     Underage,
     check_birth_date_range,
     is_adult,
@@ -21,11 +30,17 @@ from valmont.modules.identity.domain import (
 
 # Reexportación para orders (modules.md §3): las excepciones salen de aquí.
 __all__ = [
+    "ActorDirectory",
     "BirthDateInvalid",
     "BirthDateLocked",
     "BirthDateRequired",
+    "CustomerDirectory",
+    "CustomerPage",
+    "CustomerQuery",
     "EnsureAdult",
     "EnsureProfile",
+    "GetCustomer",
+    "ListCustomers",
     "ProfileChanges",
     "ProfileRepository",
     "Underage",
@@ -111,3 +126,68 @@ class EnsureAdult:
             raise BirthDateRequired
         if not is_adult(birth_date, lima_today(now)):
             raise Underage
+
+
+@dataclass(frozen=True)
+class CustomerQuery:
+    q: str | None
+    role: Role | None
+    page: int
+    page_size: int
+
+
+@dataclass(frozen=True)
+class CustomerPage:
+    items: tuple[CustomerSummary, ...]
+    total: int
+    page: int
+    page_size: int
+
+
+class CustomerDirectory(Protocol):
+    def search(self, query: CustomerQuery) -> CustomerPage: ...
+
+    def get(self, user_id: UUID) -> CustomerDetail | None: ...
+
+
+class ActorDirectory(Protocol):
+    """Lo consume audit (audit SPEC §13.4) por un puerto estructural equivalente."""
+
+    def describe(self, user_ids: Collection[UUID]) -> Mapping[UUID, ActorInfo]:
+        """Solo los que existen."""
+        ...
+
+    def find_ids(self, term: str, limit: int) -> Sequence[UUID]:
+        """Misma coincidencia que IDENTITY-R17; como mucho `limit`."""
+        ...
+
+
+class ListCustomers:
+    def __init__(self, directory: CustomerDirectory) -> None:
+        self._directory = directory
+
+    def __call__(self, query: CustomerQuery) -> CustomerPage:
+        return self._directory.search(query)
+
+
+class GetCustomer:
+    def __init__(self, directory: CustomerDirectory, audit: AuditRecorder) -> None:
+        self._directory = directory
+        self._audit = audit
+
+    def __call__(self, admin: CurrentUser, user_id: UUID) -> CustomerDetail:
+        detail = self._directory.get(user_id)
+        if detail is None:
+            raise CustomerNotFound
+        # IDENTITY-R18: sin lectura sin rastro; el `after` no lleva ningún dato visto.
+        self._audit.record(
+            AuditEntry(
+                "identity.customer_viewed",
+                "profile",
+                str(user_id),
+                admin.user_id,
+                "admin",
+                after={"scope": "profile"},
+            )
+        )
+        return detail

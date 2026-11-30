@@ -1,5 +1,6 @@
 import re
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -31,3 +32,45 @@ class AuditEntry:
             raise ValueError(f"entity_id debe tener entre 1 y {ENTITY_ID_MAX} caracteres.")
         if self.before is None and self.after is None:
             raise ValueError("Se necesita before, after o ambos (AUDIT-R6).")
+
+
+# Lecturas (SPEC §13.4): no se validan, ya lo hizo AuditEntry al insertarlas.
+@dataclass(frozen=True)
+class AuditSummary:
+    id: int
+    occurred_at: datetime
+    action: str
+    entity_type: str
+    entity_id: str
+    actor_id: UUID | None
+    actor_role: str | None
+
+
+@dataclass(frozen=True)
+class AuditRecord(AuditSummary):
+    request_id: str | None
+    before: dict[str, Any] | None
+    after: dict[str, Any] | None
+
+
+@dataclass(frozen=True)
+class AuditActor:
+    user_id: UUID
+    name: str | None
+    email: str | None
+
+
+@dataclass(frozen=True)
+class AuditItem:
+    """Una fila resuelta; actor None = Sistema (AUDIT-R5). `entry` es AuditRecord en el detalle."""
+
+    entry: AuditSummary
+    actor: AuditActor | None
+
+
+class AuditEntryNotFound(Exception):
+    pass
+
+
+class TooManyActorMatches(Exception):
+    pass

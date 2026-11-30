@@ -16,11 +16,14 @@ DB_HINT = "Arranca Supabase: npm run db:start"
 TEMP_INFIX = "_tmp_"
 MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 # T-158: la 0013 apunta a auth.users, que en estas BD no existe (no hay Supabase Auth). Un stub con
-# solo `id` basta para la FK; el rol de migraciones lo crea y es su dueño, igual que en producción
+# `id` basta para la FK; el rol de migraciones lo crea y es su dueño, igual que en producción
 # el chequeo de la FK corre con sus privilegios (valmont_app no necesita nada sobre auth).
+# T-225a: la 0016 crea la vista app.auth_emails sobre `auth.users.email` y exige esa columna; el
+# ALTER cubre a `valmont_test`, que ya tenía el stub sin ella.
 AUTH_STUB = (
     "CREATE SCHEMA IF NOT EXISTS auth",
-    "CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY)",
+    "CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY, email text)",
+    "ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email text",
 )
 
 

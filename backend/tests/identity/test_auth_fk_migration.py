@@ -62,7 +62,9 @@ def at_0012(migration_config: Config, migration_engine: Engine) -> Iterator[Conf
     finally:
         with migration_engine.begin() as connection:  # M3 puede dejar auth caído
             connection.execute(text("CREATE SCHEMA IF NOT EXISTS auth"))
-            connection.execute(text("CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY)"))
+            connection.execute(
+                text("CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY, email text)")
+            )
         # Un pedido de un huérfano haría fallar la subida (es lo que M2 prueba): se baja a 0009,
         # que se lleva orders y payments, y se sube de nuevo. Sin pedidos basta subir.
         with migration_engine.connect() as connection:

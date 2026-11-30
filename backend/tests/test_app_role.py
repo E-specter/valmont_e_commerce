@@ -30,6 +30,8 @@ EXPECTED_TABLES = {
     "assistant_tastes": CRUD,
     "assistant_usage_daily": {"SELECT", "INSERT", "UPDATE"},
     "audit_log": {"SELECT", "INSERT"},  # solo inserción (RF14.02)
+    # 0016 (T-225a, IDENTITY-R20): vista de dos columnas sobre auth.users; solo lectura.
+    "auth_emails": {"SELECT"},
     "cart_items": CRUD,
     "carts": CRUD,
     "case_materials": CRUD,
@@ -725,8 +727,115 @@ def test_downgrade_to_0014_revokes_nothing_else_and_upgrade_restores_the_assista
         command.downgrade(migration_config, "0014")
         with migration_engine.connect() as connection:
             granted = privileges(connection, TABLE_PRIVILEGES)
-        assert granted == {k: v for k, v in EXPECTED_TABLES.items() if "assistant" not in k}
+        # Bajar a la 0014 también quita la vista de la 0016 (auth_emails), no solo la 0015.
+        assert granted == {
+            k: v for k, v in EXPECTED_TABLES.items() if "assistant" not in k and k != "auth_emails"
+        }
     finally:
         command.upgrade(migration_config, "head")
     with migration_engine.connect() as connection:
         assert privileges(connection, TABLE_PRIVILEGES) == EXPECTED_TABLES
+
+
+# --- T-225a (0016, CA-IDENTITY-27, IDENTITY-R20): la vista app.auth_emails ---------------------
+
+VIEW_ACL = text(
+    "SELECT CASE a.grantee WHEN 0 THEN 'PUBLIC' ELSE a.grantee::regrole::text END,"
+    " a.privilege_type FROM pg_class c CROSS JOIN LATERAL aclexplode(c.relacl) a"
+    " WHERE c.oid = 'app.auth_emails'::regclass"
+)
+
+
+def test_ca_identity_27_auth_emails_is_a_two_column_view_owned_by_the_migration_role(
+    db_session: Session,
+) -> None:
+    kind, owner = db_session.execute(
+        text(
+            "SELECT relkind, relowner::regrole::text FROM pg_class"
+            " WHERE oid = 'app.auth_emails'::regclass"
+        )
+    ).one()
+    columns = db_session.execute(
+        text(
+            "SELECT attname, format_type(atttypid, atttypmod) FROM pg_attribute"
+            " WHERE attrelid = 'app.auth_emails'::regclass AND attnum > 0 AND NOT attisdropped"
+            " ORDER BY attnum"
+        )
+    ).all()
+
+    assert kind == "v"
+    assert owner != "valmont_app"  # con los privilegios del dueño la vista lee auth.users
+    assert columns == [("user_id", "uuid"), ("email", "text")]
+
+
+def test_ca_identity_27_only_the_app_role_can_read_the_view_and_only_to_select(
+    db_session: Session,
+) -> None:
+    acl = {(grantee, privilege) for grantee, privilege in db_session.execute(VIEW_ACL)}
+    owner = db_session.scalar(
+        text("SELECT relowner::regrole::text FROM pg_class WHERE oid = 'app.auth_emails'::regclass")
+    )
+
+    granted_to_others = {pair for pair in acl if pair[0] != owner}
+    assert granted_to_others == {("valmont_app", "SELECT")}  # ni PUBLIC, anon ni authenticated
+    roles = db_session.scalars(
+        text("SELECT rolname FROM pg_roles WHERE rolname IN ('anon', 'authenticated')")
+    ).all()
+    for role in [*roles, "public"]:
+        for privilege in ("SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES"):
+            has = text("SELECT has_table_privilege(:role, 'app.auth_emails', :privilege)")
+            assert db_session.scalar(has, {"role": role, "privilege": privilege}) is False, (
+                role,
+                privilege,
+            )
+
+
+def test_ca_identity_27_app_role_reads_the_view_but_has_no_access_to_auth(
+    app_session: Session,
+) -> None:
+    user = uuid4()
+    seed_auth_user(app_session, user)
+    app_session.execute(text("RESET ROLE"))
+    app_session.execute(
+        text("UPDATE auth.users SET email = 'Ana.T225@Example.com' WHERE id = :u"), {"u": user}
+    )
+    app_session.execute(text("SET LOCAL ROLE valmont_app"))
+
+    row = app_session.execute(
+        text("SELECT user_id, email FROM app.auth_emails WHERE user_id = :u"), {"u": user}
+    ).one()
+    assert tuple(row) == (user, "Ana.T225@Example.com")
+    for statement in (
+        "SELECT id FROM auth.users",
+        "SELECT email FROM auth.users",
+        "UPDATE auth.users SET email = 'x@example.com'",
+        "DELETE FROM auth.users",
+    ):
+        with pytest.raises(DBAPIError, match="permission denied"), app_session.begin_nested():
+            app_session.execute(text(statement))
+    for statement in (
+        "INSERT INTO app.auth_emails (user_id, email) VALUES (gen_random_uuid(), 'x@example.com')",
+        "UPDATE app.auth_emails SET email = 'x@example.com'",
+        "DELETE FROM app.auth_emails",
+    ):
+        with pytest.raises(DBAPIError), app_session.begin_nested():
+            app_session.execute(text(statement))
+    app_session.execute(text("RESET ROLE"))  # resolver 'auth' por nombre exige USAGE
+    seen = text(
+        "SELECT has_schema_privilege('valmont_app', 'auth', 'USAGE'),"
+        " has_table_privilege('valmont_app', 'auth.users', 'SELECT')"
+    )
+    assert app_session.execute(seen).one() == (False, False)
+
+
+def test_ca_identity_27_a_user_without_email_reads_as_null_through_the_view(
+    app_session: Session,
+) -> None:
+    user = uuid4()
+    seed_auth_user(app_session, user)  # el stub no le pone correo (cuenta anónima)
+
+    email = app_session.scalar(
+        text("SELECT email FROM app.auth_emails WHERE user_id = :u"), {"u": user}
+    )
+
+    assert email is None

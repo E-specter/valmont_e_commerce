@@ -107,10 +107,19 @@ INDEX_QUERY = text(
 )
 EXTENSIONS = text("SELECT array_agg(extname ORDER BY extname) FROM pg_extension")
 VERSION = text("SELECT version_num FROM app.alembic_version")
+# Lo que crean las migraciones posteriores (0016 y 0017, T-225) también desaparece al bajar a 0014:
+# no es "lo demás" que la 0015 debe dejar intacto, así que se excluye de la comparación.
+LATER_RELATIONS = (
+    "auth_emails",
+    "ix_profiles_created_at_user_id",
+    "ix_audit_log_action_occurred_at",
+    "ix_audit_log_actor_id_occurred_at",
+)
 OTHER_RELATIONS = text(
     "SELECT array_agg(relname || ':' || relkind::text ORDER BY relname) FROM pg_class"
     " WHERE relnamespace = 'app'::regnamespace AND relname NOT LIKE 'assistant\\_%'"
     " AND relname NOT LIKE '%\\_assistant\\_%'"
+    f" AND relname NOT IN {LATER_RELATIONS!r}"
 )
 OTHER_CONSTRAINTS = text(
     "SELECT array_agg(conname ORDER BY conname) FROM pg_constraint"
@@ -314,7 +323,9 @@ def test_ca_assistant_43_round_trip_creates_no_extension_and_leaves_the_rest_unt
 
 def _other_grants(connection: Connection) -> dict[str, set[str]]:
     return {
-        t: g for t, g in privileges(connection, TABLE_PRIVILEGES).items() if "assistant" not in t
+        t: g
+        for t, g in privileges(connection, TABLE_PRIVILEGES).items()
+        if "assistant" not in t and t not in LATER_RELATIONS
     }
 
 
