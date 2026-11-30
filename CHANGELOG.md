@@ -5,7 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [1.1.1] — 2026-11-29
 
 ### Corregido
-- Si la base de datos no responde, el backend falla a los 10 s, con el error de servicio no disponible, en lugar de quedarse colgado hasta el tiempo límite de TCP.
+- Si la base de datos no responde, el backend devuelve un error a los 10 s (500, `internal_error`), en lugar de quedarse colgado hasta el tiempo límite de TCP.
 - La limpieza diaria de Storage solo considera las imágenes de las carpetas de producto (`<uuid>/<archivo>`). Un archivo suelto en la raíz del bucket, u otra carpeta, ya no se trata como huérfano ni se borra.
 - Los registros del backend ya no duplican cada petición (el registro de accesos de uvicorn) ni anotan el healthcheck que va bien cada 30 s. Sus fallos sí se registran.
 - En Git Bash, `restore.sh` ya no falla con un `TMPDIR` escrito con barras invertidas (`C:\…`).
