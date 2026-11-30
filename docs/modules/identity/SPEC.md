@@ -1,5 +1,5 @@
 # identity — Especificación
-> Estado: IMPLEMENTADO en backend (T-016, verificado de punta a punta con Supabase real); contrato API pendiente de revisión por el consumidor frontend · **AMPLIACIÓN T-113 APROBADA (D-045) (§13, RF01.07: fecha de nacimiento y mayoría de edad) PROPUESTA, sin implementar** · Requisitos: RF01.01–RF01.07, RF11.02, RF13.01, RF13.02, RF13.04 · Decisiones: D-009, D-010, D-015, D-018, D-041 (P-8) · Dueño: backend · Última actualización: 2026-11-27 module-coordinator (T-113)
+> Estado: IMPLEMENTADO en backend (T-016, verificado de punta a punta con Supabase real); contrato API pendiente de revisión por el consumidor frontend · **AMPLIACIÓN T-113 APROBADA (D-045) (§13, RF01.07: fecha de nacimiento y mayoría de edad) PROPUESTA, sin implementar** · Requisitos: RF01.01–RF01.07, RF11.02, RF13.01, RF13.02, RF13.04 · Decisiones: D-009, D-010, D-015, D-018, D-041 (P-8) · Dueño: backend · **AMPLIACIÓN T-225 (D-069, §15: clientes en el backoffice, RF13.04) PROPUESTA, sin implementar** · Última actualización: 2026-11-29 backend-lead (T-225)
 
 ## 1. Problema y alcance
 
@@ -8,7 +8,7 @@ El backend debe saber **quién** hace cada solicitud y **qué rol** tiene, y el 
 - **Incluye:** verificación del access token de Supabase en cada solicitud protegida; perfil del cliente (lectura y edición); roles `customer` y `admin`; dependencias de autenticación para el resto de módulos; registro del consentimiento a la política de privacidad (Ley 29733).
 - **Delegado a Supabase Auth (sin endpoints en FastAPI):** registro, inicio y cierre de sesión, confirmación de correo y recuperación de acceso (RF01.01–RF01.04). Se configuran en `supabase/config.toml` y los usa el frontend con supabase-js.
 - **Ampliación T-113 (§13):** fecha de nacimiento en el perfil y comprobación de los 18 años para comprar (RF01.07).
-- **No incluye:** interfaz (frontend); gestión de roles por un administrador con auditoría y listado de clientes (Fase 5, UC-IDENTITY-06).
+- **No incluye:** interfaz (frontend); gestión de roles por un administrador con auditoría (Fase 5). El listado de clientes (UC-IDENTITY-06) se especifica en la ampliación T-225 (§15), solo de lectura.
 
 ## 2. Actores y permisos
 
@@ -296,3 +296,161 @@ app.profiles  (+)
   - [ ] **CA-IDENTITY-21** (R-IDENT-REC-1): con una sesión normal, ingresada con contraseña, `/nueva-contrasena` (GET y POST) → 303 a `/recuperar?error=enlace` y la contraseña no cambia; sin sesión, lo mismo; una sesión de recuperación de hace más de 15 minutos, lo mismo.
   - [ ] **CA-IDENTITY-22** (cierre de sesiones): otra sesión del mismo cliente, abierta antes del cambio, deja de servir: su refresh falla y vuelve a `/ingresar`.
   - [ ] **CA-IDENTITY-23** (validación y errores): contraseña corta, larga o distinta de la confirmación → 422 con el mensaje en el campo; `same_password` → «Elige una contraseña distinta de la anterior»; Origin ajeno → 403; un cuerpo que no es un formulario → 415; un enlace caducado o usado → `/recuperar?error=enlace` con el aviso; axe sin violaciones en `/recuperar` y `/nueva-contrasena`.
+
+## 15. Ampliación T-225: clientes en el backoffice (RF13.04, D-069)
+
+> Estado: APROBADO (D-069, D-070: P-IDENTITY-9 = A, P-IDENTITY-10 = D, P-IDENTITY-11 = A). Solo lectura: ningún endpoint de esta sección escribe en `app.profiles`.
+
+### 15.1 Alcance
+
+- **Incluye:** listado paginado de perfiles con búsqueda por nombre o correo; detalle de un perfil con los datos de D-069.2; la auditoría de abrir ese detalle (D-069.3); la lectura del correo desde Supabase Auth; el puerto `ActorDirectory` que usa audit para mostrar al actor de cada entrada (audit SPEC §13).
+- **No incluye (D-069):** cambiar el rol, bloquear o editar a un cliente; carrito, lista de deseos y gustos del asistente. Tampoco `preferences` del perfil (estilo, presupuesto y materiales): D-069.2 no las nombra y se aplica la minimización (IDENTITY-R19); se añaden si el usuario lo pide.
+- **Los pedidos del cliente** no pasan por identity: el frontend usa el filtro `user_id` de `GET /api/v1/orders/admin` (orders SPEC §3 y ORDERS-R22).
+
+### 15.2 Casos de uso
+
+| ID | Actor | Entrada | Resultado | Errores | RF |
+|---|---|---|---|---|---|
+| UC-IDENTITY-09 | Admin | `GET /api/v1/identity/admin/customers?q&role&page&page_size` | Página de perfiles (nombre, correo, rol, alta y, si P-IDENTITY-10 = D, nº de pedidos), el más reciente primero. No se audita (D-069.3) | 401, 403, 422 | RF13.04 |
+| UC-IDENTITY-10 | Admin | `GET /api/v1/identity/admin/customers/{user_id}` | Perfil completo de D-069.2 y una entrada `identity.customer_viewed` en la misma transacción | 401, 403, 404, 422 | RF13.04, RF14.01 |
+
+UC-IDENTITY-06 queda cubierto por estos dos.
+
+### 15.3 Reglas de negocio
+
+- **IDENTITY-R15 (solo lectura y solo administrador):** las dos rutas cuelgan de `require_admin` (RF13.02). Un cliente recibe 403 y sin token 401. No hay ruta de escritura sobre clientes.
+- **IDENTITY-R16 (listado):** incluye todos los perfiles, también los `admin` (la columna rol los distingue; el filtro opcional `role` los separa). Orden `created_at DESC, user_id DESC`. `page` 1–1000, `page_size` 1–50 (20 por defecto); una página posterior a la última devuelve `items: []` con el `total` real (como ORDERS-R17).
+- **IDENTITY-R17 (búsqueda `q`):** se recorta; vacío equivale a ausente; máximo 100 caracteres; con caracteres Cc, Cs o Cf (`has_unsafe_chars`) → 422 `validation_error` con `loc ["query","q"]`. Coincidencia por **subcadena** de todo `q`: en el nombre, sin tildes ni mayúsculas (`app.f_unaccent` + `ILIKE`), **o** en el correo, sin mayúsculas. `%`, `_` y `\` son literales. Sin tokenizar ni fuzzy.
+- **IDENTITY-R18 (auditar la apertura):** `GetCustomer` lee el perfil y, solo si existe, registra con `AuditRecorder` (misma transacción, AUDIT-R1) `AuditEntry("identity.customer_viewed", "profile", str(user_id), admin.user_id, "admin", after={"scope": "profile"})`. Sin `before`, y el `after` no lleva ningún dato visto (P-IDENTITY-11). Una apertura = una entrada (sin deduplicar). Si el registro falla, la solicitud falla y no se devuelve el perfil: no hay lectura sin rastro. Un 404, 403, 401 o 422 no registra nada. El listado no registra nada (D-069.3). Un administrador que se abre a sí mismo también queda registrado.
+- **IDENTITY-R19 (privacidad de la respuesta):** el detalle devuelve `birth_date` exacta, correo y teléfono, por lo que lleva `Cache-Control: no-store`, igual que el listado (correos). Esos valores no van a logs, a la auditoría ni a mensajes de error; ninguna de estas rutas admite cuerpo. El detalle no incluye `preferences`.
+- **IDENTITY-R20 (el correo):** vive solo en `auth.users` (IDENTITY-R4: no se copia a `app.profiles`). Se lee por la vista `app.auth_emails` (§15.5); es `null` si el usuario de Auth no tiene correo (cuentas anónimas). Nunca se concede a `valmont_app` acceso directo a `auth` (los tests de T-158 siguen en pie).
+
+### 15.4 Modelo de dominio y puertos (firmas públicas)
+
+`identity/domain.py` (nuevo, dataclasses `frozen=True`):
+```python
+@dataclass(frozen=True)
+class CustomerSummary:
+    user_id: UUID; full_name: str | None; email: str | None
+    role: Role; created_at: datetime
+    order_count: int  # solo si P-IDENTITY-10 = D; si no, el campo no existe
+
+@dataclass(frozen=True)
+class CustomerDetail:
+    profile: Profile; email: str | None
+
+@dataclass(frozen=True)
+class ActorInfo:
+    user_id: UUID; role: str; name: str | None; email: str | None
+
+class CustomerNotFound(Exception): ...
+```
+`identity/application.py` (se añade a `__all__`):
+```python
+@dataclass(frozen=True)
+class CustomerQuery:
+    q: str | None; role: Role | None; page: int; page_size: int
+
+@dataclass(frozen=True)
+class CustomerPage:
+    items: tuple[CustomerSummary, ...]; total: int; page: int; page_size: int
+
+class CustomerDirectory(Protocol):
+    def search(self, query: CustomerQuery) -> CustomerPage: ...
+    def get(self, user_id: UUID) -> CustomerDetail | None: ...
+
+class ActorDirectory(Protocol):  # lo consume audit (audit SPEC §13.4)
+    def describe(self, user_ids: Collection[UUID]) -> Mapping[UUID, ActorInfo]: ...  # solo los que existen
+    def find_ids(self, term: str, limit: int) -> Sequence[UUID]: ...  # misma coincidencia que R17; como mucho `limit`
+
+class ListCustomers:
+    def __init__(self, directory: CustomerDirectory) -> None: ...
+    def __call__(self, query: CustomerQuery) -> CustomerPage: ...
+
+class GetCustomer:
+    def __init__(self, directory: CustomerDirectory, audit: AuditRecorder) -> None: ...
+    def __call__(self, admin: CurrentUser, user_id: UUID) -> CustomerDetail: ...  # CustomerNotFound
+```
+`identity/adapters/persistence.py`: `SqlCustomerDirectory(session)` y `SqlActorDirectory(session)`; `identity/adapters/wiring.py`: `get_customer_directory(session: SessionDep)` y `get_actor_directory(session: SessionDep)` (modules.md §3, excepción 7). `identity/adapters/admin_http.py` (nuevo): router `prefix="/api/v1/identity/admin"`, con `ListCustomers` y `GetCustomer` en sus proveedores y `AuditRecorderDep` (excepción 2).
+
+### 15.5 Persistencia (migración `0016`, aditiva y reversible)
+
+```
+app.auth_emails  (vista, dueño: el rol de migraciones)
+  SELECT id AS user_id, email::text AS email FROM auth.users
+  GRANT SELECT ON app.auth_emails TO valmont_app      -- nada para anon, authenticated ni PUBLIC
+
+app.profiles  (+)
+  INDEX ix_profiles_created_at_user_id (created_at DESC, user_id DESC)
+```
+- **Por qué una vista:** una vista de PostgreSQL se ejecuta con los privilegios de su dueño. El rol de migraciones (`postgres`) tiene `SELECT` sobre `auth.users` (comprobado en el Supabase local: `postgres=ar*wdDxtm/supabase_auth_admin`; el stack de lanzamiento usa la misma imagen y la 0013 ya exige `REFERENCES` sobre esa tabla; `CREATE VIEW` sobre `auth.users` probada en una transacción deshecha). `valmont_app` ve solo `user_id` y `email`, sin `GRANT` por columna (skill `database-migration-review` §3) y sin tocar `auth`. `app` no está en `schemas` de la API de Supabase: la vista no se publica.
+- **Precondición** (`DO $$`, como la 0013): `auth.users` existe, tiene la columna `email` y el rol de migraciones tiene `SELECT`; si no, `RAISE EXCEPTION` con un mensaje accionable. No se crea nada en `auth`.
+- **Rendimiento:** la búsqueda por nombre y por correo es un escaneo con filtro: sin `pg_trgm` (extensión nueva, requiere aprobación) ni índice sobre `auth.users` (no es nuestra tabla; `users_email_partial_key` solo sirve para prefijos). Aceptable hasta decenas de miles de perfiles (la cartera de clientes de una boutique); `page_size ≤ 50` acota lo que viaja, y el `COUNT` usa los mismos filtros. `shortcut:` escaneo de `app.profiles` + `auth.users`; pasar a `pg_trgm` (índice GIN sobre el nombre y una copia del correo) si pasan de ~100 000 perfiles o la búsqueda supera 300 ms. El índice de `created_at` evita ordenar toda la tabla en el listado sin `q`.
+- **Si P-IDENTITY-10 = D:** `order_count` sale de una consulta agrupada sobre los ≤ 50 ids de la página: `SELECT user_id, count(*) FROM app.orders WHERE user_id = ANY(:ids) GROUP BY user_id`, que usa `ix_orders_user_id_created_at`. Cuenta pedidos de cualquier estado. Identity solo lee esa columna (propuesta de excepción 10 de `modules.md` §3, a cargo del Leader).
+- **`downgrade`:** `DROP INDEX` y `DROP VIEW`; no destruye datos.
+- **Pruebas de BD (QA):** el `auth.users` mínimo de `tests/conftest.py` (`AUTH_STUB`) gana `email text` (con `ALTER TABLE … ADD COLUMN IF NOT EXISTS`, porque `valmont_test` ya tiene el stub); `tests/test_app_role.py` suma la vista (solo `SELECT`) y comprueba que `anon`, `authenticated` y `PUBLIC` no la leen y que `valmont_app` sigue sin `USAGE` en `auth`.
+
+### 15.6 Contrato API (PROPUESTO)
+
+Prefijo `/api/v1/identity/admin`. Errores en el formato común y declarados en el OpenAPI (`ERROR_RESPONSES`): 401, 403, 404 (solo el detalle), 422, 503. Ambas respuestas llevan `Cache-Control: no-store`.
+
+| Método | Ruta | Auth | Request | Response | Errores |
+|---|---|---|---|---|---|
+| GET | `/customers?q&role&page&page_size` | admin | `q` ≤ 100; `role` `customer` \| `admin`; `page` 1–1000; `page_size` 1–50 (20) | 200 `CustomerPageOut` | 401, 403, 422 |
+| GET | `/customers/{user_id}` | admin | `user_id` UUID | 200 `CustomerDetailOut` | 401, 403, 404 `not_found`, 422 |
+
+```jsonc
+// CustomerPageOut
+{"items": [CustomerSummaryOut], "total": 137, "page": 1, "page_size": 20}
+// CustomerSummaryOut
+{"user_id": "3f1c…", "full_name": "Ana Torres", "email": "ana@example.com", "role": "customer",
+ "created_at": "2026-10-26T19:58:00Z", "order_count": 3}   // order_count solo con P-IDENTITY-10 = D
+// CustomerDetailOut
+{"user_id": "3f1c…", "full_name": "Ana Torres", "email": "ana@example.com", "phone": "+51987654321",
+ "role": "customer", "birth_date": "1990-05-17", "privacy_version": "2026-11",
+ "privacy_accepted_at": "2026-10-26T20:00:00Z", "marketing_opt_in": false,
+ "created_at": "2026-10-26T19:58:00Z"}
+```
+- Los campos opcionales son `null` cuando no hay dato (`full_name`, `email`, `phone`, `birth_date`, `privacy_version`, `privacy_accepted_at`). Fechas UTC ISO 8601; `birth_date` `YYYY-MM-DD` (sin zona).
+- Cambio **compatible** (rutas nuevas; `ProfileOut` de `/me` no cambia). Ninguna ruta acepta cuerpo; el `user_id` de la ruta nunca sustituye a la identidad del administrador (que sale del token).
+
+### 15.7 Dependencias
+
+- **Consume:** `AuditRecorder` (audit); la vista `app.auth_emails`; con P-IDENTITY-10 = D, `app.orders.user_id` en SQL.
+- **Expone:** `ActorDirectory` por `identity/adapters/wiring.py` (lo importa `audit/adapters/admin_http.py`, excepción 7). Audit declara su propio puerto estructural equivalente (audit SPEC §13.4): no hay importación cruzada entre las dos `application` (identity ya importa de audit, y un ciclo rompería la carga).
+
+### 15.8 Seguridad y privacidad (Ley 29733)
+
+- **Autorización:** solo `require_admin`; los 401, 403 y 404 no revelan datos. El detalle de un `user_id` inexistente es 404 sin auditar.
+- **Trazabilidad:** abrir un detalle deja actor, fecha y `request_id` (AUDIT-R4) sin copiar los datos. Un administrador que haga barridos (muchas aperturas) queda visible en la auditoría; el listado, que muestra correos, no se audita por D-069.3 (riesgo R-T225-1 aceptado).
+- **Finalidad:** `/privacidad` limita la fecha de nacimiento a verificar la mayoría de edad. Mostrarla al administrador no es un uso comercial, pero el asesor legal debe confirmar que la consulta interna cabe en esa finalidad (nota del Leader en D-069).
+- **Mínimos privilegios:** `valmont_app` solo gana `SELECT` en una vista de dos columnas; el acceso a `auth.users` sigue negado.
+- **Inyección:** consultas parametrizadas; los comodines `LIKE` se escapan.
+
+### 15.9 Criterios de aceptación
+
+- [ ] **CA-IDENTITY-24** (UC-09; RF13.04, R15): con token de administrador, el listado devuelve todos los perfiles (clientes y administradores) con `user_id`, `full_name`, `email`, `role` y `created_at`, el más reciente primero; un cliente recibe 403 y sin token 401; la respuesta lleva `no-store`.
+- [ ] **CA-IDENTITY-25** (R16): `page_size=51`, `page=0` y `page=1001` → 422; una página posterior a la última → `items: []` con el `total` real; `role=admin` solo devuelve administradores; `role=otro` → 422.
+- [ ] **CA-IDENTITY-26** (R17): `q` encuentra por nombre sin tildes ni mayúsculas (`jose` halla «José Pérez»), por un fragmento del correo en cualquier caja y por subcadena; `%`, `_` y `\` no actúan de comodín; `q` con NUL o caracteres bidi → 422 `loc ["query","q"]`; 101 caracteres → 422; `q` en blanco equivale a sin filtro; `q` y `role` se combinan con AND y `total` cuenta lo filtrado.
+- [ ] **CA-IDENTITY-27** (R20): el `email` coincide con `auth.users.email`; un usuario sin correo da `null`; `valmont_app` no tiene `USAGE` en `auth` ni `SELECT` en `auth.users`; solo `valmont_app` lee `app.auth_emails` (no `anon`, `authenticated` ni `PUBLIC`).
+- [ ] **CA-IDENTITY-28** (UC-10): el detalle devuelve exactamente los campos de `CustomerDetailOut` (sin `preferences`), con `birth_date` exacta; `user_id` desconocido → 404 `not_found`; no UUID → 422; cliente → 403; `no-store`.
+- [ ] **CA-IDENTITY-29** (R18; AUDIT-R1): cada detalle correcto inserta una fila de `app.audit_log` con `action = identity.customer_viewed`, `entity_type = profile`, `entity_id = user_id`, `actor_id` y `actor_role = admin` del solicitante, `before` nulo, `after = {"scope": "profile"}` y el `request_id`; abrirlo dos veces da dos filas; el listado, un 404, un 403, un 401 y un 422 no dejan fila; si `AuditRecorder` lanza una excepción la respuesta es 500 sin datos del perfil y no queda fila; un administrador que abre su propio detalle también queda registrado.
+- [ ] **CA-IDENTITY-30** (R19): tras listar y abrir detalles, ninguna fila de `app.audit_log`, ningún registro de log (todos los niveles) ni mensaje de error contiene la fecha de nacimiento, el teléfono, el correo o el nombre del cliente; el OpenAPI declara ambas rutas con sus errores; `GET /me` no cambia de forma.
+- [ ] **CA-IDENTITY-31** (migración `0016`): subir crea la vista y el índice; bajar a `0015` los quita; `alembic check` limpio; con la precondición incumplida (sin columna `email`) la migración aborta con el mensaje; `tests/test_app_role.py` actualizado.
+- [ ] **CA-IDENTITY-32** (rendimiento): con 5 000 perfiles y sus usuarios de Auth, el listado con y sin `q` responde en menos de 300 ms y, con P-IDENTITY-10 = D, su plan consulta `app.orders` una sola vez.
+
+### 15.10 Plan de pruebas (las escribe qa-reviewer, D-033)
+
+- **Unitarias:** `ListCustomers` y `GetCustomer` con directorio y registrador falsos (auditar solo si existe; excepción del registrador; el administrador como actor).
+- **HTTP (`TestClient`):** CA-24, 25, 26, 28 y 30 con directorios falsos, `dependency_overrides` de `require_admin` y tokens de las dos clases; OpenAPI.
+- **Integración (`-m integration`):** `SqlCustomerDirectory` y `SqlActorDirectory` contra BD real (acentos, comodines, correo `null`, orden y paginación, `find_ids` con `limit`); CA-27, 29, 31 y 32; privilegios con `test_app_role`.
+- **Seguridad (a fondo por exponer datos personales):** cliente contra ambas rutas; cuerpo ignorado; ausencia de datos personales en logs y auditoría; 404 sin fila; un barrido de aperturas visible en la auditoría.
+- **E2E manual (Leader, Supabase local):** ingresar como administrador, abrir el listado y un detalle y ver la entrada en `/admin/auditoria`.
+
+### 15.11 Decisiones técnicas por aprobar
+
+| ID | Decisión | Opciones | Recomendada | Decide |
+|---|---|---|---|---|
+| P-IDENTITY-9 | **Cómo lee el backend el correo** (`auth.users`, que `valmont_app` no puede leer) | A) Vista `app.auth_emails` con los privilegios del dueño de la migración (esta SPEC). B) `GRANT SELECT (id, email) ON auth.users` a `valmont_app`: viola «nunca `GRANT` por columna», rompe los tests de T-158 y depende de un esquema que gestiona Supabase. C) API de administración de Auth con la clave de servicio: una llamada HTTP por página, sin búsqueda por correo ni transacción común, más latencia y un punto de fallo (503). D) Copiar el correo a `app.profiles`: contradice IDENTITY-R4, hay que sincronizar los cambios de correo con un disparador sobre `auth.users` y rellenar los existentes. | **A**: una migración, un permiso mínimo, búsqueda y orden en SQL; verificado que el rol de migraciones puede crearla en Supabase local. | usuario |
+| P-IDENTITY-10 | **Número de pedidos en el listado** | A) Omitirlo (el detalle ya lista los pedidos con su filtro). D) Lectura SQL de `app.orders.user_id` agrupada por página, con una excepción nueva en `modules.md` §3 (precedente: reports, excepción 8). B) Puerto en orders que identity importe: crea un ciclo identity ↔ orders. | **D**: es barato (≤ 50 ids con un índice existente) y es lo que el usuario pidió «si es barato»; A si se prefiere cero excepciones. | usuario / Leader |
+| P-IDENTITY-11 | **`after` de `identity.customer_viewed`** (AUDIT-R6 exige `before` o `after`) | A) `{"scope": "profile"}`: constancia de qué se vio, sin datos. B) `{"viewed": true}`, como el `{"changed": true}` de IDENTITY-R14. C) Relajar AUDIT-R6 y el `CHECK` de la BD para esta acción: toca la tabla de solo inserción. | **A**: sin cambio de esquema y deja sitio a otros ámbitos de lectura. | backend-lead |

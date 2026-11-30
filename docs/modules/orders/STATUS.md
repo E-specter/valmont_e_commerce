@@ -23,6 +23,7 @@
 | T-086 | Confirmación `/checkout/confirmacion/[order_id]` (ui §11.7; división de T-082) | frontend-dev + qa-reviewer | T-081, T-097, T-151, T-152 | DONE (9c2f0b2) |
 | T-087 | Detalle de pedido `/cuenta/pedidos/[order_id]`: progreso, cancelar, "Pagar" y volver a comprar (ui §11.7; división de T-083) | frontend-dev + qa-reviewer | T-061, T-081, T-097, T-151, T-152 | DONE (f7d5fed) |
 | T-084 | Backoffice de pedidos: **listado** `/admin/pedidos` (el detalle y las transiciones pasan a **T-146**, división de frontend-lead en T-142; ambos con paquete completo en `docs/modules/ui/STATUS.md` §10.7) | frontend-dev + qa-reviewer | T-142, T-143, T-144 (ya no T-081 ni T-111: el diseño existe, T-140, y el cliente de API es `lib/api/admin-orders.ts` de T-144) | DONE (63e5182; detalle en T-146) |
+| T-225c | orders backend: filtro `user_id` en `GET /orders/admin` (ORDERS-R22) | backend-dev + qa-reviewer | D-069 | READY |
 
 IDs reservados del módulo: T-070–T-089. En uso: T-070–T-087 (T-086 y T-087 son la división de T-082 y T-083 por frontend-lead, 2026-11-28); **libres: T-088–T-089** (correcciones `fix`).
 
@@ -382,6 +383,25 @@ Y la fila de `docs/agents/_registry.md`: `docs/modules/orders/ · Carpeta · SPE
 - Entrega: como T-071.
 - IDs reservados: ninguno.
 - Escalar si: el panel necesita datos del cliente (correo, nombre de perfil) que orders no tiene (RF13.04, identity).
+
+### T-225c — orders backend: filtro `user_id` en el listado de administración
+- Objetivo: `GET /api/v1/orders/admin?user_id=<uuid>` devuelve solo los pedidos de ese cliente (ORDERS-R22).
+- Responsable: backend-dev (pruebas: qa-reviewer en paralelo; revisan backend-lead y el Leader) · Módulo: orders · Requisitos: RF13.03, RF13.04 · Decisiones: D-069
+- Leer: `docs/modules/orders/SPEC.md` (ORDERS-R17, R22, §7 y CA-ORDERS-16, 27, 28); `backend/src/valmont/modules/orders/adapters/admin_http.py` (`list_orders`); `application.py` (`AdminOrderQuery`, `ListAdminOrders`); `adapters/persistence.py` (`list_all`).
+- Contratos aplicables: orders SPEC §7, fila `GET /admin` (cambio compatible).
+- Dependencias: ninguna (independiente de T-225a/b).
+- Puede modificar: `backend/src/valmont/modules/orders/application.py` (campo `user_id: UUID | None = None` **al final** de `AdminOrderQuery`), `adapters/persistence.py` (condición `OrderRow.user_id == query.user_id` en `list_all`), `adapters/admin_http.py` (parámetro `user_id: Annotated[UUID | None, Query()] = None` y su paso a `AdminOrderQuery`).
+- Protegido (no tocar): el resto de orders (dominio, transiciones, cliente), migraciones (usa `ix_orders_user_id_created_at`: sin migración), `shared/**`, `main.py`, `backend/tests/**`, `docs/**`, `frontend/**`.
+- Resultado esperado: el filtro se combina con AND con `status`, `q` y las fechas; el valor por defecto `None` mantiene válidos todos los constructores existentes de `AdminOrderQuery`; sin cambios en la respuesta.
+- Criterios de aceptación: CA-ORDERS-27 y CA-ORDERS-28.
+- Firmas públicas: `AdminOrderQuery(status, q, created_from, created_to, page, page_size, user_id=None)`; `GET /api/v1/orders/admin?...&user_id=<uuid>`.
+- Pruebas obligatorias (qa-reviewer): HTTP e integración de CA-27 y 28 (dos clientes con pedidos, combinaciones, UUID inválido, cliente → 403) y regresión de las pruebas existentes de `GET /orders/admin`; puertas: ruff x2, `pytest -q`, `pytest -m integration -q`, capas.
+- Revisión manual: con T-225b, el detalle del cliente en el backoffice (frontend) lista sus pedidos con este filtro.
+- Seguridad: el filtro solo lo usa un administrador (`require_admin` ya protege la ruta); no cambia datos de entrega ni importes; un UUID desconocido no revela nada.
+- Estado inicial: READY (sin decisiones pendientes)
+- Entrega: cambio preparado sin commit y mensaje propuesto: `feat(orders): filtro por cliente en el listado de administración (T-225c)`.
+- IDs reservados: ninguno
+- Escalar si: hace falta un índice nuevo o tocar el repositorio del cliente.
 
 ## Traspasos
 

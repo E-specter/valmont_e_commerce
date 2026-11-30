@@ -7,8 +7,10 @@
 |---|---|---|---|---|
 | T-020 | SPEC de audit | claude-leader | — | DONE |
 | T-021 | `app.audit_log` de solo inserción, puerto `AuditRecorder` y `AuditRecorderDep` | backend-dev (revisa claude-leader) | T-015 | DONE |
+| T-225d | audit backend: lector del registro, casos de uso de lectura y migración `0017` (índices) | backend-dev + qa-reviewer | T-225a; P-AUDIT-3 a 5 | BACKLOG (§13) |
+| T-225e | audit backend: rutas `GET /api/v1/audit/log`, `/log/{entry_id}` y `/filters` | backend-dev + qa-reviewer | T-225d; contrato aprobado | BACKLOG (§13.6) |
 
-IDs reservados del módulo: T-020–T-024 (libres: T-022–T-024).
+IDs reservados del módulo: T-020–T-024 (libres: T-022–T-024). T-225a a T-225f: ampliación de lectura (D-069).
 
 ## Paquetes de tarea
 
@@ -26,6 +28,47 @@ IDs reservados del módulo: T-020–T-024 (libres: T-022–T-024).
 - Seguridad: no registrar en logs el contenido de `before` y `after`; la prueba de inmutabilidad debe ejecutarse con el usuario de la conexión de pruebas. Corrección: en Supabase local `postgres` no es superusuario, sino propietario de la tabla; es el rol más fuerte disponible.
 - Estado inicial: READY · IDs reservados: ninguno (tarea hoja)
 - Escalar si: hace falta tocar `shared/`, añadir una dependencia, o el diseño del puerto no encaja con cómo lo usarán catalog e inventory.
+
+### T-225d — audit backend: lector del registro, casos de uso y migración `0017`
+- Objetivo: audit lista, filtra y detalla entradas con el actor resuelto, y los índices que esas consultas necesitan. Sin HTTP (T-225e).
+- Responsable: backend-dev (pruebas: qa-reviewer en paralelo; revisan backend-lead y el Leader) · Módulo: audit · Requisitos: RF14.01, RF14.02 · Decisiones: D-069
+- Leer: `docs/modules/audit/SPEC.md` §13 completa y §4–§6; `docs/modules/identity/SPEC.md` §15.4 (`ActorDirectory`); `backend/src/valmont/modules/audit/**`; `backend/migrations/versions/0003_audit_log.py` y `0014_reports_indexes.py` (estilo de migración de índices); `backend/src/valmont/modules/orders/adapters/persistence.py` (`_lima_midnight`, `list_all`, `_page`); skills `backend-module-implementation` y `database-migration-review`.
+- Contratos aplicables: puertos de SPEC §13.4 (sin HTTP).
+- Dependencias: T-225a (la migración `0016` y la firma de `ActorDirectory`); P-AUDIT-3 a 5 aprobadas.
+- Puede modificar: `backend/src/valmont/modules/audit/domain.py`, `application.py`, `adapters/persistence.py` (`SqlAuditReader` y los dos `Index` en `AuditLogRow`); `backend/migrations/versions/0017_audit_read_indexes.py` (nuevo, `--rev-id 0017`, `down_revision = "0016"`).
+- Protegido (no tocar): `AuditEntry`, `AuditRecorder`, `SqlAuditRecorder`, `AuditRecorderDep` (sin cambios de firma), `0003`, `shared/**`, `main.py`, el resto de módulos, `backend/tests/**`, `docs/**`, `frontend/**`.
+- Resultado esperado:
+  1. Dominio y casos de uso con las firmas de §13.4 (`AuditSummary`, `AuditRecord`, `AuditActor`, `AuditItem`, `AuditEntryNotFound`, `TooManyActorMatches`, `AuditListRequest`, `AuditQuery`, `AuditPage`, `AuditFilters`, `AuditReader`, `ActorLike`, `ActorDirectory`, `ListAuditLog`, `GetAuditEntry`, `ListAuditFilters`); `application.py` no importa `identity`.
+  2. `SqlAuditReader`: condiciones de R9 (fechas de Lima inclusivas como `_lima_midnight`; igualdades; `actor_id = ANY(:ids)` o `IN`), orden `occurred_at DESC, id DESC`, `LIMIT/OFFSET`, `count(*)` con las mismas condiciones, listado **sin** `before`, `after` ni `request_id` (columnas explícitas), `get` por id, `filters` con `DISTINCT … ORDER BY … LIMIT 200`. `entry_id` mayor que 2⁶³−1 no llega a la BD.
+  3. `0017`: los dos índices de §13.5 (el segundo con `postgresql_where=text("actor_id IS NOT NULL")`), declarados también en `AuditLogRow.__table_args__`; `downgrade` los elimina. Sin `GRANT`.
+- Criterios de aceptación: CA-AUDIT-06 a 12 (parte de aplicación y persistencia), 13 (privilegios), 15 y 16 de SPEC §13.9.
+- Firmas públicas: SPEC §13.4.
+- Pruebas obligatorias (las escribe qa-reviewer): §13.10 (unitarias e integración); puertas: ruff x2, `pytest -q`, `pytest -m integration -q`, capas, `alembic upgrade head` + `alembic check`, subir/bajar/subir `0017`, y la prueba de inmutabilidad existente.
+- Revisión manual: con T-225e.
+- Seguridad: nunca SQL concatenado; `before` y `after` nunca a logs; el lector solo hace `SELECT`; `ActorDirectory` se recibe por puerto (sin `import identity`); `actor_q` con más de 50 coincidencias se rechaza, no se trunca.
+- Estado inicial: BACKLOG (READY al aprobarse P-AUDIT-3 a 5 y con T-225a integrada o con sus firmas)
+- Entrega: cambio preparado sin commit y mensaje propuesto: `feat(audit): lector del registro con filtros e índices de lectura (T-225d)`.
+- IDs reservados: ninguno
+- Escalar si: hay que tocar la tabla más allá de los índices, `shared/` o `AuditEntry`; la prueba de inmutabilidad falla tras los índices.
+
+### T-225e — audit backend: rutas de lectura del registro
+- Objetivo: `GET /api/v1/audit/log`, `/log/{entry_id}` y `/filters` con el contrato de SPEC §13.6, registradas en la aplicación.
+- Responsable: backend-dev (pruebas: qa-reviewer en paralelo; revisan backend-lead y el Leader) · Módulo: audit · Requisitos: RF13.02, RF14.01, RF14.02 · Decisiones: D-069
+- Leer: SPEC audit §13.2, §13.3, §13.6 y §13.8; `backend/src/valmont/modules/orders/adapters/admin_http.py` (rango de fechas `_MIN_DAY`/`_MAX_DAY`, `page`/`page_size`, validación de `q`); `backend/src/valmont/modules/identity/adapters/wiring.py`; `backend/src/valmont/main.py`; `shared/errors.py`.
+- Contratos aplicables: SPEC §13.6 (PROPUESTO; sin aprobación nadie la implementa).
+- Dependencias: T-225d y T-225a (`get_actor_directory`).
+- Puede modificar: `backend/src/valmont/modules/audit/adapters/admin_http.py` (nuevo) y `backend/src/valmont/main.py` (**solo** `app.include_router(audit_admin_http.router)`; lo autoriza el Leader al lanzar el paquete).
+- Protegido (no tocar): `audit/adapters/http.py` (`AuditRecorderDep`), el resto de `main.py`, `shared/**`, `backend/tests/**`, `docs/**`, `frontend/**`.
+- Resultado esperado: router `prefix="/api/v1/audit"` con `Depends(require_admin)` por ruta; esquemas `AuditPageOut`, `AuditItemOut` (con `actor: AuditActorOut | None`), `AuditDetailOut`, `AuditFiltersOut`; `/filters` declarada antes de `/log/{entry_id}`; validaciones de R9 (`pattern` de `action`, `max_length`, `entity_id` sin `entity_type` → 422 con `loc ["query","entity_id"]`, caracteres no seguros, rango de fechas, `entry_id` entre 1 y 2⁶³−1); `TooManyActorMatches` → 422 `validation_error` con `type` `too_many_matches` y `loc ["query","actor_q"]`; `AuditEntryNotFound` → 404 `not_found`; `Cache-Control: no-store`; sin rutas de escritura.
+- Criterios de aceptación: CA-AUDIT-06 a 09, 11, 12, 13 y 14 de SPEC §13.9.
+- Firmas públicas: rutas y esquemas de §13.6; `router` en `audit/adapters/admin_http.py`.
+- Pruebas obligatorias (qa-reviewer): HTTP, integración y seguridad de §13.10; puertas: ruff x2, `pytest -q`, `pytest -m integration -q`, capas, comprobación del OpenAPI de las tres rutas contra §13.6.
+- Revisión manual (Leader, tras integrar): con `scripts/review-up.sh`, listar la auditoría como administrador (`?action=orders.status_changed`, `?actor_q=<nombre>`, rango de fechas), abrir una entrada y ver `before` y `after`, y comprobar el 403 con un cliente.
+- Seguridad: R7, R9 y R11; ningún `before`/`after` en logs; leer no inserta.
+- Estado inicial: BACKLOG
+- Entrega: cambio preparado sin commit y mensaje propuesto: `feat(audit): rutas de lectura del registro (T-225e)`.
+- IDs reservados: ninguno
+- Escalar si: el contrato no cubre un caso; hace falta otro cambio en `main.py`.
 
 ## Traspasos
 

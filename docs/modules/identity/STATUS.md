@@ -11,6 +11,9 @@
 | T-138 | identity backend: migración `0012`, dominio, `UpdateProfile`, `EnsureAdult`, `GET`/`PATCH /me` con `birth_date`, wiring | backend-dev + qa-reviewer | T-113 aprobada; P-IDENTITY-5 | DONE (026c5db) |
 | T-139 | orders: exigir la mayoría de edad al crear el pedido (cambio mínimo) | backend-dev + qa-reviewer (revisión de seguridad a fondo) | T-138 (firmas; la integración exige T-138 integrada); P-IDENTITY-4, P-IDENTITY-8 | DONE (df42025) |
 | T-158 | identity backend: migración `0013` (borrar perfiles sin usuario en Auth y FK `app.profiles.user_id → auth.users(id) ON DELETE CASCADE`) y 401 si el usuario ya no existe | backend-dev + qa-reviewer (en paralelo) | D-052.1 | DONE (9aeffcb) |
+| T-225a | identity backend: migración `0016` (vista `app.auth_emails`, índice de perfiles), directorio de clientes, `ActorDirectory` y auditoría de la apertura | backend-dev + qa-reviewer | D-069; P-IDENTITY-9 a 11 | BACKLOG (§15) |
+| T-225b | identity backend: rutas `GET /api/v1/identity/admin/customers` y `/{user_id}` | backend-dev + qa-reviewer | T-225a (firmas); contrato aprobado | BACKLOG (§15.6) |
+| T-225f | Verificación transversal de Clientes y Auditoría (identity, orders, audit), con seguridad a fondo | qa-reviewer | T-225a a T-225e | BACKLOG |
 
 ## Paquetes de tarea
 
@@ -232,7 +235,81 @@
 - IDs reservados: T-158 (D-052); ninguno más.
 - Escalar si: `alembic check` exige tocar `migrations/env.py` o `shared/`; `valmont_app` necesita permisos sobre `auth`; aparece un perfil huérfano con pedidos en un entorno real; hace falta tocar otro módulo (`cart`, `wishlist`, `orders`, `payments`); la FK exige crear `auth` en una migración.
 
+### T-225a — identity backend: directorio de clientes, `ActorDirectory` y auditoría de la apertura
+- Objetivo: identity lista y busca perfiles con su correo, devuelve el detalle de uno registrando `identity.customer_viewed` en la misma transacción, y ofrece `ActorDirectory` (migración `0016` incluida). Sin HTTP (T-225b).
+- Responsable: backend-dev (pruebas: qa-reviewer en paralelo; revisan backend-lead y el Leader) · Módulo: identity · Requisitos: RF13.04, RF14.01 · Decisiones: D-069
+- Leer: `docs/modules/identity/SPEC.md` §15 completa (y §5–§6); `docs/modules/audit/SPEC.md` §3–§5 (AUDIT-R1 a R6) y §8; `backend/src/valmont/modules/identity/**`; `backend/migrations/versions/0013_profile_auth_fk.py` (precondición `DO $$`) y `0005_inventory.py` (vista y `GRANT` a `valmont_app`); `backend/src/valmont/modules/inventory/adapters/persistence.py` (`_contains`, `_matches`: búsqueda sin tildes con comodines escapados); `backend/src/valmont/modules/orders/adapters/persistence.py` (`list_all`, `_page`: orden y paginación); `docs/modules.md` §3 (excepciones 2 y 7); skills `backend-module-implementation` y `database-migration-review`.
+- Contratos aplicables: puertos de SPEC §15.4 (sin HTTP).
+- Dependencias: P-IDENTITY-9 (opción A), P-IDENTITY-10 y P-IDENTITY-11 aprobadas por el usuario. La excepción 10 de `modules.md` §3 (si P-IDENTITY-10 = D) la redacta el Leader.
+- Puede modificar: `backend/src/valmont/modules/identity/domain.py`, `application.py`, `adapters/persistence.py`, `adapters/wiring.py`; `backend/migrations/versions/0016_customer_directory.py` (nuevo, `--rev-id 0016`, `down_revision = "0015"`).
+- Protegido (no tocar): `adapters/http.py` de identity (no cambia: `ProfileOut` de `/me` queda igual), `shared/**`, `main.py`, `migrations/env.py` (identity ya está registrado), los demás módulos, `backend/tests/**` (solo qa-reviewer: incluye `AUTH_STUB` de `conftest.py` y `test_app_role.py`), `docs/**`, `frontend/**`, `supabase/**`.
+- Resultado esperado:
+  1. Dominio y casos de uso exactamente con las firmas de §15.4 (`CustomerSummary`, `CustomerDetail`, `ActorInfo`, `CustomerNotFound`, `CustomerQuery`, `CustomerPage`, `CustomerDirectory`, `ActorDirectory`, `ListCustomers`, `GetCustomer`); `GetCustomer` registra solo si el perfil existe, con `after={"scope": "profile"}` (R18).
+  2. `SqlCustomerDirectory` y `SqlActorDirectory`: `app.profiles LEFT JOIN app.auth_emails`; `q` con R17 (`app.f_unaccent(full_name)` + `ILIKE` con `ESCAPE`, y `email ILIKE`); orden `created_at DESC, user_id DESC`; `LIMIT/OFFSET`; `COUNT` con los mismos filtros; `describe` con `WHERE user_id = ANY(:ids)`; `find_ids` con `LIMIT :limit`. La vista se declara con un `Table` en una `MetaData` aparte (como `_AUTH_USERS`), para que `alembic check` no proponga crearla. Si P-IDENTITY-10 = D, una segunda consulta agrupada sobre `app.orders` por los ids de la página.
+  3. `0016`: la vista `app.auth_emails`, `GRANT SELECT` a `valmont_app`, el índice `ix_profiles_created_at_user_id` y la precondición de §15.5; `downgrade` quita índice y vista. Sin tocar `auth`.
+  4. Proveedores `get_customer_directory` y `get_actor_directory` en `wiring.py`.
+- Criterios de aceptación: CA-IDENTITY-24 a 27, 29, 31 y 32 de SPEC §15.9 en la parte que no depende de HTTP; las del HTTP (28, 30) son de T-225b.
+- Firmas públicas: SPEC §15.4 (QA escribe contra ellas; no se cambian sin escalar).
+- Pruebas obligatorias (las escribe qa-reviewer; desde `backend/`): las de §15.10 y las puertas `uv run ruff format --check .`, `uv run ruff check .`, `uv run pytest -q`, `uv run pytest -m integration -q`, la comprobación de capas (`grep -rnE "^(from|import) (fastapi|pydantic|sqlalchemy|httpx|supabase)" src/valmont/modules/*/domain* src/valmont/modules/*/application*` → vacío), `uv run alembic upgrade head` + `uv run alembic check`, y subir/bajar/subir `0016` en `valmont_test`. `python -c "import valmont.main"` sin ciclo de importación.
+- Revisión manual: ninguna sola; se revisa con T-225b.
+- Seguridad: ni correo, nombre, teléfono ni fecha en logs, en la auditoría ni en mensajes de excepción; consultas parametrizadas con los comodines escapados; la vista no se concede a nadie más que a `valmont_app`; no se crea `GRANT` por columna ni se toca `auth`; el repositorio no escribe en `app.profiles`.
+- Estado inicial: BACKLOG (pasa a READY al aprobarse P-IDENTITY-9 a 11)
+- Entrega: cambio preparado sin commit (`git add <rutas>`) y mensaje propuesto en el punto 12 del traspaso: `feat(identity): directorio de clientes, correo por vista y auditoría de la apertura (T-225a)`.
+- IDs reservados: ninguno
+- Escalar si: el rol de migraciones no puede crear la vista en el stack de lanzamiento (`has_table_privilege` falla); `alembic check` insiste en la vista; hace falta tocar `shared/` o `main.py`; hay que importar `identity.application` desde audit (ciclo).
+
+### T-225b — identity backend: rutas de administración de clientes
+- Objetivo: `GET /api/v1/identity/admin/customers` y `/{user_id}` con el contrato de SPEC §15.6, registradas en la aplicación.
+- Responsable: backend-dev (pruebas: qa-reviewer en paralelo; revisan backend-lead y el Leader) · Módulo: identity · Requisitos: RF13.02, RF13.04, RF14.01 · Decisiones: D-069
+- Leer: SPEC §15.2, §15.3 (R15 a R19), §15.6 y §15.8; `backend/src/valmont/modules/orders/adapters/admin_http.py` (patrón de router de administración: `require_admin`, `q` con control de caracteres, `page`/`page_size`, errores declarados); `backend/src/valmont/modules/identity/adapters/http.py` (`require_admin`, `ProfileOut`); `shared/errors.py`; `backend/src/valmont/main.py`.
+- Contratos aplicables: SPEC §15.6 (PROPUESTO; hasta que lo aprueben backend-lead y frontend-lead nadie lo implementa).
+- Dependencias: T-225a (firmas; integra después).
+- Puede modificar: `backend/src/valmont/modules/identity/adapters/admin_http.py` (nuevo) y `backend/src/valmont/main.py` (**solo** `app.include_router(identity_admin_http.router)` junto a `identity_http.router`; el Leader lo autoriza al lanzar el paquete).
+- Protegido (no tocar): el resto de `main.py`, `identity/adapters/http.py`, `shared/**`, `backend/tests/**`, `docs/**`, `frontend/**`.
+- Resultado esperado: router con `prefix="/api/v1/identity/admin"`, `dependencies=[Depends(require_admin)]`, esquemas `CustomerPageOut`, `CustomerSummaryOut`, `CustomerDetailOut` (campos de §15.6; `phone` y `birth_date` solo en el detalle), `Cache-Control: no-store` en ambas respuestas, `q` con `has_unsafe_chars` → 422 `loc ["query","q"]`, `CustomerNotFound` → 404 `not_found`, errores declarados con `ERROR_RESPONSES`; sin cuerpo en ninguna ruta.
+- Criterios de aceptación: CA-IDENTITY-24 a 26, 28, 29 y 30 de SPEC §15.9 (el 29 de punta a punta con el `AuditRecorderDep` real).
+- Firmas públicas: rutas y esquemas de §15.6; `router` en `identity/adapters/admin_http.py`.
+- Pruebas obligatorias (qa-reviewer): HTTP, integración y seguridad de §15.10; puertas: ruff x2, `pytest -q`, `pytest -m integration -q`, capas, y la comprobación del OpenAPI (`uv run python -c "import json; from valmont.main import app; …/api/v1/identity/admin/customers…"`) contra §15.6.
+- Revisión manual (Leader, tras integrar en `main`): con `scripts/review-up.sh`, `curl` con el token de un administrador al listado (`?q=`), al detalle de un cliente y, con un cliente, al listado (403); comprobar la fila `identity.customer_viewed` en `app.audit_log`.
+- Seguridad: R15 a R19; el `user_id` de la ruta nunca decide quién es el solicitante; el 404 no audita; ningún dato personal en logs.
+- Estado inicial: BACKLOG (READY al aprobarse el contrato y T-225a con firmas)
+- Entrega: cambio preparado sin commit y mensaje propuesto: `feat(identity): rutas de administración de clientes (T-225b)`.
+- IDs reservados: ninguno
+- Escalar si: el contrato no cubre un caso; hace falta cambiar algo más de `main.py`.
+
+### T-225f — Verificación transversal del backend de Clientes y Auditoría
+- Objetivo: veredicto único de qa-reviewer sobre T-225a a T-225e juntas y la auditoría de seguridad de lo que expone datos personales.
+- Responsable: qa-reviewer · Módulos: identity, orders, audit · Requisitos: RF13.02, RF13.04, RF14.01, RF14.02, RNF10 · Decisiones: D-069
+- Leer: SPEC identity §15, audit §13 y orders R22; STATUS de los tres módulos; skills `testing-and-quality-gates` y `version-control` §A2.
+- Dependencias: T-225a a T-225e preparadas.
+- Puede modificar: `backend/tests/**` (solo qa-reviewer, incluidos el `AUTH_STUB` con `email` y `test_app_role.py` para la vista).
+- Resultado esperado: recorrido completo (administrador lista, abre un cliente, ve sus pedidos con `user_id` y encuentra la entrada `identity.customer_viewed` con su nombre en la auditoría); matriz cliente/administrador/anónimo en las siete rutas nuevas; ninguna fuga de correo, nombre, teléfono ni fecha en logs ni auditoría; inmutabilidad intacta; `test_app_role` con la vista y los índices; rendimiento de CA-IDENTITY-32 y CA-AUDIT-16; `alembic upgrade head` + `alembic check` y subir/bajar/subir de `0016` y `0017`.
+- Pruebas obligatorias: todas las puertas de `testing-and-quality-gates` para un cambio backend con migración; mutaciones sobre `GetCustomer` (auditar solo si existe), el filtro `user_id`, la resolución de `actor_q` y la regla `entity_id` sin `entity_type`.
+- Estado inicial: BACKLOG
+- Entrega: veredicto con commit base y huella de lo preparado (skill `version-control` §A2).
+- Escalar si: un dato personal aparece en un log o en la auditoría (bloqueante); `valmont_app` obtiene más privilegios que los de §15.5.
+
 ## Traspasos
+
+#### Traspaso T-225 (planificación backend) — 2026-11-29 — backend-lead
+1. Estado final: IN_REVIEW (solo documentación). T-225a a T-225f en BACKLOG hasta que el usuario apruebe las decisiones y los contratos pasen de PROPUESTO a APROBADO (backend-lead y frontend-lead).
+2. Cambios: identity SPEC §15 (UC-IDENTITY-09 y 10, IDENTITY-R15 a R20, CA-IDENTITY-24 a 32, P-IDENTITY-9 a 11); audit SPEC §13 (UC-AUDIT-03 a 05, AUDIT-R7 a R11, CA-AUDIT-06 a 16, P-AUDIT-3 a 5; P-AUDIT-2 resuelta); orders SPEC (UC-ORDERS-07, §7, ORDERS-R22, CA-ORDERS-27 y 28); paquetes T-225a a T-225f en los tres STATUS y filas en `tasks.md`.
+3. Archivos: `docs/modules/identity/SPEC.md`, `docs/modules/audit/SPEC.md`, `docs/modules/orders/SPEC.md`, los tres `STATUS.md` y `docs/agents/tasks.md`.
+4. Hechos comprobados (BD local, solo lectura y una transacción deshecha): `postgres` tiene `SELECT` con `GRANT OPTION` sobre `auth.users` (dueño `supabase_auth_admin`); `valmont_app` no tiene `USAGE` en `auth`; `CREATE VIEW` sobre `auth.users` funciona como `postgres` (no persistió); `pg_trgm` no está instalada; las BD de pruebas tienen un `auth.users (id)` sin `email`.
+5. Pruebas ejecutadas: ninguna (documentación). No ejecutado: todas las del plan (las escribe y ejecuta qa-reviewer, D-033).
+6. Dependencias: T-225b depende de T-225a; T-225d, de T-225a (migración `0016` y `ActorDirectory`); T-225e, de T-225d; T-225f, de todas; T-225c es independiente. Dos líneas de `main.py` (b y e) las autoriza el Leader.
+7. Riesgos: R-T225-1 el listado de clientes (correos) no se audita (D-069.3); R-T225-2 leer el registro no deja rastro; R-T225-3 búsqueda sin índice (escaneo) válida hasta ~100 000 perfiles; R-T225-4 la vista depende de que el rol de migraciones del stack de lanzamiento tenga `SELECT` sobre `auth.users` (la precondición de `0016` lo comprueba); R-T225-5 la fecha de nacimiento exacta al administrador requiere visto bueno legal (D-069).
+8. Decisiones técnicas por aprobar (opciones y recomendación en las SPEC):
+   - P-IDENTITY-9, correo: A vista `app.auth_emails` (recomendada); B `GRANT` por columna sobre `auth.users`; C API de Auth con la clave de servicio; D copiar el correo a `app.profiles`.
+   - P-IDENTITY-10, nº de pedidos del listado: D lectura SQL de `app.orders.user_id` con excepción 10 en `modules.md` (recomendada); A omitirlo; B puerto en orders (ciclo).
+   - P-IDENTITY-11 y AUDIT-R6: A `after = {"scope": "profile"}` (recomendada); B `{"viewed": true}`; C relajar el `CHECK`.
+   - P-AUDIT-3, actor: B `actor_q` (nombre o correo, ≤ 50 coincidencias) más `actor_id` (recomendada); A solo UUID; C selector de administradores.
+   - P-AUDIT-4, índices: B dos índices (acción; actor parcial) y recuento exacto (recomendada); A ninguno; C total aproximado.
+   - P-AUDIT-5, lista de acciones: C `GET /audit/filters` (recomendada); A texto libre; B lista fija en el frontend.
+9. Preguntas: las del punto 8 (las de negocio ya están en D-069 y no se reabren).
+10. Documentación pendiente del Leader: excepción 10 de `modules.md` §3 (si P-IDENTITY-10 = D); RF13.04 y RF14.01 en `requirements.md` al implementarse; D-070 con las decisiones aprobadas.
+11. Siguiente acción: el Leader plantea el punto 8 al usuario; con las recomendadas, T-225a y T-225c pasan a READY y se lanzan con qa-reviewer en paralelo (firmas en identity §15.4 y orders R22); frontend-lead planifica las pantallas aparte.
+12. Commits: ninguno — preparado. Rutas: los archivos del punto 3. Mensaje propuesto: `docs(identity,audit,orders): SPEC y paquetes de Clientes y Auditoría del backoffice (T-225)`.
 
 ### Traspaso T-139 (backend-dev) — IN_REVIEW
 1. Tarea: T-139. 2. Estado: IN_REVIEW (implementado, sin probar).

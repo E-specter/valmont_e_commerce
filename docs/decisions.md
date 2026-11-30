@@ -75,6 +75,8 @@
 | D-066 | 2026-11-29 | Aprobación del asesor legal: aviso del asistente versión 2 y sección «Asistente de IA» de `/privacidad` (política 2026-11) aprobados sin cambios; cierra lo pendiente de D-058.3 y D-062 | APROBADA |
 | D-067 | 2026-11-29 | Fichas D-011 de T-018h y T-018g confirmadas; HSTS de 1 año sin `includeSubDomains` ni `preload`; prueba Docker en un stack aparte con `deploy/.env` nuevo | APROBADA |
 | D-068 | 2026-11-29 | Recuperación de contraseña (RF01.04) en v1.1.0: pantallas propias con el diseño de ingreso, cierre de las demás sesiones al cambiarla y plantillas de correo en español también en el stack de lanzamiento | APROBADA |
+| D-069 | 2026-11-29 | Backoffice Clientes y Auditoría (v1.2.0): solo consulta; detalle con todo el perfil; abrir el detalle de un cliente se audita; patrones del backoffice sin frames nuevos | APROBADA |
+| D-070 | 2026-11-29 | Decisiones técnicas de T-225: correo por la vista `app.auth_emails`, nº de pedidos con lectura SQL (excepción 10), `customer_viewed` con `{"scope": "profile"}`, filtro de actor por nombre o correo, dos índices de auditoría y `GET /audit/filters` | APROBADA |
 
 ---
 
@@ -757,3 +759,22 @@
   3. Las pantallas `/recuperar` y `/nueva-contrasena` reutilizan `AuthSplit` y `AuthForm` del ingreso, sin frames nuevos en Figma; el ingreso enlaza «¿Olvidaste tu contraseña?» (H-18).
   4. Las 5 plantillas y los asuntos en español de `supabase/templates/` se aplican también en el stack de lanzamiento (T-222, con ficha D-011).
 - **Seguridad (Leader):** `/nueva-contrasena` solo acepta una sesión nacida de un enlace de recuperación, según el `amr` del access token (`method` = `recovery`), con menos de 15 minutos. No sirve una cookie de marca, porque el cliente la puede fabricar. `/recuperar` responde siempre igual, exista o no la cuenta (no revela qué correos están registrados).
+
+### D-069 — Backoffice: Clientes y Auditoría, RF13.04 y lectura de RF14 (APROBADA, 2026-11-29)
+- **Contexto:** las secciones Clientes y Auditoría aparecen como «Pronto» en el menú (D-049, D-B1; H-B3: no hay endpoints, y audit solo inserta).
+- **Decisiones del usuario:**
+  1. **Solo consulta.** Clientes: listado con búsqueda por nombre o correo y paginación, y un detalle de solo lectura con el perfil y los pedidos del cliente. Sin cambio de rol ni bloqueo desde la pantalla.
+  2. **El detalle muestra todo el perfil:** nombre, correo, teléfono, fecha de alta, rol, versión de privacidad aceptada, consentimiento de marketing y **fecha de nacimiento exacta**. Carrito, lista de deseos y gustos del asistente quedan fuera.
+  3. **Abrir el detalle de un cliente se audita:** `identity.customer_viewed`, con actor y fecha y sin copiar los datos vistos. El listado no se audita.
+  4. **Diseño con los patrones aprobados del backoffice:** listado con filtros y `DataTable`, como Pedidos; detalle con `Card`, como el pedido. Sin frames nuevos en Figma.
+- **Auditoría (pantalla):** listado del registro con filtros por fecha, acción, entidad y actor, y paginación. El detalle de una entrada muestra los campos que cambiaron en una tabla de antes y después. Solo lectura: el registro sigue siendo de solo inserción (RF14.02).
+- **Nota legal (Leader):** `/privacidad` dice que la fecha de nacimiento sirve para verificar la mayoría de edad y no se usa con fines comerciales. Mostrarla al administrador no es un uso comercial, pero conviene que el asesor legal confirme que la consulta interna cabe en esa finalidad.
+
+### D-070 — Decisiones técnicas de Clientes y Auditoría, T-225 (APROBADA, 2026-11-29)
+Propuestas por backend-lead (identity SPEC §15.11, audit SPEC §13.11); el usuario aprobó las recomendadas:
+- **P-IDENTITY-9 = A:** el correo se lee por la vista `app.auth_emails` (solo `id` y `email`), creada por una migración con los privilegios de su propietario, con `SELECT` solo para `valmont_app`. Sin `GRANT` sobre `auth.users` ni copia del correo (IDENTITY-R4).
+- **P-IDENTITY-10 = D:** el listado muestra el número de pedidos con una lectura SQL agrupada de `app.orders.user_id` sobre los ids de la página (`modules.md` §3, excepción 10).
+- **P-IDENTITY-11 = A:** `identity.customer_viewed` guarda `after = {"scope": "profile"}`, sin datos personales.
+- **P-AUDIT-3 = B:** filtro de actor `actor_q` por nombre o correo, resuelto en el servidor a 50 ids como máximo por `ActorDirectory`, además de `actor_id`.
+- **P-AUDIT-4 = B:** dos índices nuevos (por acción y por actor, parcial) y recuento exacto.
+- **P-AUDIT-5 = C:** `GET /audit/filters` con las acciones presentes en el registro, para el desplegable.
