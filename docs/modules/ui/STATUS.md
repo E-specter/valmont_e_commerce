@@ -32,7 +32,7 @@ Rango reservado del módulo: **T-116–T-139**. En uso: T-116–T-131. Libres: *
 | T-136 | fix visual D: Jaro solo en el wordmark; botones y enlaces en la familia del brief (D-04; D-044) | frontend-dev + qa-reviewer | T-133 (pie) | DONE (161e085) |
 | T-137 | fix visual E: foto del hero sustituida por un bloque de marca (D-044) y ajustes menores D-03, D-06, D-07, D-08, D-12, D-13 | frontend-dev + qa-reviewer | REVIEW-2026-11-27 | DONE (948e515) |
 
-> **Backoffice (D-046, D-049):** su plan de implementación (T-142…T-149 y T-084, contratos y reglas RT-B) está en **§10** al final de este documento. **Inventario y Promociones (D-064, T-211…T-216)** están en **§12**.
+> **Backoffice (D-046, D-049):** su plan de implementación (T-142…T-149 y T-084, contratos y reglas RT-B) está en **§10** al final de este documento. **Inventario y Promociones (D-064, T-211…T-216)** están en **§12**. **Clientes y Auditoría (D-069, D-070, T-226a…T-226g)** están en **§13**.
 > **Compra del cliente (D-014, D-039…D-041, D-043, D-045, D-047):** carrito, deseos, checkout, pago, confirmación y pedidos (T-060…T-062, T-069, T-081…T-083, T-086, T-087, T-097, T-098, T-151…T-155) están en **§11**. **§11 sustituye a «Ajustes propuestos» de §7** para T-060, T-069, T-081, T-082 y T-083 (islas con `/bff` pasan a formularios `POST` con SSR, D-CP1) y cierra R-UI-7 (D-014).
 
 ### Orden y paralelismo (rutas disjuntas)
@@ -2669,3 +2669,256 @@ Los huecos de contrato H-I1…H-I6 y H-P1…H-P5 están en `docs/design_ui/VIEWS
 10. Documentación actualizada: este STATUS (§10.6, H-B12), `VIEWS.md`, `promotions/STATUS.md`.
 11. Siguiente acción: el Leader reserva los IDs, lanza la ola 1 (T-211 ∥ T-213) con `qa-reviewer` en paralelo y pide al usuario la aprobación de los frames.
 12. Commits: ninguno — preparado. Mensaje: `docs(ui): paquetes de Inventario y Promociones del backoffice (T-211)`.
+
+
+## 13. Clientes y Auditoría (T-226a…T-226g) — plan de implementación (D-069, D-070)
+
+> Planificado el 2026-11-29 por frontend-lead. Alcance: D-069 (solo consulta; el detalle muestra todo el perfil, con la fecha de nacimiento exacta; abrirlo se audita en el servidor; **sin frames nuevos**, patrones del backoffice) y D-070. Diseño, estados, mapas de texto, privacidad en pantalla (PV-1…PV-9) y reutilización: `docs/design_ui/VIEWS.md` §12.10. Contratos (APROBADOS): `identity/SPEC.md` §15.6, `audit/SPEC.md` §13.6 y `orders/SPEC.md` (ORDERS-R22, `user_id` en `GET /orders/admin`). Backend: T-225a/b (identity), T-225c (orders), T-225d/e (audit), T-225f (verificación). **Sin código:** este bloque solo contiene paquetes. No se consultó Figma (D-069.4).
+
+### 13.1 Plan
+
+| ID | Título | Rol | Depende de | Estado |
+|---|---|---|---|---|
+| T-226a | Cliente de API y utilidades de clientes (`admin-customers.ts`, `lib/admin/customers.ts`) | frontend-dev + qa-reviewer | T-144 | READY |
+| T-226b | Cliente de API y utilidades de auditoría (`admin-audit.ts`, `lib/admin/audit.ts`) | frontend-dev + qa-reviewer | T-144 | READY |
+| T-226c | Pedidos: filtro `user_id` (cliente de API, consulta, filtros, chip «Cliente») y enlace «Ver cliente» en el detalle del pedido | frontend-dev + qa-reviewer | T-084, T-146; backend T-225c para el E2E | READY |
+| T-226d | Pantalla `/admin/clientes`: búsqueda, rol y paginación; activa «Clientes» en el menú | frontend-dev + qa-reviewer | T-142, T-143, T-226a | BACKLOG → READY al integrar T-226a |
+| T-226e | Detalle `/admin/clientes/[user_id]`: perfil completo, últimos pedidos y enlaces a auditoría | frontend-dev + qa-reviewer | T-226a, T-226c; backend T-225b | BACKLOG → READY al integrar T-226a y T-226c |
+| T-226f | Pantalla `/admin/auditoria`: filtros y paginación; activa «Auditoría» en el menú | frontend-dev + qa-reviewer | T-142, T-143, T-226b; backend T-225e | BACKLOG → READY al integrar T-226b |
+| T-226g | Detalle `/admin/auditoria/[entry_id]`: entrada y tabla de antes y después | frontend-dev + qa-reviewer | T-226b, T-226f | BACKLOG → READY al integrar T-226b y T-226f |
+
+### 13.2 Orden y paralelismo (rutas disjuntas)
+
+```
+Ola 1   T-226a ∥ T-226b ∥ T-226c   (sin pantallas nuevas; ya se pueden delegar)
+Ola 2   T-226d ∥ T-226f            (cada una cambia UNA línea de nav.ts)
+Ola 3   T-226e ∥ T-226g
+```
+- **Dueños de archivos:** `lib/api/admin-customers.ts` y `lib/admin/customers.ts` → T-226a; `lib/api/admin-audit.ts` y `lib/admin/audit.ts` → T-226b (cada uno con sus textos `MSG_CUS_*` y `MSG_AUD_*`, sin tocar `lib/admin/messages.ts`); `components/admin/Customer*` → T-226d (`CustomerFilters`, `CustomersTable`) y T-226e (`CustomerProfile`); `components/admin/Audit*` → T-226f (`AuditFilters`, `AuditTable`) y T-226g (`AuditEntryCard`, `AuditChanges`). `lib/admin/nav.ts`: T-226d cambia solo `clientes` y T-226f solo `auditoria`. `admin-orders.ts`, `order-query.ts`, `OrderFilters`, `OrderDelivery` y `pedidos/index.astro`: solo T-226c.
+- QA y desarrollador reciben el mismo paquete (firmas cerradas); QA escribe `frontend/tests/**` y `frontend/e2e/**`, el desarrollador solo `frontend/src/**`. Los E2E usan el ayudante de administrador existente (`e2e/helpers/admin.ts`, `backoffice.ts`) y el backend integrado con T-225a a T-225e.
+- **No hay condición de aprobación de Figma** (D-069.4): las olas 2 y 3 dependen solo del código previo.
+
+### 13.3 Decisiones de arquitectura (las cierra frontend-lead; las de contenido van al usuario en §13.7)
+
+- **AC-1 Renderizado.** Todo SSR (`prerender = false`) con `requireAdmin` y el transporte de servidor; formularios `GET` (funcionan sin JavaScript); **sin islas ni `<script>` de cliente** (PV-2). Sin proxy ni `fetch` en el navegador.
+- **AC-2 Solo `GET` (RT-CA1).** Cada página, antes de cualquier llamada a la API, responde **405** con `Allow: GET` y `Cache-Control: private, no-store` a todo método distinto de `GET` (incluido `HEAD`: una página SSR lo renderiza igual, y en el detalle de cliente eso registraría una apertura).
+- **AC-3 Detalle de cliente.** Perfil y últimos pedidos se piden **en paralelo** (`Promise.allSettled`): el resultado del perfil decide la página (404/403/401/503 por `adminErrorResponse`) y el de los pedidos solo degrada su bloque. Una sola lectura del perfil por solicitud (PV-5).
+- **AC-4 Vuelta.** `?volver=` lleva la consulta de la lista **sin `q` ni `actor_q`** (`customerBackQuery`, `auditBackQuery`) y se reconstruye con la lista blanca de `parse…Query`; el destino lo monta la página (como T-146).
+- **AC-5 Textos propios.** Acciones y entidades de la auditoría se traducen con los mapas de VIEWS §12.10 y **caen al código** si no los conocen; nada se oculta. Los valores de `before` y `after` no se interpretan (H-C6).
+- **AC-6 Filtros de auditoría.** `action` y `entity_type` son `Select` alimentados por `GET /audit/filters`; si esa llamada falla, la lista sigue y ambos pasan a `Field` de texto (el servidor valida).
+- **AC-7 Reutilización.** El detalle de cliente reutiliza `admin/OrdersTable` tal cual; la tabla de cambios es `DataTable`; ningún componente nuevo va a `ui/`.
+- **AC-8 Estados de vista.** Como RT-3 y AIP-8: **cargando** no se pinta en SSR; sí vacío, error con «Reintentar», 422 por campo y 403/404.
+- **AC-9 Identificador de entrada.** `entry_id` es texto en la ruta; `parseEntryId` lo valida (entero positivo sin ceros a la izquierda, ≤ 9 223 372 036 854 775 807, con `BigInt`) y solo entonces llega a la API; si no, `rewrite('/404')`.
+
+### 13.4 Reglas transversales
+
+RT-1…RT-12, RT-B1…RT-B11 y RT-IP1…RT-IP4 aplican. Además:
+- **RT-CA1 Solo lectura:** ninguna ruta de este bloque tiene `POST`; ver AC-2.
+- **RT-CA2 Privacidad:** PV-1…PV-9 de VIEWS §12.10, con pruebas (ver cada paquete). Ningún dato personal en `console`, logs, `title`, `data-*` ni URL (salvo `q`/`actor_q` en la lista que los escribe, D-CL1).
+- **RT-CA3 Sin cálculos:** `order_count`, `total`, el rol y los actores son los del servidor; no se calcula la edad, ni recuentos, ni se infieren permisos.
+- **RT-CA4 Menú:** al activar una entrada de `nav.ts` se cambia solo su `enabled` (RT-IP4).
+
+### 13.5 Paquetes de tarea (PROTOCOL §3)
+
+Todos: skills `frontend-module-implementation`, `modern-web-guidance` y `frontend-design`; revisión de frontend-lead con la lista de `DESIGN.md` §9 y capturas de Playwright frente a los frames de referencia de VIEWS §12.10 (1440 y 375). Las pruebas de página usan `fetch` simulado y el patrón de `tests/pages/t084-pedidos-page.test.ts` y `t146-order-detail-page.test.ts`; los E2E, el de `e2e/t212-admin-inventory.spec.ts` (backend propio, sesión real de Supabase local, usuarios `qa-*` borrados al final, axe con `e2e/helpers/axe.ts`).
+
+### T-226a — Cliente de API y utilidades de clientes
+- Objetivo: la capa tipada de acceso a `identity/admin/customers` y las funciones puras (consulta, textos, errores) que usarán T-226d y T-226e, sin interfaz.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: identity (frontend, backoffice) · Requisitos: RF13.04 · Decisiones: D-069, D-070
+- Leer: `identity/SPEC.md` §15.1–15.3 y §15.6; VIEWS §12.10 (filas de clientes y mapas de texto); `lib/api/{http,admin-orders}.ts` y `lib/admin/{order-query,status,errors}.ts` (patrón).
+- Contratos aplicables: `GET /identity/admin/customers?q&role&page&page_size` y `GET /identity/admin/customers/{user_id}` (identity SPEC §15.6).
+- Dependencias: T-144 (DONE).
+- Puede modificar: `frontend/src/lib/api/admin-customers.ts` y `frontend/src/lib/admin/customers.ts` (nuevos).
+- Protegido: `lib/api/{http,server,browser,identity}.ts`, `lib/admin/messages.ts` y el resto de `lib/admin/**`, `lib/format.ts`, `components/**`, `pages/**`.
+- Resultado esperado: las firmas de abajo, con consultas exactas; los textos `MSG_CUS_*` viven en `lib/admin/customers.ts`.
+- Criterios de aceptación:
+  - [ ] `listCustomers` envía solo `q`, `role`, `page` y `page_size` (lista cerrada); `getCustomer` codifica el id en la ruta; ninguna lleva cuerpo, `user_id` de sesión ni `fetch` directo.
+  - [ ] `parseCustomerQuery` descarta claves ajenas, `role` fuera de `customer`/`admin`, `page` fuera de 1…1000 y recorta `q` a 100; `page_size` fijo en 20; `invalid` nombra lo descartado.
+  - [ ] `customerQueryString` es estable (orden `page`, `q`, `role`) y omite `page=1`; `customerBackQuery` **nunca** incluye `q`.
+  - [ ] `customerFieldErrors` traduce 422 con `loc` `["query","q"]` a `MSG_CUS_Q_INVALID`; nunca expone `msg`.
+  - [ ] `rolePill('customer')` → «Cliente»/`neutral`; `rolePill('admin')` → «Administrador»/`transit`; `customerName` → «Sin nombre» y `customerEmail` → «Sin correo» cuando son `null` (y `''` cuenta como `null`); `privacyLabel` y `marketingLabel` dan los textos de VIEWS §12.10.
+- Firmas públicas:
+  - `lib/api/admin-customers.ts`: `CustomerRole = 'customer' | 'admin'`; `CustomerSummary { user_id: string; full_name: string | null; email: string | null; role: CustomerRole; created_at: string; order_count: number }`; `CustomerDetail { user_id: string; full_name: string | null; email: string | null; phone: string | null; role: CustomerRole; birth_date: string | null; privacy_version: string | null; privacy_accepted_at: string | null; marketing_opt_in: boolean; created_at: string }`; `CustomerQuery { q?: string; role?: CustomerRole; page?: number; page_size?: number }`; `listCustomers(t: Transport, q?: CustomerQuery): Promise<Page<CustomerSummary>>`; `getCustomer(t: Transport, userId: string): Promise<CustomerDetail>`.
+  - `lib/admin/customers.ts`: `CUSTOMER_ROLES`, `CUSTOMER_ROLE_LABEL` (singular), `CUSTOMER_ROLE_FILTER_LABEL` («Clientes», «Administradores»), `rolePill(r) → { label; tone: PillTone }`, `customerName(c)`, `customerEmail(c)`, `privacyLabel(version, acceptedAt)`, `marketingLabel(optIn)`, `parseCustomerQuery(sp: URLSearchParams) → { query; invalid }`, `customerQueryString(q)`, `customerBackQuery(q)`, `customerFieldErrors(e: ApiError) → { q?: string }`, y las constantes `MSG_CUS_*` (títulos, vacíos, error, aviso de auditoría, 422).
+- Pruebas obligatorias (qa-reviewer): unitarias con `fetch` simulado (método, ruta, consulta exacta, `Authorization` solo con token, 401/403/404/422/503 → `ApiError` con `status`, `code` y `details`); tablas de bordes de `parseCustomerQuery` (`role=otro`, `page=0`, `1001`, `1e3`, `q` de 101, claves ajenas como `user_id`, `email` y `birth_date`); `customerBackQuery` sin `q`; `rolePill`; `privacyLabel`; prueba de fuente (sin `astro:env` ni `lib/server`, sin `console`); `npm run check`; `npm run build`.
+- Diseño (frontend): no aplica.
+- Revisión manual (el usuario): ninguna visible.
+- Seguridad: ninguna petición lleva `user_id`, `actor_id` ni `birth_date` del solicitante; el tipo del detalle no declara `preferences`.
+- Estado inicial: READY · Entrega: RT-B11; `feat(ui): cliente de API y utilidades de clientes (T-226a)`.
+- IDs reservados: ninguno.
+- Escalar si: el OpenAPI en marcha discrepa de identity SPEC §15.6 (se corrige con `api-contract-review` antes de seguir).
+
+### T-226b — Cliente de API y utilidades de auditoría
+- Objetivo: la capa tipada de acceso a `audit/log`, `audit/log/{id}` y `audit/filters`, y las funciones puras (consulta, etiquetas, actor, filas de cambios, errores) que usarán T-226f y T-226g, sin interfaz.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: audit (frontend, backoffice) · Requisitos: RF14.01, RF14.02 · Decisiones: D-069, D-070 (P-AUDIT-3, P-AUDIT-5)
+- Leer: `audit/SPEC.md` §13.3 (AUDIT-R8 a R11) y §13.6; VIEWS §12.10 (filas de auditoría y mapas de texto); `lib/api/{http,admin-orders}.ts`, `lib/admin/{order-query,errors,inventory}.ts` (patrón y `shortId`).
+- Contratos aplicables: `GET /audit/log`, `GET /audit/log/{entry_id}` y `GET /audit/filters` (audit SPEC §13.6).
+- Dependencias: T-144 (DONE); `shortId` de T-211.
+- Puede modificar: `frontend/src/lib/api/admin-audit.ts` y `frontend/src/lib/admin/audit.ts` (nuevos).
+- Protegido: `lib/api/{http,server,browser}.ts`, `lib/admin/messages.ts` y el resto de `lib/admin/**` (se importa `shortId`, no se edita), `lib/format.ts`, `components/**`, `pages/**`.
+- Resultado esperado: las firmas de abajo; textos `MSG_AUD_*` y mapas de etiquetas dentro de `lib/admin/audit.ts`.
+- Criterios de aceptación:
+  - [ ] `listAuditLog` envía solo `occurred_from`, `occurred_to`, `action`, `entity_type`, `entity_id`, `actor_id`, `actor_q`, `page` y `page_size` (≤ 50); `getAuditEntry` codifica el id; `getAuditFilters` no lleva consulta; ninguna usa `fetch` directo.
+  - [ ] `parseAuditQuery` descarta claves ajenas, fechas que no son `YYYY-MM-DD`, `actor_id` que no es UUID (se normaliza a minúsculas) y `page` fuera de 1…1000; recorta `action` a 80, `entity_type` a 60, `entity_id` a 120 y `actor_q` a 100; `entity_id` **se conserva** sin `entity_type` (lo juzga el servidor y se muestra su 422); `invalid` nombra lo descartado.
+  - [ ] `auditQueryString` es estable (alfabético: `action`, `actor_id`, `actor_q`, `entity_id`, `entity_type`, `occurred_from`, `occurred_to`, `page`) y omite `page=1`; `auditBackQuery` **nunca** incluye `actor_q`.
+  - [ ] `parseEntryId('1')` → `'1'`; `'9223372036854775807'` → igual; `'9223372036854775808'`, `'0'`, `'-1'`, `'01'`, `'1.5'`, `'abc'`, `''` y `'１２'` → `null`.
+  - [ ] `actionLabel` y `entityLabel` dan los textos de VIEWS §12.10 y **devuelven el propio valor** si no lo conocen; `entityHref` solo da ruta para `order`, `profile`, `product` y `promotion` con `entity_id` UUID, y `null` en el resto; `actorView(null)` → `{ primary: 'Sistema', system: true }`, con nombre y correo → nombre y correo debajo, solo correo → el correo, ninguno → «Cuenta no disponible» con `shortId(id)`.
+  - [ ] `changeRows` hace la unión de claves de `before` y `after` en orden alfabético, distingue clave ausente (`absent`) de `null`, cadena vacía (`empty`), texto, número y booleano («Sí»/«No») como `text`, y objeto o lista como `json` (`JSON.stringify(v, null, 2)`); con `before` y `after` en `null` devuelve `[]`; usa `Object.hasOwn` (una clave `__proto__` o `constructor` no rompe nada).
+  - [ ] `auditFieldErrors` traduce 422 por `loc` y `type`: `occurred_from`/`occurred_to` («Usa una fecha entre 2000 y 2100.»), `action`, `entity_type`, `entity_id` («Indica el tipo de entidad y un identificador válido.»), `actor_id`, y `actor_q` con `type = too_many_matches` → «Hay demasiadas coincidencias. Escribe más del nombre o el correo.»; nunca expone `msg`.
+- Firmas públicas:
+  - `lib/api/admin-audit.ts`: `AuditActor { id: string; name: string | null; email: string | null }`; `AuditEntrySummary { id: number; occurred_at: string; action: string; entity_type: string; entity_id: string; actor: AuditActor | null; actor_role: string | null }`; `AuditEntryDetail = AuditEntrySummary & { request_id: string | null; before: Record<string, unknown> | null; after: Record<string, unknown> | null }`; `AuditFilterOptions { actions: string[]; entity_types: string[] }`; `AuditQuery { occurred_from?: string; occurred_to?: string; action?: string; entity_type?: string; entity_id?: string; actor_id?: string; actor_q?: string; page?: number; page_size?: number }`; `listAuditLog(t: Transport, q?: AuditQuery): Promise<Page<AuditEntrySummary>>`; `getAuditEntry(t: Transport, entryId: string): Promise<AuditEntryDetail>`; `getAuditFilters(t: Transport): Promise<AuditFilterOptions>`.
+  - `lib/admin/audit.ts`: `AUDIT_ACTION_LABEL`, `AUDIT_ENTITY_LABEL`, `actionLabel(code)`, `actionOption(code)`, `entityLabel(type)`, `entityHref(type, id) → string | null`, `roleLabel(role: string | null) → string | null`, `ActorView { primary: string; secondary: string | null; system: boolean }`, `actorView(actor: AuditActor | null)`, `parseAuditQuery(sp)`, `auditQueryString(q)`, `auditBackQuery(q)`, `parseEntryId(s: string) → string | null`, `ChangeCell`, `ChangeRow { field: string; before: ChangeCell; after: ChangeCell }`, `changeRows(before, after) → ChangeRow[]`, `cellText(c: ChangeCell) → string` («—», «Vacío», «Texto vacío», el texto o el JSON), `auditFieldErrors(e: ApiError)`, y las constantes `MSG_AUD_*`.
+- Pruebas obligatorias (qa-reviewer): unitarias con `fetch` simulado de las tres funciones (método, ruta, consulta exacta, `Authorization`, 401/403/404/422/503); tablas de bordes de `parseEntryId`, `parseAuditQuery` (fechas `2026-02-30` pasa la forma y la juzga el servidor, `27/11/2026` se descarta, UUID en mayúsculas), `auditBackQuery`, `changeRows` (creación, borrado, anidados, `null` frente a ausente, claves hostiles, valores con `<script>`), `actorView`, `entityHref`, `auditFieldErrors`; prueba de fuente (sin `astro:env`, `lib/server` ni `console`); `npm run check`; `npm run build`.
+- Diseño (frontend): no aplica.
+- Revisión manual (el usuario): ninguna visible.
+- Seguridad: solo lectura (ninguna función usa otro método que `GET`); `before` y `after` se tratan como datos no confiables; el actor lo resuelve el servidor.
+- Estado inicial: READY · Entrega: RT-B11; `feat(ui): cliente de API y utilidades de auditoría (T-226b)`.
+- IDs reservados: ninguno.
+- Escalar si: el OpenAPI discrepa de audit SPEC §13.6, o `id` llega como texto en lugar de entero (se ajusta el tipo con backend-lead).
+
+### T-226c — Pedidos: filtro por cliente y enlace «Ver cliente»
+- Objetivo: el listado de pedidos acepta `?user_id=` (ORDERS-R22) y lo muestra como un filtro quitable; el detalle del pedido enlaza al cliente.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: orders (frontend, backoffice) · Requisitos: RF13.03, RF13.04 · Decisiones: D-069
+- Leer: `orders/SPEC.md` ORDERS-R22 y §7 (fila `GET /orders/admin`); `lib/api/admin-orders.ts`, `lib/admin/order-query.ts`, `components/admin/{OrderFilters,OrderDelivery}.astro`, `components/ui/Chip.astro` (`removeHref`), `pages/admin/pedidos/index.astro`.
+- Contratos aplicables: `GET /orders/admin?…&user_id` (cambio compatible).
+- Dependencias: T-084, T-146 (DONE); backend T-225c para el E2E.
+- Puede modificar: `lib/api/admin-orders.ts` (solo añadir `user_id?: string` a `AdminOrderQuery` y a la lista cerrada de `listAdminOrders`), `lib/admin/order-query.ts` (aditivo), `components/admin/OrderFilters.astro` (aditivo: `values.user_id`, `removeCustomerHref`), `components/admin/OrderDelivery.astro` (aditivo: enlace) y `pages/admin/pedidos/index.astro` (aditivo).
+- Protegido: `pages/admin/pedidos/[order_id].astro`, el resto de `lib/**` y de `components/**`.
+- Resultado esperado:
+  - `parseOrderQuery` acepta `user_id` si es un UUID (se normaliza a minúsculas); si no, lo descarta y lo lista en `invalid`. `orderQueryString` lo incluye en orden alfabético (tras `status`). Sin `user_id`, el resultado es idéntico al actual.
+  - `OrderFilters`: con `values.user_id`, un `<input type="hidden" name="user_id">` (Aplicar lo conserva) y un `Chip` «Cliente: 3f1c9a2e…» (8 primeros) con `removeHref` que quita `user_id` y vuelve a la página 1; «Limpiar filtros» lo quita. Los chips de estado y la paginación lo conservan (ya usan `...query`).
+  - `pedidos/index.astro`: `hasFilters` cuenta `user_id`; el vacío con `user_id` dice «No hay pedidos con estos filtros» (sin revelar si la cuenta existe).
+  - `OrderDelivery`: bajo la lista, `TextLink` «Ver cliente» a `/admin/clientes/{userId}` con `data-astro-prefetch="false"`; la fila «Cuenta del cliente» no cambia.
+- Criterios de aceptación:
+  - [ ] `listAdminOrders(t, { user_id })` envía `user_id` en la consulta; sin él, la petición es idéntica a la actual (las pruebas existentes no cambian).
+  - [ ] `?user_id=no-es-uuid` y `?user_id=` no rompen la página; `?user_id=<UUID>` filtra y el chip lo muestra; quitarlo vuelve a `/admin/pedidos` conservando estado, texto y fechas.
+  - [ ] Abrir un pedido desde la lista filtrada y volver conserva `user_id` (`volver`).
+  - [ ] «Ver cliente» apunta a `/admin/clientes/{user_id}` y no cambia nada más del detalle.
+- Pruebas obligatorias (qa-reviewer): ampliar `admin-orders-api`, `admin-order-query` y `t084-pedidos-page` (consulta exacta con `user_id`, normalización, descarte, chip, quitar, `volver`); Container API de `OrderFilters` y `OrderDelivery`; E2E con un cliente con pedidos y otro sin ellos (filtra, quitar el chip, enlace «Ver cliente» abre el detalle); axe a 1280 y 375 de `/admin/pedidos?user_id=…`; `npm run check`; `npm run build`.
+- Diseño (frontend): patrón `197:200`; el chip usa el `Chip` con `removeHref` existente. Sin consultas a Figma.
+- Revisión manual (el usuario): `/admin/pedidos?user_id=<id de un cliente>` y el enlace «Ver cliente» en un pedido.
+- Seguridad: el `user_id` de la URL es un filtro de administrador; nunca sustituye a la identidad del solicitante (ORDERS-R22); el valor se valida como UUID antes de viajar.
+- Estado inicial: READY · Entrega: RT-B11; `feat(ui): pedidos del backoffice filtrables por cliente (T-226c)`.
+- IDs reservados: ninguno.
+- Escalar si: el backend no filtra como describe ORDERS-R22 o `Chip` no admite un `removeHref` en un chip que no sea de enlace.
+
+### T-226d — Pantalla `/admin/clientes`
+- Objetivo: el administrador busca clientes por nombre o correo, filtra por rol, pagina y abre el detalle; «Clientes» sale de «Pronto».
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: identity (frontend, backoffice) · Requisitos: RF13.04 · Decisiones: D-069, D-070 (P-IDENTITY-10: columna «Pedidos»)
+- Leer: VIEWS §12.10 (fila «Clientes, lista», PV-1…PV-9); `pages/admin/pedidos/index.astro`, `components/admin/{OrderFilters,OrdersTable}.astro` (patrón); T-226a.
+- Contratos aplicables: `GET /identity/admin/customers` (identity SPEC §15.6).
+- Dependencias: T-142, T-143, T-226a; backend T-225b para el E2E.
+- Puede modificar: `frontend/src/pages/admin/clientes/index.astro`, `frontend/src/components/admin/{CustomerFilters,CustomersTable}.astro` y `lib/admin/nav.ts` (solo `clientes`).
+- Protegido: `pages/admin/clientes/[user_id].astro` (T-226e), `lib/api/**`, `lib/admin/**` salvo `nav.ts`, el resto de `components/**`.
+- Resultado esperado: formulario `GET` (`role="search"`, funciona sin JavaScript) con `Field type="search"` «Nombre o correo» (hasta 100 caracteres), «Aplicar» y «Limpiar filtros», y `Chip` de enlace por rol (Todos, Clientes, Administradores) con `aria-current` en el activo; cambiar el rol vuelve a `page=1` y conserva `q`. Tabla `DataTable` «Clientes» con columnas Cliente (enlace al detalle, `data-astro-prefetch="false"`, `?volver=` de `customerBackQuery`), Correo, Rol (`StatusPill`), Pedidos (a la derecha) y Alta; `Pagination` que conserva los filtros. Cabecera `no-store`, `noindex` (vía `AdminLayout`), 405 si no es `GET` (AC-2). El `h1` es «Clientes» y la descripción «Consulta los perfiles de la tienda. Solo lectura.». Los estados, textos de vacío y error son los de VIEWS §12.10 con `MSG_CUS_*`.
+- Criterios de aceptación:
+  - [ ] La consulta se construye solo con `parseCustomerQuery`; `?role=otro`, `?page=0` y `?q=` de 101 caracteres no rompen la página.
+  - [ ] Buscar y filtrar por rol devuelve las filas del backend; la paginación conserva `q` y `role`; un `422` de `q` se muestra junto al campo y sin tabla.
+  - [ ] Distingue vacío sin filtros, vacío con filtros, página fuera de rango, error 503 con «Reintentar», 403 y 401 (`adminErrorResponse`).
+  - [ ] La tabla muestra «Sin nombre» y «Sin correo» para `null`, el rol con texto y forma (no solo color) y `order_count` tal como llega.
+  - [ ] Ningún dato personal aparece en `title`, `data-*`, `aria-label` ni en los enlaces de fila (solo el UUID y `volver` sin `q`); `Cache-Control: private, no-store` en 200, 403, 422 y 503.
+  - [ ] «Clientes» queda habilitado en el menú de escritorio y en el móvil; las otras entradas no cambian.
+  - [ ] Sin JavaScript se busca, se filtra y se pagina.
+- Firmas públicas: `CustomerFilters` Props `{ values: { q?: string; role?: CustomerRole }; error?: string; action: string; hrefForRole: (r: CustomerRole | null) => string }`; `CustomersTable` Props `{ items: readonly CustomerSummary[]; backQuery: string }`. Ruta `GET /admin/clientes?q&role&page`.
+- Pruebas obligatorias (qa-reviewer): Container API de `CustomerFilters` (valores, error, chips con `aria-current`) y `CustomersTable` (nombres y correos nulos, los dos roles, `order_count` 0 y 12, enlaces con `volver` sin `q`, texto hostil escapado); página con `fetch` simulado (consulta exacta enviada, vacío, vacío filtrado, fuera de rango, error, 422, 403, 401, 405 en `POST` y `HEAD` sin llamada a la API, cabeceras `no-store`); `nav.ts` (entrada habilitada); E2E con administrador y clientes sembrados (con tildes, sin nombre): búsqueda por nombre sin tildes y por correo, rol, paginación, abrir el detalle, la lista **no** crea filas en `/admin/auditoria`; axe a 1280 y 375, sin desbordar a 320; capturas a 1440 y 375 frente a `197:200` y `213:2208`; `npm run check`; `npm run build`.
+- Diseño (frontend): patrón `197:200`, `197:554`, `197:1058` y móvil `213:2208`, ya documentados (sin consulta nueva a Figma). Cargando: no se implementa en SSR.
+- Revisión manual (el usuario): `/admin/clientes` con varios clientes y un administrador; buscar por nombre y por correo, filtrar por rol, paginar y abrir un detalle.
+- Seguridad: solo lectura; `q` se envía como parámetro y se pinta escapado; la lista muestra correos, por eso `no-store`; el rol real lo comprueba el backend.
+- Estado inicial: BACKLOG → READY al integrar T-226a · Entrega: RT-B11; `feat(ui): clientes del backoffice, lista y búsqueda (T-226d)`.
+- IDs reservados: ninguno.
+- Escalar si: la tabla de 5 columnas no cabe en 1116 px sin romper la retícula, o el usuario decide D-CL1 = B (cambia el formulario a `POST`).
+
+### T-226e — Detalle `/admin/clientes/[user_id]`
+- Objetivo: el administrador ve el perfil completo de un cliente (con la fecha de nacimiento exacta), sus últimos pedidos y llega a su actividad en auditoría; abrirlo queda registrado por el servidor.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: identity (frontend, backoffice) · Requisitos: RF13.04, RF14.01 · Decisiones: D-069.2, D-069.3, D-CL2
+- Leer: VIEWS §12.10 (fila «Cliente, detalle», PV-1…PV-9, mapas de texto); `pages/admin/pedidos/[order_id].astro` y `components/admin/OrderDelivery.astro` (patrón de `Card` y `DefinitionList`); T-226a y T-226c.
+- Contratos aplicables: `GET /identity/admin/customers/{user_id}` (identity SPEC §15.6; IDENTITY-R18: cada lectura correcta inserta una fila de auditoría) y `GET /orders/admin?user_id&page_size=5`.
+- Dependencias: T-226a, T-226c; backend T-225b y T-225c.
+- Puede modificar: `frontend/src/pages/admin/clientes/[user_id].astro` y `frontend/src/components/admin/CustomerProfile.astro`.
+- Protegido: `pages/admin/clientes/index.astro` (T-226d), `lib/**`, el resto de `components/**` (se reutiliza `OrdersTable` sin cambios).
+- Resultado esperado: `h1` «Cliente», `title` «Cliente · Backoffice · Valmont», migas «Clientes › Detalle», descripción «Abrir este perfil queda registrado en la auditoría.» (si D-CL2 = A). Un `UUID` inválido → `rewrite('/404')` sin llamar a la API; método distinto de `GET` → 405 antes de todo. `CustomerProfile` es una `Card` «Perfil» con `DefinitionList` (`columns=2`, `variant="rows"`): Nombre, Correo, Teléfono, Fecha de nacimiento (`formatDateOnly`), Rol (`StatusPill`), Alta (`formatDateTimeNumeric`), Política de privacidad (`privacyLabel`), Comunicaciones (`marketingLabel`); los nulos con «No registrado/a» o «Sin correo». Bajo ella, dos `TextLink`: «Ver su actividad» (`/admin/auditoria?actor_id=…`) y «Ver quién consultó este perfil» (`/admin/auditoria?entity_type=profile&entity_id=…`). Tarjeta «Pedidos»: `OrdersTable` con los 5 últimos y «Ver todos los pedidos (N)» (`N` = `total` del servidor) a `/admin/pedidos?user_id=…`; sin pedidos, `EmptyState` «Este cliente aún no tiene pedidos»; si el listado falla (≠ 401/403), `Notice` de error en esa tarjeta con «Reintentar» y el perfil intacto. Perfil 5xx o red → 503 con `Notice`; 404/403/401 por `adminErrorResponse`. Botón «Volver a clientes» con la lista blanca de `volver`. Todo con `Cache-Control: private, no-store` (también en los `rewrite`).
+- Criterios de aceptación:
+  - [ ] Cada visita hace **una** llamada `GET …/customers/{id}` (y una de pedidos); ningún reintento, precarga ni segunda lectura; `POST` y `HEAD` → 405 sin ninguna llamada.
+  - [ ] El perfil muestra todos los campos de D-069.2 con `birth_date` exacta y legible; `full_name`, `email` y `phone` hostiles (`<img onerror>`) salen escapados.
+  - [ ] El HTML no contiene la fecha ISO, ni el teléfono o el correo fuera de la tarjeta de perfil (`title`, migas, `aria-label`, `data-*`, `href`, `hidden`), ni `preferences`.
+  - [ ] Sin pedidos, con pedidos y con el listado de pedidos caído se pintan como indica el resultado esperado; el perfil sobrevive al fallo de pedidos.
+  - [ ] 404 (UUID inexistente) y no UUID → `/404`; 403 → «Sin permiso»; 401 → ingreso; 503 con «Reintentar».
+  - [ ] Los enlaces de actividad apuntan a las URL exactas de VIEWS §12.10 y solo llevan UUID y códigos.
+  - [ ] Un cliente (no administrador) que abre la URL ve «Sin permiso» (403) y el backend no recibe ninguna lectura del perfil.
+- Firmas públicas: `CustomerProfile` Props `{ customer: CustomerDetail }`. Ruta `GET /admin/clientes/[user_id]?volver`.
+- Pruebas obligatorias (qa-reviewer): Container API de `CustomerProfile` (todos los campos, nulos, cliente y administrador, texto hostil); página con `fetch` simulado (una sola llamada por tipo, 200, 404, no UUID sin llamada, 403, 401, 503, pedidos caído con perfil sano, pedidos vacío, 405 en `POST`/`HEAD`, `no-store`, ausencia de la fecha ISO y del teléfono fuera de la tarjeta, `title` sin datos personales, `volver` hostil ignorado); E2E con administrador, Supabase local y backend integrado: abrir un cliente de `/admin/clientes`, ver el perfil y sus pedidos, **abrirlo dos veces y comprobar en `/admin/auditoria` dos entradas «Perfil de cliente consultado»**, y que la lista y el 404 no dejan entradas; un cliente recibe 403; axe a 1280 y 375; captura a 1440 y 375 frente a `199:542`; `npm run check`; `npm run build`.
+- Diseño (frontend): patrón `199:542` (detalle con `Card`) y `211:3494` (403), ya documentados (sin consulta nueva a Figma).
+- Revisión manual (el usuario): abrir el detalle de un cliente con pedidos y de uno sin ellos, ver todos los datos, usar los tres enlaces, y comprobar en Auditoría la entrada de la apertura.
+- Seguridad: lectura con efecto (una fila de auditoría por apertura, IDENTITY-R18): sin prefetch ni reintentos; privacidad PV-1…PV-9; el rol real lo comprueba el backend; el `user_id` de la ruta no es la identidad del solicitante.
+- Estado inicial: BACKLOG → READY al integrar T-226a y T-226c · Entrega: RT-B11; `feat(ui): detalle de cliente del backoffice (T-226e)`.
+- IDs reservados: ninguno.
+- Escalar si: el detalle devuelve campos fuera de `CustomerDetailOut` (p. ej. `preferences`), o el 5xx del backend impide distinguir «no se pudo leer» de «no se pudo auditar» (mismo tratamiento: 503).
+
+### T-226f — Pantalla `/admin/auditoria`
+- Objetivo: el administrador consulta el registro de auditoría con filtros por fecha, acción, entidad y actor, pagina y abre cada entrada; «Auditoría» sale de «Pronto».
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: audit (frontend, backoffice) · Requisitos: RF14.01, RF14.02, RF13.02 · Decisiones: D-069, D-070 (P-AUDIT-3, P-AUDIT-5)
+- Leer: VIEWS §12.10 (fila «Auditoría, lista», mapas de texto, PV); `pages/admin/pedidos/index.astro`, `components/admin/OrderFilters.astro`, `components/ui/{Select,Chip,Field}.astro` (patrón); T-226b.
+- Contratos aplicables: `GET /audit/log` y `GET /audit/filters` (audit SPEC §13.6).
+- Dependencias: T-142, T-143, T-226b; backend T-225e para el E2E.
+- Puede modificar: `frontend/src/pages/admin/auditoria/index.astro`, `frontend/src/components/admin/{AuditFilters,AuditTable}.astro` y `lib/admin/nav.ts` (solo `auditoria`).
+- Protegido: `pages/admin/auditoria/[entry_id].astro` (T-226g), `lib/api/**`, `lib/admin/**` salvo `nav.ts`, el resto de `components/**`.
+- Resultado esperado: formulario `GET` (`role="search"`, funciona sin JavaScript) con `Field type="date"` «Desde» y «Hasta», `Select` «Acción» (opción «Todas las acciones» y `actionOption` por cada acción de `/audit/filters`; un valor de la URL ausente de la lista se añade como opción), `Select` «Entidad» (`entityLabel`), `Field` «Identificador de la entidad» (ayuda: «Requiere elegir una entidad»), `Field type="search"` «Actor (nombre o correo)» (hasta 100 caracteres) y «Aplicar»/«Limpiar filtros»; con `actor_id` activo, `Chip` «Actor: 3f1c9a2e…» con `removeHref` y un `<input type="hidden" name="actor_id">`. Tabla `DataTable` «Registro de auditoría»: Fecha (`formatDateTimeNumeric`), Acción (enlace al detalle con `?volver=` de `auditBackQuery`, etiqueta y código en `<code>` debajo), Entidad (`entityLabel` y el id abreviado, con enlace si `entityHref`), Actor (`actorView` y el rol) y `Pagination` que conserva los filtros. Lista y filtros se piden **en paralelo**; si `/audit/filters` falla, `Select` → `Field`. `h1` «Auditoría», descripción «Registro de solo lectura de las operaciones críticas.». Cabecera `no-store`; 405 si no es `GET`; estados y textos de VIEWS §12.10 (`MSG_AUD_*`).
+- Criterios de aceptación:
+  - [ ] La consulta se construye solo con `parseAuditQuery`; claves ajenas, fechas mal formadas y `actor_id` no UUID no rompen la página ni viajan.
+  - [ ] Cada filtro llega al backend con su nombre exacto; cambiar un filtro vuelve a `page=1`; la paginación los conserva todos (también `actor_id` y `actor_q`).
+  - [ ] Cada 422 (fechas fuera de rango, `action` con forma inválida, `entity_id` sin `entity_type`, `actor_q` con `too_many_matches`) se muestra junto a su campo, con los valores escritos conservados y sin tabla.
+  - [ ] Las filas con `actor: null` dicen «Sistema»; las de perfil sin datos, «Cuenta no disponible» con el id abreviado; una acción o entidad desconocida se ve con su código.
+  - [ ] Vacío sin filtros, vacío con filtros, página fuera de rango, 503, 403 y 401 se distinguen; con `/audit/filters` caído, la lista funciona y el formulario usa texto libre.
+  - [ ] Ningún `before` ni `after` aparece en la lista; los enlaces de entidad solo existen para `order`, `profile`, `product` y `promotion` con UUID; `Cache-Control: private, no-store` en 200, 403, 422 y 503.
+  - [ ] «Auditoría» queda habilitada en el menú (escritorio y móvil) y las demás entradas no cambian; sin JavaScript se filtra y se pagina.
+- Firmas públicas: `AuditFilters` Props `{ values: AuditQuery; options: AuditFilterOptions | null; errors?: Partial<Record<'occurred_from'|'occurred_to'|'action'|'entity_type'|'entity_id'|'actor_id'|'actor_q', string>>; action: string; removeActorHref?: string }` (`options: null` = texto libre); `AuditTable` Props `{ items: readonly AuditEntrySummary[]; backQuery: string }`. Ruta `GET /admin/auditoria?occurred_from&occurred_to&action&entity_type&entity_id&actor_id&actor_q&page`.
+- Pruebas obligatorias (qa-reviewer): Container API de `AuditFilters` (con y sin `options`, errores por campo, valor desconocido añadido, chip de actor) y `AuditTable` (Sistema, actor con nombre y correo, actor sin datos, acción y entidad desconocidas, enlace de entidad solo con UUID, texto hostil escapado); página con `fetch` simulado (consulta exacta enviada, ambas llamadas en paralelo, filtros caídos, vacío, vacío filtrado, fuera de rango, 422 de cada campo, 403, 401, 503, 405, `no-store`); `nav.ts`; E2E con administrador: generar entradas (cambiar un pedido de estado, abrir un perfil, cambiar el umbral), filtrar por fecha de Lima (borde 23:59/00:00), acción, entidad y actor (por nombre sin tildes y por correo), paginar y abrir el detalle; un cliente recibe 403; axe a 1280 y 375, sin desbordar a 320; capturas a 1440 y 375 frente a `197:200` y `213:2208`; `npm run check`; `npm run build`.
+- Diseño (frontend): patrón `197:200`, `197:554`, `197:1058` y móvil `213:2208` (sin consulta nueva a Figma). Cargando: no se implementa en SSR.
+- Revisión manual (el usuario): `/admin/auditoria` tras cambiar un pedido de estado y abrir el detalle de un cliente; filtrar por acción, por fecha, por actor (nombre y correo) y por entidad; abrir una entrada.
+- Seguridad: solo lectura (el registro es de solo inserción, RF14.02); el término del actor y los valores filtrados se envían como parámetros y se pintan escapados; leer el registro no lo modifica.
+- Estado inicial: BACKLOG → READY al integrar T-226b · Entrega: RT-B11; `feat(ui): auditoría del backoffice, lista y filtros (T-226f)`.
+- IDs reservados: ninguno.
+- Escalar si: el formulario de 6 controles no cabe en 1116 px sin romper la retícula (se propone una segunda fila), o `GET /audit/filters` devuelve más de 200 valores (el `Select` no basta y se propone una búsqueda).
+
+### T-226g — Detalle `/admin/auditoria/[entry_id]`
+- Objetivo: el administrador ve una entrada completa del registro: quién, cuándo, qué entidad y la tabla de antes y después de los campos que cambiaron.
+- Responsable: frontend-dev (pruebas: qa-reviewer) · Módulo: audit (frontend, backoffice) · Requisitos: RF14.01 · Decisiones: D-069
+- Leer: VIEWS §12.10 (fila «Auditoría, detalle», mapas, PV); `pages/admin/pedidos/[order_id].astro`, `components/ui/{Card,DefinitionList,DataTable}.astro` (patrón); T-226b.
+- Contratos aplicables: `GET /audit/log/{entry_id}` (audit SPEC §13.6; AUDIT-R10 y R11).
+- Dependencias: T-226b, T-226f; backend T-225e.
+- Puede modificar: `frontend/src/pages/admin/auditoria/[entry_id].astro` y `frontend/src/components/admin/{AuditEntryCard,AuditChanges}.astro`.
+- Protegido: `pages/admin/auditoria/index.astro` (T-226f), `lib/**`, el resto de `components/**`.
+- Resultado esperado: `h1` «Entrada de auditoría», migas «Auditoría › Entrada {id}», botón «Volver a auditoría» (lista blanca de `volver`). `AuditEntryCard`: `Card` «Entrada» con `DefinitionList`: Fecha y hora, Acción (etiqueta y código), Entidad (tipo, id completo en `<code>` y enlace si `entityHref`), Actor (`actorView`), Rol al registrar (`roleLabel`), Identificador de solicitud (`request_id`, «No registrado» si nulo). `AuditChanges`: `Card` «Cambios» con `DataTable` (caption «Campos modificados»; columnas Campo, Antes, Después) y una fila por `changeRows`; la clave en `<code>`; celdas `json` en un bloque `<code>` con `white-space: pre-wrap`, `overflow-wrap: anywhere` y región desplazable enfocable; `absent` → «—» con texto oculto «No existía»; sin filas → `EmptyState` «Esta entrada no guarda valores». `parseEntryId` inválido → `rewrite('/404')` sin API; 404 → `/404`; 403, 401, 503 (con «Reintentar»); 405 si no es `GET`; `no-store`.
+- Criterios de aceptación:
+  - [ ] Una sola llamada `GET /audit/log/{id}`; `'0'`, `'-5'`, `'abc'`, `'01'` y `'9223372036854775808'` no la hacen y dan 404.
+  - [ ] La tabla muestra la unión de claves de `before` y `after`, ordenada, con los siete tipos de celda (ausente, `null`, texto vacío, texto, número, booleano, JSON); valores hostiles (`<script>`, `<img onerror>`) y claves hostiles salen como texto.
+  - [ ] Una entrada de creación (`before: null`) muestra «—» en «Antes»; una sin valores muestra el `EmptyState`.
+  - [ ] El actor `null` dice «Sistema»; con perfil sin datos, «Cuenta no disponible» y el id abreviado; `actor_role` es el guardado.
+  - [ ] Valores largos o anidados no ensanchan la página a 375 ni a 320 (desplazan dentro de su región).
+  - [ ] Ningún valor de `before`/`after` va a `console`, `title` ni `data-*`; `Cache-Control: private, no-store` en 200, 403, 404 y 503.
+- Firmas públicas: `AuditEntryCard` Props `{ entry: AuditEntryDetail }`; `AuditChanges` Props `{ before: Record<string, unknown> | null; after: Record<string, unknown> | null }` (usa `changeRows` y `cellText`). Ruta `GET /admin/auditoria/[entry_id]?volver`.
+- Pruebas obligatorias (qa-reviewer): Container API de `AuditEntryCard` (Sistema, actor, sin perfil, sin `request_id`) y `AuditChanges` (todos los tipos de celda, anidados, sin cambios, texto hostil); página con `fetch` simulado (una llamada, 200, 404, id inválido sin llamada, 403, 401, 503, 405, `no-store`, `volver` hostil ignorado); E2E con administrador: abrir desde la lista una entrada `orders.status_changed` (antes `pagado`, después `en_preparacion`) y una `identity.customer_viewed` (`scope: profile`), y la de un cliente 403; axe a 1280 y 375; captura a 1440 y 375 frente a `199:542`; `npm run check`; `npm run build`.
+- Diseño (frontend): patrón `199:542` (sin consulta nueva a Figma).
+- Revisión manual (el usuario): abrir la entrada de un cambio de estado de pedido y la de la apertura de un perfil; comprobar el actor, la fecha y la tabla de antes y después.
+- Seguridad: solo lectura; `before` y `after` son datos no confiables y se pintan como texto; nada se registra en logs (AUDIT-R11).
+- Estado inicial: BACKLOG → READY al integrar T-226b y T-226f · Entrega: RT-B11; `feat(ui): detalle de entrada de auditoría del backoffice (T-226g)`.
+- IDs reservados: ninguno.
+- Escalar si: `before`/`after` llegan como texto JSON en lugar de objetos, o el servidor devuelve `id` como cadena.
+
+### 13.6 Huecos y notas
+
+Los huecos H-C1…H-C7 y los riesgos de privacidad están en VIEWS §12.10. Notas para el Leader:
+- **Lectura con efecto (H-C2):** abrir el detalle de un cliente escribe en la auditoría; por eso el detalle no se pagina (los pedidos viven en `/admin/pedidos?user_id=`), no hay precarga y todo método distinto de `GET` da 405.
+- **Filas para `docs/agents/tasks.md` (las añade el Leader):** T-226a a T-226g como en §13.1, rol `frontend-dev + qa-reviewer`, módulo `ui` (backoffice), con las dependencias de backend T-225b, T-225c y T-225e para los E2E.
+- **Verificación transversal:** T-225f (QA, seguridad a fondo) debe incluir la comprobación E2E de que abrir un perfil deja una fila y de que listar no la deja; los paquetes T-226e y T-226f ya la piden desde el frontend.
+
+### 13.7 Decisiones que necesitan al usuario
+
+| ID | Pregunta | Opciones | Recomendada |
+|---|---|---|---|
+| D-CL1 | **Dónde viaja el término de búsqueda** de clientes (`q`) y de actor (`actor_q`), que puede ser un nombre o un correo | (A) en la URL de la propia lista (`?q=`), como `/admin/pedidos`: se puede paginar, volver y compartir el enlace; la URL queda en el historial del navegador del administrador y en los registros de acceso del servidor, y nunca se copia al detalle (`volver` sin `q`); (B) en el cuerpo de un `POST`, y la lista se pinta en esa misma respuesta (sin redirección): la URL queda sin datos personales, pero «Atrás» pide reenviar el formulario, la paginación pasa a botones y no se puede enlazar una búsqueda | **A**: es una herramienta interna para administradores autenticados, con páginas `no-store` y `noindex`; el riesgo residual es el historial local y los logs de acceso (revisar que el servidor no registre la consulta). B si el asesor legal lo exige. |
+| D-CL2 | **Aviso en el detalle del cliente** de que abrirlo queda registrado | (A) mostrar «Abrir este perfil queda registrado en la auditoría.» bajo el título; (B) no mostrar nada | **A**: transparencia para el administrador y refuerza la finalidad del acceso (nota legal de D-069) |
+
+### 13.8 Traspaso de la planificación (T-226a…T-226g)
+
+Ver la respuesta de la sesión de frontend-lead del 2026-11-29: documentación en `docs/design_ui/VIEWS.md` §12.10 y este bloque; sin código ni pruebas.

@@ -77,6 +77,7 @@
 | D-068 | 2026-11-29 | Recuperación de contraseña (RF01.04) en v1.1.0: pantallas propias con el diseño de ingreso, cierre de las demás sesiones al cambiarla y plantillas de correo en español también en el stack de lanzamiento | APROBADA |
 | D-069 | 2026-11-29 | Backoffice Clientes y Auditoría (v1.2.0): solo consulta; detalle con todo el perfil; abrir el detalle de un cliente se audita; patrones del backoffice sin frames nuevos | APROBADA |
 | D-070 | 2026-11-29 | Decisiones técnicas de T-225: correo por la vista `app.auth_emails`, nº de pedidos con lectura SQL (excepción 10), `customer_viewed` con `{"scope": "profile"}`, filtro de actor por nombre o correo, dos índices de auditoría y `GET /audit/filters` | APROBADA |
+| D-071 | 2026-11-29 | Frontend de Clientes y Auditoría: la búsqueda (`q`, `actor_q`) viaja en la URL de la lista; la ficha avisa de que abrirla queda auditado | APROBADA |
 
 ---
 
@@ -778,3 +779,8 @@ Propuestas por backend-lead (identity SPEC §15.11, audit SPEC §13.11); el usua
 - **P-AUDIT-3 = B:** filtro de actor `actor_q` por nombre o correo, resuelto en el servidor a 50 ids como máximo por `ActorDirectory`, además de `actor_id`.
 - **P-AUDIT-4 = B:** dos índices nuevos (por acción y por actor, parcial) y recuento exacto.
 - **P-AUDIT-5 = C:** `GET /audit/filters` con las acciones presentes en el registro, para el desplegable.
+
+### D-071 — Frontend de Clientes y Auditoría: D-CL1 y D-CL2 (APROBADA, 2026-11-29)
+Propuestas por frontend-lead (`docs/design_ui/VIEWS.md` §12.10, T-226):
+- **D-CL1 = A:** el término de búsqueda (`q`, `actor_q`) viaja en la URL de la lista, como en Pedidos. Así se puede paginar, volver atrás y enlazar. Nunca pasa al detalle (`?volver=` no lo lleva), y las páginas son `private, no-store` y `noindex`. **Condición:** ningún registro del servidor guarda la query. Hoy se cumple, comprobado por el Leader: el backend registra `request.url.path` sin la query y el `Caddyfile` no tiene `log`. Si algún día se activan los registros de acceso, hay que excluir la query o pasar a la opción B (POST).
+- **D-CL2 = A:** la ficha del cliente muestra bajo el título «Abrir este perfil queda registrado en la auditoría.».

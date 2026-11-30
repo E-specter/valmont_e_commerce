@@ -1,6 +1,8 @@
 # identity — Estado
 > Fase: 1 (T-016) y ampliación T-113 (RF01.07) · Estado del módulo: DONE (backend integrado; el frontend consume el contrato desde T-126…T-129; ampliación T-113 aprobada en D-045 e implementada en T-138 y T-139; FK de perfiles en T-158) · Última actualización: 2026-11-29 claude-leader (T-206)
 
+> **Frontend de Clientes (T-226a, T-226c, T-226d, T-226e; D-069):** los paquetes están en `docs/modules/ui/STATUS.md` §13 y el diseño en `docs/design_ui/VIEWS.md` §12.10. Consumen `GET /identity/admin/customers` y `/{user_id}` (SPEC §15.6).
+
 ## Plan
 
 | ID | Título | Rol | Depende de | Estado |

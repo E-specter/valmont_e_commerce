@@ -1,6 +1,8 @@
 # audit — Estado
 > Fase: 2 · Estado del módulo: DONE en backend · Última actualización: 2026-10-27 claude-leader
 
+> **Frontend de Auditoría (T-226b, T-226f, T-226g; D-069):** los paquetes están en `docs/modules/ui/STATUS.md` §13 y el diseño en `docs/design_ui/VIEWS.md` §12.10. Consumen `GET /audit/log`, `/log/{entry_id}` y `/filters` (SPEC §13.6).
+
 ## Plan
 
 | ID | Título | Rol | Depende de | Estado |
