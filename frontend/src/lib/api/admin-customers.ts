@@ -19,7 +19,6 @@ export type CustomerDetail = {
   email: string | null;
   phone: string | null;
   role: CustomerRole;
-  birth_date: string | null; // 'YYYY-MM-DD'
   privacy_version: string | null;
   privacy_accepted_at: string | null;
   marketing_opt_in: boolean;

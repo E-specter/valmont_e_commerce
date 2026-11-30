@@ -2,15 +2,15 @@
 `ValueError` de invariante del dominio (que no es `InvalidReportPeriod`), un fallo de BD o una fila
 inválida del read model → 500 `internal_error` genérico, idéntico al del resto de la API, sin
 detalle, traza ni texto de la excepción, con `no-store` (el del middleware común) y `X-Request-ID`;
-el error queda en el log con ese id. `InvalidReportPeriod` sí es 422. Los logs no llevan datos del
-resultado. Datos ficticios."""
+el error queda en el log con ese id. Una BD que no responde es 503 `db_unavailable` (T-229).
+`InvalidReportPeriod` sí es 422. Los logs no llevan datos del resultado. Datos ficticios."""
 
 import logging
 from datetime import date
 from typing import Any
 
 import pytest
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, ProgrammingError
 
 from tests.reports import reports_http_helpers as helpers
 from tests.reports.reports_fakes import pid, sales_row, top_row
@@ -147,7 +147,10 @@ def test_the_domain_period_error_is_a_422_but_any_other_value_error_is_a_500(rig
 
 
 @routes
-def test_a_database_failure_is_a_generic_500_without_the_driver_text(rig: Rig, path: str) -> None:
+def test_an_unreachable_database_is_a_generic_503_without_the_driver_text(
+    rig: Rig, path: str
+) -> None:
+    # T-229 (D-072): un error del driver sin SQLSTATE es una BD que no responde → 503, no 500.
     driver = OperationalError(
         "SELECT * FROM app.orders", {"p": "x"}, Exception("password=hunter2 host=db.interno")
     )
@@ -155,8 +158,34 @@ def test_a_database_failure_is_a_generic_500_without_the_driver_text(rig: Rig, p
 
     response = rig.as_admin(path)
 
-    assert response.status_code == 500
+    assert response.status_code == 503
+    assert response.json() == {
+        "error": {
+            "code": "db_unavailable",
+            "message": "Servicio no disponible temporalmente.",
+            "details": None,
+        }
+    }
+    assert "X-Request-ID" in response.headers
     for leaked in ("hunter2", "db.interno", "SELECT", "app.orders", "OperationalError"):
+        assert leaked not in response.text
+
+
+@routes
+def test_a_failed_query_is_a_generic_500_without_the_driver_text(rig: Rig, path: str) -> None:
+    class Orig(Exception):
+        sqlstate = "42P01"  # undefined_table: la consulta falló, la BD respondió
+
+    driver = ProgrammingError(
+        "SELECT * FROM app.orders", {"p": "x"}, Orig("password=hunter2 host=db.interno")
+    )
+    rig.override(path, lambda: Exploding(driver))
+
+    response = rig.as_admin(path)
+
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "internal_error"
+    for leaked in ("hunter2", "db.interno", "SELECT", "app.orders", "ProgrammingError"):
         assert leaked not in response.text
 
 

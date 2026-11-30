@@ -35,7 +35,7 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
         403: "`forbidden`: el rol no basta.",
         404: "`not_found`: el recurso no existe o no es visible.",
         422: "`validation_error`: datos de entrada no válidos.",
-        503: "`auth_unavailable`: no se pudo verificar el token.",
+        503: "`auth_unavailable` (Auth no responde) o `db_unavailable` (la BD no responde).",
     }.items()
 }
 

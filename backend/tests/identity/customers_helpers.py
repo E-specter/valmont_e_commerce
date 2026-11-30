@@ -33,7 +33,6 @@ DETAIL_KEYS = {
     "email",
     "phone",
     "role",
-    "birth_date",
     "privacy_version",
     "privacy_accepted_at",
     "marketing_opt_in",

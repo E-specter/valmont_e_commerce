@@ -61,7 +61,8 @@ export type CustomerDetailJson = {
   email: string | null;
   phone: string | null;
   role: 'customer' | 'admin';
-  birth_date: string | null;
+  /** El backend ya no lo envía (D-072): solo se pasa en las pruebas que verifican que la ficha lo ignora. */
+  birth_date?: string | null;
   privacy_version: string | null;
   privacy_accepted_at: string | null;
   marketing_opt_in: boolean;
@@ -82,7 +83,6 @@ export const customerDetail = (over: Partial<CustomerDetailJson> = {}): Customer
   email: PERSON.email,
   phone: PERSON.phone,
   role: 'customer',
-  birth_date: PERSON.birth,
   privacy_version: '2026-11',
   privacy_accepted_at: '2026-10-26T20:00:00Z', // 15:00 en Lima
   marketing_opt_in: false,

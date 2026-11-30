@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from fastapi import Request, Response
 
+from valmont.shared.db import is_db_unavailable
 from valmont.shared.errors import error_response
 
 REQUEST_ID_HEADER = "X-Request-ID"
@@ -85,10 +86,15 @@ async def request_id_middleware(
     token = request_id_var.set(request_id)
     try:
         response = await call_next(request)
-    except Exception:
+    except Exception as exc:
         # Aquí y no en exception_handler(Exception): Starlette lo ejecuta fuera de los middlewares.
         logger.exception("Error no controlado")
-        response = error_response(500, "internal_error", "Error interno del servidor.")
+        if is_db_unavailable(exc):  # T-229: la BD caída es temporal, no un fallo del servidor
+            response = error_response(
+                503, "db_unavailable", "Servicio no disponible temporalmente."
+            )
+        else:
+            response = error_response(500, "internal_error", "Error interno del servidor.")
     # El healthcheck sano (cada 30 s) no se registra; sus fallos sí (T-224).
     if not (request.url.path == "/health" and response.status_code == 200):
         logger.info("%s %s %s", request.method, request.url.path, response.status_code)

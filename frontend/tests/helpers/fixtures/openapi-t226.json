@@ -867,18 +867,6 @@
      "role": {
       "$ref": "#/components/schemas/Role"
      },
-     "birth_date": {
-      "anyOf": [
-       {
-        "type": "string",
-        "format": "date"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Birth Date"
-     },
      "privacy_version": {
       "anyOf": [
        {
@@ -919,14 +907,13 @@
      "email",
      "phone",
      "role",
-     "birth_date",
      "privacy_version",
      "privacy_accepted_at",
      "marketing_opt_in",
      "created_at"
     ],
     "title": "CustomerDetailOut",
-    "description": "Sin `preferences` (IDENTITY-R19)."
+    "description": "Sin `preferences` ni `birth_date` (IDENTITY-R19, D-072)."
    },
    "CustomerPageOut": {
     "properties": {

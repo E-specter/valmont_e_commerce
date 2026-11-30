@@ -78,6 +78,7 @@
 | D-069 | 2026-11-29 | Backoffice Clientes y Auditoría (v1.2.0): solo consulta; detalle con todo el perfil; abrir el detalle de un cliente se audita; patrones del backoffice sin frames nuevos | APROBADA |
 | D-070 | 2026-11-29 | Decisiones técnicas de T-225: correo por la vista `app.auth_emails`, nº de pedidos con lectura SQL (excepción 10), `customer_viewed` con `{"scope": "profile"}`, filtro de actor por nombre o correo, dos índices de auditoría y `GET /audit/filters` | APROBADA |
 | D-071 | 2026-11-29 | Frontend de Clientes y Auditoría: la búsqueda (`q`, `actor_q`) viaja en la URL de la lista; la ficha avisa de que abrirla queda auditado | APROBADA |
+| D-072 | 2026-11-30 | v1.2.1: la ficha del cliente deja de mostrar la fecha de nacimiento (corrige D-069.2, recomendación del asesor legal); la BD caída responde 503 `db_unavailable` | APROBADA |
 
 ---
 
@@ -784,3 +785,7 @@ Propuestas por backend-lead (identity SPEC §15.11, audit SPEC §13.11); el usua
 Propuestas por frontend-lead (`docs/design_ui/VIEWS.md` §12.10, T-226):
 - **D-CL1 = A:** el término de búsqueda (`q`, `actor_q`) viaja en la URL de la lista, como en Pedidos. Así se puede paginar, volver atrás y enlazar. Nunca pasa al detalle (`?volver=` no lo lleva), y las páginas son `private, no-store` y `noindex`. **Condición:** ningún registro del servidor guarda la query. Hoy se cumple, comprobado por el Leader: el backend registra `request.url.path` sin la query y el `Caddyfile` no tiene `log`. Si algún día se activan los registros de acceso, hay que excluir la query o pasar a la opción B (POST).
 - **D-CL2 = A:** la ficha del cliente muestra bajo el título «Abrir este perfil queda registrado en la auditoría.».
+
+### D-072 — v1.2.1: sin fecha de nacimiento en la ficha y 503 con la BD caída (APROBADA, 2026-11-30)
+- **Fecha de nacimiento (corrige D-069.2):** el asesor legal recomendó mostrar solo la edad o no mostrar el dato. **Decisión del usuario: no mostrarlo.** `CustomerDetailOut` deja de incluir `birth_date` y la ficha `/admin/clientes/[user_id]` ya no tiene esa fila. El dato sigue guardándose solo para verificar la mayoría de edad (IDENTITY-R7b), como dice `/privacidad`. `GET /me` no cambia: el cliente sigue viendo su propia fecha (T-228).
+- **BD caída (BACKLOG de T-224):** si la base de datos no responde o corta la conexión, la API responde **503 `db_unavailable`** («Servicio no disponible temporalmente.») en lugar de 500 `internal_error`. Cuenta como «no responde»: el pool agotado, un error de psycopg sin SQLSTATE (no hubo respuesta del servidor), SQLSTATE de clase 08 y 57P01-57P03, o una conexión invalidada. Un error de la consulta sigue siendo 500. La traza sigue en el log con su `X-Request-ID` (T-229).

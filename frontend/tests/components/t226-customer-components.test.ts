@@ -187,20 +187,19 @@ describe('CustomersTable · lista de clientes', () => {
 });
 
 describe('CustomerProfile · perfil completo (D-069.2)', () => {
-  test('tarjeta «Perfil» con los ocho campos, en ese orden', async () => {
+  test('tarjeta «Perfil» con los siete campos, en ese orden, sin fecha de nacimiento (D-072)', async () => {
     const b = await profile();
     expect(text(b.querySelector('h2'))).toBe('Perfil');
     expect([...b.querySelectorAll('dt')].map((e) => text(e))).toEqual([
-      'Nombre', 'Correo', 'Teléfono', 'Fecha de nacimiento', 'Rol', 'Alta', 'Política de privacidad', 'Comunicaciones',
+      'Nombre', 'Correo', 'Teléfono', 'Rol', 'Alta', 'Política de privacidad', 'Comunicaciones',
     ]);
   });
 
-  test('valores: nombre, correo, teléfono, fecha de nacimiento exacta y legible, rol, alta, privacidad y marketing', async () => {
+  test('valores: nombre, correo, teléfono, rol, alta, privacidad y marketing', async () => {
     const b = await profile();
     expect(termOf(b, 'Nombre')).toBe(PERSON.name);
     expect(termOf(b, 'Correo')).toBe(PERSON.email);
     expect(termOf(b, 'Teléfono')).toBe(PERSON.phone);
-    expect(termOf(b, 'Fecha de nacimiento')).toBe(PERSON.birthText);
     expect(termOf(b, 'Rol')).toContain('Cliente');
     expect(termOf(b, 'Alta')).toBe('26/10/2026 14:58');
     expect(termOf(b, 'Política de privacidad')).toBe('Versión 2026-11, aceptada el 26/10/2026 15:00');
@@ -213,17 +212,25 @@ describe('CustomerProfile · perfil completo (D-069.2)', () => {
     expect(termOf(b, 'Comunicaciones')).toBe('Acepta comunicaciones');
   });
 
-  test('la fecha de nacimiento no se desplaza por zona horaria: 1 de enero y 31 de diciembre', async () => {
-    expect(termOf(await profile(customerDetail({ birth_date: '2000-01-01' })), 'Fecha de nacimiento')).toBe('1 de enero de 2000');
-    expect(termOf(await profile(customerDetail({ birth_date: '1999-12-31' })), 'Fecha de nacimiento')).toBe('31 de diciembre de 1999');
+  test('aunque el payload traiga una fecha de nacimiento, la ficha no la pinta en ninguna forma (D-072)', async () => {
+    for (const birth of [PERSON.birth, '2000-01-01', '1999-12-31']) {
+      const b = await profile(customerDetail({ birth_date: birth }));
+      expect([...b.querySelectorAll('dt')].map((e) => text(e))).not.toContain('Fecha de nacimiento');
+      expect(b.textContent ?? '').not.toContain(birth);
+      expect(b.textContent ?? '').not.toMatch(/nacimiento/i);
+    }
+    const html = await renderAstro(CustomerProfile, { props: { customer: customerDetail({ birth_date: PERSON.birth }) } });
+    expect(html).not.toContain(PERSON.birth);
+    expect(html).not.toContain(PERSON.birthText);
+    expect(html).not.toContain('17/05/1990');
   });
 
   test('el HTML no contiene la fecha ISO, ni el teléfono ni el correo repetidos, ni preferences (PV-2)', async () => {
-    const html = await renderAstro(CustomerProfile, { props: { customer: customerDetail() } });
+    const html = await renderAstro(CustomerProfile, { props: { customer: customerDetail({ birth_date: PERSON.birth }) } });
     expect(html).not.toContain(PERSON.birth);
     expect(html.split(PERSON.phone)).toHaveLength(TWO);
     expect(html.split(PERSON.email)).toHaveLength(TWO);
-    expect(html.split(PERSON.birthText)).toHaveLength(TWO);
+    expect(html).not.toContain(PERSON.birthText);
     expect(html.toLowerCase()).not.toContain('preferences');
   });
 
@@ -234,19 +241,18 @@ describe('CustomerProfile · perfil completo (D-069.2)', () => {
   });
 
   test('ningún dato personal en atributos (title, aria-label, data-*, href, hidden)', async () => {
-    const b = await profile();
+    const b = await profile(customerDetail({ birth_date: PERSON.birth }));
     const attrs = attributeValues(b);
     [PERSON.name, PERSON.email, PERSON.phone, PERSON.birth, PERSON.birthText].forEach((w) => expect(attrs.filter((a) => a.includes(w)), w).toEqual([]));
     expect(b.querySelector('[hidden]')).toBeNull();
     expect(b.querySelector('script[type="application/json"]')).toBeNull();
   });
 
-  test('nulos con texto: nombre y teléfono «No registrado», correo «Sin correo», nacimiento y privacidad «No registrada»', async () => {
-    const b = await profile(customerDetail({ full_name: null, email: null, phone: null, birth_date: null, privacy_version: null, privacy_accepted_at: null }));
+  test('nulos con texto: nombre y teléfono «No registrado», correo «Sin correo», privacidad «No registrada»', async () => {
+    const b = await profile(customerDetail({ full_name: null, email: null, phone: null, privacy_version: null, privacy_accepted_at: null }));
     expect(termOf(b, 'Nombre')).toBe('No registrado');
     expect(termOf(b, 'Correo')).toBe('Sin correo');
     expect(termOf(b, 'Teléfono')).toBe('No registrado');
-    expect(termOf(b, 'Fecha de nacimiento')).toBe('No registrada');
     expect(termOf(b, 'Política de privacidad')).toBe('No registrada');
   });
 

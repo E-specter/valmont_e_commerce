@@ -4,6 +4,8 @@ from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy import Engine, MetaData, create_engine
+from sqlalchemy.exc import DBAPIError, OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from sqlalchemy.orm import DeclarativeBase, Session
 
 from valmont.shared.config import get_settings
@@ -31,6 +33,22 @@ def get_engine() -> Engine:
     return create_engine(
         url, pool_pre_ping=True, hide_parameters=True, connect_args={"connect_timeout": 10}
     )
+
+
+# SQLSTATE de conexión perdida (clase 08) o del servidor apagándose o arrancando (57P01-57P03).
+_UNAVAILABLE_SQLSTATES = ("08", "57P01", "57P02", "57P03")
+
+
+def is_db_unavailable(exc: BaseException) -> bool:
+    """La BD no responde o cortó la conexión (503), no un fallo de la consulta (500) (T-229)."""
+    if isinstance(exc, PoolTimeoutError):  # pool agotado: ninguna conexión libre a tiempo
+        return True
+    if not isinstance(exc, DBAPIError):
+        return False
+    sqlstate = getattr(exc.orig, "sqlstate", None)
+    if sqlstate is None:  # error del cliente psycopg: sin respuesta del servidor
+        return exc.connection_invalidated or isinstance(exc, OperationalError)
+    return exc.connection_invalidated or sqlstate.startswith(_UNAVAILABLE_SQLSTATES)
 
 
 def get_session() -> Iterator[Session]:

@@ -77,6 +77,13 @@ describe.each(suites)('contrato de Clientes y Auditoría frente a %s', (_label, 
     expect(Object.keys(members(FILES[0], 'CustomerDetail'))).not.toContain('preferences');
   });
 
+  test('el detalle del cliente no declara `birth_date` ni en el OpenAPI ni en el tipo (D-072, CA-IDENTITY-28)', () => {
+    expect(Object.keys(schema('CustomerDetailOut').properties)).not.toContain('birth_date');
+    expect(schema('CustomerDetailOut').required ?? []).not.toContain('birth_date');
+    expect(Object.keys(members(FILES[0], 'CustomerDetail'))).not.toContain('birth_date');
+    expect(Object.keys(schema('CustomerSummaryOut').properties)).not.toContain('birth_date');
+  });
+
   test.each(QUERIES)('%s: las claves de la consulta ≡ los parámetros de GET %s', (file, name, path) => {
     const params = (spec.paths[`${PREFIX}${path}`].get.parameters ?? []).filter((p) => p.in === 'query').map((p) => p.name);
     expect(sorted(members(file, name))).toEqual([...params].sort());

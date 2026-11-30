@@ -1,6 +1,5 @@
 """Clientes en el backoffice (identity SPEC §15, T-225b): solo lectura y solo administrador."""
 
-from datetime import date
 from typing import Annotated
 from uuid import UUID
 
@@ -64,14 +63,13 @@ class CustomerPageOut(BaseModel):
 
 
 class CustomerDetailOut(BaseModel):
-    """Sin `preferences` (IDENTITY-R19)."""
+    """Sin `preferences` ni `birth_date` (IDENTITY-R19, D-072)."""
 
     user_id: UUID
     full_name: str | None
     email: str | None
     phone: str | None
     role: Role
-    birth_date: date | None
     privacy_version: str | None
     privacy_accepted_at: UtcDatetime | None
     marketing_opt_in: bool
@@ -86,7 +84,6 @@ class CustomerDetailOut(BaseModel):
             email=d.email,
             phone=p.phone,
             role=p.role,
-            birth_date=p.birth_date,
             privacy_version=p.privacy_version,
             privacy_accepted_at=p.privacy_accepted_at,
             marketing_opt_in=p.marketing_opt_in,
@@ -139,7 +136,7 @@ def get_customer(
     use_case: Annotated[GetCustomer, Depends(get_get_customer)],
     response: Response,
 ) -> CustomerDetailOut:
-    response.headers["Cache-Control"] = "no-store"  # birth_date, correo y teléfono (R19)
+    response.headers["Cache-Control"] = "no-store"  # correo y teléfono (R19)
     try:
         return CustomerDetailOut.from_domain(use_case(admin, user_id))
     except CustomerNotFound:

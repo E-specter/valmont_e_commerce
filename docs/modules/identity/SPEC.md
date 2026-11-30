@@ -322,7 +322,7 @@ UC-IDENTITY-06 queda cubierto por estos dos.
 - **IDENTITY-R16 (listado):** incluye todos los perfiles, también los `admin` (la columna rol los distingue; el filtro opcional `role` los separa). Orden `created_at DESC, user_id DESC`. `page` 1–1000, `page_size` 1–50 (20 por defecto); una página posterior a la última devuelve `items: []` con el `total` real (como ORDERS-R17).
 - **IDENTITY-R17 (búsqueda `q`):** se recorta; vacío equivale a ausente; máximo 100 caracteres; con caracteres Cc, Cs o Cf (`has_unsafe_chars`) → 422 `validation_error` con `loc ["query","q"]`. Coincidencia por **subcadena** de todo `q`: en el nombre, sin tildes ni mayúsculas (`app.f_unaccent` + `ILIKE`), **o** en el correo, sin mayúsculas. `%`, `_` y `\` son literales. Sin tokenizar ni fuzzy.
 - **IDENTITY-R18 (auditar la apertura):** `GetCustomer` lee el perfil y, solo si existe, registra con `AuditRecorder` (misma transacción, AUDIT-R1) `AuditEntry("identity.customer_viewed", "profile", str(user_id), admin.user_id, "admin", after={"scope": "profile"})`. Sin `before`, y el `after` no lleva ningún dato visto (P-IDENTITY-11). Una apertura = una entrada (sin deduplicar). Si el registro falla, la solicitud falla y no se devuelve el perfil: no hay lectura sin rastro. Un 404, 403, 401 o 422 no registra nada. El listado no registra nada (D-069.3). Un administrador que se abre a sí mismo también queda registrado.
-- **IDENTITY-R19 (privacidad de la respuesta):** el detalle devuelve `birth_date` exacta, correo y teléfono, por lo que lleva `Cache-Control: no-store`, igual que el listado (correos). Esos valores no van a logs, a la auditoría ni a mensajes de error; ninguna de estas rutas admite cuerpo. El detalle no incluye `preferences`.
+- **IDENTITY-R19 (privacidad de la respuesta):** el detalle devuelve correo y teléfono, **nunca la fecha de nacimiento** (D-072, T-228), por lo que lleva `Cache-Control: no-store`, igual que el listado (correos). Esos valores no van a logs, a la auditoría ni a mensajes de error; ninguna de estas rutas admite cuerpo. El detalle no incluye `preferences`.
 - **IDENTITY-R20 (el correo):** vive solo en `auth.users` (IDENTITY-R4: no se copia a `app.profiles`). Se lee por la vista `app.auth_emails` (§15.5); es `null` si el usuario de Auth no tiene correo (cuentas anónimas). Nunca se concede a `valmont_app` acceso directo a `auth` (los tests de T-158 siguen en pie).
 
 ### 15.4 Modelo de dominio y puertos (firmas públicas)
@@ -407,11 +407,11 @@ Prefijo `/api/v1/identity/admin`. Errores en el formato común y declarados en e
  "created_at": "2026-10-26T19:58:00Z", "order_count": 3}   // order_count solo con P-IDENTITY-10 = D
 // CustomerDetailOut
 {"user_id": "3f1c…", "full_name": "Ana Torres", "email": "ana@example.com", "phone": "+51987654321",
- "role": "customer", "birth_date": "1990-05-17", "privacy_version": "2026-11",
+ "role": "customer", "privacy_version": "2026-11",
  "privacy_accepted_at": "2026-10-26T20:00:00Z", "marketing_opt_in": false,
  "created_at": "2026-10-26T19:58:00Z"}
 ```
-- Los campos opcionales son `null` cuando no hay dato (`full_name`, `email`, `phone`, `birth_date`, `privacy_version`, `privacy_accepted_at`). Fechas UTC ISO 8601; `birth_date` `YYYY-MM-DD` (sin zona).
+- Los campos opcionales son `null` cuando no hay dato (`full_name`, `email`, `phone`, `privacy_version`, `privacy_accepted_at`). Fechas UTC ISO 8601. Sin `birth_date` (D-072).
 - Cambio **compatible** (rutas nuevas; `ProfileOut` de `/me` no cambia). Ninguna ruta acepta cuerpo; el `user_id` de la ruta nunca sustituye a la identidad del administrador (que sale del token).
 
 ### 15.7 Dependencias
@@ -423,7 +423,7 @@ Prefijo `/api/v1/identity/admin`. Errores en el formato común y declarados en e
 
 - **Autorización:** solo `require_admin`; los 401, 403 y 404 no revelan datos. El detalle de un `user_id` inexistente es 404 sin auditar.
 - **Trazabilidad:** abrir un detalle deja actor, fecha y `request_id` (AUDIT-R4) sin copiar los datos. Un administrador que haga barridos (muchas aperturas) queda visible en la auditoría; el listado, que muestra correos, no se audita por D-069.3 (riesgo R-T225-1 aceptado).
-- **Finalidad:** `/privacidad` limita la fecha de nacimiento a verificar la mayoría de edad. Mostrarla al administrador no es un uso comercial, pero el asesor legal debe confirmar que la consulta interna cabe en esa finalidad (nota del Leader en D-069).
+- **Finalidad:** `/privacidad` limita la fecha de nacimiento a verificar la mayoría de edad. Por recomendación del asesor legal, el backoffice no la muestra ni la recibe (D-072).
 - **Mínimos privilegios:** `valmont_app` solo gana `SELECT` en una vista de dos columnas; el acceso a `auth.users` sigue negado.
 - **Inyección:** consultas parametrizadas; los comodines `LIKE` se escapan.
 
@@ -433,7 +433,7 @@ Prefijo `/api/v1/identity/admin`. Errores en el formato común y declarados en e
 - [ ] **CA-IDENTITY-25** (R16): `page_size=51`, `page=0` y `page=1001` → 422; una página posterior a la última → `items: []` con el `total` real; `role=admin` solo devuelve administradores; `role=otro` → 422.
 - [ ] **CA-IDENTITY-26** (R17): `q` encuentra por nombre sin tildes ni mayúsculas (`jose` halla «José Pérez»), por un fragmento del correo en cualquier caja y por subcadena; `%`, `_` y `\` no actúan de comodín; `q` con NUL o caracteres bidi → 422 `loc ["query","q"]`; 101 caracteres → 422; `q` en blanco equivale a sin filtro; `q` y `role` se combinan con AND y `total` cuenta lo filtrado.
 - [ ] **CA-IDENTITY-27** (R20): el `email` coincide con `auth.users.email`; un usuario sin correo da `null`; `valmont_app` no tiene `USAGE` en `auth` ni `SELECT` en `auth.users`; solo `valmont_app` lee `app.auth_emails` (no `anon`, `authenticated` ni `PUBLIC`).
-- [ ] **CA-IDENTITY-28** (UC-10): el detalle devuelve exactamente los campos de `CustomerDetailOut` (sin `preferences`), con `birth_date` exacta; `user_id` desconocido → 404 `not_found`; no UUID → 422; cliente → 403; `no-store`.
+- [ ] **CA-IDENTITY-28** (UC-10): el detalle devuelve exactamente los campos de `CustomerDetailOut` (sin `preferences` ni `birth_date`, D-072); `user_id` desconocido → 404 `not_found`; no UUID → 422; cliente → 403; `no-store`.
 - [ ] **CA-IDENTITY-29** (R18; AUDIT-R1): cada detalle correcto inserta una fila de `app.audit_log` con `action = identity.customer_viewed`, `entity_type = profile`, `entity_id = user_id`, `actor_id` y `actor_role = admin` del solicitante, `before` nulo, `after = {"scope": "profile"}` y el `request_id`; abrirlo dos veces da dos filas; el listado, un 404, un 403, un 401 y un 422 no dejan fila; si `AuditRecorder` lanza una excepción la respuesta es 500 sin datos del perfil y no queda fila; un administrador que abre su propio detalle también queda registrado.
 - [ ] **CA-IDENTITY-30** (R19): tras listar y abrir detalles, ninguna fila de `app.audit_log`, ningún registro de log (todos los niveles) ni mensaje de error contiene la fecha de nacimiento, el teléfono, el correo o el nombre del cliente; el OpenAPI declara ambas rutas con sus errores; `GET /me` no cambia de forma.
 - [ ] **CA-IDENTITY-31** (migración `0016`): subir crea la vista y el índice; bajar a `0015` los quita; `alembic check` limpio; con la precondición incumplida (sin columna `email`) la migración aborta con el mensaje; `tests/test_app_role.py` actualizado.

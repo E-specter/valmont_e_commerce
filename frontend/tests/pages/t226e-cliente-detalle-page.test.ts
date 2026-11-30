@@ -156,13 +156,17 @@ describe('GET /admin/clientes/[user_id] · perfil', () => {
     expect(crumbs).not.toContain(PERSON.email);
   });
 
-  test('todos los campos de D-069.2, con la fecha de nacimiento exacta y legible', async () => {
-    okBackend();
-    const { doc } = await get();
+  test('los campos de D-069.2 sin la fecha de nacimiento (D-072), aunque el backend la enviara', async () => {
+    okBackend({ customer: () => json(customerDetail({ birth_date: PERSON.birth })) });
+    const { doc, html } = await get();
+    expect([...doc.querySelectorAll('dt')].map((e) => (e.textContent ?? '').trim())).not.toContain('Fecha de nacimiento');
+    expect(html).not.toContain(PERSON.birth);
+    expect(html).not.toContain(PERSON.birthText);
+    expect(html).not.toContain('17/05/1990');
+    expect(html).not.toMatch(/nacimiento/i);
     expect(termOf(doc, 'Nombre')).toBe(PERSON.name);
     expect(termOf(doc, 'Correo')).toBe(PERSON.email);
     expect(termOf(doc, 'Teléfono')).toBe(PERSON.phone);
-    expect(termOf(doc, 'Fecha de nacimiento')).toBe(PERSON.birthText);
     expect(termOf(doc, 'Rol')).toContain('Cliente');
     expect(termOf(doc, 'Alta')).toBe('26/10/2026 14:58');
     expect(termOf(doc, 'Política de privacidad')).toBe('Versión 2026-11, aceptada el 26/10/2026 15:00');
@@ -170,7 +174,7 @@ describe('GET /admin/clientes/[user_id] · perfil', () => {
   });
 
   test('PV-2: el HTML no contiene la fecha ISO, ni el teléfono o el correo fuera de la tarjeta, ni preferences', async () => {
-    okBackend();
+    okBackend({ customer: () => json(customerDetail({ birth_date: PERSON.birth })) });
     const { html } = await get();
     expect(html).not.toContain(PERSON.birth);
     expect(html.split(PERSON.phone)).toHaveLength(TWO);
@@ -181,7 +185,7 @@ describe('GET /admin/clientes/[user_id] · perfil', () => {
   });
 
   test('PV-2/PV-4: ningún dato personal en title, aria-label, data-*, href, hidden, meta ni scripts', async () => {
-    okBackend();
+    okBackend({ customer: () => json(customerDetail({ birth_date: PERSON.birth })) });
     const { doc } = await get();
     const attrs = attributeValues(doc);
     [PERSON.name, PERSON.email, PERSON.phone, PERSON.birth].forEach((w) => expect(attrs.filter((a) => a.includes(w)), w).toEqual([]));
@@ -191,12 +195,11 @@ describe('GET /admin/clientes/[user_id] · perfil', () => {
   });
 
   test('nulos con texto: «No registrado/a» y «Sin correo»', async () => {
-    okBackend({ customer: () => json(customerDetail({ full_name: null, email: null, phone: null, birth_date: null, privacy_version: null, privacy_accepted_at: null })) });
+    okBackend({ customer: () => json(customerDetail({ full_name: null, email: null, phone: null, privacy_version: null, privacy_accepted_at: null })) });
     const { doc } = await get();
     expect(termOf(doc, 'Nombre')).toBe('No registrado');
     expect(termOf(doc, 'Correo')).toBe('Sin correo');
     expect(termOf(doc, 'Teléfono')).toBe('No registrado');
-    expect(termOf(doc, 'Fecha de nacimiento')).toBe('No registrada');
     expect(termOf(doc, 'Política de privacidad')).toBe('No registrada');
   });
 

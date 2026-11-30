@@ -7,6 +7,7 @@ etiqueta de letras en el nombre o el correo."""
 
 import json
 import logging
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
@@ -435,11 +436,36 @@ def test_the_detail_has_exactly_the_fields_of_customer_detail_out(cshop: Custome
     assert body["user_id"] == str(target) and body["role"] == "customer"
     assert body["full_name"] == f"Ana {label}" and body["email"] == f"ana.{label}@example.com"
     assert body["phone"] == "+51987654321"
-    assert body["birth_date"] == "1990-05-17"
+    assert "birth_date" not in body  # D-072: el perfil la tiene guardada y no sale
     assert body["privacy_version"] == "2026-11" and body["marketing_opt_in"] is True
     assert parse_utc(body["privacy_accepted_at"]) == at(2)
     assert parse_utc(body["created_at"]) == at(1)
     assert "no-store" in response.headers["cache-control"]
+
+
+def test_the_detail_never_returns_the_stored_birth_date_in_any_form(cshop: CustomerShop) -> None:
+    """D-072, CA-IDENTITY-28: la fecha guardada no sale ni como clave ni como valor."""
+    admin, label = cshop.admin(), letters()
+    target = full_profile(cshop, label)
+
+    response = cshop.detail(admin, target)
+
+    assert response.status_code == 200, response.text
+    assert "birth_date" not in response.json()
+    for leaked in ("birth", "1990-05-17", "17/05/1990", "17 de mayo"):
+        assert leaked not in response.text, leaked
+    assert "no-store" in response.headers["cache-control"]  # el resto de R19 se mantiene
+
+
+def test_me_still_returns_the_birth_date_to_its_own_customer(cshop: CustomerShop) -> None:
+    """D-072: GET /me no cambia; solo el propio cliente ve su fecha."""
+    user = cshop.person(birth_date=date(1990, 5, 17))
+    cshop.profiles.rows[user] = replace(cshop.profiles.rows[user], birth_date=date(1990, 5, 17))
+
+    response = cshop.get(user, "/api/v1/identity/me")
+
+    assert response.status_code == 200, response.text
+    assert response.json()["birth_date"] == "1990-05-17"
 
 
 def test_the_detail_never_includes_preferences_or_anything_outside_d069(
@@ -466,7 +492,7 @@ def test_a_bare_profile_has_null_in_every_optional_field(cshop: CustomerShop) ->
     body = cshop.detail(admin, target).json()
 
     assert set(body) == DETAIL_KEYS
-    for name in ("full_name", "email", "phone", "birth_date", "privacy_version"):
+    for name in ("full_name", "email", "phone", "privacy_version"):
         assert body[name] is None, name
     assert body["privacy_accepted_at"] is None and body["marketing_opt_in"] is False
 
@@ -782,8 +808,10 @@ def test_openapi_schemas_have_exactly_the_contract_fields(spec: dict[str, Any]) 
     assert set(schemas["CustomerSummaryOut"]["properties"]) == LIST_KEYS
     assert set(schemas["CustomerDetailOut"]["properties"]) == DETAIL_KEYS
     assert "preferences" not in schemas["CustomerDetailOut"]["properties"]
-    # el detalle lleva phone y birth_date; el resumen del listado, no
-    assert not {"phone", "birth_date"} & set(schemas["CustomerSummaryOut"]["properties"])
+    # el detalle lleva phone; el resumen del listado, no; ninguno lleva birth_date (D-072)
+    assert "phone" not in schemas["CustomerSummaryOut"]["properties"]
+    assert "birth_date" not in schemas["CustomerSummaryOut"]["properties"]
+    assert "birth_date" not in schemas["CustomerDetailOut"]["properties"]
 
 
 def test_me_keeps_its_shape(spec: dict[str, Any]) -> None:

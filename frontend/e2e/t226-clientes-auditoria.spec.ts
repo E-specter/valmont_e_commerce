@@ -309,7 +309,10 @@ test.describe('detalle de cliente', () => {
     await expect(dd('Nombre')).toHaveText(BUYER.name);
     await expect(dd('Correo')).toHaveText(buyer.email);
     await expect(dd('Teléfono')).toHaveText(BUYER.phone);
-    await expect(dd('Fecha de nacimiento')).toHaveText(BUYER.birthText);
+    // D-072: el perfil la tiene guardada (el comprador es mayor de edad) y la ficha no la muestra
+    await expect(page.locator('main dt', { hasText: 'Fecha de nacimiento' })).toHaveCount(NONE);
+    await expect(page.locator('main')).not.toContainText(BUYER.birthText);
+    await expect(page.locator('main')).not.toContainText(BUYER.birth);
     await expect(dd('Rol')).toContainText('Cliente');
     await expect(dd('Política de privacidad')).toContainText('Versión 2026-11, aceptada el');
     await expect(dd('Comunicaciones')).toHaveText('Acepta comunicaciones');
@@ -343,7 +346,7 @@ test.describe('detalle de cliente', () => {
     await open(page, `/admin/clientes/${bare.id}`);
     await expect(page.locator('main dt', { hasText: 'Nombre' }).locator('xpath=following-sibling::dd[1]')).toHaveText('No registrado');
     await expect(page.locator('main dt', { hasText: 'Teléfono' }).locator('xpath=following-sibling::dd[1]')).toHaveText('No registrado');
-    await expect(page.locator('main dt', { hasText: 'Fecha de nacimiento' }).locator('xpath=following-sibling::dd[1]')).toHaveText('No registrada');
+    await expect(page.locator('main dt', { hasText: 'Fecha de nacimiento' })).toHaveCount(NONE);
     await expect(page.locator('main')).toContainText('Este cliente aún no tiene pedidos');
   });
 
@@ -367,6 +370,8 @@ test.describe('detalle de cliente', () => {
     expect(res.headers()['cache-control']).toBe(NO_STORE);
     const html = await res.text();
     expect(html).not.toContain(BUYER.birth);
+    expect(html).not.toContain(BUYER.birthText);
+    expect(html).not.toMatch(/nacimiento/i);
     expect(html.split(BUYER.phone)).toHaveLength(TWO);
     expect(html.split(buyer.email)).toHaveLength(TWO);
     expect(html.split(BUYER.name)).toHaveLength(TWO);
@@ -374,6 +379,16 @@ test.describe('detalle de cliente', () => {
     expect(html).not.toContain('astro-island');
     expect(html).toContain('noindex');
     expect((html.split('<title>')[ONE] ?? '').split('</title>')[NONE]).toBe('Cliente · Backoffice · Valmont');
+  });
+
+  test('D-072: el API del detalle no trae birth_date aunque el perfil la tenga; /me sigue devolviéndola a su dueño', async () => {
+    const detail = await apiCall<Record<string, unknown>>(backend.apiBase, admin, 'GET', `/identity/admin/customers/${buyer.id}`);
+    expect(detail.status).toBe(OK);
+    expect(Object.keys(detail.body)).not.toContain('birth_date');
+    expect(JSON.stringify(detail.body)).not.toContain(BUYER.birth);
+    const me = await apiCall<{ birth_date: string | null }>(backend.apiBase, buyer, 'GET', '/identity/me');
+    expect(me.status).toBe(OK);
+    expect(me.body.birth_date).toBe(BUYER.birth);
   });
 
   test('«Ver su actividad» y «Ver quién consultó este perfil» llevan a Auditoría con el filtro y el chip', async ({ page }) => {

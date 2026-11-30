@@ -1,5 +1,5 @@
 ---
-// Perfil completo del cliente (D-069.2). Es el único lugar donde aparecen los datos personales: nada en atributos.
+// Perfil del cliente (D-069.2), sin la fecha de nacimiento (D-072). Es el único lugar donde aparecen los datos personales: nada en atributos.
 import Card from '../ui/Card.astro';
 import DefinitionList from '../ui/DefinitionList.astro';
 import TextLink from '../ui/TextLink.astro';
@@ -8,11 +8,10 @@ import {
   customerEmail,
   marketingLabel,
   MSG_CUS_NOT_REGISTERED,
-  MSG_CUS_NOT_REGISTERED_F,
   privacyLabel,
 } from '../../lib/admin/customers';
 import type { CustomerDetail } from '../../lib/api/admin-customers';
-import { formatDateOnly, formatDateTimeNumeric } from '../../lib/format';
+import { formatDateTimeNumeric } from '../../lib/format';
 
 interface Props {
   customer: CustomerDetail;
@@ -23,7 +22,6 @@ const items = [
   { term: 'Nombre', description: c.full_name || MSG_CUS_NOT_REGISTERED },
   { term: 'Correo', description: customerEmail(c) },
   { term: 'Teléfono', description: c.phone || MSG_CUS_NOT_REGISTERED },
-  { term: 'Fecha de nacimiento', description: c.birth_date ? formatDateOnly(c.birth_date) : MSG_CUS_NOT_REGISTERED_F },
   { term: 'Rol', description: CUSTOMER_ROLE_LABEL[c.role] ?? c.role },
   { term: 'Alta', description: formatDateTimeNumeric(c.created_at) },
   { term: 'Política de privacidad', description: privacyLabel(c.privacy_version, c.privacy_accepted_at) },

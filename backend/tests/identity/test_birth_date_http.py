@@ -477,14 +477,13 @@ def test_only_the_profile_schemas_expose_birth_date() -> None:
         if "birth_date" in definition.get("properties", {})
     }
 
-    # T-225b (D-069.2, IDENTITY-R19): el detalle de Clientes del backoffice muestra la fecha exacta
-    # al administrador; es el único otro esquema que la lleva (el listado no).
-    assert holders == {"ProfileOut", "ProfileUpdateIn", "CustomerDetailOut"}
+    # D-072 (corrige D-069.2): el backoffice no la recibe; solo el propio cliente la ve y fija.
+    assert holders == {"ProfileOut", "ProfileUpdateIn"}
     leaking_paths = {
         path
         for path, operations in schema["paths"].items()
         # `birth_date_required` es un código de error de POST /orders (T-139), no el campo.
-        if path not in (ME, "/api/v1/identity/admin/customers/{user_id}")
+        if path != ME
         and any(
             n in json.dumps(operations).replace("birth_date_required", "")
             for n in ("birth_date", *holders)
