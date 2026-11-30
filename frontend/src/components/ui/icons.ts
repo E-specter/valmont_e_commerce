@@ -57,6 +57,7 @@ export const ICONS = {
   back: ['M19 12H5', 'm12 19-7-7 7-7'],
   chevdown: ['m6 9 6 6 6-6'],
   image: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z', circle(9, 9, 2), 'm21 15-5-5L5 21'],
+  pause: ['M6 4h4v16H6z', 'M14 4h4v16h-4z'],
   drag: ['M9 5h.01', 'M15 5h.01', 'M9 12h.01', 'M15 12h.01', 'M9 19h.01', 'M15 19h.01'],
 } as const;
 

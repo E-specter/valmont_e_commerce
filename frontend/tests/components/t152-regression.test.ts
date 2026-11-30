@@ -114,8 +114,11 @@ describe.each(SUITES)('%s: el HTML no cambia', (_name, now, before, cases) => {
 });
 
 describe('icons.ts: no se edita en este paquete', () => {
-  test('el mapa de iconos es idéntico al de main (ni uno añadido ni uno cambiado)', () => {
-    expect(ICONS).toEqual(ICONS_BEFORE);
+  // T-235 añade solo `pause` (botón de pausa del arte de acceso, WCAG 2.2.2); el resto sigue idéntico al de main.
+  test('el mapa de iconos es idéntico al de main salvo `pause` (T-235): ni otro añadido ni uno cambiado', () => {
+    const { pause, ...rest } = ICONS as Record<string, unknown>;
+    expect(pause).toEqual(['M6 4h4v16H6z', 'M14 4h4v16h-4z']);
+    expect(rest).toEqual(ICONS_BEFORE);
   });
 
   test('siguen estando los iconos que usan los componentes nuevos', () => {

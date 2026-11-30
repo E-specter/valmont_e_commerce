@@ -138,7 +138,7 @@ describe('GET /registro', () => {
 
   test('el arte es decorativo (aria-hidden)', async () => {
     const { doc } = await render({});
-    expect(doc.querySelector('svg')?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(doc.querySelector('figure.art svg')?.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
   test('no necesita Supabase: se sirve aunque falte la configuración', async () => {

@@ -1,9 +1,11 @@
 ---
+import IconButton from '../ui/IconButton.astro';
 // Arte decorativo del split de autenticación (Figma 32:585): movimiento de reloj dibujado en SVG.
 interface Props {
   variant: 'movement' | 'mainspring';
 }
 const { variant } = Astro.props;
+// Movimiento (T-235): solo CSS, transform/opacity; la pausa (WCAG 2.2.2) la gestiona el script del final.
 const ticks = Array.from({ length: 60 }, (_, i) => i);
 const spiral = Array.from({ length: 181 }, (_, i) => {
   const a = (i / 180) * Math.PI * 10;
@@ -12,63 +14,113 @@ const spiral = Array.from({ length: 181 }, (_, i) => {
 }).join('');
 ---
 
-<figure class="art" data-variant={variant} aria-hidden="true">
-  <svg viewBox="0 0 400 400" focusable="false">
-    {
-      variant === 'movement' ? (
-        <>
-          <circle class="line" cx="200" cy="200" r="180" />
-          <circle class="line soft" cx="200" cy="200" r="150" />
-          <circle class="line soft" cx="200" cy="200" r="90" stroke-dasharray="4 6" />
-          <circle class="line" cx="200" cy="200" r="30" />
-          <circle class="ruby" cx="200" cy="200" r="8" />
-          {ticks.map((i) => (
-            <line
-              class="line"
-              x1="200"
-              y1={i % 5 === 0 ? 24 : 30}
-              x2="200"
-              y2="38"
-              transform={`rotate(${i * 6} 200 200)`}
-            />
-          ))}
-          <text class="num" x="200" y="74" text-anchor="middle">XII</text>
-          <text class="num" x="336" y="212" text-anchor="middle">III</text>
-          <text class="num" x="200" y="344" text-anchor="middle">VI</text>
-          <text class="num" x="64" y="212" text-anchor="middle">IX</text>
-        </>
-      ) : (
-        <>
-          <circle class="line" cx="200" cy="200" r="180" />
-          <path class="line" d={spiral} />
-          <circle class="ruby" cx="200" cy="200" r="10" />
-        </>
-      )
-    }
-  </svg>
-  <figcaption>
-    <span>Instrumento relojero de precisión</span>
-    <span>Calibre Valmont 2026 · 24 rubíes</span>
-  </figcaption>
-</figure>
+<div class="art-wrap">
+  <IconButton class="art__toggle" variant="plain" size={32} icon="pause" label="Pausar animación" pressed={false} data-art-toggle />
+  <figure class="art" data-variant={variant} data-motion="running" aria-hidden="true">
+    <svg viewBox="0 0 400 400" focusable="false">
+      {
+        variant === 'movement' ? (
+          <>
+            <circle class="line draw" pathLength="1" cx="200" cy="200" r="180" />
+            <circle class="line soft draw" pathLength="1" cx="200" cy="200" r="150" />
+            <g class="balance">
+              <circle class="line soft" cx="200" cy="200" r="90" stroke-dasharray="4 6" />
+              <line class="line soft" x1="200" y1="110" x2="200" y2="290" />
+            </g>
+            <circle class="line draw" pathLength="1" cx="200" cy="200" r="30" />
+            {ticks.map((i) => (
+              <line
+                class="line draw"
+                pathLength="1"
+                x1="200"
+                y1={i % 5 === 0 ? 24 : 30}
+                x2="200"
+                y2="38"
+                transform={`rotate(${i * 6} 200 200)`}
+              />
+            ))}
+            <g class="sweep">
+              <line class="line draw" pathLength="1" x1="200" y1="228" x2="200" y2="50" />
+            </g>
+            <circle class="ruby" cx="200" cy="200" r="8" />
+            <text class="num" x="200" y="74" text-anchor="middle">XII</text>
+            <text class="num" x="336" y="212" text-anchor="middle">III</text>
+            <text class="num" x="200" y="344" text-anchor="middle">VI</text>
+            <text class="num" x="64" y="212" text-anchor="middle">IX</text>
+          </>
+        ) : (
+          <>
+            <circle class="line draw" pathLength="1" cx="200" cy="200" r="180" />
+            <circle class="line soft ratchet" cx="200" cy="200" r="165" stroke-dasharray="3 9" />
+            <path class="line draw spring" pathLength="1" d={spiral} />
+            <circle class="ruby" cx="200" cy="200" r="10" />
+          </>
+        )
+      }
+    </svg>
+    <figcaption>
+      <span>Instrumento relojero de precisión</span>
+      <span>Calibre Valmont 2026 · 24 rubíes</span>
+    </figcaption>
+  </figure>
+</div>
+
+<script>
+  // Pausa/reanuda la animación decorativa (WCAG 2.2.2). Sin JS el botón no se muestra.
+  const toggle = document.querySelector<HTMLButtonElement>('[data-art-toggle]');
+  const art = document.querySelector<HTMLElement>('figure.art');
+  if (toggle && art) {
+    toggle.dataset.ready = '';
+    toggle.addEventListener('click', () => {
+      const paused = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(paused));
+      art.dataset.motion = paused ? 'paused' : 'running';
+    });
+  }
+</script>
 
 <style>
   @layer components {
+    .art-wrap {
+      position: relative;
+      block-size: 100%;
+      min-block-size: 0;
+    }
+    .art-wrap :global(.art__toggle) {
+      position: absolute;
+      inset-block-start: var(--space-16);
+      inset-inline-end: var(--space-16);
+      z-index: 1;
+      color: var(--color-mint);
+      border-color: var(--color-mint);
+    }
+    .art-wrap :global(.art__toggle:hover) {
+      color: var(--color-ink);
+    }
+    .art-wrap :global(.art__toggle:not([data-ready])) {
+      display: none;
+    }
+    .art-wrap :global(.art__toggle[aria-pressed='true']) {
+      background: var(--color-mint);
+      color: var(--color-forest);
+    }
     .art {
       display: grid;
-      align-content: center;
+      grid-template-rows: minmax(0, 1fr) auto;
       justify-items: center;
-      gap: var(--space-32);
+      gap: var(--space-24);
       block-size: 100%;
-      min-block-size: 32rem;
       margin: 0;
-      padding: var(--space-48) var(--page-margin);
+      padding: var(--space-24) var(--page-margin);
       background: var(--bg-surface-dark);
       color: var(--color-mint);
     }
     svg {
-      inline-size: min(100%, 30rem);
-      block-size: auto;
+      block-size: 100%;
+      max-inline-size: 100%;
+      min-block-size: 0;
+      aspect-ratio: 1;
+      align-self: center;
     }
     .line {
       fill: none;
@@ -95,6 +147,73 @@ const spiral = Array.from({ length: 181 }, (_, i) => {
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--color-ivory);
+    }
+
+    /* Movimiento relojero, lento y sutil. Sin preferencia de reducción: con ella la figura queda estática y sin botón. */
+    @media (prefers-reduced-motion: no-preference) {
+      .sweep,
+      .balance,
+      .spring,
+      .ratchet,
+      .ruby {
+        transform-box: view-box;
+        transform-origin: 200px 200px;
+      }
+      .draw {
+        stroke-dasharray: 1;
+        animation: draw var(--dur-page) var(--ease) backwards;
+      }
+      /* Segundero: una vuelta por minuto, continuo */
+      .sweep {
+        animation: turn 60s linear infinite;
+      }
+      /* Volante: oscila ±16° cada ~1,5 s */
+      .balance {
+        animation: swing 1.5s ease-in-out infinite alternate;
+      }
+      .ruby {
+        animation: pulse 4s ease-in-out infinite alternate;
+      }
+      /* Muelle real: se carga girando despacio; el trinquete gira en sentido opuesto con relación 3:1 */
+      .spring {
+        animation:
+          draw var(--dur-page) var(--ease) backwards,
+          turn 120s linear infinite;
+      }
+      .ratchet {
+        animation: turn 40s linear infinite reverse;
+      }
+      .art[data-motion='paused'] :is(.draw, .sweep, .balance, .ruby, .spring, .ratchet) {
+        animation-play-state: paused;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .art-wrap :global(.art__toggle) {
+        display: none;
+      }
+    }
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+    @keyframes turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @keyframes swing {
+      from {
+        transform: rotate(-16deg);
+      }
+      to {
+        transform: rotate(16deg);
+      }
+    }
+    @keyframes pulse {
+      from {
+        opacity: 0.75;
+      }
     }
   }
 </style>

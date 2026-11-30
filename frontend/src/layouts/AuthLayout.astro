@@ -27,7 +27,9 @@ const { title, description, variant } = Astro.props;
   @layer components {
     .auth {
       display: grid;
-      min-height: 100vh;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-block-size: 100vh;
+      min-block-size: 100dvh;
       background: var(--bg-inverse);
       color: var(--text-on-dark);
     }
@@ -39,23 +41,51 @@ const { title, description, variant } = Astro.props;
       display: none;
     }
     .auth__form {
+      /* Ritmo vertical fluido (T-235): los formularios lo leen como --auth-gap */
+      --auth-gap: clamp(var(--space-8), 1.6dvh, var(--space-24));
       width: 100%;
       max-width: 40rem;
       margin-inline: auto;
-      padding: var(--space-48) var(--page-margin);
+      padding: 0 var(--page-margin) var(--space-8);
+    }
+    /* Móvil: título compacto (token h2) y sin kicker ni descripción */
+    @media (max-width: 799.98px) {
+      .auth__form :global(.pagetitle__kicker),
+      .auth__form :global(.pagetitle__description) {
+        display: none;
+      }
+      .auth__form :global(.pagetitle__title) {
+        font-size: var(--text-h2);
+        line-height: var(--leading-h2);
+      }
+    }
+    /* Escritorio bajo: el título se compacta; kicker y descripción solo se omiten en el registro (el más alto) */
+    @media (min-width: 800px) and (max-height: 920px) {
+      .auth__form :global(.pagetitle__title) {
+        font-size: var(--text-h2);
+        line-height: var(--leading-h2);
+      }
+      .auth[data-variant='register'] .auth__form :global(.pagetitle__kicker),
+      .auth[data-variant='register'] .auth__form :global(.pagetitle__description) {
+        display: none;
+      }
     }
     @media (min-width: 800px) {
       .auth {
         grid-template-columns: 1fr 1fr;
+        block-size: 100vh;
+        block-size: 100dvh;
       }
       .auth__art {
         display: block;
+        min-block-size: 0;
+        overflow: clip;
         border-inline-end: 1px solid var(--stroke-on-dark);
       }
       .auth__form {
         align-self: center;
         margin-inline: 0;
-        padding: var(--space-64) var(--page-margin);
+        padding: var(--space-8) var(--page-margin);
       }
     }
   }

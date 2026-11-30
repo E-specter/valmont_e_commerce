@@ -64,8 +64,10 @@ const hasErrors = Object.values(errors).some(Boolean);
               )}
             </Notice>
           )}
+          <div class="pair">
           <Field id="full_name" name="full_name" label="Nombre completo" iconLeft="user" autocomplete="name" maxlength={120} required value={values.full_name} tone="dark" error={errors.full_name} />
           <Field id="email" name="email" type="email" label="Correo electrónico" iconLeft="mail" autocomplete="email" inputmode="email" maxlength={320} required value={values.email} tone="dark" error={errors.email} />
+          </div>
           <div class="pair">
             <Field id="password" name="password" type="password" label="Contraseña" iconLeft="lock" autocomplete="new-password" minlength={6} maxlength={1024} required tone="dark" error={errors.password}>
               <IconButton slot="action" variant="plain" icon="eye" label="Mostrar contraseña" pressed={false} data-password-toggle aria-controls="password" />
@@ -74,10 +76,12 @@ const hasErrors = Object.values(errors).some(Boolean);
               <IconButton slot="action" variant="plain" icon="eye" label="Mostrar contraseña" pressed={false} data-password-toggle aria-controls="password_confirm" />
             </Field>
           </div>
+          <div class="pair">
           <Field id="birth_date" name="birth_date" type="date" label="Fecha de nacimiento" iconLeft="calendar" autocomplete="bday" required value={values.birth_date} hint="Debes tener 18 años o más" tone="dark" error={errors.birth_date} max={maxDate} />
                       <Checkbox id="accept_terms" tone="dark" name="accept_terms" required error={errors.accept_terms}>
               Acepto los <a href="/terminos">términos</a> y la <a href="/privacidad">política de privacidad</a> (versión {PRIVACY_VERSION}).
             </Checkbox>
+          </div>
           <Button type="submit" variant="mint" size="lg" fullWidth>Crear cuenta</Button>
           <p class="register">¿Ya tienes cuenta? <TextLink inline tone="ivory" href={loginHref}>Ingresar</TextLink></p>
         </form>
@@ -96,17 +100,26 @@ const hasErrors = Object.values(errors).some(Boolean);
   @layer components {
     form {
       display: grid;
-      gap: var(--space-24);
-      padding-block-end: var(--space-32);
+      gap: var(--auth-gap, var(--space-24));
+      padding-block-end: var(--auth-gap, var(--space-32));
+    }
+    .auth-form :global(.pagetitle) {
+      padding-block: var(--space-8) var(--auth-gap, var(--space-32));
     }
     .pair {
       display: grid;
-      gap: var(--space-24);
+      gap: var(--auth-gap, var(--space-24));
     }
     @media (min-width: 800px) {
       .pair {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       }
+      .pair {
+        align-items: start;
+      }
+    }
+    form :global(.field) {
+      gap: var(--space-4);
     }
     /* Sin JavaScript el botón del ojo no hace nada: solo se muestra cuando la isla lo activa. */
     form :global([data-password-toggle]:not([data-ready])) {

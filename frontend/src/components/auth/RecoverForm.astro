@@ -63,10 +63,16 @@ const hasErrors = Boolean(errors.form || errors.email);
 
 <style>
   @layer components {
+    form :global(.field) {
+      gap: var(--space-4);
+    }
     form {
       display: grid;
-      gap: var(--space-24);
-      padding-block-end: var(--space-32);
+      gap: var(--auth-gap, var(--space-24));
+      padding-block-end: var(--auth-gap, var(--space-32));
+    }
+    .auth-form :global(.pagetitle) {
+      padding-block: var(--space-8) var(--auth-gap, var(--space-32));
     }
     .back {
       margin: 0;

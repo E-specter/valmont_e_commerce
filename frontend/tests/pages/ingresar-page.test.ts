@@ -98,7 +98,7 @@ describe('GET /ingresar', () => {
 
   test('el arte es decorativo (aria-hidden) y trae el rótulo en español', async () => {
     const { doc } = await render({});
-    const art = doc.querySelector('svg')?.closest('[aria-hidden="true"]');
+    const art = doc.querySelector('figure.art')?.closest('[aria-hidden="true"]'); // T-235: el botón de pausa trae su propio svg; se acota a la figura
     expect(art, 'falta el arte aria-hidden').not.toBeNull();
     expect(text(art).toLowerCase()).toContain('calibre valmont 2026');
   });

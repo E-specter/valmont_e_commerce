@@ -212,16 +212,19 @@ describe('AuthSplit', () => {
 
 describe('WatchmakerArtwork · arte decorativo', () => {
   test.each(['movement', 'mainspring'] as const)('variant="%s": SVG con aria-hidden="true" y sin foco ni título accesible', async (variant) => {
+    // T-235: el botón de pausa (WCAG 2.2.2) es operable y por eso va FUERA de la figura decorativa aria-hidden; se acota a la figura.
     const body = await ui(WatchmakerArtwork, { variant });
-    const svg = q(body, 'svg');
+    const figure = q(body, 'figure.art');
+    expect(figure.getAttribute('aria-hidden')).toBe('true');
+    const svg = q(figure, 'svg');
     const hidden = svg.closest('[aria-hidden="true"]');
     expect(hidden, 'el SVG o un ancestro debe ser aria-hidden').not.toBeNull();
-    expect(body.querySelector('svg title, [role="img"], a, button, [tabindex]')).toBeNull();
+    expect(figure.querySelector('svg title, [role="img"], a, button, [tabindex]')).toBeNull();
   });
 
   test('las dos variantes dibujan arte distinto', async () => {
-    const a = (await ui(WatchmakerArtwork, { variant: 'movement' })).querySelector('svg')!.innerHTML;
-    const b = (await ui(WatchmakerArtwork, { variant: 'mainspring' })).querySelector('svg')!.innerHTML;
+    const a = (await ui(WatchmakerArtwork, { variant: 'movement' })).querySelector('figure.art svg')!.innerHTML;
+    const b = (await ui(WatchmakerArtwork, { variant: 'mainspring' })).querySelector('figure.art svg')!.innerHTML;
     expect(a).not.toBe(b);
   });
 
