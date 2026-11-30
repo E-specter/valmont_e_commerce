@@ -1,0 +1,12 @@
+$ docker exec valmont-demo-db-1 psql -U postgres -d postgres -c "select version_num from app.alembic_version"
+ version_num 
+-------------
+ 0017
+(1 row)
+
+$ docker exec valmont-demo-db-1 psql -U postgres -d postgres -c "select count(*) as tablas from pg_tables where schemaname = 'app'"
+ tablas 
+--------
+     26
+(1 row)
+

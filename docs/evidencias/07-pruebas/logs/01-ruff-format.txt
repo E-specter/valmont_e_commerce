@@ -1,0 +1,3 @@
+$ cd backend && uv run ruff format --check .
+478 files already formatted
+# exit=0 duración=2.7s

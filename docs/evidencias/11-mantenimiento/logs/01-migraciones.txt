@@ -1,0 +1,39 @@
+$ COMPOSE_PROJECT_NAME=valmont-demo sh deploy/scripts/migrate.sh
+ Container valmont-demo-db-1 Running 
+ Container valmont-demo-auth-1 Running 
+ Container valmont-demo-kong-1 Running 
+ Container valmont-demo-storage-1 Running 
+ Container valmont-demo-db-1 Waiting 
+ Container valmont-demo-db-1 Waiting 
+ Container valmont-demo-db-1 Healthy 
+ Container valmont-demo-db-1 Healthy 
+ Container valmont-demo-storage-1 Waiting 
+ Container valmont-demo-auth-1 Waiting 
+ Container valmont-demo-auth-1 Healthy 
+ Container valmont-demo-storage-1 Healthy 
+ Container valmont-demo-kong-1 Waiting 
+ Container valmont-demo-db-1 Waiting 
+ Container valmont-demo-kong-1 Healthy 
+ Container valmont-demo-db-1 Healthy 
+ Container valmont-demo-backend-run-78a046572448 Creating 
+ Container valmont-demo-backend-run-78a046572448 Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Esquema app cerrado a los roles de la API de datos de Supabase (D-010).
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, Perfiles de identity: app.profiles (SPEC identity §6).
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, Registro de auditoría de solo inserción: app.audit_log (SPEC audit §6).
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, Catálogo: categorías, listas de valores, productos e imágenes (SPEC catalog §6).
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, Inventario: stock, reservas, movimientos, ajustes y vista de disponibilidad (SPEC inventory §6).
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, Rol valmont_app de privilegios mínimos para el backend desplegado (D-029).
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, Promociones: tablas, alcance por productos y vista del precio vigente (SPEC promotions §6).
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, Carrito: app.carts y app.cart_items (SPEC cart §6).
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, Lista de deseos: app.wishlist_items (SPEC wishlist §6).
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, Pedidos: orders, order_lines, deliveries y order_status_history (SPEC orders §6).
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, Pagos: payment_attempts, tabla de solo inserción (SPEC payments §6).
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, Perfil: fecha de nacimiento fijable una sola vez (SPEC identity §13, D-045).
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, Perfiles: FK hacia auth.users y limpieza de huérfanos (T-158, D-052.1).
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, Índices de lectura para reports (T-162, SPEC reports §6): solo índices, sin datos ni tablas.
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, Asistente: gustos, último chat, evidencia del aviso y uso diario (SPEC assistant §6, T-195).
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, Clientes en el backoffice (T-225a, identity SPEC §15.5): vista app.auth_emails e índice.
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, Índices de lectura del registro de auditoría (T-225d, audit SPEC §13.5).
+Migraciones aplicadas; valmont_app con LOGIN y el bucket products listos.

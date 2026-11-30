@@ -1,0 +1,20 @@
+$ cd frontend && npx playwright test e2e/t221-password-recovery.spec.ts e2e/purchase-security.spec.ts -g "Origin"
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run playwright test e2e/t221-password-recovery.spec.ts e2e/purchase-security.spec.ts -g Origin
+[WebServer] npm notice run valmont-frontend@0.0.1 npx
+[WebServer] npm notice run astro dev --port 4322
+
+Running 8 tests using 6 workers
+
+  -  1 [mobile] › e2e\purchase-security.spec.ts:186:3 › 4 · ningún dato de tarjeta sale del navegador (RT-C11) › el servidor de Astro y el backend rechazan lo que no esperan: claves de tarjeta, archivo, last4 de 16 dígitos y Origin ajeno (checkout y pago)
+  -  2 [mobile] › e2e\purchase-security.spec.ts:364:3 › 5 · errores de compra y protocolo del POST › Origin ajeno, null o ausente → 403 y cuerpo JSON → 415 en las 6 rutas con POST, sin cambiar el carrito, el pedido, el stock ni la lista
+  -  7 [mobile] › e2e\t221-password-recovery.spec.ts:544:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › Origin ajeno o ausente → 403; JSON o texto → 415; correo inválido → 422; sin correo en ningún caso
+  -  6 [mobile] › e2e\t221-password-recovery.spec.ts:483:3 › CA-IDENTITY-23 · /nueva-contrasena: validación, errores y accesibilidad › seguridad de la petición: Origin ajeno o ausente → 403, cuerpo que no es formulario → 415; nada cambia
+  ok 5 [desktop] › e2e\t221-password-recovery.spec.ts:483:3 › CA-IDENTITY-23 · /nueva-contrasena: validación, errores y accesibilidad › seguridad de la petición: Origin ajeno o ausente → 403, cuerpo que no es formulario → 415; nada cambia (1.5s)
+  ok 3 [desktop] › e2e\purchase-security.spec.ts:186:3 › 4 · ningún dato de tarjeta sale del navegador (RT-C11) › el servidor de Astro y el backend rechazan lo que no esperan: claves de tarjeta, archivo, last4 de 16 dígitos y Origin ajeno (checkout y pago) (1.5s)
+  ok 4 [desktop] › e2e\t221-password-recovery.spec.ts:544:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › Origin ajeno o ausente → 403; JSON o texto → 415; correo inválido → 422; sin correo en ningún caso (3.1s)
+  ok 8 [desktop] › e2e\purchase-security.spec.ts:364:3 › 5 · errores de compra y protocolo del POST › Origin ajeno, null o ausente → 403 y cuerpo JSON → 415 en las 6 rutas con POST, sin cambiar el carrito, el pedido, el stock ni la lista (999ms)
+
+  4 skipped
+  4 passed (15.4s)
+# exit=0 duración=21.7s

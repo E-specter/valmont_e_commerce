@@ -1,0 +1,9 @@
+[
+ {"out": "docs/evidencias/09-despliegue/01-docker-compose-ps.png", "title": "Stack de lanzamiento en ejecución: 8 servicios (Supabase autohospedado, backend, frontend, Caddy)", "command": "docker compose ps", "file": "docs/evidencias/09-despliegue/logs/01-docker-compose-ps.txt", "tail": 20},
+ {"out": "docs/evidencias/09-despliegue/02-docker-compose-up.png", "title": "Construcción y arranque con healthchecks (--wait)", "command": "docker compose up -d --build --wait", "file": "docs/evidencias/09-despliegue/logs/02-docker-compose-up.txt", "tail": 32},
+ {"out": "docs/evidencias/09-despliegue/03-comprobaciones-http.png", "title": "Comprobaciones a través de Caddy: tienda, API, JWKS, rutas de admin protegidas y cabeceras de seguridad", "command": "curl", "file": "docs/evidencias/09-despliegue/logs/03-comprobaciones-http.txt", "tail": 46},
+ {"out": "docs/evidencias/11-mantenimiento/01-migraciones.png", "title": "Migraciones 0001 → 0017 en el stack autohospedado (incluida la 0016)", "command": "sh deploy/scripts/migrate.sh", "file": "docs/evidencias/11-mantenimiento/logs/01-migraciones.txt", "tail": 40},
+ {"out": "docs/evidencias/11-mantenimiento/02-copia-cifrada.png", "title": "Copia de seguridad cifrada con GPG y verificación SHA-256", "command": "sh deploy/scripts/backup.sh", "file": "docs/evidencias/11-mantenimiento/logs/02-copia-cifrada.txt", "tail": 20},
+ {"out": "docs/evidencias/11-mantenimiento/03-version-esquema.png", "title": "Versión del esquema aplicada (0017) y tablas del esquema app", "command": "psql", "file": "docs/evidencias/11-mantenimiento/logs/03-version-esquema.txt", "tail": 20},
+ {"out": "docs/evidencias/11-mantenimiento/04-manual-actualizar.png", "title": "Documentación: cómo actualizar a una versión nueva (docs/deploy.md §E.3)", "command": "sed", "file": "docs/evidencias/11-mantenimiento/logs/04-manual-actualizar.txt", "tail": 20}
+]

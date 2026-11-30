@@ -1,0 +1,25 @@
+$ cd frontend && npm audit --omit=dev
+# npm audit report
+
+@astrojs/node  <=11.1.11
+Severity: moderate
+Astro: Image endpoint in @astrojs/node can read files from a case-variant sibling of the output directory on case-sensitive filesystems - https://github.com/advisories/GHSA-r3h5-4585-7x3w
+fix available via `npm audit fix --force`
+Will install @astrojs/node@11.1.14, which is outside the stated dependency range
+node_modules/@astrojs/node
+
+astro  <=7.4.6
+Severity: moderate
+Astro: XSS via attribute injection in dynamic tag names - https://github.com/advisories/GHSA-mh32-jxcr-mh9f
+Astro: Image endpoint in @astrojs/node can read files from a case-variant sibling of the output directory on case-sensitive filesystems - https://github.com/advisories/GHSA-r3h5-4585-7x3w
+fix available via `npm audit fix`
+node_modules/astro
+
+2 moderate severity vulnerabilities
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+# exit=1 duración=4.8s

@@ -1,0 +1,45 @@
+$ curl -sk -o /dev/null -w '%{http_code}' https://localhost:18443/
+200
+$ curl -sk -o /dev/null -w '%{http_code}' https://localhost:18443/relojes
+200
+$ curl -sk -o /dev/null -w '%{http_code}' https://localhost:18443/api/v1/catalog/products
+200
+$ curl -sk -o /dev/null -w '%{http_code}' https://localhost:18443/auth/v1/.well-known/jwks.json
+200
+$ curl -sk -o /dev/null -w '%{http_code}' https://localhost:18443/api/v1/reports/dashboard
+401
+$ curl -sk -o /dev/null -w '%{http_code}' https://localhost:18443/api/v1/orders/admin
+401
+
+$ curl -skI https://localhost:18443/ | grep -iE 'strict|content-security|x-content|referrer|server'
+Content-Security-Policy: frame-ancestors 'none'
+Referrer-Policy: strict-origin-when-cross-origin
+X-Content-Type-Options: nosniff
+
+$ curl -sk https://localhost:18443/api/v1/catalog/products    # resumen con Python: total y los 3 primeros (nombre y precio)
+{
+ "total": 18,
+ "primeros": [
+  {
+   "name": "Valmont Andes Cerámica 39",
+   "price": {
+    "amount": 4794000,
+    "currency": "PEN"
+   }
+  },
+  {
+   "name": "Valmont Andes Verde 40",
+   "price": {
+    "amount": 3136500,
+    "currency": "PEN"
+   }
+  },
+  {
+   "name": "Valmont Nazca Bronce 40",
+   "price": {
+    "amount": 3890000,
+    "currency": "PEN"
+   }
+  }
+ ]
+}

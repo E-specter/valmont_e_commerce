@@ -1,0 +1,14 @@
+$ cd frontend && npx vitest run tests/lib/*security* tests/pages/*security* tests/pages/t194-privacidad-asistente.test.ts tests/lib/bff-proxy.test.ts tests/lib/session-middleware.test.ts tests/lib/session-guard.test.ts tests/lib/session-cookies.test.ts
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run vitest run tests/lib/account-source-security.test.ts tests/lib/admin-source-security.test.ts tests/lib/api-source-security.test.ts tests/lib/login-source-security.test.ts tests/lib/register-source-security.test.ts tests/lib/session-source-security.test.ts tests/lib/t061-purchase-source-security.test.ts tests/lib/t098-source-security.test.ts tests/lib/t147-source-security.test.ts tests/lib/t148-source-security.test.ts tests/lib/t166-source-security.test.ts tests/lib/t188-assistant-security.test.ts tests/lib/t189-assistant-source-security.test.ts tests/lib/t221-source-security.test.ts tests/pages/t082-checkout-security.test.ts tests/pages/t194-privacidad-asistente.test.ts tests/lib/bff-proxy.test.ts tests/lib/session-middleware.test.ts tests/lib/session-guard.test.ts tests/lib/session-cookies.test.ts
+14:39:06 [@astrojs/node] Enabling sessions with filesystem storage
+
+ RUN  v5.1.2 ./frontend
+
+
+ Test Files  20 passed (20)
+      Tests  1089 passed (1089)
+   Start at  14:39:06
+   Duration  3.23s (import 36%, transform 33%, tests 30%, worker 2%)
+
+# exit=0 duración=8.7s

@@ -1,0 +1,101 @@
+$ cd frontend && npm run check
+npm notice run valmont-frontend@0.0.1 check
+npm notice run astro check
+13:43:22 [@astrojs/node] Enabling sessions with filesystem storage
+13:43:22 [types] Generated 224ms
+13:43:22 [check] Getting diagnostics for Astro files in .\frontend...
+e2e/t062-ficha-actions.spec.ts:19:7 - warning ts(6133): 'FOUND' is declared but its value is never read.
+
+19 const FOUND = 302;
+         ~~~~~
+
+e2e/t098-pago.spec.ts:631:64 - warning ts(6133): 'n' is declared but its value is never read.
+
+631     await Promise.all([ONE, TWO, THREE, FOUR, FIVE].map(async (n) => {
+                                                                   ~
+
+e2e/t129-account.spec.ts:381:12 - warning ts(80007): 'await' has no effect on the type of this expression.
+
+381     expect(await page.url()).not.toContain(BIRTH);
+               ~~~~~~~~~~~~~~~~
+e2e/t129-account.spec.ts:93:21 - warning ts(6133): 'page' is declared but its value is never read.
+
+93 const fieldError = (page: Page, input: Locator): Locator => input.locator('xpath=ancestor::div[contains(@class,"field")][1]').locator('.error');
+                       ~~~~
+
+e2e/t145-admin-panel.spec.ts:7:10 - warning ts(6133): 'RUN_PREFIX' is declared but its value is never read.
+
+7 import { RUN_PREFIX, activeCategories, api, cleanup, createProductViaApi, unique, type ApiProduct } from './helpers/t147';
+           ~~~~~~~~~~
+
+e2e/t146-order-detail.spec.ts:18:7 - warning ts(6133): 'NOT_FOUND' is declared but its value is never read.
+
+18 const NOT_FOUND = 404;
+         ~~~~~~~~~
+
+src/islands/assistant-widget.ts:134:28 - warning ts(6385): 'keyCode' is deprecated.
+
+134     if (e.isComposing || e.keyCode === IME_KEYCODE) return; // IME: ese Enter confirma la composición
+                               ~~~~~~~
+
+tests/components/t087-order-components.test.ts:21:7 - warning ts(6133): 'STEP_LABEL' is declared but its value is never read.
+
+21 const STEP_LABEL: Record<string, string> = {
+         ~~~~~~~~~~
+
+tests/components/t142-admin-layout.test.ts:41:41 - warning ts(6133): 'html' is declared but its value is never read.
+
+41 const noHostileMarkup = (doc: Document, html: string): void => {
+                                           ~~~~
+
+tests/components/t145-dashboard-components.test.ts:43:7 - warning ts(6133): 'linkNamed' is declared but its value is never read.
+
+43 const linkNamed = (b: ParentNode, label: string): HTMLAnchorElement | undefined => links(b).find((a) => text(a) === label);
+         ~~~~~~~~~
+
+tests/components/t154-header-counts.test.ts:27:7 - warning ts(6133): 'BADGE_CLASS' is declared but its value is never read.
+
+27 const BADGE_CLASS = /class="[^"]*\bbadge\b/;
+         ~~~~~~~~~~~
+
+tests/lib/t142-admin-server.test.ts:1:21 - warning ts(6133): 'beforeEach' is declared but its value is never read.
+
+1 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+                      ~~~~~~~~~~
+
+tests/lib/t151-messages.test.ts:23:7 - warning ts(6133): 'ENGLISH_NOISE' is declared but its value is never read.
+
+23 const ENGLISH_NOISE = /\b(the|field required|invalid|error:|exception|traceback|undefined|null)\b/i;
+         ~~~~~~~~~~~~~
+
+tests/pages/t062-ficha-actions-page.test.ts:16:7 - warning ts(6133): 'FIFTY' is declared but its value is never read.
+
+16 const FIFTY = 50;
+         ~~~~~
+
+tests/pages/t083-pedidos-page.test.ts:65:7 - warning ts(6133): 'items' is declared but its value is never read.
+
+65 const items = (d: Document): Element[] => [...d.querySelectorAll('main ul > li')].filter((li) => li.textContent?.includes('Pedido VAL') || li.querySelector('article'));
+         ~~~~~
+
+tests/pages/t146-order-detail-page.test.ts:108:7 - warning ts(6133): 'isRedirect' is declared but its value is never read.
+
+108 const isRedirect = (res: Response): boolean => res.status === ST.FOUND || res.status === ST.SEE_OTHER;
+          ~~~~~~~~~~
+
+tests/pages/t149-productos-page.test.ts:192:13 - warning ts(6133): 'html' is declared but its value is never read.
+
+192     const { html, doc } = await get();
+                ~~~~
+
+tests/pages/t215-inventario-detalle-page.test.ts:1:1 - warning ts(6133): 'App' is declared but its value is never read.
+
+1 import { App } from 'astro/app';
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Result (763 files): 
+- 0 errors
+- 0 warnings
+- 18 hints
+
+# exit=0 duración=28.0s

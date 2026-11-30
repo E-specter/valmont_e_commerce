@@ -1,0 +1,135 @@
+$ cd frontend && npx vitest run tests/lib/t141-api-contract.test.ts tests/lib/t141-get-dashboard.test.ts tests/lib/t145-dashboard.test.ts --reporter=verbose
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run vitest run tests/lib/t141-api-contract.test.ts tests/lib/t141-get-dashboard.test.ts tests/lib/t145-dashboard.test.ts --reporter=verbose
+14:35:43 [@astrojs/node] Enabling sessions with filesystem storage
+
+ RUN  v5.1.2 ./frontend
+
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a fixture (copia de app.openapi() de T-141) > Dashboard ≡ DashboardOut: mismas propiedades y misma obligatoriedad 4ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a fixture (copia de app.openapi() de T-141) > DashboardOrder ≡ DashboardOrderOut: mismas propiedades y misma obligatoriedad 1ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a fixture (copia de app.openapi() de T-141) > DashboardStockItem ≡ DashboardStockOut: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a fixture (copia de app.openapi() de T-141) > Dashboard["sales"] ≡ DashboardSalesOut (from, to, net, orders; todas obligatorias) 2ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a fixture (copia de app.openapi() de T-141) > las filas y las ventas referencian los esquemas esperados 1ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a fixture (copia de app.openapi() de T-141) > el estado del pedido es la lista cerrada de los ocho estados 0ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a fixture (copia de app.openapi() de T-141) > REPORTS-D2: el contrato no declara user_id, district, sku ni on_hand en ninguna fila 3ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a fixture (copia de app.openapi() de T-141) > GET /api/v1/reports/dashboard: solo lectura, sin parámetros, responde con DashboardOut y declara 401, 403 y 503 1ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > Dashboard ≡ DashboardOut: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > DashboardOrder ≡ DashboardOrderOut: mismas propiedades y misma obligatoriedad 6ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > DashboardStockItem ≡ DashboardStockOut: mismas propiedades y misma obligatoriedad 1ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > Dashboard["sales"] ≡ DashboardSalesOut (from, to, net, orders; todas obligatorias) 0ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > las filas y las ventas referencian los esquemas esperados 1ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > el estado del pedido es la lista cerrada de los ocho estados 0ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > REPORTS-D2: el contrato no declara user_id, district, sku ni on_hand en ninguna fila 3ms
+ ✓  node  tests/lib/t141-api-contract.test.ts > contrato del resumen del panel frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > GET /api/v1/reports/dashboard: solo lectura, sin parámetros, responde con DashboardOut y declara 401, 403 y 503 1ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una sola petición > exactamente UN GET a /reports/dashboard, sin cuerpo ni parámetros 2ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una sola petición > no pide ninguna de las rutas de las cinco llamadas antiguas (pedidos, stock, ventas) 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una sola petición > con respuestas lentas sigue siendo una sola petición (no reintenta ni encadena) 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · con la API sana > cada Count lleva el total del servidor (no la longitud de la lista) y las listas llegan en el orden recibido 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · con la API sana > total 0 es un dato válido: { ok: true, total: 0 } con la lista vacía 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · con la API sana > no calcula nada: un total mayor que las filas se devuelve tal cual 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · con la API sana > no escribe en la consola 1ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 401: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 403: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 404: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 422: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 500: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 502: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 503 db_unavailable: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 504: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > red caída: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > tiempo agotado: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > invalid_response del cliente: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > error no tipado: loadDashboard rechaza con el MISMO error y no devuelve datos 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 401: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 403: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 404: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 422: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 500: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 502: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 503 db_unavailable: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > 504: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > red caída: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > tiempo agotado: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > invalid_response del cliente: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > error no tipado: no escribe en la consola 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · todo o nada: cualquier error se relanza, nunca un panel parcial > un 5xx NO se traduce en un resultado con { ok: false } (el panel no degrada por bloques) 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > null → ApiError 0 invalid_response 1ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > un objeto vacío → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > un arreglo → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > un texto → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > sin to_prepare → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > to_prepare negativo → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > out_of_stock como texto → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > orders_to_prepare que no es un arreglo → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > una fila de pedido sin número → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > low_stock_items con una fila nula → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t145-dashboard.test.ts > loadDashboard · una respuesta 200 con forma inesperada es invalid_response (se relanza) > sales sin net → ApiError 0 invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · la petición > un solo GET a /reports/dashboard, sin cuerpo y sin parámetros (el período lo fija el servidor) 2ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > el resumen sano se acepta tal cual 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > todo en cero y listas vacías es válido (no es un fallo) 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > un pedido con estado «pendiente_pago» es una fila válida 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > un pedido con estado «pagado» es una fila válida 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > un pedido con estado «en_preparacion» es una fila válida 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > un pedido con estado «enviado» es una fila válida 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > un pedido con estado «listo_para_recojo» es una fila válida 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > un pedido con estado «entregado» es una fila válida 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > un pedido con estado «cancelado» es una fila válida 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > un pedido con estado «expirado» es una fila válida 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · formas válidas > un total mayor que las filas es válido (el total es el del servidor) 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · cuerpos que no son un resumen > null → invalid_response 1ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · cuerpos que no son un resumen > undefined → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · cuerpos que no son un resumen > un texto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · cuerpos que no son un resumen > un número → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · cuerpos que no son un resumen > un arreglo → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · cuerpos que no son un resumen > un arreglo con el resumen → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · cuerpos que no son un resumen > true → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · cuerpos que no son un resumen > un objeto vacío → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · el contador to_prepare > ausente, null, texto, negativo, decimal, NaN o Infinity → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · el contador to_prepare > cero y un entero positivo son válidos 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · el contador pending_payment > ausente, null, texto, negativo, decimal, NaN o Infinity → invalid_response 1ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · el contador pending_payment > cero y un entero positivo son válidos 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · el contador low_stock > ausente, null, texto, negativo, decimal, NaN o Infinity → invalid_response 1ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · el contador low_stock > cero y un entero positivo son válidos 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · el contador out_of_stock > ausente, null, texto, negativo, decimal, NaN o Infinity → invalid_response 1ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · el contador out_of_stock > cero y un entero positivo son válidos 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · la lista orders_to_prepare > ausente, null, un objeto, un texto o un número → invalid_response 1ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · la lista orders_to_prepare > una fila que no es un objeto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · la lista orders_to_prepare > una sola fila inválida entre filas válidas rechaza todo el resumen (todo o nada) 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · la lista low_stock_items > ausente, null, un objeto, un texto o un número → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · la lista low_stock_items > una fila que no es un objeto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · la lista low_stock_items > una sola fila inválida entre filas válidas rechaza todo el resumen (todo o nada) 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > «id» ausente, null o no texto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > «number» ausente, null o no texto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > «recipient_name» ausente, null o no texto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > «created_at» ausente, null o no texto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > estado undefined fuera de los ocho → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > estado null fuera de los ocho → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > estado "agotado" fuera de los ocho → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > estado "PAGADO" fuera de los ocho → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > estado "" fuera de los ocho → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > estado 5 fuera de los ocho → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > estado {} fuera de los ocho → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de pedido > total que no es dinero entero ≥ 0 en PEN → invalid_response 1ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de stock > «product_id» ausente, null o no texto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de stock > «name» ausente, null o no texto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de stock > «available» ausente, null, texto, decimal o NaN → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · filas de stock > «available» 0 es válido 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · ventas > sin `sales` o con algo que no es un objeto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · ventas > «from» ausente, null o no texto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · ventas > «to» ausente, null o no texto → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · ventas > «net» que no es dinero entero ≥ 0 en PEN → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · ventas > «orders» ausente, null, texto, negativo o decimal → invalid_response 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · ventas > neto 0 y 0 pedidos es un dato válido 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · los errores del servidor llegan sin tocar > 401: rechaza con la MISMA ApiError 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · los errores del servidor llegan sin tocar > 403: rechaza con la MISMA ApiError 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · los errores del servidor llegan sin tocar > 500: rechaza con la MISMA ApiError 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · los errores del servidor llegan sin tocar > 503: rechaza con la MISMA ApiError 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · los errores del servidor llegan sin tocar > red caída: rechaza con la MISMA ApiError 0ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts > getDashboard · los errores del servidor llegan sin tocar > tiempo agotado: rechaza con la MISMA ApiError 0ms
+
+ Test Files  3 passed (3)
+      Tests  121 passed (121)
+   Start at  14:35:43
+   Duration  2.89s (import 66%, transform 32%, tests 1%)
+
+# exit=0 duración=8.3s

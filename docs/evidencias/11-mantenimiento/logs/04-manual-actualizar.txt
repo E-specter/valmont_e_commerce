@@ -1,0 +1,11 @@
+$ sed -n "/^### E.3/,/^### E.4/p" docs/deploy.md
+### E.3 Actualizar a una versión nueva
+
+1. Haz una copia en ese momento con `backup.sh` y comprueba su `.sha256`.
+2. `git fetch --tags && git checkout <nueva etiqueta>`.
+3. `docker compose -f deploy/compose.yml up -d --build --wait` → `sh deploy/scripts/migrate.sh`. Las migraciones se aplican en orden y no se repiten.
+4. Comprueba §C-9. Si un servicio de systemd cambió (`deploy/systemd/`), vuelve a copiarlo y lanza `sudo systemctl daemon-reload`.
+5. **Volver atrás:** `git checkout <etiqueta anterior>` y `up -d --build --wait` solo sirve si la versión nueva no aplicó migraciones. Si las aplicó, restaura la copia del paso 1 en un stack nuevo («Restaurar», §C).
+
+Estado: 🧭. El paso 3 se verificó en Windows (§C-11).
+

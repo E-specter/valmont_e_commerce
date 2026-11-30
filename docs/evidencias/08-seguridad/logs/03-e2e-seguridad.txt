@@ -1,0 +1,472 @@
+$ cd frontend && npx playwright test e2e/purchase-security.spec.ts e2e/t194-privacidad-asistente.spec.ts e2e/t126-session.spec.ts
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run playwright test e2e/purchase-security.spec.ts e2e/t194-privacidad-asistente.spec.ts e2e/t126-session.spec.ts
+[WebServer] npm notice run valmont-frontend@0.0.1 npx
+[WebServer] npm notice run astro dev --port 4322
+
+Running 128 tests using 8 workers
+
+  ok   2 [desktop] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /checkout/pago → 302 a /ingresar?next=… con Cache-Control private, no-store (162ms)
+  ok   8 [desktop] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/orders/admin/x → 404 (lista de permitidos; no revela si hay sesión) (151ms)
+  ok   9 [desktop] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /CHECKOUT → 302 a /ingresar?next=… con Cache-Control private, no-store (106ms)
+  ok  10 [desktop] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/identity/me → 404 (lista de permitidos; no revela si hay sesión) (79ms)
+  ok   5 [desktop] › e2e\t126-session.spec.ts:88:3 › guardia de rutas sin sesión › /cuentas y /carritos no se protegen (404, no redirección) (270ms)
+  ok  12 [desktop] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/catalog/products → 404 (lista de permitidos; no revela si hay sesión) (49ms)
+  ok   1 [desktop] › e2e\t126-session.spec.ts:147:3 › con sesión real › la cookie de la librería usa el nombre esperado (sb-127-auth-token) y el valor no contiene el token en claro (10ms)
+  ok  11 [desktop] › e2e\t126-session.spec.ts:81:3 › guardia de rutas sin sesión › //cuenta (barras repetidas) y /cuenta%2Fx también redirigen: no hay atajo por normalización (131ms)
+  ok  13 [desktop] › e2e\t126-session.spec.ts:98:3 › proxy /bff sin sesión › GET /bff/cart → 401 en el formato común, no-store y sin Set-Cookie (91ms)
+  ok  14 [desktop] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/payments → 404 (lista de permitidos; no revela si hay sesión) (54ms)
+  ok  16 [desktop] › e2e\t126-session.spec.ts:121:3 › proxy /bff sin sesión › métodos no admitidos → 405 (14ms)
+  ok   7 [desktop] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /carrito → 302 a /ingresar?next=… con Cache-Control private, no-store (483ms)
+  ok   3 [desktop] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /cuenta/pedidos → 302 a /ingresar?next=… con Cache-Control private, no-store (520ms)
+  ok  17 [desktop] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/orders/admin → 404 (lista de permitidos; no revela si hay sesión) (57ms)
+  ok  18 [desktop] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/carts → 404 (lista de permitidos; no revela si hay sesión) (51ms)
+  ok  20 [desktop] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /Cuenta → 302 a /ingresar?next=… con Cache-Control private, no-store (25ms)
+  ok  19 [desktop] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /carrito/x → 302 a /ingresar?next=… con Cache-Control private, no-store (28ms)
+  ok  21 [desktop] › e2e\t126-session.spec.ts:114:3 › proxy /bff sin sesión › POST con Origin ajeno o sin Origin → 403 (41ms)
+  ok  15 [desktop] › e2e\t126-session.spec.ts:152:3 › con sesión real › GET /bff/cart → 200 con el mismo cuerpo que el backend; sin Set-Cookie; no-store; sin el token (165ms)
+  ok  22 [desktop] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /%63uenta → 302 a /ingresar?next=… con Cache-Control private, no-store (193ms)
+  ok  23 [desktop] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /checkout → 302 a /ingresar?next=… con Cache-Control private, no-store (290ms)
+  ok  24 [desktop] › e2e\t126-session.spec.ts:166:3 › con sesión real › wishlist y orders (propios) → 200; orders/admin → 404 aunque haya sesión (310ms)
+  ok  28 [desktop] › e2e\t194-privacidad-asistente.spec.ts:61:3 › /privacidad#asistente-ia › todos los id del DOM son únicos (incluidos «contenido» y los *-title) y cada ancla de sección existe una vez (716ms)
+  ok  26 [desktop] › e2e\t194-privacidad-asistente.spec.ts:39:3 › /privacidad#asistente-ia › la sección es una región con nombre «Asistente de IA» y trae sus nueve párrafos (1.1s)
+  ok  30 [desktop] › e2e\t194-privacidad-asistente.spec.ts:72:3 › /privacidad#asistente-ia › un solo h1, h2 sin saltos y la página sigue estática: sin Set-Cookie, sin scripts en main (654ms)
+  ok  25 [desktop] › e2e\t194-privacidad-asistente.spec.ts:23:3 › /privacidad#asistente-ia › el ancla lleva a la sección: URL con hash, :target, h2 visible, a la vista y con consola limpia (1.2s)
+  ok  27 [desktop] › e2e\t194-privacidad-asistente.spec.ts:45:3 › /privacidad#asistente-ia › el texto visible nombra al proveedor y su país, el cero retención y los plazos, sin marcadores [..] (1.1s)
+  ok  29 [desktop] › e2e\t126-session.spec.ts:174:3 › con sesión real › recorridos y caracteres especiales con sesión: nunca llegan a otra ruta del backend (1.5s)
+  ok  33 [desktop] › e2e\t194-privacidad-asistente.spec.ts:94:5 › /terminos y /nosotros no cambian › /terminos: sin la sección del asistente, sin mención de OpenRouter y con id únicos (784ms)
+  ok  36 [desktop] › e2e\t126-session.spec.ts:188:3 › con sesión real › la identidad sale de la sesión: customer_id y cabeceras de identidad del cliente se ignoran (355ms)
+  ok   4 [desktop] › e2e\t126-session.spec.ts:49:3 › páginas públicas: sin cookie y sin sesión › portada, catálogo, ficha, nosotros y legales → 200 y ningún Set-Cookie (2.8s)
+  ok  34 [desktop] › e2e\t194-privacidad-asistente.spec.ts:94:5 › /terminos y /nosotros no cambian › /nosotros: sin la sección del asistente, sin mención de OpenRouter y con id únicos (1.0s)
+  ok  38 [desktop] › e2e\t126-session.spec.ts:61:3 › páginas públicas: sin cookie y sin sesión › con cookies ajenas (no sb-*) el sitio público tampoco emite Set-Cookie (117ms)
+  ok  37 [desktop] › e2e\t126-session.spec.ts:197:3 › con sesión real › CSRF: POST con Origin ajeno o ausente → 403 y no se crea nada (210ms)
+  ok  39 [desktop] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /cuenta → 302 a /ingresar?next=… con Cache-Control private, no-store (24ms)
+  ok  40 [desktop] › e2e\t126-session.spec.ts:208:3 › con sesión real › POST con Origin propio llega al backend y conserva su estado y su cuerpo de error (422) (82ms)
+  ok  41 [desktop] › e2e\t126-session.spec.ts:218:3 › con sesión real › límites del cuerpo: 415 (no JSON), 413 (> 16 KiB), 400 (JSON inválido) (105ms)
+  ok  42 [desktop] › e2e\t126-session.spec.ts:228:3 › con sesión real › Idempotency-Key inválida → 400; una válida llega al backend (64ms)
+  ok  31 [desktop] › e2e\t194-privacidad-asistente.spec.ts:82:3 › /privacidad#asistente-ia › axe sin violaciones (WCAG 2.2 AA) en la página y sin desbordamiento horizontal (1.7s)
+  ok  43 [desktop] › e2e\t126-session.spec.ts:236:3 › con sesión real › páginas con sesión: la ruta protegida no redirige, es privada y no contiene tokens ni claves (381ms)
+  ok  32 [desktop] › e2e\t194-privacidad-asistente.spec.ts:103:5 › /terminos y /nosotros no cambian › /terminos: axe sin violaciones (1.9s)
+  ok  35 [desktop] › e2e\t194-privacidad-asistente.spec.ts:103:5 › /terminos y /nosotros no cambian › /nosotros: axe sin violaciones (2.2s)
+  ok  44 [desktop] › e2e\t126-session.spec.ts:246:3 › con sesión real › navegador real: cookie httpOnly invisible para document.cookie; el token no está en HTML, window ni almacenamiento; /bff/cart funciona (885ms)
+  ok  45 [desktop] › e2e\t126-session.spec.ts:267:3 › con sesión real › sesión caducada con refresh válido: el servidor la renueva y emite la cookie httpOnly, SameSite=Lax, path=/ y no-store (579ms)
+[WebServer] AuthApiError: Refresh token is not valid
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'validation_failed'
+[WebServer] }
+[WebServer] AuthApiError: Refresh token is not valid
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'validation_failed'
+[WebServer] }
+[WebServer] AuthApiError: Refresh token is not valid
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'validation_failed'
+[WebServer] }
+[WebServer] AuthApiError: Refresh token is not valid
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'validation_failed'
+[WebServer] }
+  ok  46 [desktop] › e2e\t126-session.spec.ts:286:3 › con sesión real › sesión caducada y refresh inválido → no hay sesión: /carrito redirige y /bff/cart da 401 (302ms)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient.getSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:2886:12)
+[WebServer]     at async SupabaseAuthClient.getClaims (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:6777:33)
+[WebServer]     at async resolveSession (.\frontend\src\lib\server\session.ts:13:27)
+[WebServer]     at async eval (.\frontend\src\middleware.ts:29:24)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient.getSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:2886:12)
+[WebServer]     at async SupabaseAuthClient.getClaims (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:6777:33)
+[WebServer]     at async resolveSession (.\frontend\src\lib\server\session.ts:13:27)
+[WebServer]     at async eval (.\frontend\src\middleware.ts:29:24)
+  ok  47 [desktop] › e2e\t126-session.spec.ts:295:3 › con sesión real › cookies manipuladas o falsificadas no dan sesión (firma alterada, alg none, clave ajena, basura, caducada en el JWT) (643ms)
+  ok  48 [desktop] › e2e\t126-session.spec.ts:322:3 › con sesión real › /salir: GET 405; POST sin Origin o ajeno 403 (la sesión sigue); POST propio → 303 a / y cookies borradas (1.2s)
+  ok  49 [desktop] › e2e\t126-session.spec.ts:348:3 › con sesión real › POST /salir directo: 303 a "/" y Set-Cookie de borrado (Max-Age=0 o Expires pasado) para cada trozo (368ms)
+  ok   6 [desktop] › e2e\purchase-security.spec.ts:79:3 › 4 · ningún dato de tarjeta sale del navegador (RT-C11) › con JavaScript: rechazo, atrás y pago con doble clic; el POST lleva solo lo permitido y ni red, URL, cabeceras, cuerpos, respuestas, almacenamiento, cookies ni BD ven la tarjeta (7.5s)
+  -   52 [mobile] › e2e\purchase-security.spec.ts:79:3 › 4 · ningún dato de tarjeta sale del navegador (RT-C11) › con JavaScript: rechazo, atrás y pago con doble clic; el POST lleva solo lo permitido y ni red, URL, cabeceras, cuerpos, respuestas, almacenamiento, cookies ni BD ven la tarjeta
+  -   54 [mobile] › e2e\purchase-security.spec.ts:140:3 › 4 · ningún dato de tarjeta sale del navegador (RT-C11) › sin JavaScript no se crea ningún pedido ni cobro: el POST va sin tarjeta, responde 422 y explica por qué (checkout y pago)
+  -   55 [mobile] › e2e\purchase-security.spec.ts:186:3 › 4 · ningún dato de tarjeta sale del navegador (RT-C11) › el servidor de Astro y el backend rechazan lo que no esperan: claves de tarjeta, archivo, last4 de 16 dígitos y Origin ajeno (checkout y pago)
+  -   56 [mobile] › e2e\purchase-security.spec.ts:244:3 › 5 · errores de compra y protocolo del POST › sin fecha de nacimiento: aviso con enlace a /cuenta, botón deshabilitado y, si se fuerza el POST, 409 birth_date_required sin pedido (underage no se alcanza en E2E)
+  -   57 [mobile] › e2e\purchase-security.spec.ts:264:3 › 5 · errores de compra y protocolo del POST › línea agotada por el administrador: «Ir al pago» deshabilitado, /checkout redirige y un POST forzado no crea pedido; el stock se restaura
+  -   60 [mobile] › e2e\purchase-security.spec.ts:289:3 › 5 · errores de compra y protocolo del POST › tres pedidos pendientes: el cuarto da too_many_pending_orders (UI y API), conserva lo escrito y no crea nada
+  ok  50 [mobile] › e2e\t126-session.spec.ts:49:3 › páginas públicas: sin cookie y sin sesión › portada, catálogo, ficha, nosotros y legales → 200 y ningún Set-Cookie (343ms)
+  -   61 [mobile] › e2e\purchase-security.spec.ts:310:3 › 5 · errores de compra y protocolo del POST › los importes salen del servidor: un total o un precio en el pedido o en el pago se rechaza o se ignora, y el cobro es el del pedido
+  -   63 [mobile] › e2e\purchase-security.spec.ts:345:3 › 5 · errores de compra y protocolo del POST › stock: dos clientes compran la última unidad a la vez; uno la consigue y el otro recibe el conflicto, sin sobreventa ni reservas de más
+  ok  58 [mobile] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /cuenta/pedidos → 302 a /ingresar?next=… con Cache-Control private, no-store (44ms)
+  -   64 [mobile] › e2e\purchase-security.spec.ts:364:3 › 5 · errores de compra y protocolo del POST › Origin ajeno, null o ausente → 403 y cuerpo JSON → 415 en las 6 rutas con POST, sin cambiar el carrito, el pedido, el stock ni la lista
+  ok  59 [mobile] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /carrito → 302 a /ingresar?next=… con Cache-Control private, no-store (50ms)
+  ok  65 [mobile] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /Cuenta → 302 a /ingresar?next=… con Cache-Control private, no-store (14ms)
+  -   66 [mobile] › e2e\purchase-security.spec.ts:431:3 › 6 · aislamiento entre clientes y sesión › Bruno recibe el mismo 404 que un id inexistente en detalle, pago y confirmación de un pedido de Alicia, sin ningún dato suyo
+  ok  62 [mobile] › e2e\t126-session.spec.ts:61:3 › páginas públicas: sin cookie y sin sesión › con cookies ajenas (no sb-*) el sitio público tampoco emite Set-Cookie (94ms)
+  ok  67 [mobile] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /carrito/x → 302 a /ingresar?next=… con Cache-Control private, no-store (14ms)
+  ok  68 [mobile] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /%63uenta → 302 a /ingresar?next=… con Cache-Control private, no-store (14ms)
+  ok  51 [mobile] › e2e\t126-session.spec.ts:147:3 › con sesión real › la cookie de la librería usa el nombre esperado (sb-127-auth-token) y el valor no contiene el token en claro (13ms)
+  -   69 [mobile] › e2e\purchase-security.spec.ts:447:3 › 6 · aislamiento entre clientes y sesión › Bruno no puede pagar, cancelar ni recomprar el pedido de Alicia: 404 y nada cambia; su propio listado, carrito y lista no traen nada de ella
+  ok  71 [mobile] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /checkout → 302 a /ingresar?next=… con Cache-Control private, no-store (8ms)
+  ok  70 [mobile] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /cuenta → 302 a /ingresar?next=… con Cache-Control private, no-store (10ms)
+  -   74 [mobile] › e2e\purchase-security.spec.ts:475:3 › 6 · aislamiento entre clientes y sesión › por el API del backend: Bruno recibe 404 en pedido, pagos y cancelación ajenos y 403 en las rutas de administración
+  -   77 [mobile] › e2e\purchase-security.spec.ts:491:3 › 6 · aislamiento entre clientes y sesión › las claves de idempotencia no cruzan clientes: Bruno reutiliza la de pago y la de pedido de Alicia y obtiene lo suyo, no lo de ella
+  -   78 [mobile] › e2e\purchase-security.spec.ts:520:3 › 6 · aislamiento entre clientes y sesión › sin sesión: las 7 rutas protegidas dan 302 a /ingresar?next=… sin cuerpo y las 6 con POST redirigen; la ficha es pública (solo su acción pide ingresar)
+  ok  76 [mobile] › e2e\t126-session.spec.ts:121:3 › proxy /bff sin sesión › métodos no admitidos → 405 (13ms)
+  ok  73 [mobile] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/orders/admin/x → 404 (lista de permitidos; no revela si hay sesión) (45ms)
+  -   79 [mobile] › e2e\purchase-security.spec.ts:548:3 › 6 · aislamiento entre clientes y sesión › una cookie de sesión alterada o inventada no da acceso: 302 al ingreso y ningún dato
+  ok  75 [mobile] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/payments → 404 (lista de permitidos; no revela si hay sesión) (60ms)
+  -   81 [mobile] › e2e\purchase-security.spec.ts:561:3 › 6 · aislamiento entre clientes y sesión › el navegador de Bruno no hereda nada de Alicia en la misma máquina: tras cambiar de cookies, su carrito y sus pedidos son los suyos
+  ok  80 [mobile] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/identity/me → 404 (lista de permitidos; no revela si hay sesión) (37ms)
+  ok  72 [mobile] › e2e\t126-session.spec.ts:152:3 › con sesión real › GET /bff/cart → 200 con el mismo cuerpo que el backend; sin Set-Cookie; no-store; sin el token (127ms)
+  ok  82 [mobile] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/carts → 404 (lista de permitidos; no revela si hay sesión) (21ms)
+  ok  83 [mobile] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/catalog/products → 404 (lista de permitidos; no revela si hay sesión) (23ms)
+  ok  85 [mobile] › e2e\t126-session.spec.ts:114:3 › proxy /bff sin sesión › POST con Origin ajeno o sin Origin → 403 (36ms)
+  ok  84 [mobile] › e2e\t126-session.spec.ts:166:3 › con sesión real › wishlist y orders (propios) → 200; orders/admin → 404 aunque haya sesión (141ms)
+  ok  88 [mobile] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /checkout/pago → 302 a /ingresar?next=… con Cache-Control private, no-store (65ms)
+  ok  92 [mobile] › e2e\t126-session.spec.ts:70:5 › guardia de rutas sin sesión › /CHECKOUT → 302 a /ingresar?next=… con Cache-Control private, no-store (16ms)
+  ok  93 [mobile] › e2e\t126-session.spec.ts:81:3 › guardia de rutas sin sesión › //cuenta (barras repetidas) y /cuenta%2Fx también redirigen: no hay atajo por normalización (52ms)
+  ok  90 [mobile] › e2e\t126-session.spec.ts:174:3 › con sesión real › recorridos y caracteres especiales con sesión: nunca llegan a otra ruta del backend (739ms)
+  ok  86 [mobile] › e2e\t194-privacidad-asistente.spec.ts:23:3 › /privacidad#asistente-ia › el ancla lleva a la sección: URL con hash, :target, h2 visible, a la vista y con consola limpia (755ms)
+  ok  95 [mobile] › e2e\t126-session.spec.ts:188:3 › con sesión real › la identidad sale de la sesión: customer_id y cabeceras de identidad del cliente se ignoran (178ms)
+  ok  87 [mobile] › e2e\t194-privacidad-asistente.spec.ts:39:3 › /privacidad#asistente-ia › la sección es una región con nombre «Asistente de IA» y trae sus nueve párrafos (865ms)
+  ok  89 [mobile] › e2e\t194-privacidad-asistente.spec.ts:45:3 › /privacidad#asistente-ia › el texto visible nombra al proveedor y su país, el cero retención y los plazos, sin marcadores [..] (945ms)
+  ok  91 [mobile] › e2e\t194-privacidad-asistente.spec.ts:61:3 › /privacidad#asistente-ia › todos los id del DOM son únicos (incluidos «contenido» y los *-title) y cada ancla de sección existe una vez (768ms)
+  ok  97 [mobile] › e2e\t126-session.spec.ts:197:3 › con sesión real › CSRF: POST con Origin ajeno o ausente → 403 y no se crea nada (206ms)
+  ok 101 [mobile] › e2e\t126-session.spec.ts:208:3 › con sesión real › POST con Origin propio llega al backend y conserva su estado y su cuerpo de error (422) (175ms)
+  ok 102 [mobile] › e2e\t126-session.spec.ts:218:3 › con sesión real › límites del cuerpo: 415 (no JSON), 413 (> 16 KiB), 400 (JSON inválido) (294ms)
+  ok  94 [mobile] › e2e\t194-privacidad-asistente.spec.ts:72:3 › /privacidad#asistente-ia › un solo h1, h2 sin saltos y la página sigue estática: sin Set-Cookie, sin scripts en main (859ms)
+  ok  98 [mobile] › e2e\t194-privacidad-asistente.spec.ts:94:5 › /terminos y /nosotros no cambian › /terminos: sin la sección del asistente, sin mención de OpenRouter y con id únicos (744ms)
+  ok 103 [mobile] › e2e\t126-session.spec.ts:228:3 › con sesión real › Idempotency-Key inválida → 400; una válida llega al backend (155ms)
+  ok 100 [mobile] › e2e\t194-privacidad-asistente.spec.ts:94:5 › /terminos y /nosotros no cambian › /nosotros: sin la sección del asistente, sin mención de OpenRouter y con id únicos (905ms)
+  ok 105 [mobile] › e2e\t126-session.spec.ts:236:3 › con sesión real › páginas con sesión: la ruta protegida no redirige, es privada y no contiene tokens ni claves (403ms)
+  ok  96 [mobile] › e2e\t194-privacidad-asistente.spec.ts:82:3 › /privacidad#asistente-ia › axe sin violaciones (WCAG 2.2 AA) en la página y sin desbordamiento horizontal (1.8s)
+  ok  99 [mobile] › e2e\t194-privacidad-asistente.spec.ts:103:5 › /terminos y /nosotros no cambian › /terminos: axe sin violaciones (1.9s)
+  ok 106 [mobile] › e2e\t126-session.spec.ts:246:3 › con sesión real › navegador real: cookie httpOnly invisible para document.cookie; el token no está en HTML, window ni almacenamiento; /bff/cart funciona (818ms)
+  ok  53 [desktop] › e2e\purchase-security.spec.ts:140:3 › 4 · ningún dato de tarjeta sale del navegador (RT-C11) › sin JavaScript no se crea ningún pedido ni cobro: el POST va sin tarjeta, responde 422 y explica por qué (checkout y pago) (3.9s)
+  ok 104 [mobile] › e2e\t194-privacidad-asistente.spec.ts:103:5 › /terminos y /nosotros no cambian › /nosotros: axe sin violaciones (1.6s)
+  ok 107 [mobile] › e2e\t126-session.spec.ts:267:3 › con sesión real › sesión caducada con refresh válido: el servidor la renueva y emite la cookie httpOnly, SameSite=Lax, path=/ y no-store (344ms)
+[WebServer] AuthApiError: Refresh token is not valid
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'validation_failed'
+[WebServer] }
+[WebServer] AuthApiError: Refresh token is not valid
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'validation_failed'
+[WebServer] }
+[WebServer] AuthApiError: Refresh token is not valid
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'validation_failed'
+[WebServer] }
+[WebServer] AuthApiError: Refresh token is not valid
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'validation_failed'
+[WebServer] }
+  ok 109 [mobile] › e2e\t126-session.spec.ts:286:3 › con sesión real › sesión caducada y refresh inválido → no hay sesión: /carrito redirige y /bff/cart da 401 (185ms)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient.getSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:2886:12)
+[WebServer]     at async SupabaseAuthClient.getClaims (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:6777:33)
+[WebServer]     at async resolveSession (.\frontend\src\lib\server\session.ts:13:27)
+[WebServer]     at async eval (.\frontend\src\middleware.ts:29:24)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "%" at position 0
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient.getSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:2886:12)
+[WebServer]     at async SupabaseAuthClient.getClaims (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:6777:33)
+[WebServer]     at async resolveSession (.\frontend\src\lib\server\session.ts:13:27)
+[WebServer]     at async eval (.\frontend\src\middleware.ts:29:24)
+  ok 110 [mobile] › e2e\t126-session.spec.ts:295:3 › con sesión real › cookies manipuladas o falsificadas no dan sesión (firma alterada, alg none, clave ajena, basura, caducada en el JWT) (406ms)
+  ok 108 [desktop] › e2e\purchase-security.spec.ts:186:3 › 4 · ningún dato de tarjeta sale del navegador (RT-C11) › el servidor de Astro y el backend rechazan lo que no esperan: claves de tarjeta, archivo, last4 de 16 dígitos y Origin ajeno (checkout y pago) (1.4s)
+  ok 111 [mobile] › e2e\t126-session.spec.ts:322:3 › con sesión real › /salir: GET 405; POST sin Origin o ajeno 403 (la sesión sigue); POST propio → 303 a / y cookies borradas (675ms)
+  ok 113 [mobile] › e2e\t126-session.spec.ts:88:3 › guardia de rutas sin sesión › /cuentas y /carritos no se protegen (404, no redirección) (43ms)
+  ok 115 [mobile] › e2e\t126-session.spec.ts:98:3 › proxy /bff sin sesión › GET /bff/cart → 401 en el formato común, no-store y sin Set-Cookie (24ms)
+  ok 116 [mobile] › e2e\t126-session.spec.ts:107:5 › proxy /bff sin sesión › /bff/orders/admin → 404 (lista de permitidos; no revela si hay sesión) (13ms)
+  ok 114 [mobile] › e2e\t126-session.spec.ts:348:3 › con sesión real › POST /salir directo: 303 a "/" y Set-Cookie de borrado (Max-Age=0 o Expires pasado) para cada trozo (207ms)
+  ok 112 [desktop] › e2e\purchase-security.spec.ts:244:3 › 5 · errores de compra y protocolo del POST › sin fecha de nacimiento: aviso con enlace a /cuenta, botón deshabilitado y, si se fuerza el POST, 409 birth_date_required sin pedido (underage no se alcanza en E2E) (729ms)
+  ok 117 [desktop] › e2e\purchase-security.spec.ts:264:3 › 5 · errores de compra y protocolo del POST › línea agotada por el administrador: «Ir al pago» deshabilitado, /checkout redirige y un POST forzado no crea pedido; el stock se restaura (726ms)
+  ok 118 [desktop] › e2e\purchase-security.spec.ts:289:3 › 5 · errores de compra y protocolo del POST › tres pedidos pendientes: el cuarto da too_many_pending_orders (UI y API), conserva lo escrito y no crea nada (1.4s)
+  ok 119 [desktop] › e2e\purchase-security.spec.ts:310:3 › 5 · errores de compra y protocolo del POST › los importes salen del servidor: un total o un precio en el pedido o en el pago se rechaza o se ignora, y el cobro es el del pedido (442ms)
+  ok 120 [desktop] › e2e\purchase-security.spec.ts:345:3 › 5 · errores de compra y protocolo del POST › stock: dos clientes compran la última unidad a la vez; uno la consigue y el otro recibe el conflicto, sin sobreventa ni reservas de más (641ms)
+  ok 121 [desktop] › e2e\purchase-security.spec.ts:364:3 › 5 · errores de compra y protocolo del POST › Origin ajeno, null o ausente → 403 y cuerpo JSON → 415 en las 6 rutas con POST, sin cambiar el carrito, el pedido, el stock ni la lista (857ms)
+  ok 122 [desktop] › e2e\purchase-security.spec.ts:431:3 › 6 · aislamiento entre clientes y sesión › Bruno recibe el mismo 404 que un id inexistente en detalle, pago y confirmación de un pedido de Alicia, sin ningún dato suyo (507ms)
+  ok 123 [desktop] › e2e\purchase-security.spec.ts:447:3 › 6 · aislamiento entre clientes y sesión › Bruno no puede pagar, cancelar ni recomprar el pedido de Alicia: 404 y nada cambia; su propio listado, carrito y lista no traen nada de ella (360ms)
+  ok 124 [desktop] › e2e\purchase-security.spec.ts:475:3 › 6 · aislamiento entre clientes y sesión › por el API del backend: Bruno recibe 404 en pedido, pagos y cancelación ajenos y 403 en las rutas de administración (139ms)
+  ok 125 [desktop] › e2e\purchase-security.spec.ts:491:3 › 6 · aislamiento entre clientes y sesión › las claves de idempotencia no cruzan clientes: Bruno reutiliza la de pago y la de pedido de Alicia y obtiene lo suyo, no lo de ella (391ms)
+  ok 126 [desktop] › e2e\purchase-security.spec.ts:520:3 › 6 · aislamiento entre clientes y sesión › sin sesión: las 7 rutas protegidas dan 302 a /ingresar?next=… sin cuerpo y las 6 con POST redirigen; la ficha es pública (solo su acción pide ingresar) (115ms)
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: chunked cookie decoded to invalid JSON, treating as absent. This usually indicates that cookie chunks from different writes were combined (e.g. response committed before all Set-Cookie headers were sent).
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient.getSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:2886:12)
+[WebServer]     at async SupabaseAuthClient.getClaims (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:6777:33)
+[WebServer]     at async resolveSession (.\frontend\src\lib\server\session.ts:13:27)
+[WebServer]     at async eval (.\frontend\src\middleware.ts:29:24)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient.getSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:2886:12)
+[WebServer]     at async SupabaseAuthClient.getClaims (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:6777:33)
+[WebServer]     at async resolveSession (.\frontend\src\lib\server\session.ts:13:27)
+[WebServer]     at async eval (.\frontend\src\middleware.ts:29:24)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient.getSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:2886:12)
+[WebServer]     at async SupabaseAuthClient.getClaims (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:6777:33)
+[WebServer]     at async resolveSession (.\frontend\src\lib\server\session.ts:13:27)
+[WebServer]     at async eval (.\frontend\src\middleware.ts:29:24)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient._emitInitialSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4424:12)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4416:9)
+[WebServer] @supabase/ssr: could not base64url-decode chunked cookie value, treating as absent. Cookie chunks may have been written partially across responses. Error: Invalid Base64-URL character "." at position 20
+[WebServer]     at stringFromBase64URL (.\frontend\node_modules\@supabase\ssr\src\utils\base64url.ts:120:13)
+[WebServer]     at decodeChunkedCookieValue (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:73:34)
+[WebServer]     at Object.getItem (.\frontend\node_modules\@supabase\ssr\src\cookies.ts:478:16)
+[WebServer]     at async getItemAsync (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:138:17)
+[WebServer]     at async SupabaseAuthClient.__loadSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3044:28)
+[WebServer]     at async SupabaseAuthClient._useSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:3001:22)
+[WebServer]     at async SupabaseAuthClient.getSession (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:2886:12)
+[WebServer]     at async SupabaseAuthClient.getClaims (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:6777:33)
+[WebServer]     at async resolveSession (.\frontend\src\lib\server\session.ts:13:27)
+[WebServer]     at async eval (.\frontend\src\middleware.ts:29:24)
+  ok 127 [desktop] › e2e\purchase-security.spec.ts:548:3 › 6 · aislamiento entre clientes y sesión › una cookie de sesión alterada o inventada no da acceso: 302 al ingreso y ningún dato (47ms)
+  ok 128 [desktop] › e2e\purchase-security.spec.ts:561:3 › 6 · aislamiento entre clientes y sesión › el navegador de Bruno no hereda nada de Alicia en la misma máquina: tras cambiar de cookies, su carrito y sus pedidos son los suyos (652ms)
+
+  16 skipped
+  112 passed (36.2s)
+# exit=0 duración=42.4s

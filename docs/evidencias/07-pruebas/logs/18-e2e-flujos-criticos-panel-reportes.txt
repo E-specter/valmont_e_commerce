@@ -1,0 +1,136 @@
+$ cd frontend && npx playwright test e2e/t141-admin-dashboard.spec.ts e2e/t167-reports.spec.ts e2e/t169-reports.spec.ts --reporter=list
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run playwright test e2e/t141-admin-dashboard.spec.ts e2e/t167-reports.spec.ts e2e/t169-reports.spec.ts --reporter=list
+[WebServer] npm notice run valmont-frontend@0.0.1 npx
+[WebServer] npm notice run astro dev --port 4322
+
+Running 124 tests using 6 workers
+
+  -    4 [mobile] › e2e\t169-reports.spec.ts:132:3 › API: las cifras sembradas (la verdad contra la que se compara la pantalla) › ventas: 4 pedidos pagados, 1 reembolsado; bruto, reembolsado y neto exactos; serie densa de 59 días
+  -    7 [mobile] › e2e\t169-reports.spec.ts:146:3 › API: las cifras sembradas (la verdad contra la que se compara la pantalla) › top: el reembolsado no cuenta; el despublicado sigue con status draft; orden por unidades
+  -    8 [mobile] › e2e\t169-reports.spec.ts:153:3 › API: las cifras sembradas (la verdad contra la que se compara la pantalla) › estados: los 8 siempre y en orden; 1 de cada uno de los sembrados; el pendiente vencido cuenta como expirado
+  -    9 [mobile] › e2e\t169-reports.spec.ts:160:3 › API: las cifras sembradas (la verdad contra la que se compara la pantalla) › rango de 367 días → 422 en `to` sin eco; de 366 → 200
+  -   10 [mobile] › e2e\t169-reports.spec.ts:175:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › KPI, detalle, top y estados coinciden con la API (bruto, reembolsado, neto, top, estados)
+  -   11 [mobile] › e2e\t169-reports.spec.ts:211:5 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › filtro por URL group=day: la tabla agrupa como el servidor y el selector lo refleja
+  -   12 [mobile] › e2e\t169-reports.spec.ts:211:5 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › filtro por URL group=week: la tabla agrupa como el servidor y el selector lo refleja
+  -   13 [mobile] › e2e\t169-reports.spec.ts:211:5 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › filtro por URL group=month: la tabla agrupa como el servidor y el selector lo refleja
+  -   14 [mobile] › e2e\t169-reports.spec.ts:231:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › selector unidades/ingresos: por URL y desde el formulario el top se reordena como el servidor
+  -   15 [mobile] › e2e\t169-reports.spec.ts:252:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › 367 días: el 422 del servidor sale junto a «Hasta» y no hay cifras; 366 días funciona
+  -   16 [mobile] › e2e\t169-reports.spec.ts:268:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › «Pedidos por estado»: 8 enlaces a /admin/pedidos y su recuento cuadra con el listado
+  -   17 [mobile] › e2e\t169-reports.spec.ts:293:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › R-3: el pendiente vencido, guardado aún como pendiente_pago, el reporte lo cuenta como «expirado» y el vigente como pendiente
+  -   18 [mobile] › e2e\t169-reports.spec.ts:306:3 › 2 · KPI «Ventas del período» del panel › coincide con el neto de 30 días de la API y de /admin/reportes, y enlaza a la pantalla
+  -   19 [mobile] › e2e\t169-reports.spec.ts:332:3 › 3 · el gráfico se pinta y la tabla equivalente sigue ahí › canvas con píxeles, nombre accesible y tabla «Detalle por período» visible; sin errores de consola
+  -   20 [mobile] › e2e\t169-reports.spec.ts:345:3 › 3 · el gráfico se pinta y la tabla equivalente sigue ahí › sin JavaScript las tres tablas siguen en la página y el gráfico queda oculto
+  -   21 [mobile] › e2e\t169-reports.spec.ts:361:3 › 4 · seguridad › sin sesión: la página redirige (302) al ingreso con next y sin datos; la API responde 401
+  -   22 [mobile] › e2e\t169-reports.spec.ts:378:3 › 4 · seguridad › un cliente (qa-*): «Sin permiso» con 403 privado, sin cifras ni gráfico; la API responde 403 en las tres rutas
+  -   23 [mobile] › e2e\t169-reports.spec.ts:398:3 › 4 · seguridad › ningún dato personal de clientes en la página ni en la API (nombre, teléfono, dirección, correo, ids)
+  -   24 [mobile] › e2e\t169-reports.spec.ts:408:3 › 4 · seguridad › la API de reportes rechaza entradas hostiles con 422 y sin trazas (group, sort, limit, fechas)
+  -   25 [mobile] › e2e\t169-reports.spec.ts:427:5 › 5 · menú del backoffice › en /admin/reportes: «Reportes» enlaza a la pantalla, está activo y no dice «Pronto»; clientes y auditoría sí
+  -   26 [mobile] › e2e\t169-reports.spec.ts:427:5 › 5 · menú del backoffice › en /admin: «Reportes» enlaza a la pantalla y no dice «Pronto»; clientes y auditoría sí
+  -   27 [mobile] › e2e\t169-reports.spec.ts:449:5 › 6 · accesibilidad y maquetación › axe (WCAG 2.2 AA) a 1440 px en /admin/reportes con datos y el gráfico dibujado, y en el panel con el KPI
+  -   28 [mobile] › e2e\t169-reports.spec.ts:449:5 › 6 · accesibilidad y maquetación › axe (WCAG 2.2 AA) a 375 px en /admin/reportes con datos y el gráfico dibujado, y en el panel con el KPI
+  -   29 [mobile] › e2e\t169-reports.spec.ts:461:5 › 6 · accesibilidad y maquetación › a 360 px la página no se desplaza en horizontal (reportes por día con 59 filas, y panel)
+  -   30 [mobile] › e2e\t169-reports.spec.ts:461:5 › 6 · accesibilidad y maquetación › a 375 px la página no se desplaza en horizontal (reportes por día con 59 filas, y panel)
+  -   31 [mobile] › e2e\t169-reports.spec.ts:461:5 › 6 · accesibilidad y maquetación › a 1440 px la página no se desplaza en horizontal (reportes por día con 59 filas, y panel)
+  -   32 [mobile] › e2e\t169-reports.spec.ts:472:3 › 6 · accesibilidad y maquetación › teclado: Tab llega a los filtros, Flecha cambia «Agrupar por», Intro aplica y un enlace de estado se abre con Intro
+  -    2 [mobile] › e2e\t141-admin-dashboard.spec.ts:73:3 › GET /reports/dashboard · contrato real › administrador: 200 private no-store con las claves exactas (REPORTS-D2) y sin datos personales
+  -   33 [mobile] › e2e\t141-admin-dashboard.spec.ts:90:3 › GET /reports/dashboard · contrato real › cada cifra y cada fila coincide con la de los listados equivalentes (CA-REPORTS-D1)
+  -   34 [mobile] › e2e\t141-admin-dashboard.spec.ts:115:3 › GET /reports/dashboard · contrato real › cliente: 403 con no-store y sin cifras; sin token: 401 con no-store
+  ok   1 [desktop] › e2e\t141-admin-dashboard.spec.ts:73:3 › GET /reports/dashboard · contrato real › administrador: 200 private no-store con las claves exactas (REPORTS-D2) y sin datos personales (84ms)
+  -   35 [mobile] › e2e\t141-admin-dashboard.spec.ts:130:3 › GET /reports/dashboard · contrato real › solo GET: POST, PUT, PATCH y DELETE responden 405
+  -   37 [mobile] › e2e\t141-admin-dashboard.spec.ts:137:3 › /admin · una sola petición de datos › el panel muestra las cifras del resumen y «Ventas del período» es un dato (no «No disponible»)
+  -   38 [mobile] › e2e\t141-admin-dashboard.spec.ts:152:3 › /admin · una sola petición de datos › el HTML recibido no trae identificadores de usuario ni la zona horaria del reporte
+  ok  36 [desktop] › e2e\t141-admin-dashboard.spec.ts:90:3 › GET /reports/dashboard · contrato real › cada cifra y cada fila coincide con la de los listados equivalentes (CA-REPORTS-D1) (180ms)
+  ok  40 [desktop] › e2e\t141-admin-dashboard.spec.ts:115:3 › GET /reports/dashboard · contrato real › cliente: 403 con no-store y sin cifras; sin token: 401 con no-store (17ms)
+  ok  41 [desktop] › e2e\t141-admin-dashboard.spec.ts:130:3 › GET /reports/dashboard · contrato real › solo GET: POST, PUT, PATCH y DELETE responden 405 (8ms)
+  -   39 [mobile] › e2e\t141-admin-dashboard.spec.ts:163:3 › /admin · una sola petición de datos › cliente: 403 y ninguna cifra; sin sesión: 302 al ingreso
+  -    6 [mobile] › e2e\t167-reports.spec.ts:87:3 › sin sesión y con un cliente › sin sesión → 302 al ingreso con next, privado, sin datos
+  -   43 [mobile] › e2e\t167-reports.spec.ts:95:3 › sin sesión y con un cliente › un cliente ve «Sin permiso» (403) y NINGUNA llamada a reportes
+  -   44 [mobile] › e2e\t167-reports.spec.ts:108:3 › sin sesión y con un cliente › un 401 del API de reportes cierra la sesión y lleva al ingreso
+  -   45 [mobile] › e2e\t167-reports.spec.ts:114:3 › sin sesión y con un cliente › un 403 del API de reportes muestra «Sin permiso» sin datos
+  -   46 [mobile] › e2e\t167-reports.spec.ts:125:3 › administrador: datos y gráfico › 1440: 200 privado, h1, menú «Reportes» activo sin «Pronto», KPI, gráfico PINTADO y tabla equivalente visible
+  -   47 [mobile] › e2e\t167-reports.spec.ts:155:3 › administrador: datos y gráfico › el chunk de Chart.js se pide SOLO en /admin/reportes (y no en el panel ni en la tienda)
+  -   48 [mobile] › e2e\t167-reports.spec.ts:168:3 › administrador: datos y gráfico › datos hostiles: el nombre con </script><script> es texto; no rompe ni ejecuta nada
+  -   49 [mobile] › e2e\t167-reports.spec.ts:178:3 › administrador: datos y gráfico › el top: «No disponible» solo en el borrador y enlaces a /admin/productos/{id}
+  -   50 [mobile] › e2e\t167-reports.spec.ts:187:3 › administrador: datos y gráfico › pedidos por estado: 8 enlaces a /admin/pedidos con status y el rango de la respuesta
+  -   51 [mobile] › e2e\t167-reports.spec.ts:201:3 › administrador: datos y gráfico › filtros: el formulario GET pone from, to, group y sort en la URL y el backend los recibe
+  -   52 [mobile] › e2e\t167-reports.spec.ts:218:3 › administrador: datos y gráfico › 422 de fechas: aviso junto a «Hasta» (aria-invalid) y los bloques sin datos
+  -   53 [mobile] › e2e\t167-reports.spec.ts:233:3 › administrador: datos y gráfico › bloques independientes: el top falla (503) y lo demás sigue; «Reintentar» recarga con los mismos filtros
+  -   54 [mobile] › e2e\t167-reports.spec.ts:246:3 › administrador: datos y gráfico › la red del backend cae solo para ventas: 200, «Reintentar» en ese bloque y sin trazas
+  -   55 [mobile] › e2e\t167-reports.spec.ts:258:3 › administrador: datos y gráfico › sin ventas: «Sin ventas en el período», sin gráfico, y los 8 estados en 0
+  -   56 [mobile] › e2e\t167-reports.spec.ts:270:5 › administrador: maquetación y accesibilidad › axe (WCAG 2.2 AA) a 1440 px con datos, con el gráfico dibujado
+  -   57 [mobile] › e2e\t167-reports.spec.ts:270:5 › administrador: maquetación y accesibilidad › axe (WCAG 2.2 AA) a 375 px con datos, con el gráfico dibujado
+  -   58 [mobile] › e2e\t167-reports.spec.ts:278:3 › administrador: maquetación y accesibilidad › axe en los estados vacío y de error parcial, a 375
+  -   59 [mobile] › e2e\t167-reports.spec.ts:287:5 › administrador: maquetación y accesibilidad › a 1440 px la PÁGINA no se desplaza en horizontal (las tablas se desplazan dentro)
+  -   60 [mobile] › e2e\t167-reports.spec.ts:287:5 › administrador: maquetación y accesibilidad › a 375 px la PÁGINA no se desplaza en horizontal (las tablas se desplazan dentro)
+  ok   5 [desktop] › e2e\t167-reports.spec.ts:87:3 › sin sesión y con un cliente › sin sesión → 302 al ingreso con next, privado, sin datos (242ms)
+  -   61 [mobile] › e2e\t167-reports.spec.ts:287:5 › administrador: maquetación y accesibilidad › a 360 px la PÁGINA no se desplaza en horizontal (las tablas se desplazan dentro)
+  -   63 [mobile] › e2e\t167-reports.spec.ts:303:3 › administrador: maquetación y accesibilidad › a 375 px los controles tienen objetivos táctiles de 44 px (también los enlaces de las tablas, como en el listado de pedidos)
+  ok  42 [desktop] › e2e\t141-admin-dashboard.spec.ts:137:3 › /admin · una sola petición de datos › el panel muestra las cifras del resumen y «Ventas del período» es un dato (no «No disponible») (694ms)
+  -   64 [mobile] › e2e\t167-reports.spec.ts:319:3 › administrador: maquetación y accesibilidad › a 375 px «Reintentar» (bloque en error) y los controles de la página con error miden 44 px
+  -   66 [mobile] › e2e\t167-reports.spec.ts:335:3 › administrador: maquetación y accesibilidad › maquetación a 1440 frente al frame `bo/06-reportes` (211:1107): barra lateral, 4 KPI en fila, gráfico y detalle apilados, top 1,87:1 con estados
+  -   67 [mobile] › e2e\t167-reports.spec.ts:364:3 › administrador: maquetación y accesibilidad › a 375 px los KPI se apilan, el gráfico cabe y hay captura (frame móvil 213:1707)
+  -   68 [mobile] › e2e\t167-reports.spec.ts:379:3 › administrador: sin JavaScript y con movimiento reducido › sin JavaScript la página llega completa por SSR: tablas visibles y gráfico oculto
+  -   69 [mobile] › e2e\t167-reports.spec.ts:393:3 › administrador: sin JavaScript y con movimiento reducido › con prefers-reduced-motion: reduce el gráfico se dibuja igual (sin animar) y la tabla sigue visible
+  -   70 [mobile] › e2e\t167-reports.spec.ts:404:3 › administrador: sin JavaScript y con movimiento reducido › si falla la carga de chart.js el gráfico no aparece y la tabla sigue siendo la lectura completa
+  ok  65 [desktop] › e2e\t141-admin-dashboard.spec.ts:152:3 › /admin · una sola petición de datos › el HTML recibido no trae identificadores de usuario ni la zona horaria del reporte (126ms)
+  ok  62 [desktop] › e2e\t167-reports.spec.ts:95:3 › sin sesión y con un cliente › un cliente ve «Sin permiso» (403) y NINGUNA llamada a reportes (277ms)
+  -   71 [mobile] › e2e\t167-reports.spec.ts:420:3 › humo con el backend real › el administrador real ve /admin/reportes con datos del servidor
+  ok  72 [desktop] › e2e\t141-admin-dashboard.spec.ts:163:3 › /admin · una sola petición de datos › cliente: 403 y ninguna cifra; sin sesión: 302 al ingreso (75ms)
+  ok  73 [desktop] › e2e\t167-reports.spec.ts:108:3 › sin sesión y con un cliente › un 401 del API de reportes cierra la sesión y lleva al ingreso (329ms)
+  ok  74 [desktop] › e2e\t167-reports.spec.ts:114:3 › sin sesión y con un cliente › un 403 del API de reportes muestra «Sin permiso» sin datos (190ms)
+  ok  75 [desktop] › e2e\t167-reports.spec.ts:125:3 › administrador: datos y gráfico › 1440: 200 privado, h1, menú «Reportes» activo sin «Pronto», KPI, gráfico PINTADO y tabla equivalente visible (428ms)
+  ok  76 [desktop] › e2e\t167-reports.spec.ts:155:3 › administrador: datos y gráfico › el chunk de Chart.js se pide SOLO en /admin/reportes (y no en el panel ni en la tienda) (400ms)
+  ok  77 [desktop] › e2e\t167-reports.spec.ts:168:3 › administrador: datos y gráfico › datos hostiles: el nombre con </script><script> es texto; no rompe ni ejecuta nada (247ms)
+  ok  78 [desktop] › e2e\t167-reports.spec.ts:178:3 › administrador: datos y gráfico › el top: «No disponible» solo en el borrador y enlaces a /admin/productos/{id} (254ms)
+  ok  79 [desktop] › e2e\t167-reports.spec.ts:187:3 › administrador: datos y gráfico › pedidos por estado: 8 enlaces a /admin/pedidos con status y el rango de la respuesta (246ms)
+  ok   3 [desktop] › e2e\t169-reports.spec.ts:132:3 › API: las cifras sembradas (la verdad contra la que se compara la pantalla) › ventas: 4 pedidos pagados, 1 reembolsado; bruto, reembolsado y neto exactos; serie densa de 59 días (4ms)
+  ok  81 [desktop] › e2e\t169-reports.spec.ts:146:3 › API: las cifras sembradas (la verdad contra la que se compara la pantalla) › top: el reembolsado no cuenta; el despublicado sigue con status draft; orden por unidades (2ms)
+  ok  82 [desktop] › e2e\t169-reports.spec.ts:153:3 › API: las cifras sembradas (la verdad contra la que se compara la pantalla) › estados: los 8 siempre y en orden; 1 de cada uno de los sembrados; el pendiente vencido cuenta como expirado (2ms)
+  ok  83 [desktop] › e2e\t169-reports.spec.ts:160:3 › API: las cifras sembradas (la verdad contra la que se compara la pantalla) › rango de 367 días → 422 en `to` sin eco; de 366 → 200 (44ms)
+  ok  80 [desktop] › e2e\t167-reports.spec.ts:201:3 › administrador: datos y gráfico › filtros: el formulario GET pone from, to, group y sort en la URL y el backend los recibe (632ms)
+  ok  84 [desktop] › e2e\t169-reports.spec.ts:175:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › KPI, detalle, top y estados coinciden con la API (bruto, reembolsado, neto, top, estados) (980ms)
+  ok  85 [desktop] › e2e\t167-reports.spec.ts:218:3 › administrador: datos y gráfico › 422 de fechas: aviso junto a «Hasta» (aria-invalid) y los bloques sin datos (995ms)
+  ok  86 [desktop] › e2e\t169-reports.spec.ts:211:5 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › filtro por URL group=day: la tabla agrupa como el servidor y el selector lo refleja (514ms)
+  ok  87 [desktop] › e2e\t167-reports.spec.ts:233:3 › administrador: datos y gráfico › bloques independientes: el top falla (503) y lo demás sigue; «Reintentar» recarga con los mismos filtros (401ms)
+  ok  89 [desktop] › e2e\t167-reports.spec.ts:246:3 › administrador: datos y gráfico › la red del backend cae solo para ventas: 200, «Reintentar» en ese bloque y sin trazas (202ms)
+  ok  88 [desktop] › e2e\t169-reports.spec.ts:211:5 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › filtro por URL group=week: la tabla agrupa como el servidor y el selector lo refleja (500ms)
+  ok  90 [desktop] › e2e\t167-reports.spec.ts:258:3 › administrador: datos y gráfico › sin ventas: «Sin ventas en el período», sin gráfico, y los 8 estados en 0 (201ms)
+  ok  91 [desktop] › e2e\t169-reports.spec.ts:211:5 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › filtro por URL group=month: la tabla agrupa como el servidor y el selector lo refleja (453ms)
+  ok  92 [desktop] › e2e\t167-reports.spec.ts:270:5 › administrador: maquetación y accesibilidad › axe (WCAG 2.2 AA) a 1440 px con datos, con el gráfico dibujado (1.2s)
+  ok  93 [desktop] › e2e\t169-reports.spec.ts:231:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › selector unidades/ingresos: por URL y desde el formulario el top se reordena como el servidor (1.2s)
+  ok  94 [desktop] › e2e\t167-reports.spec.ts:270:5 › administrador: maquetación y accesibilidad › axe (WCAG 2.2 AA) a 375 px con datos, con el gráfico dibujado (1.0s)
+  ok  95 [desktop] › e2e\t169-reports.spec.ts:252:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › 367 días: el 422 del servidor sale junto a «Hasta» y no hay cifras; 366 días funciona (1.6s)
+  ok  96 [desktop] › e2e\t167-reports.spec.ts:278:3 › administrador: maquetación y accesibilidad › axe en los estados vacío y de error parcial, a 375 (1.5s)
+  ok  98 [desktop] › e2e\t167-reports.spec.ts:287:5 › administrador: maquetación y accesibilidad › a 1440 px la PÁGINA no se desplaza en horizontal (las tablas se desplazan dentro) (418ms)
+  ok  99 [desktop] › e2e\t167-reports.spec.ts:287:5 › administrador: maquetación y accesibilidad › a 375 px la PÁGINA no se desplaza en horizontal (las tablas se desplazan dentro) (314ms)
+  ok 100 [desktop] › e2e\t167-reports.spec.ts:287:5 › administrador: maquetación y accesibilidad › a 360 px la PÁGINA no se desplaza en horizontal (las tablas se desplazan dentro) (362ms)
+  ok 101 [desktop] › e2e\t167-reports.spec.ts:303:3 › administrador: maquetación y accesibilidad › a 375 px los controles tienen objetivos táctiles de 44 px (también los enlaces de las tablas, como en el listado de pedidos) (219ms)
+  ok 102 [desktop] › e2e\t167-reports.spec.ts:319:3 › administrador: maquetación y accesibilidad › a 375 px «Reintentar» (bloque en error) y los controles de la página con error miden 44 px (249ms)
+  ok 103 [desktop] › e2e\t167-reports.spec.ts:335:3 › administrador: maquetación y accesibilidad › maquetación a 1440 frente al frame `bo/06-reportes` (211:1107): barra lateral, 4 KPI en fila, gráfico y detalle apilados, top 1,87:1 con estados (792ms)
+  ok 104 [desktop] › e2e\t167-reports.spec.ts:364:3 › administrador: maquetación y accesibilidad › a 375 px los KPI se apilan, el gráfico cabe y hay captura (frame móvil 213:1707) (537ms)
+  ok 105 [desktop] › e2e\t167-reports.spec.ts:379:3 › administrador: sin JavaScript y con movimiento reducido › sin JavaScript la página llega completa por SSR: tablas visibles y gráfico oculto (278ms)
+  ok 106 [desktop] › e2e\t167-reports.spec.ts:393:3 › administrador: sin JavaScript y con movimiento reducido › con prefers-reduced-motion: reduce el gráfico se dibuja igual (sin animar) y la tabla sigue visible (306ms)
+  ok  97 [desktop] › e2e\t169-reports.spec.ts:268:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › «Pedidos por estado»: 8 enlaces a /admin/pedidos y su recuento cuadra con el listado (4.8s)
+  ok 107 [desktop] › e2e\t167-reports.spec.ts:404:3 › administrador: sin JavaScript y con movimiento reducido › si falla la carga de chart.js el gráfico no aparece y la tabla sigue siendo la lectura completa (809ms)
+  ok 108 [desktop] › e2e\t169-reports.spec.ts:293:3 › 1 · /admin/reportes: la pantalla muestra lo que dice el servidor › R-3: el pendiente vencido, guardado aún como pendiente_pago, el reporte lo cuenta como «expirado» y el vigente como pendiente (1ms)
+  ok 110 [desktop] › e2e\t169-reports.spec.ts:306:3 › 2 · KPI «Ventas del período» del panel › coincide con el neto de 30 días de la API y de /admin/reportes, y enlaza a la pantalla (1.2s)
+  ok 111 [desktop] › e2e\t169-reports.spec.ts:332:3 › 3 · el gráfico se pinta y la tabla equivalente sigue ahí › canvas con píxeles, nombre accesible y tabla «Detalle por período» visible; sin errores de consola (620ms)
+  ok 109 [desktop] › e2e\t167-reports.spec.ts:420:3 › humo con el backend real › el administrador real ve /admin/reportes con datos del servidor (1.7s)
+  ok 112 [desktop] › e2e\t169-reports.spec.ts:345:3 › 3 · el gráfico se pinta y la tabla equivalente sigue ahí › sin JavaScript las tres tablas siguen en la página y el gráfico queda oculto (328ms)
+  ok 113 [desktop] › e2e\t169-reports.spec.ts:361:3 › 4 · seguridad › sin sesión: la página redirige (302) al ingreso con next y sin datos; la API responde 401 (38ms)
+  ok 114 [desktop] › e2e\t169-reports.spec.ts:378:3 › 4 · seguridad › un cliente (qa-*): «Sin permiso» con 403 privado, sin cifras ni gráfico; la API responde 403 en las tres rutas (254ms)
+  ok 115 [desktop] › e2e\t169-reports.spec.ts:398:3 › 4 · seguridad › ningún dato personal de clientes en la página ni en la API (nombre, teléfono, dirección, correo, ids) (496ms)
+  ok 116 [desktop] › e2e\t169-reports.spec.ts:408:3 › 4 · seguridad › la API de reportes rechaza entradas hostiles con 422 y sin trazas (group, sort, limit, fechas) (45ms)
+  ok 117 [desktop] › e2e\t169-reports.spec.ts:427:5 › 5 · menú del backoffice › en /admin/reportes: «Reportes» enlaza a la pantalla, está activo y no dice «Pronto»; clientes y auditoría sí (499ms)
+  ok 118 [desktop] › e2e\t169-reports.spec.ts:427:5 › 5 · menú del backoffice › en /admin: «Reportes» enlaza a la pantalla y no dice «Pronto»; clientes y auditoría sí (344ms)
+  ok 119 [desktop] › e2e\t169-reports.spec.ts:449:5 › 6 · accesibilidad y maquetación › axe (WCAG 2.2 AA) a 1440 px en /admin/reportes con datos y el gráfico dibujado, y en el panel con el KPI (1.9s)
+  ok 120 [desktop] › e2e\t169-reports.spec.ts:449:5 › 6 · accesibilidad y maquetación › axe (WCAG 2.2 AA) a 375 px en /admin/reportes con datos y el gráfico dibujado, y en el panel con el KPI (1.9s)
+  ok 121 [desktop] › e2e\t169-reports.spec.ts:461:5 › 6 · accesibilidad y maquetación › a 360 px la página no se desplaza en horizontal (reportes por día con 59 filas, y panel) (673ms)
+  ok 122 [desktop] › e2e\t169-reports.spec.ts:461:5 › 6 · accesibilidad y maquetación › a 375 px la página no se desplaza en horizontal (reportes por día con 59 filas, y panel) (521ms)
+  ok 123 [desktop] › e2e\t169-reports.spec.ts:461:5 › 6 · accesibilidad y maquetación › a 1440 px la página no se desplaza en horizontal (reportes por día con 59 filas, y panel) (586ms)
+  ok 124 [desktop] › e2e\t169-reports.spec.ts:472:3 › 6 · accesibilidad y maquetación › teclado: Tab llega a los filtros, Flecha cambia «Agrupar por», Intro aplica y un enlace de estado se abre con Intro (2.1s)
+
+  62 skipped
+  62 passed (37.8s)
+# exit=0 duración=43.7s

@@ -1,0 +1,28 @@
+$ cd frontend && npm run build
+npm notice run valmont-frontend@0.0.1 build
+npm notice run astro build
+13:43:52 [@astrojs/node] Enabling sessions with filesystem storage
+13:43:52 [types] Generated 78ms
+13:43:52 [build] output: "static"
+13:43:52 [build] mode: "server"
+13:43:52 [build] directory: .\frontend\dist\
+13:43:52 [build] adapter: @astrojs/node
+13:43:52 [build] Collecting build info...
+13:43:52 [build] ✓ Completed in 115ms.
+13:43:52 [build] Building server entrypoints...
+13:43:53 [assets] Copying fonts (4 files)...
+13:43:54 [vite] ✓ built in 1.10s
+13:43:54 [vite] ✓ built in 535ms
+13:43:54 [vite] ✓ built in 149ms
+
+ prerendering static routes 
+13:43:54   ├─ /nosotros/index.html (+125ms) 
+13:43:54   ├─ /privacidad/index.html (+14ms) 
+13:43:54   ├─ /terminos/index.html (+8ms) 
+13:43:54 ✓ Completed in 171ms.
+
+13:43:54 [build] Rearranging server assets...
+13:43:54 [build] ✓ Completed in 2.09s.
+13:43:54 [build] Server built in 2.21s
+13:43:54 [build] Complete!
+# exit=0 duración=7.7s

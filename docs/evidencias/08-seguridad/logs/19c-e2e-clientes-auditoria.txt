@@ -1,0 +1,110 @@
+$ cd frontend && npx playwright test e2e/t226-clientes-auditoria.spec.ts
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run playwright test e2e/t226-clientes-auditoria.spec.ts
+[WebServer] npm notice run valmont-frontend@0.0.1 npx
+[WebServer] npm notice run astro dev --port 4322
+
+Running 98 tests using 2 workers
+
+  -   2 [mobile] › e2e\t226-clientes-auditoria.spec.ts:130:3 › acceso › sin sesión: las cuatro rutas redirigen al ingreso con next, no-store y sin cuerpo
+  -   3 [mobile] › e2e\t226-clientes-auditoria.spec.ts:142:3 › acceso › un cliente: 403 «No tienes permiso», no-store y ningún dato en las cuatro rutas; no deja ninguna fila de apertura
+  -   4 [mobile] › e2e\t226-clientes-auditoria.spec.ts:154:3 › acceso › un cliente en el navegador ve «Sin permiso» y ningún menú de administración con datos
+  -   5 [mobile] › e2e\t226-clientes-auditoria.spec.ts:161:3 › acceso › un cliente no puede abrir la entrada de auditoría de un cambio de estado
+  -   6 [mobile] › e2e\t226-clientes-auditoria.spec.ts:167:3 › acceso › HEAD y POST sobre el detalle de un cliente: 405 con Allow: GET, no-store y SIN fila de auditoría
+  -   7 [mobile] › e2e\t226-clientes-auditoria.spec.ts:183:3 › lista de clientes › 200 privado, h1, menú «Clientes» activo sin «Pronto» y sin errores de consola
+  -   8 [mobile] › e2e\t226-clientes-auditoria.spec.ts:200:3 › lista de clientes › busca por NOMBRE sin tildes ni mayúsculas, y por CORREO; el nombre abre el detalle
+  -   9 [mobile] › e2e\t226-clientes-auditoria.spec.ts:218:3 › lista de clientes › el rol filtra: «Administradores» deja al administrador de la suite y conserva q; «Clientes» no lo trae
+  -  10 [mobile] › e2e\t226-clientes-auditoria.spec.ts:229:3 › lista de clientes › vacío con filtros y página fuera de rango se distinguen y se puede salir de ellos
+  -  11 [mobile] › e2e\t226-clientes-auditoria.spec.ts:240:3 › lista de clientes › parámetros ajenos o inválidos no rompen la página (role=otro, page=0, claves extra)
+  -  12 [mobile] › e2e\t226-clientes-auditoria.spec.ts:245:3 › lista de clientes › la lista, los filtros y la paginación NO dejan ninguna fila de auditoría (ni de aperturas ni de nada del administrador)
+  -  13 [mobile] › e2e\t226-clientes-auditoria.spec.ts:264:3 › lista de clientes › pasar el ratón por los enlaces de la lista no precarga ni abre ninguna ficha (PV-5: sin prefetch)
+  -  14 [mobile] › e2e\t226-clientes-auditoria.spec.ts:280:3 › lista de clientes › ningún dato personal en el <title>, en atributos ni en los enlaces de fila; el volver no lleva q
+  -  15 [mobile] › e2e\t226-clientes-auditoria.spec.ts:298:3 › detalle de cliente › perfil completo, aviso de auditoría, pedidos y enlaces; abrirlo deja EXACTAMENTE una fila identity.customer_viewed
+  -  16 [mobile] › e2e\t226-clientes-auditoria.spec.ts:335:3 › detalle de cliente › abrirlo dos veces deja dos filas; recargar es otra apertura; volver a la lista no deja ninguna
+  -  17 [mobile] › e2e\t226-clientes-auditoria.spec.ts:345:3 › detalle de cliente › la ficha de un cliente sin datos usa «Sin correo»/«No registrado» donde corresponde y no inventa nada
+  -  18 [mobile] › e2e\t226-clientes-auditoria.spec.ts:353:3 › detalle de cliente › un UUID inexistente, un id que no es UUID y un cliente: 404/404/403 y NINGUNA fila de apertura; no-store en todas
+  -  19 [mobile] › e2e\t226-clientes-auditoria.spec.ts:367:3 › detalle de cliente › PV-1/PV-2 en el HTML real: no-store, noindex, sin fecha ISO, teléfono y correo una sola vez, sin preferences ni islas
+  -  20 [mobile] › e2e\t226-clientes-auditoria.spec.ts:384:3 › detalle de cliente › D-072: el API del detalle no trae birth_date aunque el perfil la tenga; /me sigue devolviéndola a su dueño
+  -  21 [mobile] › e2e\t226-clientes-auditoria.spec.ts:394:3 › detalle de cliente › «Ver su actividad» y «Ver quién consultó este perfil» llevan a Auditoría con el filtro y el chip
+  -  22 [mobile] › e2e\t226-clientes-auditoria.spec.ts:411:3 › auditoría › 200 privado, h1, menú «Auditoría» activo sin «Pronto», filtros y tabla con caption
+  -  23 [mobile] › e2e\t226-clientes-auditoria.spec.ts:429:3 › auditoría › filtra por acción y entidad con el formulario (sin JavaScript) y ve las aperturas del perfil
+  -  24 [mobile] › e2e\t226-clientes-auditoria.spec.ts:448:3 › auditoría › filtra por ACTOR: por nombre sin tildes y por correo; con actor_id sale el chip y se quita
+  -  25 [mobile] › e2e\t226-clientes-auditoria.spec.ts:468:3 › auditoría › filtra por fecha de Lima: hoy incluye las entradas de la suite; ayer no
+  -  26 [mobile] › e2e\t226-clientes-auditoria.spec.ts:476:3 › auditoría › 422 junto a su campo y sin tabla: entity_id sin entidad y fecha fuera de 2000–2100
+  -  27 [mobile] › e2e\t226-clientes-auditoria.spec.ts:488:3 › auditoría › parámetros ajenos o inválidos no rompen la página
+  -  28 [mobile] › e2e\t226-clientes-auditoria.spec.ts:493:3 › auditoría › pagina el registro sin perder filtros; leer el registro (lista, página 2, fuera de rango) NO deja ninguna fila
+  -  29 [mobile] › e2e\t226-clientes-auditoria.spec.ts:507:3 › auditoría › abre una entrada de cambio de estado: antes «pagado», después «en_preparacion», actor y rol
+  -  30 [mobile] › e2e\t226-clientes-auditoria.spec.ts:532:3 › auditoría › abre una entrada identity.customer_viewed: after {scope: profile}, Antes en «—» y sin datos del perfil
+  -  31 [mobile] › e2e\t226-clientes-auditoria.spec.ts:545:3 › auditoría › identificadores inválidos, inexistentes y de otro tipo: 404 con no-store y sin llamar a nada que escriba
+  -  32 [mobile] › e2e\t226-clientes-auditoria.spec.ts:555:3 › auditoría › un administrador no puede escribir en el registro: POST/PUT/PATCH/DELETE → 405 y ninguna fila nueva
+  -  33 [mobile] › e2e\t226-clientes-auditoria.spec.ts:565:3 › pedidos por cliente › ?user_id= filtra, el chip «Cliente» se quita y vuelve a /admin/pedidos conservando el resto
+  -  34 [mobile] › e2e\t226-clientes-auditoria.spec.ts:575:3 › pedidos por cliente › un cliente sin pedidos da el vacío sin revelar la cuenta; un user_id inválido no rompe
+  -  35 [mobile] › e2e\t226-clientes-auditoria.spec.ts:585:3 › pedidos por cliente › abrir un pedido desde la lista filtrada y volver conserva el filtro; «Ver cliente» abre la ficha (y la audita una vez)
+  -  36 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Clientes, lista: axe sin violaciones a 1280
+  -  37 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Clientes, lista: axe sin violaciones a 375
+  -  38 [mobile] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Clientes, lista: sin desbordar a 320
+  -  39 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Cliente, detalle: axe sin violaciones a 1280
+  -  40 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Cliente, detalle: axe sin violaciones a 375
+  -  41 [mobile] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Cliente, detalle: sin desbordar a 320
+  -  42 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Auditoría, lista: axe sin violaciones a 1280
+  -  43 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Auditoría, lista: axe sin violaciones a 375
+  -  44 [mobile] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Auditoría, lista: sin desbordar a 320
+  -  45 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Auditoría, detalle: axe sin violaciones a 1280
+  -  46 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Auditoría, detalle: axe sin violaciones a 375
+  -  47 [mobile] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Auditoría, detalle: sin desbordar a 320
+  -  48 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Pedidos por cliente: axe sin violaciones a 1280
+  -  49 [mobile] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Pedidos por cliente: axe sin violaciones a 375
+  ok  1 [desktop] › e2e\t226-clientes-auditoria.spec.ts:130:3 › acceso › sin sesión: las cuatro rutas redirigen al ingreso con next, no-store y sin cuerpo (418ms)
+  ok 51 [desktop] › e2e\t226-clientes-auditoria.spec.ts:142:3 › acceso › un cliente: 403 «No tienes permiso», no-store y ningún dato en las cuatro rutas; no deja ninguna fila de apertura (336ms)
+  ok 52 [desktop] › e2e\t226-clientes-auditoria.spec.ts:154:3 › acceso › un cliente en el navegador ve «Sin permiso» y ningún menú de administración con datos (186ms)
+  ok 53 [desktop] › e2e\t226-clientes-auditoria.spec.ts:161:3 › acceso › un cliente no puede abrir la entrada de auditoría de un cambio de estado (27ms)
+  -  50 [mobile] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Pedidos por cliente: sin desbordar a 320
+  ok 54 [desktop] › e2e\t226-clientes-auditoria.spec.ts:167:3 › acceso › HEAD y POST sobre el detalle de un cliente: 405 con Allow: GET, no-store y SIN fila de auditoría (268ms)
+  ok 55 [desktop] › e2e\t226-clientes-auditoria.spec.ts:183:3 › lista de clientes › 200 privado, h1, menú «Clientes» activo sin «Pronto» y sin errores de consola (195ms)
+  ok 56 [desktop] › e2e\t226-clientes-auditoria.spec.ts:200:3 › lista de clientes › busca por NOMBRE sin tildes ni mayúsculas, y por CORREO; el nombre abre el detalle (498ms)
+  ok 57 [desktop] › e2e\t226-clientes-auditoria.spec.ts:218:3 › lista de clientes › el rol filtra: «Administradores» deja al administrador de la suite y conserva q; «Clientes» no lo trae (350ms)
+  ok 58 [desktop] › e2e\t226-clientes-auditoria.spec.ts:229:3 › lista de clientes › vacío con filtros y página fuera de rango se distinguen y se puede salir de ellos (444ms)
+  ok 59 [desktop] › e2e\t226-clientes-auditoria.spec.ts:240:3 › lista de clientes › parámetros ajenos o inválidos no rompen la página (role=otro, page=0, claves extra) (156ms)
+  ok 60 [desktop] › e2e\t226-clientes-auditoria.spec.ts:245:3 › lista de clientes › la lista, los filtros y la paginación NO dejan ninguna fila de auditoría (ni de aperturas ni de nada del administrador) (857ms)
+  ok 61 [desktop] › e2e\t226-clientes-auditoria.spec.ts:264:3 › lista de clientes › pasar el ratón por los enlaces de la lista no precarga ni abre ninguna ficha (PV-5: sin prefetch) (1.1s)
+  ok 62 [desktop] › e2e\t226-clientes-auditoria.spec.ts:280:3 › lista de clientes › ningún dato personal en el <title>, en atributos ni en los enlaces de fila; el volver no lleva q (189ms)
+  ok 63 [desktop] › e2e\t226-clientes-auditoria.spec.ts:298:3 › detalle de cliente › perfil completo, aviso de auditoría, pedidos y enlaces; abrirlo deja EXACTAMENTE una fila identity.customer_viewed (750ms)
+  ok 64 [desktop] › e2e\t226-clientes-auditoria.spec.ts:335:3 › detalle de cliente › abrirlo dos veces deja dos filas; recargar es otra apertura; volver a la lista no deja ninguna (627ms)
+  ok 65 [desktop] › e2e\t226-clientes-auditoria.spec.ts:345:3 › detalle de cliente › la ficha de un cliente sin datos usa «Sin correo»/«No registrado» donde corresponde y no inventa nada (172ms)
+  ok 66 [desktop] › e2e\t226-clientes-auditoria.spec.ts:353:3 › detalle de cliente › un UUID inexistente, un id que no es UUID y un cliente: 404/404/403 y NINGUNA fila de apertura; no-store en todas (268ms)
+  ok 67 [desktop] › e2e\t226-clientes-auditoria.spec.ts:367:3 › detalle de cliente › PV-1/PV-2 en el HTML real: no-store, noindex, sin fecha ISO, teléfono y correo una sola vez, sin preferences ni islas (33ms)
+  ok 68 [desktop] › e2e\t226-clientes-auditoria.spec.ts:384:3 › detalle de cliente › D-072: el API del detalle no trae birth_date aunque el perfil la tenga; /me sigue devolviéndola a su dueño (21ms)
+  ok 69 [desktop] › e2e\t226-clientes-auditoria.spec.ts:394:3 › detalle de cliente › «Ver su actividad» y «Ver quién consultó este perfil» llevan a Auditoría con el filtro y el chip (504ms)
+  ok 70 [desktop] › e2e\t226-clientes-auditoria.spec.ts:411:3 › auditoría › 200 privado, h1, menú «Auditoría» activo sin «Pronto», filtros y tabla con caption (220ms)
+  ok 71 [desktop] › e2e\t226-clientes-auditoria.spec.ts:429:3 › auditoría › filtra por acción y entidad con el formulario (sin JavaScript) y ve las aperturas del perfil (494ms)
+  ok 72 [desktop] › e2e\t226-clientes-auditoria.spec.ts:448:3 › auditoría › filtra por ACTOR: por nombre sin tildes y por correo; con actor_id sale el chip y se quita (728ms)
+  ok 73 [desktop] › e2e\t226-clientes-auditoria.spec.ts:468:3 › auditoría › filtra por fecha de Lima: hoy incluye las entradas de la suite; ayer no (258ms)
+  ok 74 [desktop] › e2e\t226-clientes-auditoria.spec.ts:476:3 › auditoría › 422 junto a su campo y sin tabla: entity_id sin entidad y fecha fuera de 2000–2100 (263ms)
+  ok 75 [desktop] › e2e\t226-clientes-auditoria.spec.ts:488:3 › auditoría › parámetros ajenos o inválidos no rompen la página (202ms)
+  ok 76 [desktop] › e2e\t226-clientes-auditoria.spec.ts:493:3 › auditoría › pagina el registro sin perder filtros; leer el registro (lista, página 2, fuera de rango) NO deja ninguna fila (586ms)
+  ok 77 [desktop] › e2e\t226-clientes-auditoria.spec.ts:507:3 › auditoría › abre una entrada de cambio de estado: antes «pagado», después «en_preparacion», actor y rol (318ms)
+  ok 78 [desktop] › e2e\t226-clientes-auditoria.spec.ts:532:3 › auditoría › abre una entrada identity.customer_viewed: after {scope: profile}, Antes en «—» y sin datos del perfil (284ms)
+  ok 79 [desktop] › e2e\t226-clientes-auditoria.spec.ts:545:3 › auditoría › identificadores inválidos, inexistentes y de otro tipo: 404 con no-store y sin llamar a nada que escriba (336ms)
+  ok 80 [desktop] › e2e\t226-clientes-auditoria.spec.ts:555:3 › auditoría › un administrador no puede escribir en el registro: POST/PUT/PATCH/DELETE → 405 y ninguna fila nueva (213ms)
+  ok 81 [desktop] › e2e\t226-clientes-auditoria.spec.ts:565:3 › pedidos por cliente › ?user_id= filtra, el chip «Cliente» se quita y vuelve a /admin/pedidos conservando el resto (259ms)
+  ok 82 [desktop] › e2e\t226-clientes-auditoria.spec.ts:575:3 › pedidos por cliente › un cliente sin pedidos da el vacío sin revelar la cuenta; un user_id inválido no rompe (332ms)
+  ok 83 [desktop] › e2e\t226-clientes-auditoria.spec.ts:585:3 › pedidos por cliente › abrir un pedido desde la lista filtrada y volver conserva el filtro; «Ver cliente» abre la ficha (y la audita una vez) (613ms)
+  ok 84 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Clientes, lista: axe sin violaciones a 1280 (655ms)
+  ok 85 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Clientes, lista: axe sin violaciones a 375 (598ms)
+  ok 86 [desktop] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Clientes, lista: sin desbordar a 320 (193ms)
+  ok 87 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Cliente, detalle: axe sin violaciones a 1280 (696ms)
+  ok 88 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Cliente, detalle: axe sin violaciones a 375 (640ms)
+  ok 89 [desktop] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Cliente, detalle: sin desbordar a 320 (170ms)
+  ok 90 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Auditoría, lista: axe sin violaciones a 1280 (695ms)
+  ok 91 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Auditoría, lista: axe sin violaciones a 375 (643ms)
+  ok 92 [desktop] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Auditoría, lista: sin desbordar a 320 (173ms)
+  ok 93 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Auditoría, detalle: axe sin violaciones a 1280 (688ms)
+  ok 94 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Auditoría, detalle: axe sin violaciones a 375 (678ms)
+  ok 95 [desktop] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Auditoría, detalle: sin desbordar a 320 (255ms)
+  ok 96 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Pedidos por cliente: axe sin violaciones a 1280 (642ms)
+  ok 97 [desktop] › e2e\t226-clientes-auditoria.spec.ts:618:7 › accesibilidad › Pedidos por cliente: axe sin violaciones a 375 (629ms)
+  ok 98 [desktop] › e2e\t226-clientes-auditoria.spec.ts:626:5 › accesibilidad › Pedidos por cliente: sin desbordar a 320 (151ms)
+
+  49 skipped
+  49 passed (33.5s)
+# exit=0 duración=39.6s

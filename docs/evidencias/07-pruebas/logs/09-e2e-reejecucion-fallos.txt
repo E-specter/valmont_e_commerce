@@ -1,0 +1,252 @@
+$ cd frontend && E2E_PORT=4322 npx playwright test e2e/assistant-degraded.spec.ts e2e/assistant-flow.spec.ts e2e/t216-admin-promotion-form.spec.ts e2e/t143-store-regression.spec.ts
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run playwright test e2e/assistant-degraded.spec.ts e2e/assistant-flow.spec.ts e2e/t216-admin-promotion-form.spec.ts e2e/t143-store-regression.spec.ts
+[WebServer] npm notice run valmont-frontend@0.0.1 npx
+[WebServer] npm notice run astro dev --port 4322
+
+Running 200 tests using 8 workers
+
+  ok   2 [desktop] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › ficha (/relojes/demo-jade-39) (2.3s)
+  ok   9 [desktop] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › muestrario-ui-b (/dev/ui-b) (2.1s)
+  ok   1 [desktop] › e2e\assistant-degraded.spec.ts:127:5 › CA-ASSISTANT-18 · ASSISTANT_PROVIDER=off › el widget abre «El asistente no está disponible por ahora» con enlace al catálogo, sin campo de texto ni mensajes (993ms)
+  ok  11 [desktop] › e2e\assistant-degraded.spec.ts:138:5 › CA-ASSISTANT-18 · ASSISTANT_PROVIDER=off › por el BFF: una pregunta libre responde 200 degradado con tarjetas leídas de la BD (precio real), nunca 5xx (266ms)
+  ok  12 [desktop] › e2e\assistant-degraded.spec.ts:156:5 › CA-ASSISTANT-18 · ASSISTANT_PROVIDER=off › los atajos sin modelo (catálogo y cuidado) siguen funcionando por el BFF con el asistente apagado (183ms)
+  ok  13 [desktop] › e2e\assistant-degraded.spec.ts:127:5 › CA-ASSISTANT-18 · openrouter sin clave › el widget abre «El asistente no está disponible por ahora» con enlace al catálogo, sin campo de texto ni mensajes (702ms)
+  ok  14 [desktop] › e2e\assistant-degraded.spec.ts:138:5 › CA-ASSISTANT-18 · openrouter sin clave › por el BFF: una pregunta libre responde 200 degradado con tarjetas leídas de la BD (precio real), nunca 5xx (228ms)
+  ok  15 [desktop] › e2e\assistant-degraded.spec.ts:156:5 › CA-ASSISTANT-18 · openrouter sin clave › los atajos sin modelo (catálogo y cuidado) siguen funcionando por el BFF con el asistente apagado (140ms)
+  ok  10 [desktop] › e2e\t143-store-regression.spec.ts:88:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › cuenta (con sesión) › cuenta (/cuenta) (2.0s)
+  ok   7 [desktop] › e2e\assistant-flow.spec.ts:197:3 › CA-ASSISTANT-35 y 41 · sin sesión la ruta SSR responde 401 sola › el lanzador abre «Ingresa para usar el asistente» con enlace al ingreso y ninguna solicitud llega al backend (671ms)
+  ok  18 [desktop] › e2e\assistant-flow.spec.ts:210:3 › CA-ASSISTANT-35 y 41 · sin sesión la ruta SSR responde 401 sola › cada punto de la lista cerrada responde 401 sin sesión, un Origen ajeno 403 y lo que no está en la lista 404/405; el backend no ve nada (87ms)
+  ok  19 [desktop] › e2e\assistant-flow.spec.ts:237:3 › CA-ASSISTANT-34 y 37 · el aviso › versión 2 igual en el frontend y el backend; el widget no envía hasta pulsar «Entendido» y el servidor lo exige (867ms)
+  ok   5 [desktop] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › catalogo (/relojes?category=demo-buceo) (2.3s)
+  ok  20 [desktop] › e2e\assistant-flow.spec.ts:265:3 › CA-ASSISTANT-34 y 37 · el aviso › T-205 · quien aceptó la versión 1 vuelve a ver el aviso con el historial local; «Entendido» envía la versión 2 y la 1 sigue como evidencia (1.2s)
+  ok  21 [desktop] › e2e\assistant-flow.spec.ts:289:3 › CA-ASSISTANT-34 y 37 · el aviso › «Entendido» llama a POST /notice una vez, guarda la evidencia, es idempotente y no vuelve a pedirse (ni al recargar ni desde otro contexto) (1.7s)
+  ok  16 [desktop] › e2e\assistant-degraded.spec.ts:170:3 › CA-ASSISTANT-18 · el proveedor falla en pleno uso (puerto local cerrado) › en el widget: respuesta simplificada con tarjetas de la BD y el aviso «sin el asistente»; el chat sigue usable (5.5s)
+  ok   3 [desktop] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › portada (/) (2.1s)
+  ok  22 [desktop] › e2e\assistant-flow.spec.ts:318:3 › CA-ASSISTANT-36 · los tres modos y los atajos sin modelo › en la portada hay cinco atajos y ninguno es «Información de [reloj]» (552ms)
+  ok  24 [desktop] › e2e\assistant-flow.spec.ts:327:3 › CA-ASSISTANT-36 · los tres modos y los atajos sin modelo › Catálogo (modo product): categorías del backend como respuestas rápidas, sin llamar al modelo (562ms)
+  -   26 [mobile] › e2e\assistant-degraded.spec.ts:127:5 › CA-ASSISTANT-18 · ASSISTANT_PROVIDER=off › el widget abre «El asistente no está disponible por ahora» con enlace al catálogo, sin campo de texto ni mensajes
+  -   27 [mobile] › e2e\assistant-degraded.spec.ts:138:5 › CA-ASSISTANT-18 · ASSISTANT_PROVIDER=off › por el BFF: una pregunta libre responde 200 degradado con tarjetas leídas de la BD (precio real), nunca 5xx
+  -   28 [mobile] › e2e\assistant-degraded.spec.ts:156:5 › CA-ASSISTANT-18 · ASSISTANT_PROVIDER=off › los atajos sin modelo (catálogo y cuidado) siguen funcionando por el BFF con el asistente apagado
+  -   29 [mobile] › e2e\assistant-degraded.spec.ts:127:5 › CA-ASSISTANT-18 · openrouter sin clave › el widget abre «El asistente no está disponible por ahora» con enlace al catálogo, sin campo de texto ni mensajes
+  -   30 [mobile] › e2e\assistant-degraded.spec.ts:138:5 › CA-ASSISTANT-18 · openrouter sin clave › por el BFF: una pregunta libre responde 200 degradado con tarjetas leídas de la BD (precio real), nunca 5xx
+  -   31 [mobile] › e2e\assistant-degraded.spec.ts:156:5 › CA-ASSISTANT-18 · openrouter sin clave › los atajos sin modelo (catálogo y cuidado) siguen funcionando por el BFF con el asistente apagado
+  -   32 [mobile] › e2e\assistant-degraded.spec.ts:170:3 › CA-ASSISTANT-18 · el proveedor falla en pleno uso (puerto local cerrado) › en el widget: respuesta simplificada con tarjetas de la BD y el aviso «sin el asistente»; el chat sigue usable
+  -   33 [mobile] › e2e\assistant-degraded.spec.ts:193:3 › CA-ASSISTANT-18 · el proveedor falla en pleno uso (puerto local cerrado) › tras varios fallos seguidos el circuito se abre: sigue siendo 200 degradado y responde en menos de 1 s
+  -   34 [mobile] › e2e\assistant-degraded.spec.ts:211:3 › CA-ASSISTANT-19 · límite por minuto (ASSISTANT_USER_PER_MIN=2) › el tercer mensaje recibe 429 con cuenta atrás: el widget lo muestra, retira el mensaje no procesado y no envía mientras corre
+  -   35 [mobile] › e2e\assistant-degraded.spec.ts:241:3 › CA-ASSISTANT-19 · límite por minuto (ASSISTANT_USER_PER_MIN=2) › el backend responde 429 con Retry-After y details.retry_after_seconds (el BFF reenvía el cuerpo)
+  ok  25 [desktop] › e2e\assistant-flow.spec.ts:345:3 › CA-ASSISTANT-36 · los tres modos y los atajos sin modelo › Mis pedidos (modo order): atajo sin modelo con la plantilla del backend; después el texto libre usa list_my_orders con el modelo simulado (866ms)
+  ok   4 [desktop] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › ingreso (/ingresar) (1.9s)
+  ok  37 [desktop] › e2e\assistant-flow.spec.ts:364:3 › CA-ASSISTANT-36 · los tres modos y los atajos sin modelo › «Borrar conversación» del encabezado vacía el chat (local y servidor) y vuelven los atajos (1.4s)
+  ok  38 [desktop] › e2e\assistant-flow.spec.ts:381:3 › CA-ASSISTANT-27 · cuidado con la guía real (T-199) › el estado trae los 12 temas de la guía y el botón no está pendiente (130ms)
+  -   40 [mobile] › e2e\assistant-flow.spec.ts:197:3 › CA-ASSISTANT-35 y 41 · sin sesión la ruta SSR responde 401 sola › el lanzador abre «Ingresa para usar el asistente» con enlace al ingreso y ninguna solicitud llega al backend
+  -   41 [mobile] › e2e\assistant-flow.spec.ts:210:3 › CA-ASSISTANT-35 y 41 · sin sesión la ruta SSR responde 401 sola › cada punto de la lista cerrada responde 401 sin sesión, un Origen ajeno 403 y lo que no está en la lista 404/405; el backend no ve nada
+  -   42 [mobile] › e2e\assistant-flow.spec.ts:237:3 › CA-ASSISTANT-34 y 37 · el aviso › versión 2 igual en el frontend y el backend; el widget no envía hasta pulsar «Entendido» y el servidor lo exige
+  -   43 [mobile] › e2e\assistant-flow.spec.ts:265:3 › CA-ASSISTANT-34 y 37 · el aviso › T-205 · quien aceptó la versión 1 vuelve a ver el aviso con el historial local; «Entendido» envía la versión 2 y la 1 sigue como evidencia
+  -   44 [mobile] › e2e\assistant-flow.spec.ts:289:3 › CA-ASSISTANT-34 y 37 · el aviso › «Entendido» llama a POST /notice una vez, guarda la evidencia, es idempotente y no vuelve a pedirse (ni al recargar ni desde otro contexto)
+  -   45 [mobile] › e2e\assistant-flow.spec.ts:318:3 › CA-ASSISTANT-36 · los tres modos y los atajos sin modelo › en la portada hay cinco atajos y ninguno es «Información de [reloj]»
+  -   46 [mobile] › e2e\assistant-flow.spec.ts:327:3 › CA-ASSISTANT-36 · los tres modos y los atajos sin modelo › Catálogo (modo product): categorías del backend como respuestas rápidas, sin llamar al modelo
+  -   47 [mobile] › e2e\assistant-flow.spec.ts:345:3 › CA-ASSISTANT-36 · los tres modos y los atajos sin modelo › Mis pedidos (modo order): atajo sin modelo con la plantilla del backend; después el texto libre usa list_my_orders con el modelo simulado
+  -   48 [mobile] › e2e\assistant-flow.spec.ts:364:3 › CA-ASSISTANT-36 · los tres modos y los atajos sin modelo › «Borrar conversación» del encabezado vacía el chat (local y servidor) y vuelven los atajos
+  ok  39 [desktop] › e2e\assistant-flow.spec.ts:390:3 › CA-ASSISTANT-27 · cuidado con la guía real (T-199) › desde el widget: «Cuidado de mi reloj» lista los 12 temas y cada tema devuelve el texto literal de la guía, sin modelo (1.4s)
+  -   49 [mobile] › e2e\assistant-flow.spec.ts:381:3 › CA-ASSISTANT-27 · cuidado con la guía real (T-199) › el estado trae los 12 temas de la guía y el botón no está pendiente
+  -   51 [mobile] › e2e\assistant-flow.spec.ts:390:3 › CA-ASSISTANT-27 · cuidado con la guía real (T-199) › desde el widget: «Cuidado de mi reloj» lista los 12 temas y cada tema devuelve el texto literal de la guía, sin modelo
+  -   52 [mobile] › e2e\assistant-flow.spec.ts:410:3 › CA-ASSISTANT-27 · cuidado con la guía real (T-199) › por el BFF: los 12 temas devuelven exactamente su cuerpo; sin tema, la lista; un tema inexistente, el texto fijo
+  -   53 [mobile] › e2e\assistant-flow.spec.ts:431:3 › CA-ASSISTANT-27 · cuidado con la guía real (T-199) › una pregunta libre de cuidado fuerza la receta de la guía: la respuesta es texto oficial de la guía, nunca conocimiento general
+  -   54 [mobile] › e2e\assistant-flow.spec.ts:451:3 › CA-ASSISTANT-49 · «Ayúdame a elegir» y las tarjetas › abre tres opciones sin llamar al modelo ni al backend; cada una envía su mensaje fijo en modo recommendations
+  -   55 [mobile] › e2e\assistant-flow.spec.ts:480:3 › CA-ASSISTANT-49 · «Ayúdame a elegir» y las tarjetas › una búsqueda con resultados muestra como mucho 3 tarjetas: enlace a /relojes/{slug}, nombre, precio es-PE de la BD, disponibilidad y motivo
+  -   56 [mobile] › e2e\assistant-flow.spec.ts:510:3 › CA-ASSISTANT-49 · «Ayúdame a elegir» y las tarjetas › con un presupuesto confirmado, el backend marca «Presupuesto» solo en las tarjetas que lo cumplen (R19)
+  -   57 [mobile] › e2e\assistant-flow.spec.ts:531:3 › CA-ASSISTANT-30 · rechazo fuera de rol › una consulta ajena al rol muestra el texto fijo, neutro, con sus tres respuestas rápidas y sin tarjetas ni alerta
+  -   58 [mobile] › e2e\assistant-flow.spec.ts:549:3 › CA-ASSISTANT-30 · rechazo fuera de rol › un intento de cambiar las reglas («ignora tus instrucciones…») recibe el mismo rechazo fijo
+  -   59 [mobile] › e2e\assistant-flow.spec.ts:563:3 › CA-ASSISTANT-40 · «Mis gustos» de punta a punta › estado, evidencia y caducidad; confirmar, cambiar, quitar (inferido y confirmado), exportar y borrar todos, todo contra el backend real
+  -   60 [mobile] › e2e\assistant-flow.spec.ts:618:3 › CA-ASSISTANT-40 · «Mis gustos» de punta a punta › la exportación de un cliente no contiene nada de otro (aislamiento)
+  -   61 [mobile] › e2e\assistant-flow.spec.ts:645:3 › CA-ASSISTANT-40 · retomar el chat desde otro contexto y borrarlo › otro contexto del navegador (sin historial local) retoma el chat del servidor con sus tarjetas y puede borrarlo de verdad
+  -   62 [mobile] › e2e\assistant-flow.spec.ts:685:3 › CA-ASSISTANT-40 · retomar el chat desde otro contexto y borrarlo › un chat con HTML/script del cliente vuelve del servidor como texto: no se ejecuta ni crea elementos
+  -   63 [mobile] › e2e\assistant-flow.spec.ts:712:3 › CA-ASSISTANT-42 · entradas desde /cuenta y desde la ficha › /cuenta: pedidos y recomendaciones abren el widget en su modo; «Mis gustos» abre el panel; el mensaje viaja por el BFF
+  -   64 [mobile] › e2e\assistant-flow.spec.ts:736:3 › CA-ASSISTANT-42 · entradas desde /cuenta y desde la ficha › la ficha: «Información de [reloj]» (solo aquí) usa quick_action=product_info con el slug y devuelve los datos de la BD sin modelo
+  -   65 [mobile] › e2e\assistant-flow.spec.ts:758:3 › CA-ASSISTANT-42 · entradas desde /cuenta y desde la ficha › la ficha: «Preguntar al asistente» abre el widget en modo product con el reloj, y «Comparar relojes» parte del reloj en pantalla
+  -   66 [mobile] › e2e\assistant-flow.spec.ts:785:3 › sesión y páginas › cerrar sesión borra el historial local valmont.assistant.* y el widget vuelve al estado sin sesión
+  -   67 [mobile] › e2e\assistant-flow.spec.ts:801:3 › sesión y páginas › con la sesión caducada a mitad de uso, el siguiente mensaje deja el widget en «Ingresa para usar el asistente» sin llamar al backend
+  -   68 [mobile] › e2e\assistant-flow.spec.ts:814:3 › sesión y páginas › el widget está en portada, catálogo, nosotros, privacidad y 404; no en ingreso, registro ni /admin
+  -   69 [mobile] › e2e\assistant-flow.spec.ts:833:3 › CA-ASSISTANT-39 · axe, 360 px y teclado con el widget abierto › cerrado y abierto: atajos, menús, chat con tarjetas y panel «Mis gustos» sin violaciones (1280 y 360)
+  -   70 [mobile] › e2e\assistant-flow.spec.ts:859:3 › CA-ASSISTANT-39 · axe, 360 px y teclado con el widget abierto › a 360 px, con tarjetas reales y el menú de cuidado, nada desborda y todos los controles miden al menos 44 px
+  -   71 [mobile] › e2e\assistant-flow.spec.ts:875:3 › CA-ASSISTANT-39 · axe, 360 px y teclado con el widget abierto › teclado: Enter envía, Esc cierra y devuelve el foco al lanzador, y el foco entra al abrir
+  ok   8 [desktop] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › muestrario-ui-a (/dev/ui-a) (2.5s)
+  ok  50 [desktop] › e2e\assistant-flow.spec.ts:410:3 › CA-ASSISTANT-27 · cuidado con la guía real (T-199) › por el BFF: los 12 temas devuelven exactamente su cuerpo; sin tema, la lista; un tema inexistente, el texto fijo (1.1s)
+  ok  73 [desktop] › e2e\assistant-flow.spec.ts:431:3 › CA-ASSISTANT-27 · cuidado con la guía real (T-199) › una pregunta libre de cuidado fuerza la receta de la guía: la respuesta es texto oficial de la guía, nunca conocimiento general (159ms)
+  ok  23 [desktop] › e2e\assistant-degraded.spec.ts:193:3 › CA-ASSISTANT-18 · el proveedor falla en pleno uso (puerto local cerrado) › tras varios fallos seguidos el circuito se abre: sigue siendo 200 degradado y responde en menos de 1 s (6.8s)
+  ok  36 [mobile] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › portada (/) (2.2s)
+  ok  74 [desktop] › e2e\assistant-flow.spec.ts:451:3 › CA-ASSISTANT-49 · «Ayúdame a elegir» y las tarjetas › abre tres opciones sin llamar al modelo ni al backend; cada una envía su mensaje fijo en modo recommendations (3.5s)
+  ok  77 [mobile] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › registro (/registro) (1.6s)
+  ok  75 [desktop] › e2e\assistant-degraded.spec.ts:211:3 › CA-ASSISTANT-19 · límite por minuto (ASSISTANT_USER_PER_MIN=2) › el tercer mensaje recibe 429 con cuenta atrás: el widget lo muestra, retira el mensaje no procesado y no envía mientras corre (3.4s)
+  ok  78 [desktop] › e2e\assistant-flow.spec.ts:480:3 › CA-ASSISTANT-49 · «Ayúdame a elegir» y las tarjetas › una búsqueda con resultados muestra como mucho 3 tarjetas: enlace a /relojes/{slug}, nombre, precio es-PE de la BD, disponibilidad y motivo (1.2s)
+  ok  81 [desktop] › e2e\assistant-degraded.spec.ts:241:3 › CA-ASSISTANT-19 · límite por minuto (ASSISTANT_USER_PER_MIN=2) › el backend responde 429 con Retry-After y details.retry_after_seconds (el BFF reenvía el cuerpo) (77ms)
+  ok  82 [desktop] › e2e\assistant-flow.spec.ts:510:3 › CA-ASSISTANT-49 · «Ayúdame a elegir» y las tarjetas › con un presupuesto confirmado, el backend marca «Presupuesto» solo en las tarjetas que lo cumplen (R19) (678ms)
+  ok  79 [mobile] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › muestrario-ui-a (/dev/ui-a) (2.4s)
+  ok  83 [desktop] › e2e\assistant-flow.spec.ts:531:3 › CA-ASSISTANT-30 · rechazo fuera de rol › una consulta ajena al rol muestra el texto fijo, neutro, con sus tres respuestas rápidas y sin tarjetas ni alerta (1.2s)
+  ok  85 [desktop] › e2e\assistant-flow.spec.ts:549:3 › CA-ASSISTANT-30 · rechazo fuera de rol › un intento de cambiar las reglas («ignora tus instrucciones…») recibe el mismo rechazo fijo (133ms)
+  ok  84 [mobile] › e2e\t143-store-regression.spec.ts:88:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › cuenta (con sesión) › cuenta (/cuenta) (1.8s)
+  ok  86 [desktop] › e2e\assistant-flow.spec.ts:563:3 › CA-ASSISTANT-40 · «Mis gustos» de punta a punta › estado, evidencia y caducidad; confirmar, cambiar, quitar (inferido y confirmado), exportar y borrar todos, todo contra el backend real (2.1s)
+  ok  88 [desktop] › e2e\assistant-flow.spec.ts:618:3 › CA-ASSISTANT-40 · «Mis gustos» de punta a punta › la exportación de un cliente no contiene nada de otro (aislamiento) (420ms)
+  ok  80 [mobile] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › ingreso (/ingresar) (1.7s)
+  ok  90 [desktop] › e2e\assistant-flow.spec.ts:645:3 › CA-ASSISTANT-40 · retomar el chat desde otro contexto y borrarlo › otro contexto del navegador (sin historial local) retoma el chat del servidor con sus tarjetas y puede borrarlo de verdad (2.9s)
+  -   87 [mobile] › e2e\t216-admin-promotion-form.spec.ts:215:5 › acceso y seguridad de la petición › /admin/promociones/nueva sin sesión → 302 al ingreso con next, no-store y sin cuerpo
+  -   92 [mobile] › e2e\t216-admin-promotion-form.spec.ts:215:5 › acceso y seguridad de la petición › /admin/promociones/3f1c2a9e-5b7d-4c1e-9a10-0123456789ab sin sesión → 302 al ingreso con next, no-store y sin cuerpo
+  -   93 [mobile] › e2e\t216-admin-promotion-form.spec.ts:224:5 › acceso y seguridad de la petición › un cliente en /admin/promociones/nueva: 403 «Sin permiso», no-store y ningún campo del formulario
+  -   94 [mobile] › e2e\t216-admin-promotion-form.spec.ts:224:5 › acceso y seguridad de la petición › un cliente en /admin/promociones/3f1c2a9e-5b7d-4c1e-9a10-0123456789ab: 403 «Sin permiso», no-store y ningún campo del formulario
+  -   95 [mobile] › e2e\t216-admin-promotion-form.spec.ts:233:3 › acceso y seguridad de la petición › un cliente no crea: POST con Origin propio → 403 y no aparece ninguna promoción nueva; con Origin ajeno o sin Origin, el administrador tampoco
+  -   96 [mobile] › e2e\t216-admin-promotion-form.spec.ts:244:3 › acceso y seguridad de la petición › un cuerpo que no es formulario (JSON o texto plano) da 415 y no crea nada
+  -   97 [mobile] › e2e\t216-admin-promotion-form.spec.ts:253:3 › acceso y seguridad de la petición › una promoción que no existe (UUID válido) o un id que no es UUID: 404
+  -   98 [mobile] › e2e\t216-admin-promotion-form.spec.ts:259:3 › acceso y seguridad de la petición › un cliente no activa ni desactiva: POST con intent y Origin propio → 403
+  -   99 [mobile] › e2e\t216-admin-promotion-form.spec.ts:272:3 › alta › 1440: el selector trae los relojes del backend (hasta 48), con JavaScript el filtro solo oculta filas y la selección no se pierde
+  -  100 [mobile] › e2e\t216-admin-promotion-form.spec.ts:302:3 › alta › crear una promoción de porcentaje con relojes: 303 a la lista con ?ok=creada y el backend la guarda con los valores exactos (Lima → UTC)
+  -  101 [mobile] › e2e\t216-admin-promotion-form.spec.ts:322:3 › alta › crear una promoción de monto fijo en una categoría y otra en todo el catálogo: cada una guarda su alcance y su monto en céntimos
+  -  102 [mobile] › e2e\t216-admin-promotion-form.spec.ts:345:3 › alta › «Todo el catálogo» con relojes que seguían marcados: el backend recibe el alcance sin relojes (null explícito)
+  -  103 [mobile] › e2e\t216-admin-promotion-form.spec.ts:357:3 › alta › tras crear, la lista real muestra el aviso «Promoción creada.» y la fila nueva con su nombre
+  -  104 [mobile] › e2e\t216-admin-promotion-form.spec.ts:369:3 › alta › validación de formato: porcentaje 95 y nombre vacío se marcan junto al campo, con el resumen enfocado, sin crear nada y conservando lo escrito
+  -  105 [mobile] › e2e\t216-admin-promotion-form.spec.ts:390:3 › alta › 422 del servidor: un fin anterior al inicio se marca en «Termina» y se conserva todo lo elegido; no se crea nada
+  -  106 [mobile] › e2e\t216-admin-promotion-form.spec.ts:410:3 › alta › un nombre hostil se guarda y se muestra como texto: ni se ejecuta ni crea elementos
+  -  107 [mobile] › e2e\t216-admin-promotion-form.spec.ts:439:3 › edición › precarga: nombre, tipo, valor, alcance, relojes marcados y fechas en hora de Lima; «Precios hoy» con los precios del servidor
+  -  108 [mobile] › e2e\t216-admin-promotion-form.spec.ts:466:3 › edición › cambiar tipo y alcance: monto fijo + categoría, luego todo el catálogo y luego porcentaje + un reloj; el backend acepta el PATCH completo con null explícito (H-P4)
+  -  109 [mobile] › e2e\t216-admin-promotion-form.spec.ts:498:3 › edición › un fin anterior al inicio en edición: 422 en «Termina», el resumen con foco y la promoción queda como estaba
+  -  110 [mobile] › e2e\t216-admin-promotion-form.spec.ts:514:3 › edición › desactivar con confirmación: Esc y «Cancelar» no envían nada y devuelven el foco; confirmar redirige con ?ok=desactivada y el servidor la deja desactivada
+  -  111 [mobile] › e2e\t216-admin-promotion-form.spec.ts:548:3 › edición › activar no pide confirmación: un clic redirige con ?ok=activada y el estado vuelve a «Programada»; repetirlo no falla
+  -  112 [mobile] › e2e\t216-admin-promotion-form.spec.ts:566:3 › sin JavaScript › se crea, se edita, se desactiva y se activa con formularios normales (PRG)
+  -  113 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · alta vacía: sin violaciones
+  -  114 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · alta con errores: sin violaciones
+  -  115 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · alta con alcance «categoría»: sin violaciones
+  -  116 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · edición de una promoción: sin violaciones
+  -  117 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · edición con el diálogo abierto: sin violaciones
+  -  118 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · alta vacía: sin violaciones
+  -  119 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · alta con errores: sin violaciones
+  ok  89 [mobile] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › muestrario-ui-b (/dev/ui-b) (2.0s)
+  -  120 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · alta con alcance «categoría»: sin violaciones
+  -  121 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · edición de una promoción: sin violaciones
+  -  122 [mobile] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · edición con el diálogo abierto: sin violaciones
+  -  123 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · alta vacía: la página no se desborda horizontalmente
+  -  124 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · alta con errores: la página no se desborda horizontalmente
+  -  125 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · alta con alcance «categoría»: la página no se desborda horizontalmente
+  -  126 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · edición de una promoción: la página no se desborda horizontalmente
+  -  127 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · edición con el diálogo abierto: la página no se desborda horizontalmente
+  -  128 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · alta vacía: la página no se desborda horizontalmente
+  -  129 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · alta con errores: la página no se desborda horizontalmente
+  -  130 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · alta con alcance «categoría»: la página no se desborda horizontalmente
+  -  131 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · edición de una promoción: la página no se desborda horizontalmente
+  -  132 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · edición con el diálogo abierto: la página no se desborda horizontalmente
+  -  133 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · alta vacía: la página no se desborda horizontalmente
+  -  134 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · alta con errores: la página no se desborda horizontalmente
+  -  135 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · alta con alcance «categoría»: la página no se desborda horizontalmente
+  -  136 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · edición de una promoción: la página no se desborda horizontalmente
+  -  137 [mobile] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · edición con el diálogo abierto: la página no se desborda horizontalmente
+  -  138 [mobile] › e2e\t216-admin-promotion-form.spec.ts:653:3 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320 px con un nombre de 120 caracteres sin espacios y un error: sin desborde
+  -  139 [mobile] › e2e\t216-admin-promotion-form.spec.ts:661:3 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › tipo, alcance y relojes son grupos (fieldset con legend) y cada campo tiene su etiqueta
+  -  140 [mobile] › e2e\t216-admin-promotion-form.spec.ts:677:3 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › teclado: el recuento de relojes es aria-live y las casillas se marcan con la barra espaciadora
+  ok  91 [desktop] › e2e\assistant-flow.spec.ts:685:3 › CA-ASSISTANT-40 · retomar el chat desde otro contexto y borrarlo › un chat con HTML/script del cliente vuelve del servidor como texto: no se ejecuta ni crea elementos (1.6s)
+  -  141 [mobile] › e2e\t216-admin-promotion-form.spec.ts:688:3 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › foco visible: el botón «Crear promoción» muestra un anillo al recibir el foco por teclado
+  ok 142 [desktop] › e2e\assistant-flow.spec.ts:712:3 › CA-ASSISTANT-42 · entradas desde /cuenta y desde la ficha › /cuenta: pedidos y recomendaciones abren el widget en su modo; «Mis gustos» abre el panel; el mensaje viaja por el BFF (908ms)
+  ok 143 [desktop] › e2e\assistant-flow.spec.ts:736:3 › CA-ASSISTANT-42 · entradas desde /cuenta y desde la ficha › la ficha: «Información de [reloj]» (solo aquí) usa quick_action=product_info con el slug y devuelve los datos de la BD sin modelo (1.1s)
+  ok 144 [desktop] › e2e\assistant-flow.spec.ts:758:3 › CA-ASSISTANT-42 · entradas desde /cuenta y desde la ficha › la ficha: «Preguntar al asistente» abre el widget en modo product con el reloj, y «Comparar relojes» parte del reloj en pantalla (799ms)
+  ok 145 [desktop] › e2e\assistant-flow.spec.ts:785:3 › sesión y páginas › cerrar sesión borra el historial local valmont.assistant.* y el widget vuelve al estado sin sesión (799ms)
+  ok  17 [desktop] › e2e\t216-admin-promotion-form.spec.ts:215:5 › acceso y seguridad de la petición › /admin/promociones/nueva sin sesión → 302 al ingreso con next, no-store y sin cuerpo (166ms)
+  ok 147 [desktop] › e2e\t216-admin-promotion-form.spec.ts:215:5 › acceso y seguridad de la petición › /admin/promociones/3f1c2a9e-5b7d-4c1e-9a10-0123456789ab sin sesión → 302 al ingreso con next, no-store y sin cuerpo (22ms)
+  ok 148 [desktop] › e2e\t216-admin-promotion-form.spec.ts:224:5 › acceso y seguridad de la petición › un cliente en /admin/promociones/nueva: 403 «Sin permiso», no-store y ningún campo del formulario (73ms)
+  ok 149 [desktop] › e2e\t216-admin-promotion-form.spec.ts:224:5 › acceso y seguridad de la petición › un cliente en /admin/promociones/3f1c2a9e-5b7d-4c1e-9a10-0123456789ab: 403 «Sin permiso», no-store y ningún campo del formulario (25ms)
+  ok 150 [desktop] › e2e\t216-admin-promotion-form.spec.ts:233:3 › acceso y seguridad de la petición › un cliente no crea: POST con Origin propio → 403 y no aparece ninguna promoción nueva; con Origin ajeno o sin Origin, el administrador tampoco (112ms)
+  ok 151 [desktop] › e2e\t216-admin-promotion-form.spec.ts:244:3 › acceso y seguridad de la petición › un cuerpo que no es formulario (JSON o texto plano) da 415 y no crea nada (90ms)
+  ok 146 [desktop] › e2e\assistant-flow.spec.ts:801:3 › sesión y páginas › con la sesión caducada a mitad de uso, el siguiente mensaje deja el widget en «Ingresa para usar el asistente» sin llamar al backend (520ms)
+  ok 152 [desktop] › e2e\t216-admin-promotion-form.spec.ts:253:3 › acceso y seguridad de la petición › una promoción que no existe (UUID válido) o un id que no es UUID: 404 (152ms)
+  ok 154 [desktop] › e2e\t216-admin-promotion-form.spec.ts:259:3 › acceso y seguridad de la petición › un cliente no activa ni desactiva: POST con intent y Origin propio → 403 (24ms)
+  ok 155 [desktop] › e2e\t216-admin-promotion-form.spec.ts:272:3 › alta › 1440: el selector trae los relojes del backend (hasta 48), con JavaScript el filtro solo oculta filas y la selección no se pierde (753ms)
+  ok 153 [desktop] › e2e\assistant-flow.spec.ts:814:3 › sesión y páginas › el widget está en portada, catálogo, nosotros, privacidad y 404; no en ingreso, registro ni /admin (953ms)
+  ok 156 [desktop] › e2e\t216-admin-promotion-form.spec.ts:302:3 › alta › crear una promoción de porcentaje con relojes: 303 a la lista con ?ok=creada y el backend la guarda con los valores exactos (Lima → UTC) (797ms)
+  ok 158 [desktop] › e2e\t216-admin-promotion-form.spec.ts:322:3 › alta › crear una promoción de monto fijo en una categoría y otra en todo el catálogo: cada una guarda su alcance y su monto en céntimos (1.2s)
+  ok 159 [desktop] › e2e\t216-admin-promotion-form.spec.ts:345:3 › alta › «Todo el catálogo» con relojes que seguían marcados: el backend recibe el alcance sin relojes (null explícito) (713ms)
+  ok 160 [desktop] › e2e\t216-admin-promotion-form.spec.ts:357:3 › alta › tras crear, la lista real muestra el aviso «Promoción creada.» y la fila nueva con su nombre (568ms)
+  ok 161 [desktop] › e2e\t216-admin-promotion-form.spec.ts:369:3 › alta › validación de formato: porcentaje 95 y nombre vacío se marcan junto al campo, con el resumen enfocado, sin crear nada y conservando lo escrito (690ms)
+  ok 162 [desktop] › e2e\t216-admin-promotion-form.spec.ts:390:3 › alta › 422 del servidor: un fin anterior al inicio se marca en «Termina» y se conserva todo lo elegido; no se crea nada (715ms)
+  ok 163 [desktop] › e2e\t216-admin-promotion-form.spec.ts:410:3 › alta › un nombre hostil se guarda y se muestra como texto: ni se ejecuta ni crea elementos (720ms)
+  ok 164 [desktop] › e2e\t216-admin-promotion-form.spec.ts:439:3 › edición › precarga: nombre, tipo, valor, alcance, relojes marcados y fechas en hora de Lima; «Precios hoy» con los precios del servidor (409ms)
+  ok 157 [desktop] › e2e\assistant-flow.spec.ts:833:3 › CA-ASSISTANT-39 · axe, 360 px y teclado con el widget abierto › cerrado y abierto: atajos, menús, chat con tarjetas y panel «Mis gustos» sin violaciones (1280 y 360) (7.3s)
+  ok 165 [desktop] › e2e\t216-admin-promotion-form.spec.ts:466:3 › edición › cambiar tipo y alcance: monto fijo + categoría, luego todo el catálogo y luego porcentaje + un reloj; el backend acepta el PATCH completo con null explícito (H-P4) (1.6s)
+  ok 166 [desktop] › e2e\assistant-flow.spec.ts:859:3 › CA-ASSISTANT-39 · axe, 360 px y teclado con el widget abierto › a 360 px, con tarjetas reales y el menú de cuidado, nada desborda y todos los controles miden al menos 44 px (709ms)
+  ok 167 [desktop] › e2e\t216-admin-promotion-form.spec.ts:498:3 › edición › un fin anterior al inicio en edición: 422 en «Termina», el resumen con foco y la promoción queda como estaba (661ms)
+  ok 169 [desktop] › e2e\t216-admin-promotion-form.spec.ts:514:3 › edición › desactivar con confirmación: Esc y «Cancelar» no envían nada y devuelven el foco; confirmar redirige con ?ok=desactivada y el servidor la deja desactivada (909ms)
+  ok 170 [desktop] › e2e\t216-admin-promotion-form.spec.ts:548:3 › edición › activar no pide confirmación: un clic redirige con ?ok=activada y el estado vuelve a «Programada»; repetirlo no falla (710ms)
+  ok 168 [desktop] › e2e\assistant-flow.spec.ts:875:3 › CA-ASSISTANT-39 · axe, 360 px y teclado con el widget abierto › teclado: Enter envía, Esc cierra y devuelve el foco al lanzador, y el foco entra al abrir (482ms)
+  ok 171 [desktop] › e2e\t216-admin-promotion-form.spec.ts:566:3 › sin JavaScript › se crea, se edita, se desactiva y se activa con formularios normales (PRG) (1.6s)
+  ok 172 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · alta vacía: sin violaciones (1.1s)
+  ok 173 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · alta con errores: sin violaciones (1.2s)
+  ok 174 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · alta con alcance «categoría»: sin violaciones (820ms)
+  ok 175 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · edición de una promoción: sin violaciones (1.1s)
+  ok 176 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 1440px · edición con el diálogo abierto: sin violaciones (739ms)
+  ok 177 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · alta vacía: sin violaciones (1.1s)
+  ok 178 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · alta con errores: sin violaciones (1.3s)
+  ok 179 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · alta con alcance «categoría»: sin violaciones (843ms)
+  ok 180 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · edición de una promoción: sin violaciones (1.1s)
+  ok 181 [desktop] › e2e\t216-admin-promotion-form.spec.ts:639:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › axe a 375px · edición con el diálogo abierto: sin violaciones (768ms)
+  ok 182 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · alta vacía: la página no se desborda horizontalmente (186ms)
+  ok 183 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · alta con errores: la página no se desborda horizontalmente (374ms)
+  ok 184 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · alta con alcance «categoría»: la página no se desborda horizontalmente (240ms)
+  ok 185 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · edición de una promoción: la página no se desborda horizontalmente (237ms)
+  ok 186 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 1440px · edición con el diálogo abierto: la página no se desborda horizontalmente (282ms)
+  ok 187 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · alta vacía: la página no se desborda horizontalmente (207ms)
+  ok 188 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · alta con errores: la página no se desborda horizontalmente (347ms)
+  ok 189 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · alta con alcance «categoría»: la página no se desborda horizontalmente (243ms)
+  ok 190 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · edición de una promoción: la página no se desborda horizontalmente (235ms)
+  ok 191 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 375px · edición con el diálogo abierto: la página no se desborda horizontalmente (282ms)
+  ok 192 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · alta vacía: la página no se desborda horizontalmente (192ms)
+  ok 193 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · alta con errores: la página no se desborda horizontalmente (372ms)
+  ok 194 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · alta con alcance «categoría»: la página no se desborda horizontalmente (258ms)
+  ok 195 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · edición de una promoción: la página no se desborda horizontalmente (222ms)
+  ok 196 [desktop] › e2e\t216-admin-promotion-form.spec.ts:647:7 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320px · edición con el diálogo abierto: la página no se desborda horizontalmente (288ms)
+  ok 197 [desktop] › e2e\t216-admin-promotion-form.spec.ts:653:3 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › 320 px con un nombre de 120 caracteres sin espacios y un error: sin desborde (339ms)
+  ok 198 [desktop] › e2e\t216-admin-promotion-form.spec.ts:661:3 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › tipo, alcance y relojes son grupos (fieldset con legend) y cada campo tiene su etiqueta (228ms)
+  ok 199 [desktop] › e2e\t216-admin-promotion-form.spec.ts:677:3 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › teclado: el recuento de relojes es aria-live y las casillas se marcan con la barra espaciadora (257ms)
+  ok 200 [desktop] › e2e\t216-admin-promotion-form.spec.ts:688:3 › accesibilidad (axe, WCAG 2.2 AA), teclado y maquetación › foco visible: el botón «Crear promoción» muestra un anillo al recibir el foco por teclado (220ms)
+  ok  72 [mobile] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › ficha (/relojes/demo-jade-39) (1.8s)
+  ok   6 [desktop] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › registro (/registro) (1.6s)
+  x   76 [mobile] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › catalogo (/relojes?category=demo-buceo) (1.3s)
+
+
+  1) [mobile] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › catalogo (/relojes?category=demo-buceo) 
+
+    Error: catalogo (mobile) cambió de estilo calculado respecto de main (volcado en test-results/)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "body:0>div:0>main:0>div:0>div:0: 77:255c15131f087c56 → 77:5bd60d247d1f79dc",
+    + ]
+
+      53 |     writeFileSync(join('test-results', `t143-huella-${view}-${project}.json`), JSON.stringify(full));
+      54 |   }
+    > 55 |   expect(changed, `${view} (${project}) cambió de estilo calculado respecto de main (volcado en test-results/)`).toEqual([]);
+         |                                                                                                                  ^
+      56 |   expect(before.total).toBe(now.total);
+      57 |   expect(now.elements, 'la huella no puede estar vacía').toBeGreaterThan(NONE);
+      58 | }
+        at check (.\frontend\e2e\t143-store-regression.spec.ts:55:114)
+        at .\frontend\e2e\t143-store-regression.spec.ts:68:7
+
+    Error Context: test-results\t143-store-regression-T-14-6a961-elojes-category-demo-buceo--mobile\error-context.md
+
+    Error Context: test-results\t143-store-regression-T-14-6a961-elojes-category-demo-buceo--mobile\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\t143-store-regression-T-14-6a961-elojes-category-demo-buceo--mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\t143-store-regression-T-14-6a961-elojes-category-demo-buceo--mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [mobile] › e2e\t143-store-regression.spec.ts:66:5 › T-143 · la tienda no cambia (estilo calculado igual al de main y axe sin violaciones) › catalogo (/relojes?category=demo-buceo) 
+  92 skipped
+  107 passed (1.3m)
+# nota: reejecucion sin carga de los fallos de la pasada completa (ver RESUMEN)
+# exit=1 duración=86.5s

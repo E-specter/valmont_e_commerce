@@ -1,0 +1,160 @@
+$ cd frontend && npx vitest run tests/lib/t226-api-contract.test.ts tests/pages/t226e-cliente-detalle-page.test.ts tests/components/t226-customer-components.test.ts --reporter=verbose
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run vitest run tests/lib/t226-api-contract.test.ts tests/pages/t226e-cliente-detalle-page.test.ts tests/components/t226-customer-components.test.ts --reporter=verbose
+14:44:28 [@astrojs/node] Enabling sessions with filesystem storage
+
+ RUN  v5.1.2 ./frontend
+
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > .\frontend\src\lib\api\admin-customers.ts ≡ CustomerSummary: mismas propiedades y misma obligatoriedad 3ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > .\frontend\src\lib\api\admin-customers.ts ≡ CustomerDetail: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > .\frontend\src\lib\api\admin-audit.ts ≡ AuditActor: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > .\frontend\src\lib\api\admin-audit.ts ≡ AuditEntrySummary: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > .\frontend\src\lib\api\admin-audit.ts ≡ AuditEntryDetail: mismas propiedades y misma obligatoriedad 1ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > .\frontend\src\lib\api\admin-audit.ts ≡ AuditFilterOptions: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > el detalle del cliente no declara `preferences` (IDENTITY-R19) 1ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > el detalle del cliente no declara `birth_date` ni en el OpenAPI ni en el tipo (D-072, CA-IDENTITY-28) 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > .\frontend\src\lib\api\admin-customers.ts: las claves de la consulta ≡ los parámetros de GET CustomerQuery 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > .\frontend\src\lib\api\admin-audit.ts: las claves de la consulta ≡ los parámetros de GET AuditQuery 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > GET /identity/admin/customers existe, es solo lectura y responde con CustomerPageOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > GET /identity/admin/customers/{user_id} existe, es solo lectura y responde con CustomerDetailOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > GET /audit/log existe, es solo lectura y responde con AuditPageOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > GET /audit/log/{entry_id} existe, es solo lectura y responde con AuditDetailOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > GET /audit/filters existe, es solo lectura y responde con AuditFiltersOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a fixture (copia de /openapi.json, 2026-11-29) > el sobre de página es items/total/page/page_size en las dos listas 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > .\frontend\src\lib\api\admin-customers.ts ≡ CustomerSummary: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > .\frontend\src\lib\api\admin-customers.ts ≡ CustomerDetail: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > .\frontend\src\lib\api\admin-audit.ts ≡ AuditActor: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > .\frontend\src\lib\api\admin-audit.ts ≡ AuditEntrySummary: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > .\frontend\src\lib\api\admin-audit.ts ≡ AuditEntryDetail: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > .\frontend\src\lib\api\admin-audit.ts ≡ AuditFilterOptions: mismas propiedades y misma obligatoriedad 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > el detalle del cliente no declara `preferences` (IDENTITY-R19) 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > el detalle del cliente no declara `birth_date` ni en el OpenAPI ni en el tipo (D-072, CA-IDENTITY-28) 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > .\frontend\src\lib\api\admin-customers.ts: las claves de la consulta ≡ los parámetros de GET CustomerQuery 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > .\frontend\src\lib\api\admin-audit.ts: las claves de la consulta ≡ los parámetros de GET AuditQuery 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > GET /identity/admin/customers existe, es solo lectura y responde con CustomerPageOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > GET /identity/admin/customers/{user_id} existe, es solo lectura y responde con CustomerDetailOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > GET /audit/log existe, es solo lectura y responde con AuditPageOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > GET /audit/log/{entry_id} existe, es solo lectura y responde con AuditDetailOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > GET /audit/filters existe, es solo lectura y responde con AuditFiltersOut 0ms
+ ✓  node  tests/lib/t226-api-contract.test.ts > contrato de Clientes y Auditoría frente a OpenAPI en vivo (http://127.0.0.1:8000/openapi.json) > el sobre de página es items/total/page/page_size en las dos listas 0ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > acceso · requireAdmin (D-050) > sin sesión: 302 al ingreso y ninguna llamada a la API 13ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > acceso · requireAdmin (D-050) > un cliente (no administrador): «Sin permiso» (403) y el backend NO recibe ninguna lectura del perfil ni de pedidos 13ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > acceso · requireAdmin (D-050) > /identity/me 401: cierra la sesión y 302; no lee el perfil 3ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > acceso · requireAdmin (D-050) > /identity/me 503: «no disponible» sin leer el perfil 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > una lectura por solicitud (PV-5) y en paralelo (AC-3) > exactamente UNA llamada GET al perfil y UNA a pedidos, con el id y user_id correctos, page_size=5 y el Bearer 14ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > una lectura por solicitud (PV-5) y en paralelo (AC-3) > perfil y pedidos se piden a la vez: el perfil no responde hasta que la petición de pedidos ya salió 22ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > una lectura por solicitud (PV-5) y en paralelo (AC-3) > un 500 del perfil NO se reintenta: sigue habiendo una sola lectura 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > una lectura por solicitud (PV-5) y en paralelo (AC-3) > un 502 del perfil NO se reintenta: sigue habiendo una sola lectura 6ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > una lectura por solicitud (PV-5) y en paralelo (AC-3) > un 503 del perfil NO se reintenta: sigue habiendo una sola lectura 7ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > un <form method=get role=search> hacia la acción, con «Aplicar» y «Limpiar filtros» 23ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > «Nombre o correo»: type=search, name=q, hasta 100 caracteres, con etiqueta asociada 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > un texto hostil en q se escapa: ni elemento ni atributo suelto 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > tres chips de rol (Todos, Clientes, Administradores) como enlaces con el href de hrefForRole 6ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > sin rol: solo «Todos» lleva aria-current 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > role=customer: solo «Clientes» lleva aria-current; «Todos» deja de llevarlo 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > role=admin: solo «Administradores» lleva aria-current; «Todos» deja de llevarlo 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > con error: se pinta junto al campo, con aria-invalid y aria-describedby 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > sin error no hay aria-invalid 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerFilters · búsqueda y chips de rol (sin JavaScript) > no hay scripts ni islas 1ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > tabla con caption «Clientes» y las cinco columnas, con scope=col 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > una fila por cliente con nombre, correo, rol, pedidos y alta en hora de Lima 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > «Pedidos» se alinea a la derecha (cabecera y celdas) 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > nombre y correo nulos: «Sin nombre» y «Sin correo»; la cadena vacía cuenta como nulo 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > los dos roles con texto y forma (píldora), no solo color 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > order_count tal como llega: 0 y 12 (nunca se recalcula ni se oculta el cero) 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > el nombre enlaza al detalle con ?volver= sin q, sin precarga y es el único enlace de la fila 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > sin backQuery el enlace va limpio, sin ?volver= 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > ningún dato personal en atributos: ni title, ni aria-label, ni data-*, ni href (solo UUID y volver) 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > texto hostil en nombre y correo: escapado, sin elementos inyectados 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > 20 filas se pintan todas, en el orden recibido 5ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomersTable · lista de clientes > no se inyecta JavaScript ni islas 1ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > tarjeta «Perfil» con los siete campos, en ese orden, sin fecha de nacimiento (D-072) 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > valores: nombre, correo, teléfono, rol, alta, privacidad y marketing 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > administrador y marketing true 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > aunque el payload traiga una fecha de nacimiento, la ficha no la pinta en ninguna forma (D-072) 9ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > el HTML no contiene la fecha ISO, ni el teléfono ni el correo repetidos, ni preferences (PV-2) 8ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > el teléfono es texto, nunca un enlace tel: 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > ningún dato personal en atributos (title, aria-label, data-*, href, hidden) 6ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > nulos con texto: nombre y teléfono «No registrado», correo «Sin correo», privacidad «No registrada» 3ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > dos enlaces de auditoría con las URL exactas de VIEWS §12.10 (solo UUID y códigos) 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > texto hostil en nombre, correo y teléfono: escapado, sin elementos inyectados 4ms
+ ✓  node  tests/components/t226-customer-components.test.ts > CustomerProfile · perfil completo (D-069.2) > sin JavaScript ni islas 1ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > una lectura por solicitud (PV-5) y en paralelo (AC-3) > un 504 del perfil NO se reintenta: sigue habiendo una sola lectura 9ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > una lectura por solicitud (PV-5) y en paralelo (AC-3) > el listado de pedidos caído tampoco reintenta el perfil 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > 200: un h1 «Cliente», title sin datos personales, noindex y respuesta privada 16ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > el aviso «Abrir este perfil queda registrado en la auditoría.» bajo el h1 (D-070, PV-6) 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > migas «Clientes › Detalle» sin nombre ni correo (PV-4) 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > los campos de D-069.2 sin la fecha de nacimiento (D-072), aunque el backend la enviara 18ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > PV-2: el HTML no contiene la fecha ISO, ni el teléfono o el correo fuera de la tarjeta, ni preferences 9ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > PV-2/PV-4: ningún dato personal en title, aria-label, data-*, href, hidden, meta ni scripts 10ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > nulos con texto: «No registrado/a» y «Sin correo» 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > un administrador abierto como cliente se pinta con su rol 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > nombre, correo y teléfono hostiles salen escapados 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > un campo extra del servidor (preferences, notas) NO se pinta 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > los enlaces de actividad apuntan a las URL exactas y solo llevan UUID y códigos 15ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > ningún enlace de la página usa data-astro-prefetch distinto de "false" ni precarga el perfil 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > GET /admin/clientes/[user_id] · perfil > no se pinta el Bearer ni se escribe en la consola del servidor 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > con pedidos: OrdersTable con las filas del servidor y «Ver todos los pedidos (N)» a /admin/pedidos?user_id= con N = total 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > cada pedido enlaza a /admin/pedidos/{order_id} 12ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > sin pedidos: EmptyState «Este cliente aún no tiene pedidos» y sin tabla de pedidos 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > el listado de pedidos falla (500): el PERFIL se muestra, el bloque lleva Notice y «Reintentar», estado 200 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > el listado de pedidos falla (502): el PERFIL se muestra, el bloque lleva Notice y «Reintentar», estado 200 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > el listado de pedidos falla (503): el PERFIL se muestra, el bloque lleva Notice y «Reintentar», estado 200 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > el listado de pedidos falla (504): el PERFIL se muestra, el bloque lleva Notice y «Reintentar», estado 200 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > «Reintentar» del bloque de pedidos vuelve a esta misma página (abre de nuevo y queda registrado) 16ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > pedidos con red caída: el perfil sobrevive 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > pedidos devuelve 401: sesión cerrada y 302 al ingreso 2ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > pedidos devuelve 403: «Sin permiso» (no se muestra el perfil) 2ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > un 200 de pedidos con otra forma degrada el bloque, no la página 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > tarjeta «Pedidos» > un pedido hostil (destinatario) se escapa 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > 404 (UUID inexistente): /404 con estado 404 y sin datos (no-store lo pone el middleware: se comprueba en el E2E) 19ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("abc"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("123"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID (".."): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 15ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("../../clientes"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("3f1c9a2e-5b7d-4c1e-9a10-0123456789abx"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("x3f1c9a2e-5b7d-4c1e-9a10-0123456789ab"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 23ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("3f1c9a2e-5b7d-4c1e-9a10-0123456789ab/x"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("3f1c9a2e-5b7d-4c1e-9a10-0123456789a"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("3f1c9a2e5b7d4c1e9a100123456789ab"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 8ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("%00"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 17ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("<script>"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un id que no es UUID ("null"): 404 y NINGUNA lectura del perfil ni de pedidos (no-store: E2E) 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > 403 del perfil: «Sin permiso»; 401: sesión cerrada y 302 4ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > perfil 500: 503 con Notice y «Reintentar», sin datos, no-store y sin trazas 14ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > perfil 502: 503 con Notice y «Reintentar», sin datos, no-store y sin trazas 6ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > perfil 503: 503 con Notice y «Reintentar», sin datos, no-store y sin trazas 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > perfil 504: 503 con Notice y «Reintentar», sin datos, no-store y sin trazas 7ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > perfil sin red: 503 con «Reintentar» 9ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > errores del perfil > un 200 del perfil con otra forma (null) es un 503, nunca un 500 16ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > sin volver: enlace limpio a /admin/clientes 9ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > conserva página y rol, en orden canónico 6ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > q del volver se IGNORA (PV-3): nunca vuelve a la URL 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (URL absoluta): el enlace sigue en /admin/clientes, sin parámetros ajenos 6ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (ruta sin esquema): el enlace sigue en /admin/clientes, sin parámetros ajenos 9ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (barra invertida): el enlace sigue en /admin/clientes, sin parámetros ajenos 5ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (javascript:): el enlace sigue en /admin/clientes, sin parámetros ajenos 4ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (%2F%2Fevil): el enlace sigue en /admin/clientes, sin parámetros ajenos 4ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (claves ajenas): el enlace sigue en /admin/clientes, sin parámetros ajenos 18ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (saltos de línea): el enlace sigue en /admin/clientes, sin parámetros ajenos 6ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (NUL): el enlace sigue en /admin/clientes, sin parámetros ajenos 9ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (role inválido): el enlace sigue en /admin/clientes, sin parámetros ajenos 17ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (valor largo): el enlace sigue en /admin/clientes, sin parámetros ajenos 9ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver hostil (HTML en q): el enlace sigue en /admin/clientes, sin parámetros ajenos 10ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > «Volver a clientes» · `volver` solo es la consulta de la lista, sin q > volver repetido: cuenta solo el primero y nunca da un destino ajeno 9ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > solo lectura (AC-2, RT-CA1): GET y nada más; HEAD y los demás métodos dan 405 sin llamar a la API > POST → 405, Allow: GET, no-store y NINGUNA llamada (no se registra una apertura) 2ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > solo lectura (AC-2, RT-CA1): GET y nada más; HEAD y los demás métodos dan 405 sin llamar a la API > PUT → 405, Allow: GET, no-store y NINGUNA llamada (no se registra una apertura) 3ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > solo lectura (AC-2, RT-CA1): GET y nada más; HEAD y los demás métodos dan 405 sin llamar a la API > PATCH → 405, Allow: GET, no-store y NINGUNA llamada (no se registra una apertura) 2ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > solo lectura (AC-2, RT-CA1): GET y nada más; HEAD y los demás métodos dan 405 sin llamar a la API > DELETE → 405, Allow: GET, no-store y NINGUNA llamada (no se registra una apertura) 2ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > solo lectura (AC-2, RT-CA1): GET y nada más; HEAD y los demás métodos dan 405 sin llamar a la API > HEAD → 405, Allow: GET, no-store y NINGUNA llamada (no se registra una apertura) 1ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > solo lectura (AC-2, RT-CA1): GET y nada más; HEAD y los demás métodos dan 405 sin llamar a la API > OPTIONS → 405, Allow: GET, no-store y NINGUNA llamada (no se registra una apertura) 1ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > solo lectura (AC-2, RT-CA1): GET y nada más; HEAD y los demás métodos dan 405 sin llamar a la API > un HEAD con un id que no es UUID también da 405 (el método se juzga antes que el id) 1ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > el id de la ruta no es la identidad del solicitante (PV-9) > abrir el propio perfil de administrador funciona igual: el id de la ruta decide, no la sesión 6ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts > el id de la ruta no es la identidad del solicitante (PV-9) > ninguna petición lleva el id del solicitante como user_id cuando se abre otro cliente 5ms
+
+ Test Files  3 passed (3)
+      Tests  146 passed (146)
+   Start at  14:44:28
+   Duration  2.81s (import 53%, transform 32%, tests 15%)
+
+# exit=0 duración=8.1s

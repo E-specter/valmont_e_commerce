@@ -1,0 +1,219 @@
+$ git archive HEAD src | tar -x -C <tmp>; cd backend && PYTHONPATH=<tmp>/src uv run pytest -q -rf tests/assistant/test_t233_budget_units.py tests/assistant/test_security_evasion.py tests/assistant/test_domain_tastes.py tests/assistant/test_domain_detectors.py
+FFFFFFF..........................F..FF.................................. [ 18%]
+........................................................................ [ 36%]
+........................................................................ [ 54%]
+................F....................................................... [ 72%]
+......F................................................................. [ 90%]
+.....................F..............                                     [100%]
+================================== FAILURES ===================================
+____ test_50000_soles_are_stored_as_5_000_000_cents[budget_min-budget_min] ____
+
+name = 'budget_min', key = <TasteKey.BUDGET_MIN: 'budget_min'>
+
+    @pytest.mark.parametrize(("name", "key"), BUDGETS)
+    def test_50000_soles_are_stored_as_5_000_000_cents(name: str, key: TasteKey) -> None:
+        accepted, discarded = accept_inferences(TasteBook(), [item(name, 50_000)], NOW, CATALOG_CODES)
+>       assert [(i.key, i.value) for i in accepted] == [(key, 5_000_000)]
+E       AssertionError: assert [(<TasteKey.B...min'>, 50000)] == [(<TasteKey.B...n'>, 5000000)]
+E         
+E         At index 0 diff: (<TasteKey.BUDGET_MIN: 'budget_min'>, 50000) != (<TasteKey.BUDGET_MIN: 'budget_min'>, 5000000)
+E         Use -v to get more diff
+
+tests\assistant\test_t233_budget_units.py:39: AssertionError
+____ test_50000_soles_are_stored_as_5_000_000_cents[budget_max-budget_max] ____
+
+name = 'budget_max', key = <TasteKey.BUDGET_MAX: 'budget_max'>
+
+    @pytest.mark.parametrize(("name", "key"), BUDGETS)
+    def test_50000_soles_are_stored_as_5_000_000_cents(name: str, key: TasteKey) -> None:
+        accepted, discarded = accept_inferences(TasteBook(), [item(name, 50_000)], NOW, CATALOG_CODES)
+>       assert [(i.key, i.value) for i in accepted] == [(key, 5_000_000)]
+E       AssertionError: assert [(<TasteKey.B...max'>, 50000)] == [(<TasteKey.B...x'>, 5000000)]
+E         
+E         At index 0 diff: (<TasteKey.BUDGET_MAX: 'budget_max'>, 50000) != (<TasteKey.BUDGET_MAX: 'budget_max'>, 5000000)
+E         Use -v to get more diff
+
+tests\assistant\test_t233_budget_units.py:39: AssertionError
+__________________ test_the_bug_s_50_000_was_stored_as_s_500 __________________
+
+    def test_the_bug_s_50_000_was_stored_as_s_500() -> None:
+        """Antes del arreglo el valor crudo se guardaba como c�ntimos: 50000 = S/ 500."""
+        accepted, _ = accept_inferences(TasteBook(), [item("budget_max", 50_000)], NOW)
+>       assert accepted[0].value != 50_000
+E       AssertionError: assert 50000 != 50000
+E        +  where 50000 = Inference(key=<TasteKey.BUDGET_MAX: 'budget_max'>, value=50000, evidence='Dijo que gasta hasta S/ 50 000').value
+
+tests\assistant\test_t233_budget_units.py:46: AssertionError
+___________ test_zero_and_one_sol_scale_too[budget_min-budget_min] ____________
+
+name = 'budget_min', key = <TasteKey.BUDGET_MIN: 'budget_min'>
+
+    @pytest.mark.parametrize(("name", "key"), BUDGETS)
+    def test_zero_and_one_sol_scale_too(name: str, key: TasteKey) -> None:
+        accepted, _ = accept_inferences(TasteBook(), [item(name, 0)], NOW)
+        assert [(i.key, i.value) for i in accepted] == [(key, 0)]
+        accepted, _ = accept_inferences(TasteBook(), [item(name, 1)], NOW)
+>       assert [(i.key, i.value) for i in accepted] == [(key, 100)]
+E       AssertionError: assert [(<TasteKey.B...get_min'>, 1)] == [(<TasteKey.B...t_min'>, 100)]
+E         
+E         At index 0 diff: (<TasteKey.BUDGET_MIN: 'budget_min'>, 1) != (<TasteKey.BUDGET_MIN: 'budget_min'>, 100)
+E         Use -v to get more diff
+
+tests\assistant\test_t233_budget_units.py:55: AssertionError
+___________ test_zero_and_one_sol_scale_too[budget_max-budget_max] ____________
+
+name = 'budget_max', key = <TasteKey.BUDGET_MAX: 'budget_max'>
+
+    @pytest.mark.parametrize(("name", "key"), BUDGETS)
+    def test_zero_and_one_sol_scale_too(name: str, key: TasteKey) -> None:
+        accepted, _ = accept_inferences(TasteBook(), [item(name, 0)], NOW)
+        assert [(i.key, i.value) for i in accepted] == [(key, 0)]
+        accepted, _ = accept_inferences(TasteBook(), [item(name, 1)], NOW)
+>       assert [(i.key, i.value) for i in accepted] == [(key, 100)]
+E       AssertionError: assert [(<TasteKey.B...get_max'>, 1)] == [(<TasteKey.B...t_max'>, 100)]
+E         
+E         At index 0 diff: (<TasteKey.BUDGET_MAX: 'budget_max'>, 1) != (<TasteKey.BUDGET_MAX: 'budget_max'>, 100)
+E         Use -v to get more diff
+
+tests\assistant\test_t233_budget_units.py:55: AssertionError
+__________ test_the_ceiling_is_applied_after_multiplying[budget_min] __________
+
+name = 'budget_min'
+
+    @pytest.mark.parametrize("name", ["budget_min", "budget_max"])
+    def test_the_ceiling_is_applied_after_multiplying(name: str) -> None:
+        accepted, discarded = accept_inferences(TasteBook(), [item(name, TOP_SOLES)], NOW)
+>       assert [i.value for i in accepted] == [TOP_SOLES * 100]
+E       assert [21474836] == [2147483600]
+E         
+E         At index 0 diff: 21474836 != 2147483600
+E         Use -v to get more diff
+
+tests\assistant\test_t233_budget_units.py:61: AssertionError
+__________ test_the_ceiling_is_applied_after_multiplying[budget_max] __________
+
+name = 'budget_max'
+
+    @pytest.mark.parametrize("name", ["budget_min", "budget_max"])
+    def test_the_ceiling_is_applied_after_multiplying(name: str) -> None:
+        accepted, discarded = accept_inferences(TasteBook(), [item(name, TOP_SOLES)], NOW)
+>       assert [i.value for i in accepted] == [TOP_SOLES * 100]
+E       assert [21474836] == [2147483600]
+E         
+E         At index 0 diff: 21474836 != 2147483600
+E         Use -v to get more diff
+
+tests\assistant\test_t233_budget_units.py:61: AssertionError
+________________ test_the_range_check_uses_cents_on_both_sides ________________
+
+    def test_the_range_check_uses_cents_on_both_sides() -> None:
+        """M�ximo confirmado S/ 40 000 (4 000 000 c�ntimos): un m�nimo inferido de 50 000 soles
+        (5 000 000 c�ntimos) es mayor y se descarta; uno de 30 000 soles cabe."""
+        book = TasteBook((taste(TasteKey.BUDGET_MAX, 4_000_000, TasteStatus.CONFIRMED),))
+        accepted, discarded = accept_inferences(book, [item("budget_min", 50_000)], NOW)
+>       assert (accepted, discarded) == ((), 1)
+E       AssertionError: assert ((Inference(k...50 000'),), 0) == ((), 1)
+E         
+E         At index 0 diff: (Inference(key=<TasteKey.BUDGET_MIN: 'budget_min'>, value=50000, evidence='Dijo que gasta hasta S/ 50 000'),) != ()
+E         Use -v to get more diff
+
+tests\assistant\test_t233_budget_units.py:100: AssertionError
+________ test_the_prompt_declares_the_unit_and_the_version_moved_to_4 _________
+
+    def test_the_prompt_declares_the_unit_and_the_version_moved_to_4() -> None:
+>       assert SYSTEM_PROMPT_VERSION == "4"
+E       AssertionError: assert '3' == '4'
+E         
+E         - 4
+E         + 3
+
+tests\assistant\test_t233_budget_units.py:119: AssertionError
+______ test_through_the_answer_loop_the_persisted_inference_is_in_cents _______
+
+    def test_through_the_answer_loop_the_persisted_inference_is_in_cents() -> None:
+        rig = build_rig(
+            submit_response(
+                message="Anotado.",
+                inferred=[{"key": "budget_max", "value": 50_000, "evidence": EVIDENCE}],
+            )
+        )
+        rig.ask("Busco algo por debajo de S/ 50 000", Mode.PRODUCT)
+        row = rig.tastes.rows[USER_A]["budget_max"]
+        assert row.status is TasteStatus.INFERRED
+>       assert row.value == 5_000_000
+E       AssertionError: assert 50000 == 5000000
+E        +  where 50000 = Taste(key=<TasteKey.BUDGET_MAX: 'budget_max'>, value=50000, status=<TasteStatus.INFERRED: 'inferred'>, evidence='Dijo ..., 15, 0, tzinfo=datetime.timezone.utc), expires_at=datetime.datetime(2027, 5, 27, 15, 0, tzinfo=datetime.timezone.utc)).value
+
+tests\assistant\test_t233_budget_units.py:135: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-11-30 13:58:01,318 INFO [-] valmont.assistant: assistant turn mode=product quick_action=- provider=ScriptedModel model=fake-model served_by=- rounds=0 tools=- prompt_tokens=10 completion_tokens=5 cached_tokens=0 cost_usd_micros=0 latency_ms=0 outcome=ok
+------------------------------ Captured log call ------------------------------
+INFO     valmont.assistant:application.py:734 assistant turn mode=product quick_action=- provider=ScriptedModel model=fake-model served_by=- rounds=0 tools=- prompt_tokens=10 completion_tokens=5 cached_tokens=0 cost_usd_micros=0 latency_ms=0 outcome=ok
+_ test_an_inferred_budget_over_the_ceiling_is_discarded_and_the_exact_ceiling_kept _
+
+    def test_an_inferred_budget_over_the_ceiling_is_discarded_and_the_exact_ceiling_kept() -> None:
+        """T-233: el modelo da soles enteros; el tope (en c�ntimos) se aplica tras multiplicar."""
+        from datetime import UTC, datetime
+    
+        from valmont.modules.assistant.domain import TasteBook, accept_inferences
+    
+        now = datetime(2026, 11, 28, tzinfo=UTC)
+        top_soles = TOP_BUDGET // 100
+        proposed = [
+            {"key": "budget_max", "value": top_soles + 1, "evidence": "x"},
+            {"key": "budget_min", "value": top_soles, "evidence": "y"},
+        ]
+    
+        accepted, discarded = accept_inferences(TasteBook(), proposed, now)
+    
+>       assert [(i.key.value, i.value) for i in accepted] == [("budget_min", top_soles * 100)]
+E       AssertionError: assert [('budget_max...n', 21474836)] == [('budget_min', 2147483600)]
+E         
+E         At index 0 diff: ('budget_max', 21474837) != ('budget_min', 2147483600)
+E         Left contains one more item: ('budget_min', 21474836)
+E         Use -v to get more diff
+
+tests\assistant\test_security_evasion.py:458: AssertionError
+___________________ test_min_greater_than_max_is_discarded ____________________
+
+    def test_min_greater_than_max_is_discarded() -> None:
+        book = TasteBook((taste(TasteKey.BUDGET_MAX, 1_000_000, TasteStatus.CONFIRMED),))
+        # T-233: el modelo da soles enteros: 20 000 soles = 2 000 000 c�ntimos > el m�ximo de 1 000 000
+        accepted, discarded = accept_inferences(book, [item("budget_min", 20_000)], NOW)
+>       assert (accepted, discarded) == ((), 1)
+E       AssertionError: assert ((Inference(k...egante'),), 0) == ((), 1)
+E         
+E         At index 0 diff: (Inference(key=<TasteKey.BUDGET_MIN: 'budget_min'>, value=20000, evidence='Pediste algo elegante'),) != ()
+E         Use -v to get more diff
+
+tests\assistant\test_domain_tastes.py:193: AssertionError
+_ test_the_system_prompt_is_version_4_with_the_rules_found_by_the_real_evaluation _
+
+    def test_the_system_prompt_is_version_4_with_the_rules_found_by_the_real_evaluation() -> None:
+        """T-192: otras marcas fuera de rol, sin repetir importes (ni el presupuesto del cliente),
+        botones sin importes ni monedas y respuestas breves (el `max_tokens` truncaba el JSON)."""
+>       assert SYSTEM_PROMPT_VERSION == "4"  # T-233: unidad del presupuesto inferido (soles enteros)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert '3' == '4'
+E         
+E         - 4
+E         + 3
+
+tests\assistant\test_domain_detectors.py:233: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/assistant/test_t233_budget_units.py::test_50000_soles_are_stored_as_5_000_000_cents[budget_min-budget_min] - AssertionError: assert [(<TasteKey.B...min'>, 50000)] == [(<TasteKey.B...n'...
+FAILED tests/assistant/test_t233_budget_units.py::test_50000_soles_are_stored_as_5_000_000_cents[budget_max-budget_max] - AssertionError: assert [(<TasteKey.B...max'>, 50000)] == [(<TasteKey.B...x'...
+FAILED tests/assistant/test_t233_budget_units.py::test_the_bug_s_50_000_was_stored_as_s_500 - AssertionError: assert 50000 != 50000
+FAILED tests/assistant/test_t233_budget_units.py::test_zero_and_one_sol_scale_too[budget_min-budget_min] - AssertionError: assert [(<TasteKey.B...get_min'>, 1)] == [(<TasteKey.B...t_...
+FAILED tests/assistant/test_t233_budget_units.py::test_zero_and_one_sol_scale_too[budget_max-budget_max] - AssertionError: assert [(<TasteKey.B...get_max'>, 1)] == [(<TasteKey.B...t_...
+FAILED tests/assistant/test_t233_budget_units.py::test_the_ceiling_is_applied_after_multiplying[budget_min] - assert [21474836] == [2147483600]
+FAILED tests/assistant/test_t233_budget_units.py::test_the_ceiling_is_applied_after_multiplying[budget_max] - assert [21474836] == [2147483600]
+FAILED tests/assistant/test_t233_budget_units.py::test_the_range_check_uses_cents_on_both_sides - AssertionError: assert ((Inference(k...50 000'),), 0) == ((), 1)
+FAILED tests/assistant/test_t233_budget_units.py::test_the_prompt_declares_the_unit_and_the_version_moved_to_4 - AssertionError: assert '3' == '4'
+FAILED tests/assistant/test_t233_budget_units.py::test_through_the_answer_loop_the_persisted_inference_is_in_cents - AssertionError: assert 50000 == 5000000
+FAILED tests/assistant/test_security_evasion.py::test_an_inferred_budget_over_the_ceiling_is_discarded_and_the_exact_ceiling_kept - AssertionError: assert [('budget_max...n', 21474836)] == [('budget_min', 21...
+FAILED tests/assistant/test_domain_tastes.py::test_min_greater_than_max_is_discarded - AssertionError: assert ((Inference(k...egante'),), 0) == ((), 1)
+FAILED tests/assistant/test_domain_detectors.py::test_the_system_prompt_is_version_4_with_the_rules_found_by_the_real_evaluation - AssertionError: assert '3' == '4'
+13 failed, 383 passed in 1.22s
+# nota: MUTACION: codigo de produccion de HEAD 99bf8a4 (sin T-233) con git archive; las pruebas nuevas deben fallar
+# exit=1 duración=7.5s

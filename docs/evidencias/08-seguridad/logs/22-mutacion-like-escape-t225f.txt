@@ -1,0 +1,126 @@
+$ cd backend && PYTHONPATH=<copia mutada>/src uv run pytest -q -m "not llm_eval" tests/identity/test_customers_like_escape_char.py tests/identity/test_customers_persistence.py tests/identity/test_customers_http.py
+FFF..................................................................... [ 52%]
+................................................................         [100%]
+================================== FAILURES ===================================
+___________ test_the_escape_slash_in_q_is_literal[{t}/x-{t}x-{t}/x] ___________
+
+db_session = <sqlalchemy.orm.session.Session object at 0x0000020D18C05BE0>
+literal = '{t}/x', decoy = '{t}x', term = '{t}/x'
+
+    @pytest.mark.parametrize(
+        ("literal", "decoy", "term"),
+        [("{t}/x", "{t}x", "{t}/x"), ("{t}/x", "{t}Zx", "{t}/"), ("{t}x/", "{t}x", "x/")],
+    )
+    def test_the_escape_slash_in_q_is_literal(
+        db_session: Session, literal: str, decoy: str, term: str
+    ) -> None:
+        label = letters()
+        wanted = seed_person(db_session, full_name=literal.format(t=label))
+        seed_person(db_session, full_name=decoy.format(t=label))
+    
+        page = search(db_session, term.format(t=label))
+    
+>       assert [i.user_id for i in page.items] == [wanted] and page.total == 1
+E       AssertionError: assert ([UUID('c43fdd...600deee1f3a')] == [UUID('10aba1...a447672add8')]
+E         
+E         At index 0 diff: UUID('c43fdd98-87da-4e28-aa23-8600deee1f3a') != UUID('10aba1a7-bb88-4804-978d-ca447672add8')
+E         Use -v to get more diff)
+
+tests\identity\test_customers_like_escape_char.py:32: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+2026-11-30 15:01:38,401 INFO [-] alembic.runtime.migration: Context impl PostgresqlImpl.
+2026-11-30 15:01:38,401 INFO [-] alembic.runtime.migration: Will assume transactional DDL.
+2026-11-30 15:01:38,427 INFO [-] alembic.runtime.migration: Running upgrade  -> 0001, Esquema app cerrado a los roles de la API de datos de Supabase (D-010).
+2026-11-30 15:01:38,431 INFO [-] alembic.runtime.migration: Running upgrade 0001 -> 0002, Perfiles de identity: app.profiles (SPEC identity �6).
+2026-11-30 15:01:38,436 INFO [-] alembic.runtime.migration: Running upgrade 0002 -> 0003, Registro de auditor�a de solo inserci�n: app.audit_log (SPEC audit �6).
+2026-11-30 15:01:38,443 INFO [-] alembic.runtime.migration: Running upgrade 0003 -> 0004, Cat�logo: categor�as, listas de valores, productos e im�genes (SPEC catalog �6).
+2026-11-30 15:01:38,472 INFO [-] alembic.runtime.migration: Running upgrade 0004 -> 0005, Inventario: stock, reservas, movimientos, ajustes y vista de disponibilidad (SPEC inventory �6).
+2026-11-30 15:01:38,493 INFO [-] alembic.runtime.migration: Running upgrade 0005 -> 0006, Rol valmont_app de privilegios m�nimos para el backend desplegado (D-029).
+2026-11-30 15:01:38,499 INFO [-] alembic.runtime.migration: Running upgrade 0006 -> 0007, Promociones: tablas, alcance por productos y vista del precio vigente (SPEC promotions �6).
+2026-11-30 15:01:38,513 INFO [-] alembic.runtime.migration: Running upgrade 0007 -> 0008, Carrito: app.carts y app.cart_items (SPEC cart �6).
+2026-11-30 15:01:38,526 INFO [-] alembic.runtime.migration: Running upgrade 0008 -> 0009, Lista de deseos: app.wishlist_items (SPEC wishlist �6).
+2026-11-30 15:01:38,531 INFO [-] alembic.runtime.migration: Running upgrade 0009 -> 0010, Pedidos: orders, order_lines, deliveries y order_status_history (SPEC orders �6).
+2026-11-30 15:01:38,555 INFO [-] alembic.runtime.migration: Running upgrade 0010 -> 0011, Pagos: payment_attempts, tabla de solo inserci�n (SPEC payments �6).
+2026-11-30 15:01:38,562 INFO [-] alembic.runtime.migration: Running upgrade 0011 -> 0012, Perfil: fecha de nacimiento fijable una sola vez (SPEC identity �13, D-045).
+2026-11-30 15:01:38,564 INFO [-] alembic.runtime.migration: Running upgrade 0012 -> 0013, Perfiles: FK hacia auth.users y limpieza de hu�rfanos (T-158, D-052.1).
+2026-11-30 15:01:38,569 INFO [-] alembic.runtime.migration: Running upgrade 0013 -> 0014, �ndices de lectura para reports (T-162, SPEC reports �6): solo �ndices, sin datos ni tablas.
+2026-11-30 15:01:38,573 INFO [-] alembic.runtime.migration: Running upgrade 0014 -> 0015, Asistente: gustos, �ltimo chat, evidencia del aviso y uso diario (SPEC assistant �6, T-195).
+2026-11-30 15:01:38,588 INFO [-] alembic.runtime.migration: Running upgrade 0015 -> 0016, Clientes en el backoffice (T-225a, identity SPEC �15.5): vista app.auth_emails e �ndice.
+2026-11-30 15:01:38,597 INFO [-] alembic.runtime.migration: Running upgrade 0016 -> 0017, �ndices de lectura del registro de auditor�a (T-225d, audit SPEC �13.5).
+----------------------------- Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade  -> 0001, Esquema app cerrado a los roles de la API de datos de Supabase (D-010).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0001 -> 0002, Perfiles de identity: app.profiles (SPEC identity �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0002 -> 0003, Registro de auditor�a de solo inserci�n: app.audit_log (SPEC audit �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0003 -> 0004, Cat�logo: categor�as, listas de valores, productos e im�genes (SPEC catalog �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0004 -> 0005, Inventario: stock, reservas, movimientos, ajustes y vista de disponibilidad (SPEC inventory �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0005 -> 0006, Rol valmont_app de privilegios m�nimos para el backend desplegado (D-029).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0006 -> 0007, Promociones: tablas, alcance por productos y vista del precio vigente (SPEC promotions �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0007 -> 0008, Carrito: app.carts y app.cart_items (SPEC cart �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0008 -> 0009, Lista de deseos: app.wishlist_items (SPEC wishlist �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0009 -> 0010, Pedidos: orders, order_lines, deliveries y order_status_history (SPEC orders �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0010 -> 0011, Pagos: payment_attempts, tabla de solo inserci�n (SPEC payments �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0011 -> 0012, Perfil: fecha de nacimiento fijable una sola vez (SPEC identity �13, D-045).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0012 -> 0013, Perfiles: FK hacia auth.users y limpieza de hu�rfanos (T-158, D-052.1).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0013 -> 0014, �ndices de lectura para reports (T-162, SPEC reports �6): solo �ndices, sin datos ni tablas.
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0014 -> 0015, Asistente: gustos, �ltimo chat, evidencia del aviso y uso diario (SPEC assistant �6, T-195).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0015 -> 0016, Clientes en el backoffice (T-225a, identity SPEC �15.5): vista app.auth_emails e �ndice.
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0016 -> 0017, �ndices de lectura del registro de auditor�a (T-225d, audit SPEC �13.5).
+___________ test_the_escape_slash_in_q_is_literal[{t}/x-{t}Zx-{t}/] ___________
+
+db_session = <sqlalchemy.orm.session.Session object at 0x0000020D18CAC550>
+literal = '{t}/x', decoy = '{t}Zx', term = '{t}/'
+
+    @pytest.mark.parametrize(
+        ("literal", "decoy", "term"),
+        [("{t}/x", "{t}x", "{t}/x"), ("{t}/x", "{t}Zx", "{t}/"), ("{t}x/", "{t}x", "x/")],
+    )
+    def test_the_escape_slash_in_q_is_literal(
+        db_session: Session, literal: str, decoy: str, term: str
+    ) -> None:
+        label = letters()
+        wanted = seed_person(db_session, full_name=literal.format(t=label))
+        seed_person(db_session, full_name=decoy.format(t=label))
+    
+        page = search(db_session, term.format(t=label))
+    
+>       assert [i.user_id for i in page.items] == [wanted] and page.total == 1
+E       AssertionError: assert ([] == [UUID('a10b2e...fb5c89c0c55')]
+E         
+E         Right contains one more item: UUID('a10b2e5d-8e76-4608-8b9a-7fb5c89c0c55')
+E         Use -v to get more diff)
+
+tests\identity\test_customers_like_escape_char.py:32: AssertionError
+____________ test_the_escape_slash_in_q_is_literal[{t}x/-{t}x-x/] _____________
+
+db_session = <sqlalchemy.orm.session.Session object at 0x0000020D18D01A90>
+literal = '{t}x/', decoy = '{t}x', term = 'x/'
+
+    @pytest.mark.parametrize(
+        ("literal", "decoy", "term"),
+        [("{t}/x", "{t}x", "{t}/x"), ("{t}/x", "{t}Zx", "{t}/"), ("{t}x/", "{t}x", "x/")],
+    )
+    def test_the_escape_slash_in_q_is_literal(
+        db_session: Session, literal: str, decoy: str, term: str
+    ) -> None:
+        label = letters()
+        wanted = seed_person(db_session, full_name=literal.format(t=label))
+        seed_person(db_session, full_name=decoy.format(t=label))
+    
+        page = search(db_session, term.format(t=label))
+    
+>       assert [i.user_id for i in page.items] == [wanted] and page.total == 1
+E       AssertionError: assert ([] == [UUID('e7a9e9...34add223e65')]
+E         
+E         Right contains one more item: UUID('e7a9e941-3c71-4661-a7f8-334add223e65')
+E         Use -v to get more diff)
+
+tests\identity\test_customers_like_escape_char.py:32: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/identity/test_customers_like_escape_char.py::test_the_escape_slash_in_q_is_literal[{t}/x-{t}x-{t}/x] - AssertionError: assert ([UUID('c43fdd...600deee1f3a')] == [UUID('10aba1...a...
+FAILED tests/identity/test_customers_like_escape_char.py::test_the_escape_slash_in_q_is_literal[{t}/x-{t}Zx-{t}/] - AssertionError: assert ([] == [UUID('a10b2e...fb5c89c0c55')]
+FAILED tests/identity/test_customers_like_escape_char.py::test_the_escape_slash_in_q_is_literal[{t}x/-{t}x-x/] - AssertionError: assert ([] == [UUID('e7a9e9...34add223e65')]
+3 failed, 133 passed in 6.65s
+# nota: MUTACION en copia fuera del repo: el escape de LIKE ya no escapa la barra; las pruebas deben fallar
+# exit=1 duración=11.2s

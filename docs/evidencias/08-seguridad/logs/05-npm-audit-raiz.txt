@@ -1,0 +1,3 @@
+$ npm audit --omit=dev (raiz del repo)
+found 0 vulnerabilities
+# exit=0 duración=3.3s

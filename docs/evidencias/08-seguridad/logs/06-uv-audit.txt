@@ -1,0 +1,24 @@
+$ cd backend && uv audit
+warning: `uv audit` is experimental and may change without warning. Pass `--preview-features audit-command` to disable this warning.
+Resolved 72 packages in 1ms
+Found 2 known vulnerabilities and no adverse project statuses in 71 packages
+
+Vulnerabilities:
+
+dnspython 2.9.0 has 1 known vulnerability:
+
+- GHSA-vvf4-9x63-8xvv: dnspython has excessive memory and CPU use
+
+  Fixed in: 2.9.2
+
+  Advisory information: https://github.com/rthalley/dnspython/security/advisories/GHSA-vvf4-9x63-8xvv
+
+opentelemetry-api 1.45.1 has 1 known vulnerability:
+
+- GHSA-mf5v-w3w3-f6cg: OpenTelemetry Python API: Denial of service through quadratic-time traceparent parsing
+
+  Fixed in: 1.45.2
+
+  Advisory information: https://nvd.nist.gov/vuln/detail/CVE-2026-126360
+
+# exit=1 duración=3.6s

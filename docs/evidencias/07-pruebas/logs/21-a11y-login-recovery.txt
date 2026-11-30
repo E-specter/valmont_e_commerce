@@ -1,0 +1,162 @@
+$ cd frontend && npx playwright test e2e/t127-login.spec.ts e2e/t221-password-recovery.spec.ts
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run playwright test e2e/t127-login.spec.ts e2e/t221-password-recovery.spec.ts
+[WebServer] npm notice run valmont-frontend@0.0.1 npx
+[WebServer] npm notice run astro dev --port 4322
+
+Running 106 tests using 8 workers
+
+  ok   6 [desktop] › e2e\t127-login.spec.ts:276:3 › ingreso · HTTP crudo y seguridad › error 401 por POST crudo: Cache-Control no-store, sin Set-Cookie de sesión, sin la contraseña en el HTML ni en las cabeceras (913ms)
+  ok   8 [desktop] › e2e\t127-login.spec.ts:338:3 › ingreso · HTTP crudo y seguridad › los cuerpos de 401 para correo inexistente y contraseña errónea son idénticos salvo el correo escrito (842ms)
+  ok   1 [desktop] › e2e\t127-login.spec.ts:381:3 › ingreso · sin JavaScript › formulario vacío sin JavaScript → 422 con errores por campo (940ms)
+  ok   7 [desktop] › e2e\t127-login.spec.ts:222:3 › ingreso · con JavaScript › "Crear cuenta Valmont +" enlaza a /registro conservando next; no hay "Recuérdame"; "¿Olvidaste…?" enlaza a /recuperar (T-221) (1.0s)
+  ok   2 [desktop] › e2e\t127-login.spec.ts:459:5 › ingreso · responsive (360, 375, 800 y 1280) › 800 px: sin desbordamiento horizontal, formulario usable y arte decorativo visible (1.2s)
+  ok   9 [desktop] › e2e\t127-login.spec.ts:288:3 › ingreso · HTTP crudo y seguridad › CSRF: el POST sin Origin, con Origin ajeno o "null" se rechaza (403) y no inicia sesión (490ms)
+  ok   4 [desktop] › e2e\t127-login.spec.ts:411:3 › ingreso · accesibilidad (axe, WCAG 2.2 AA) › estructura: un h1, un main, etiquetas asociadas, destino táctil mínimo y orden de tabulación lógico (1.5s)
+  ok  14 [desktop] › e2e\t127-login.spec.ts:302:3 › ingreso · HTTP crudo y seguridad › un cuerpo que no es un formulario (JSON o texto) responde 415 sin trazas (634ms)
+  ok   3 [desktop] › e2e\t127-login.spec.ts:180:3 › ingreso · con JavaScript › correo sin confirmar → 403 con "Confirma tu correo para ingresar" y sin más pistas (2.1s)
+  ok  15 [desktop] › e2e\t127-login.spec.ts:434:3 › ingreso · diseño (BRIEF §12.2–3) › botón Ingresar: tinta sobre menta con contraste AA; campos con --stroke-control (801ms)
+  ok  13 [desktop] › e2e\t127-login.spec.ts:459:5 › ingreso · responsive (360, 375, 800 y 1280) › 1280 px: sin desbordamiento horizontal, formulario usable y arte decorativo visible (1.0s)
+  ok  11 [desktop] › e2e\t127-login.spec.ts:392:3 › ingreso · accesibilidad (axe, WCAG 2.2 AA) › reposo (2.1s)
+  ok  17 [desktop] › e2e\t127-login.spec.ts:189:3 › ingreso · con JavaScript › formulario vacío → 422, error en cada campo (aria-invalid), resumen con role="alert" y foco (871ms)
+  ok  10 [desktop] › e2e\t127-login.spec.ts:356:3 › ingreso · sin JavaScript › el formulario funciona completo: /carrito → ingresar → vuelve a /carrito (2.9s)
+  ok  21 [desktop] › e2e\t127-login.spec.ts:199:3 › ingreso · con JavaScript › correo mal formado → 422 solo en el correo y se conserva lo escrito (808ms)
+  ok   5 [desktop] › e2e\t127-login.spec.ts:126:3 › ingreso · con JavaScript › login correcto desde /carrito vuelve a /carrito, con cookie HttpOnly + SameSite=Lax y sin token en document.cookie (4.0s)
+  ok  18 [desktop] › e2e\t127-login.spec.ts:459:5 › ingreso · responsive (360, 375, 800 y 1280) › 360 px: sin desbordamiento horizontal, formulario usable y arte decorativo oculto o reducido (1.7s)
+  ok  16 [desktop] › e2e\t127-login.spec.ts:315:3 › ingreso · HTTP crudo y seguridad › anti-enumeración: tiempo comparable entre correo inexistente y contraseña errónea (mediana de 3, margen de 400 ms) (1.3s)
+  ok  22 [desktop] › e2e\t127-login.spec.ts:365:3 › ingreso · sin JavaScript › contraseña errónea sin JavaScript: 401 con el aviso (role="alert"), correo conservado y contraseña vacía (931ms)
+  ok  20 [desktop] › e2e\t127-login.spec.ts:398:3 › ingreso · accesibilidad (axe, WCAG 2.2 AA) › con errores por campo (422) (2.1s)
+  ok  24 [desktop] › e2e\t127-login.spec.ts:147:3 › ingreso · con JavaScript › sin `next`, el login lleva a /cuenta; un next hostil en la URL y en el campo oculto se ignora (sin redirección abierta) (1.2s)
+  ok  12 [desktop] › e2e\t127-login.spec.ts:233:3 › ingreso · con JavaScript › con la sesión ya iniciada, /ingresar redirige sin mostrar el formulario (4.1s)
+  ok  30 [desktop] › e2e\t127-login.spec.ts:247:3 › ingreso · HTTP crudo y seguridad › GET: 200 con Cache-Control private, no-store; sin Set-Cookie (73ms)
+  ok  19 [desktop] › e2e\t127-login.spec.ts:481:3 › ingreso · responsive (360, 375, 800 y 1280) › 1280 px: axe sin violaciones y el rótulo del arte está en español (1.7s)
+  ok  26 [desktop] › e2e\t221-password-recovery.spec.ts:147:3 › «¿Olvidaste tu contraseña?» en /ingresar › es un enlace visible a /recuperar y lleva allí con teclado y con clic (1.1s)
+  ok  23 [desktop] › e2e\t127-login.spec.ts:209:3 › ingreso · con JavaScript › el ojo muestra y oculta la contraseña (aria-pressed y nombre accesible) sin perder lo escrito (859ms)
+  ok  25 [desktop] › e2e\t127-login.spec.ts:459:5 › ingreso · responsive (360, 375, 800 y 1280) › 375 px: sin desbordamiento horizontal, formulario usable y arte decorativo oculto o reducido (766ms)
+  ok  29 [desktop] › e2e\t127-login.spec.ts:156:3 › ingreso · con JavaScript › contraseña errónea → 401, el mensaje del paquete, foco en el aviso, correo conservado y contraseña vacía (1.2s)
+  ok  27 [desktop] › e2e\t127-login.spec.ts:376:3 › ingreso · sin JavaScript › sin JavaScript el botón del ojo no se muestra (no hay controles muertos) (341ms)
+  ok  34 [desktop] › e2e\t221-password-recovery.spec.ts:213:3 › /recuperar · estados y accesibilidad › /nueva-contrasena sin sesión → aterriza en /recuperar con el aviso de enlace no válido (546ms)
+  ok  31 [desktop] › e2e\t127-login.spec.ts:254:3 › ingreso · HTTP crudo y seguridad › éxito: 303 a next con no-store; cookies HttpOnly + SameSite=Lax; sin token en el cuerpo; luego /ingresar redirige (508ms)
+  ok  33 [desktop] › e2e\t221-password-recovery.spec.ts:157:3 › «¿Olvidaste tu contraseña?» en /ingresar › sigue sin haber "Recuérdame" ni casillas, y axe sin violaciones con el enlace (2.4s)
+  ok  38 [desktop] › e2e\t221-password-recovery.spec.ts:375:3 › CA-IDENTITY-23 · enlace no válido → /recuperar?error=enlace › un código falso, vacío o con error de Auth en el callback → /recuperar?error=enlace, sin sesión (1.7s)
+  ok  32 [desktop] › e2e\t221-password-recovery.spec.ts:181:3 › /recuperar · estados y accesibilidad › ?enviado=1 muestra el aviso neutro y ?error=enlace el de enlace no válido; axe sin violaciones en ambos (3.3s)
+  ok  28 [desktop] › e2e\t127-login.spec.ts:405:3 › ingreso · accesibilidad (axe, WCAG 2.2 AA) › con la contraseña visible (1.8s)
+  ok  36 [desktop] › e2e\t127-login.spec.ts:167:3 › ingreso · con JavaScript › correo inexistente → el MISMO estado y el MISMO mensaje que una contraseña errónea (1.9s)
+  ok  39 [desktop] › e2e\t221-password-recovery.spec.ts:429:3 › CA-IDENTITY-21 · /nueva-contrasena exige una sesión de recuperación › con sesión, /recuperar redirige a /cuenta y no envía correos (2.7s)
+  ok  40 [desktop] › e2e\t221-password-recovery.spec.ts:167:3 › /recuperar · estados y accesibilidad › GET: privada, noindex, un h1, formulario etiquetado; sin errores de consola ni peticiones externas; axe sin violaciones (2.2s)
+  ok  42 [desktop] › e2e\t221-password-recovery.spec.ts:192:3 › /recuperar · estados y accesibilidad › un correo inválido → 422 con el error en el campo (aria-invalid, descrito) y axe sin violaciones (2.1s)
+  ok  46 [desktop] › e2e\t221-password-recovery.spec.ts:203:3 › /recuperar · estados y accesibilidad › sin JavaScript el formulario funciona igual (envío nativo) (1.1s)
+  ok  44 [desktop] › e2e\t221-password-recovery.spec.ts:563:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › el correo no filtra la contraseña ni datos del usuario; el enlace es de un solo uso y no lleva el correo (1.6s)
+  ok  41 [desktop] › e2e\t221-password-recovery.spec.ts:389:3 › CA-IDENTITY-21 · /nueva-contrasena exige una sesión de recuperación › con una sesión normal (ingresada con contraseña): GET y POST → 303 a /recuperar?error=enlace y la contraseña no cambia (4.7s)
+[WebServer] AuthApiError: Invalid Refresh Token: Refresh Token Not Found
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'refresh_token_not_found'
+[WebServer] }
+[WebServer] AuthApiError: Invalid Refresh Token: Refresh Token Not Found
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'refresh_token_not_found'
+[WebServer] }
+[WebServer] AuthApiError: Invalid Refresh Token: Refresh Token Not Found
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'refresh_token_not_found'
+[WebServer] }
+[WebServer] AuthApiError: Invalid Refresh Token: Refresh Token Not Found
+[WebServer]     at handleError (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:145:9)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[WebServer]     at async _handleRequest (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:239:5)
+[WebServer]     at async _request (.\frontend\node_modules\@supabase\auth-js\src\lib\fetch.ts:200:16)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\GoTrueClient.ts:4852:18)
+[WebServer]     at async <anonymous> (.\frontend\node_modules\@supabase\auth-js\src\lib\helpers.ts:242:26) {
+[WebServer]   __isAuthError: true,
+[WebServer]   status: 400,
+[WebServer]   code: 'refresh_token_not_found'
+[WebServer] }
+  ok  35 [desktop] › e2e\t221-password-recovery.spec.ts:299:3 › CA-IDENTITY-22 · cierre de las demás sesiones › otra sesión del mismo cliente, abierta antes del cambio, deja de servir: su refresh falla y vuelve a /ingresar (7.6s)
+  ok  47 [desktop] › e2e\t221-password-recovery.spec.ts:418:3 › CA-IDENTITY-21 · /nueva-contrasena exige una sesión de recuperación › sin sesión: GET y POST → 303 a /recuperar?error=enlace sin cambios (66ms)
+  ok  37 [desktop] › e2e\t221-password-recovery.spec.ts:225:3 › CA-IDENTITY-19 · flujo completo › pedir → correo "Restablece tu contraseña de Valmont" → enlace → nueva contraseña → /cuenta con aviso → salir → entra con la nueva y no con la antigua (8.8s)
+  ok  43 [desktop] › e2e\t221-password-recovery.spec.ts:512:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › correo con cuenta y correo sin cuenta: mismo estado, misma redirección y mismo texto; solo la cuenta recibe correo (5.7s)
+  ok  50 [desktop] › e2e\t221-password-recovery.spec.ts:537:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › pedirlo dos veces seguidas da lo mismo con cuenta que sin ella (el intervalo mínimo de Auth no delata la cuenta) (1.1s)
+  ok  48 [desktop] › e2e\t221-password-recovery.spec.ts:344:3 › CA-IDENTITY-23 · enlace no válido → /recuperar?error=enlace › un enlace ya usado → aviso de enlace no válido; la contraseña no cambia (4.2s)
+  ok  45 [desktop] › e2e\t221-password-recovery.spec.ts:442:3 › CA-IDENTITY-23 · /nueva-contrasena: validación, errores y accesibilidad › corta, larga, distinta de la confirmación y la misma de antes → 422 con el mensaje en el campo; después una válida; axe sin violaciones (9.0s)
+  ok  49 [desktop] › e2e\t221-password-recovery.spec.ts:282:3 › CA-IDENTITY-19 · flujo completo › tras el cambio, la sesión de recuperación ya no abre /nueva-contrasena como formulario (es una sesión normal más) (3.3s)
+  ok  52 [desktop] › e2e\t221-password-recovery.spec.ts:359:3 › CA-IDENTITY-23 · enlace no válido → /recuperar?error=enlace › el enlace abierto en OTRO navegador (sin el verificador PKCE) → aviso que dice "mismo navegador" (2.0s)
+  ok  51 [desktop] › e2e\t221-password-recovery.spec.ts:544:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › Origin ajeno o ausente → 403; JSON o texto → 415; correo inválido → 422; sin correo en ningún caso (3.0s)
+  ok  53 [desktop] › e2e\t221-password-recovery.spec.ts:483:3 › CA-IDENTITY-23 · /nueva-contrasena: validación, errores y accesibilidad › seguridad de la petición: Origin ajeno o ausente → 403, cuerpo que no es formulario → 415; nada cambia (2.0s)
+  ok  54 [mobile] › e2e\t127-login.spec.ts:126:3 › ingreso · con JavaScript › login correcto desde /carrito vuelve a /carrito, con cookie HttpOnly + SameSite=Lax y sin token en document.cookie (1.1s)
+  ok  56 [mobile] › e2e\t127-login.spec.ts:222:3 › ingreso · con JavaScript › "Crear cuenta Valmont +" enlaza a /registro conservando next; no hay "Recuérdame"; "¿Olvidaste…?" enlaza a /recuperar (T-221) (570ms)
+  ok  55 [mobile] › e2e\t127-login.spec.ts:180:3 › ingreso · con JavaScript › correo sin confirmar → 403 con "Confirma tu correo para ingresar" y sin más pistas (979ms)
+  -   57 [mobile] › e2e\t127-login.spec.ts:276:3 › ingreso · HTTP crudo y seguridad › error 401 por POST crudo: Cache-Control no-store, sin Set-Cookie de sesión, sin la contraseña en el HTML ni en las cabeceras
+  -   61 [mobile] › e2e\t127-login.spec.ts:288:3 › ingreso · HTTP crudo y seguridad › CSRF: el POST sin Origin, con Origin ajeno o "null" se rechaza (403) y no inicia sesión
+  -   62 [mobile] › e2e\t127-login.spec.ts:302:3 › ingreso · HTTP crudo y seguridad › un cuerpo que no es un formulario (JSON o texto) responde 415 sin trazas
+  ok  58 [mobile] › e2e\t127-login.spec.ts:147:3 › ingreso · con JavaScript › sin `next`, el login lleva a /cuenta; un next hostil en la URL y en el campo oculto se ignora (sin redirección abierta) (855ms)
+  ok  60 [mobile] › e2e\t127-login.spec.ts:189:3 › ingreso · con JavaScript › formulario vacío → 422, error en cada campo (aria-invalid), resumen con role="alert" y foco (733ms)
+  ok  59 [mobile] › e2e\t127-login.spec.ts:233:3 › ingreso · con JavaScript › con la sesión ya iniciada, /ingresar redirige sin mostrar el formulario (1.3s)
+  -   66 [mobile] › e2e\t127-login.spec.ts:247:3 › ingreso · HTTP crudo y seguridad › GET: 200 con Cache-Control private, no-store; sin Set-Cookie
+  -   63 [mobile] › e2e\t127-login.spec.ts:315:3 › ingreso · HTTP crudo y seguridad › anti-enumeración: tiempo comparable entre correo inexistente y contraseña errónea (mediana de 3, margen de 400 ms)
+  ok  64 [mobile] › e2e\t127-login.spec.ts:156:3 › ingreso · con JavaScript › contraseña errónea → 401, el mensaje del paquete, foco en el aviso, correo conservado y contraseña vacía (1.0s)
+  ok  65 [mobile] › e2e\t127-login.spec.ts:199:3 › ingreso · con JavaScript › correo mal formado → 422 solo en el correo y se conserva lo escrito (752ms)
+  ok  68 [mobile] › e2e\t221-password-recovery.spec.ts:147:3 › «¿Olvidaste tu contraseña?» en /ingresar › es un enlace visible a /recuperar y lleva allí con teclado y con clic (723ms)
+  -   67 [mobile] › e2e\t127-login.spec.ts:254:3 › ingreso · HTTP crudo y seguridad › éxito: 303 a next con no-store; cookies HttpOnly + SameSite=Lax; sin token en el cuerpo; luego /ingresar redirige
+  ok  70 [mobile] › e2e\t127-login.spec.ts:209:3 › ingreso · con JavaScript › el ojo muestra y oculta la contraseña (aria-pressed y nombre accesible) sin perder lo escrito (671ms)
+  ok  71 [mobile] › e2e\t221-password-recovery.spec.ts:157:3 › «¿Olvidaste tu contraseña?» en /ingresar › sigue sin haber "Recuérdame" ni casillas, y axe sin violaciones con el enlace (1.6s)
+  ok  69 [mobile] › e2e\t127-login.spec.ts:167:3 › ingreso · con JavaScript › correo inexistente → el MISMO estado y el MISMO mensaje que una contraseña errónea (1.3s)
+  ok  73 [mobile] › e2e\t221-password-recovery.spec.ts:213:3 › /recuperar · estados y accesibilidad › /nueva-contrasena sin sesión → aterriza en /recuperar con el aviso de enlace no válido (460ms)
+  -   76 [mobile] › e2e\t221-password-recovery.spec.ts:225:3 › CA-IDENTITY-19 · flujo completo › pedir → correo "Restablece tu contraseña de Valmont" → enlace → nueva contraseña → /cuenta con aviso → salir → entra con la nueva y no con la antigua
+  -   75 [mobile] › e2e\t221-password-recovery.spec.ts:299:3 › CA-IDENTITY-22 · cierre de las demás sesiones › otra sesión del mismo cliente, abierta antes del cambio, deja de servir: su refresh falla y vuelve a /ingresar
+  -   78 [mobile] › e2e\t221-password-recovery.spec.ts:344:3 › CA-IDENTITY-23 · enlace no válido → /recuperar?error=enlace › un enlace ya usado → aviso de enlace no válido; la contraseña no cambia
+  -   77 [mobile] › e2e\t221-password-recovery.spec.ts:282:3 › CA-IDENTITY-19 · flujo completo › tras el cambio, la sesión de recuperación ya no abre /nueva-contrasena como formulario (es una sesión normal más)
+  -   79 [mobile] › e2e\t221-password-recovery.spec.ts:359:3 › CA-IDENTITY-23 · enlace no válido → /recuperar?error=enlace › el enlace abierto en OTRO navegador (sin el verificador PKCE) → aviso que dice "mismo navegador"
+  -   80 [mobile] › e2e\t221-password-recovery.spec.ts:375:3 › CA-IDENTITY-23 · enlace no válido → /recuperar?error=enlace › un código falso, vacío o con error de Auth en el callback → /recuperar?error=enlace, sin sesión
+  -   82 [mobile] › e2e\t221-password-recovery.spec.ts:389:3 › CA-IDENTITY-21 · /nueva-contrasena exige una sesión de recuperación › con una sesión normal (ingresada con contraseña): GET y POST → 303 a /recuperar?error=enlace y la contraseña no cambia
+  -   81 [mobile] › e2e\t221-password-recovery.spec.ts:429:3 › CA-IDENTITY-21 · /nueva-contrasena exige una sesión de recuperación › con sesión, /recuperar redirige a /cuenta y no envía correos
+  -   83 [mobile] › e2e\t221-password-recovery.spec.ts:418:3 › CA-IDENTITY-21 · /nueva-contrasena exige una sesión de recuperación › sin sesión: GET y POST → 303 a /recuperar?error=enlace sin cambios
+  -   85 [mobile] › e2e\t221-password-recovery.spec.ts:512:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › correo con cuenta y correo sin cuenta: mismo estado, misma redirección y mismo texto; solo la cuenta recibe correo
+  -   86 [mobile] › e2e\t221-password-recovery.spec.ts:537:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › pedirlo dos veces seguidas da lo mismo con cuenta que sin ella (el intervalo mínimo de Auth no delata la cuenta)
+  -   87 [mobile] › e2e\t221-password-recovery.spec.ts:544:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › Origin ajeno o ausente → 403; JSON o texto → 415; correo inválido → 422; sin correo en ningún caso
+  -   88 [mobile] › e2e\t221-password-recovery.spec.ts:563:3 › CA-IDENTITY-20 · /recuperar no revela si la cuenta existe › el correo no filtra la contraseña ni datos del usuario; el enlace es de un solo uso y no lleva el correo
+  ok  72 [mobile] › e2e\t221-password-recovery.spec.ts:181:3 › /recuperar · estados y accesibilidad › ?enviado=1 muestra el aviso neutro y ?error=enlace el de enlace no válido; axe sin violaciones en ambos (2.4s)
+  ok  74 [mobile] › e2e\t221-password-recovery.spec.ts:167:3 › /recuperar · estados y accesibilidad › GET: privada, noindex, un h1, formulario etiquetado; sin errores de consola ni peticiones externas; axe sin violaciones (1.5s)
+  -   90 [mobile] › e2e\t127-login.spec.ts:338:3 › ingreso · HTTP crudo y seguridad › los cuerpos de 401 para correo inexistente y contraseña errónea son idénticos salvo el correo escrito
+  ok  91 [mobile] › e2e\t127-login.spec.ts:356:3 › ingreso · sin JavaScript › el formulario funciona completo: /carrito → ingresar → vuelve a /carrito (734ms)
+  ok  89 [mobile] › e2e\t221-password-recovery.spec.ts:192:3 › /recuperar · estados y accesibilidad › un correo inválido → 422 con el error en el campo (aria-invalid, descrito) y axe sin violaciones (1.6s)
+  ok  92 [mobile] › e2e\t127-login.spec.ts:365:3 › ingreso · sin JavaScript › contraseña errónea sin JavaScript: 401 con el aviso (role="alert"), correo conservado y contraseña vacía (556ms)
+  ok  93 [mobile] › e2e\t221-password-recovery.spec.ts:203:3 › /recuperar · estados y accesibilidad › sin JavaScript el formulario funciona igual (envío nativo) (514ms)
+  ok  95 [mobile] › e2e\t127-login.spec.ts:376:3 › ingreso · sin JavaScript › sin JavaScript el botón del ojo no se muestra (no hay controles muertos) (271ms)
+  ok  94 [mobile] › e2e\t127-login.spec.ts:381:3 › ingreso · sin JavaScript › formulario vacío sin JavaScript → 422 con errores por campo (462ms)
+  -   97 [mobile] › e2e\t127-login.spec.ts:459:5 › ingreso · responsive (360, 375, 800 y 1280) › 800 px: sin desbordamiento horizontal, formulario usable y arte decorativo visible
+  -   99 [mobile] › e2e\t127-login.spec.ts:459:5 › ingreso · responsive (360, 375, 800 y 1280) › 1280 px: sin desbordamiento horizontal, formulario usable y arte decorativo visible
+  ok  96 [mobile] › e2e\t127-login.spec.ts:411:3 › ingreso · accesibilidad (axe, WCAG 2.2 AA) › estructura: un h1, un main, etiquetas asociadas, destino táctil mínimo y orden de tabulación lógico (705ms)
+  ok 101 [mobile] › e2e\t127-login.spec.ts:434:3 › ingreso · diseño (BRIEF §12.2–3) › botón Ingresar: tinta sobre menta con contraste AA; campos con --stroke-control (371ms)
+  -  102 [mobile] › e2e\t127-login.spec.ts:459:5 › ingreso · responsive (360, 375, 800 y 1280) › 360 px: sin desbordamiento horizontal, formulario usable y arte decorativo oculto o reducido
+  -  100 [mobile] › e2e\t127-login.spec.ts:481:3 › ingreso · responsive (360, 375, 800 y 1280) › 1280 px: axe sin violaciones y el rótulo del arte está en español
+  ok  98 [mobile] › e2e\t127-login.spec.ts:392:3 › ingreso · accesibilidad (axe, WCAG 2.2 AA) › reposo (1.2s)
+  -  103 [mobile] › e2e\t127-login.spec.ts:459:5 › ingreso · responsive (360, 375, 800 y 1280) › 375 px: sin desbordamiento horizontal, formulario usable y arte decorativo oculto o reducido
+  ok 104 [mobile] › e2e\t127-login.spec.ts:398:3 › ingreso · accesibilidad (axe, WCAG 2.2 AA) › con errores por campo (422) (1.1s)
+  ok  84 [mobile] › e2e\t221-password-recovery.spec.ts:442:3 › CA-IDENTITY-23 · /nueva-contrasena: validación, errores y accesibilidad › corta, larga, distinta de la confirmación y la misma de antes → 422 con el mensaje en el campo; después una válida; axe sin violaciones (6.5s)
+  -  106 [mobile] › e2e\t221-password-recovery.spec.ts:483:3 › CA-IDENTITY-23 · /nueva-contrasena: validación, errores y accesibilidad › seguridad de la petición: Origin ajeno o ausente → 403, cuerpo que no es formulario → 415; nada cambia
+  ok 105 [mobile] › e2e\t127-login.spec.ts:405:3 › ingreso · accesibilidad (axe, WCAG 2.2 AA) › con la contraseña visible (789ms)
+
+  26 skipped
+  80 passed (49.1s)
+# exit=0 duración=55.7s

@@ -1,0 +1,283 @@
+$ cd frontend && npx playwright test -c e2e/t208.config.ts
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run playwright test -c e2e/t208.config.ts
+
+Running 142 tests using 1 worker
+
+T208-A11Y-INFO | portada @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | portada @1280 | PASA
+T208-A11Y | portada @360 | PASA
+  ok   1 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › portada (4.4s)
+T208-A11Y-INFO | catálogo /relojes @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Cusco Esqueleto 40 Plati") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Nazca Cronógrafo Titanio") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Nazca Aviador 43 en la l") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Humboldt Cronógrafo Oro ") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Humboldt Cronógrafo 42 e") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Pacífico Profundo 600 Ce") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Pacífico Buceo 300 en la") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Andes Titanio 42 en la l") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Andes GMT 41 en la lista") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Meridiano Pequeños Segun") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Aurelia Fecha 40 en la l") ;; objetivo 32x32 (< 44 marca/táctil): a("Guardar Valmont Aurelia Clásico 39 Oro e") ;; … y 18 más
+T208-A11Y | catálogo /relojes @1280 | PASA
+T208-A11Y | catálogo /relojes @360 | PASA
+  ok   2 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › catálogo /relojes (7.0s)
+T208-A11Y-INFO | catálogo filtrado @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | catálogo filtrado @1280 | PASA
+T208-A11Y | catálogo filtrado @360 | PASA
+  ok   3 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › catálogo filtrado (4.1s)
+T208-A11Y-INFO | ficha DEMO @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | ficha DEMO @1280 | PASA
+T208-A11Y | ficha DEMO @360 | PASA
+  ok   4 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › ficha DEMO (4.3s)
+T208-A11Y-INFO | ficha VMT @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | ficha VMT @1280 | PASA
+T208-A11Y | ficha VMT @360 | PASA
+  ok   5 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › ficha VMT (4.2s)
+T208-A11Y-INFO | nosotros @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 177x39 (< 44 marca/táctil): a("+51 (1) 625-4500") ;; objetivo 248x39 (< 44 marca/táctil): a("CONTACTO@VALMONT.PE") ;; objetivo 167x39 (< 44 marca/táctil): a("@VALMONTPERU (SE ABRE EN UNA PESTAÑA NUE") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | nosotros @1280 | PASA
+T208-A11Y | nosotros @360 | PASA
+  ok   6 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › nosotros (3.8s)
+T208-A11Y-INFO | privacidad @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | privacidad @1280 | PASA
+T208-A11Y | privacidad @360 | PASA
+  ok   7 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › privacidad (3.6s)
+T208-A11Y-INFO | términos @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | términos @1280 | PASA
+T208-A11Y | términos @360 | PASA
+  ok   8 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › términos (3.6s)
+T208-A11Y-INFO | ingreso @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 201x24 (< 44 marca/táctil): a("¿Olvidaste tu contraseña?") ;; objetivo 180x24 (< 44 marca/táctil): a("Crear cuenta Valmont +")
+T208-A11Y | ingreso @1280 | PASA
+T208-A11Y | ingreso @360 | PASA
+  ok   9 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › ingreso (3.3s)
+T208-A11Y | registro @1280 | PASA
+T208-A11Y | registro @360 | PASA
+  ok  10 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › registro (3.5s)
+T208-A11Y-INFO | 404 @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | 404 @1280 | PASA
+T208-A11Y | 404 @360 | PASA
+  ok  11 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › 404 (3.8s)
+T208-A11Y-INFO | carrito @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 792x24 (< 44 marca/táctil): a("Seguir comprando") ;; objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | carrito @1280 | PASA
+T208-A11Y | carrito @360 | PASA
+  ok  12 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › carrito (4.1s)
+T208-A11Y-INFO | checkout @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 121x24 (< 44 marca/táctil): a("Volver al carrito") ;; objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | checkout @1280 | PASA
+T208-A11Y | checkout @360 | PASA
+  ok  13 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › checkout (4.3s)
+T208-A11Y-INFO | pago @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | pago @1280 | PASA
+T208-A11Y | pago @360 | PASA
+  ok  14 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › pago (4.0s)
+T208-A11Y-INFO | confirmación @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | confirmación @1280 | PASA
+T208-A11Y | confirmación @360 | PASA
+  ok  15 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › confirmación (3.9s)
+T208-A11Y-INFO | cuenta @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | cuenta @1280 | PASA
+T208-A11Y | cuenta @360 | PASA
+  ok  16 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › cuenta (4.1s)
+T208-A11Y-INFO | mis pedidos @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 79x40 (< 44 marca/táctil): a("PAGAR") ;; objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | mis pedidos @1280 | PASA
+T208-A11Y | mis pedidos @360 | PASA
+  ok  17 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › mis pedidos (4.2s)
+T208-A11Y-INFO | detalle de pedido @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | detalle de pedido @1280 | PASA
+T208-A11Y | detalle de pedido @360 | PASA
+  ok  18 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › detalle de pedido (4.4s)
+T208-A11Y-INFO | lista de deseos @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 57x24 (< 44 marca/táctil): a("Relojes") ;; objetivo 70x24 (< 44 marca/táctil): a("Nosotros") ;; objetivo 71x24 (< 44 marca/táctil): a("Contacto") ;; objetivo 81x24 (< 44 marca/táctil): a("Privacidad") ;; objetivo 70x24 (< 44 marca/táctil): a("Términos") ;; objetivo 594x24 (< 44 marca/táctil): a("@valmontperu (se abre en una pestaña nue")
+T208-A11Y | lista de deseos @1280 | PASA
+T208-A11Y | lista de deseos @360 | PASA
+  ok  19 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › lista de deseos (3.8s)
+T208-A11Y | admin panel @1280 | PASA
+T208-A11Y | admin panel @360 | PASA
+  ok  20 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin panel (3.7s)
+T208-A11Y | admin pedidos @1280 | PASA
+T208-A11Y | admin pedidos @360 | PASA
+  ok  21 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin pedidos (4.1s)
+T208-A11Y-INFO | admin detalle de pedido @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 83x24 (< 44 marca/táctil): a("Ver cliente")
+T208-A11Y | admin detalle de pedido @1280 | PASA
+T208-A11Y | admin detalle de pedido @360 | PASA
+  ok  22 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin detalle de pedido (3.8s)
+T208-A11Y | admin productos @1280 | PASA
+T208-A11Y | admin productos @360 | PASA
+  ok  23 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin productos (5.0s)
+T208-A11Y | admin producto nuevo @1280 | PASA
+T208-A11Y | admin producto nuevo @360 | PASA
+  ok  24 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin producto nuevo (4.2s)
+T208-A11Y-INFO | admin producto (edición) @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 956x24 (< 44 marca/táctil): a("Volver a productos") ;; objetivo 143x40 (< 44 marca/táctil): button[submit]("GUARDAR TEXTO") ;; objetivo 73x40 (< 44 marca/táctil): button[submit]("Subir imagen 1") ;; objetivo 77x40 (< 44 marca/táctil): button[submit]("Bajar imagen 1") ;; objetivo 96x40 (< 44 marca/táctil): button[button]("Eliminar imagen 1")
+T208-A11Y | admin producto (edición) @1280 | PASA
+T208-A11Y | admin producto (edición) @360 | PASA
+  ok  25 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin producto (edición) (5.7s)
+T208-A11Y | admin inventario @1280 | PASA
+T208-A11Y | admin inventario @360 | PASA
+  ok  26 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin inventario (4.9s)
+T208-A11Y-INFO | admin inventario (detalle) @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 156x40 (< 44 marca/táctil): a("EDITAR PRODUCTO")
+T208-A11Y | admin inventario (detalle) @1280 | PASA
+T208-A11Y | admin inventario (detalle) @360 | PASA
+  ok  27 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin inventario (detalle) (3.8s)
+T208-A11Y | admin promociones @1280 | PASA
+T208-A11Y | admin promociones @360 | PASA
+  ok  28 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin promociones (3.9s)
+T208-A11Y-INFO | admin promoción nueva @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 956x24 (< 44 marca/táctil): a("Volver a promociones")
+T208-A11Y | admin promoción nueva @1280 | PASA
+T208-A11Y | admin promoción nueva @360 | PASA
+  ok  29 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin promoción nueva (7.1s)
+T208-A11Y-INFO | admin promoción (edición) @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 956x24 (< 44 marca/táctil): a("Volver a promociones")
+T208-A11Y | admin promoción (edición) @1280 | PASA
+T208-A11Y | admin promoción (edición) @360 | PASA
+  ok  30 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin promoción (edición) (4.8s)
+T208-A11Y | admin promociones filtradas @1280 | PASA
+T208-A11Y | admin promociones filtradas @360 | PASA
+  ok  31 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin promociones filtradas (3.6s)
+T208-A11Y | admin reportes @1280 | PASA
+T208-A11Y | admin reportes @360 | PASA
+  ok  32 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin reportes (4.8s)
+T208-A11Y | admin asistente @1280 | PASA
+T208-A11Y | admin asistente @360 | PASA
+  ok  33 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin asistente (3.4s)
+T208-A11Y | admin sin permiso @1280 | PASA
+T208-A11Y | admin sin permiso @360 | PASA
+  ok  34 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin sin permiso (3.0s)
+T208-A11Y | portada reduced-motion | PASA
+  ok  35 [desktop] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › portada: sin animaciones ni transiciones de más de 1 ms (1.1s)
+T208-A11Y | catálogo /relojes reduced-motion | PASA
+  ok  36 [desktop] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › catálogo /relojes: sin animaciones ni transiciones de más de 1 ms (1.2s)
+T208-A11Y | ficha DEMO reduced-motion | PASA
+  ok  37 [desktop] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › ficha DEMO: sin animaciones ni transiciones de más de 1 ms (1.1s)
+T208-A11Y | carrito reduced-motion | PASA
+  ok  38 [desktop] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › carrito: sin animaciones ni transiciones de más de 1 ms (1.1s)
+T208-A11Y | checkout reduced-motion | PASA
+  ok  39 [desktop] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › checkout: sin animaciones ni transiciones de más de 1 ms (1.1s)
+T208-A11Y | cuenta reduced-motion | PASA
+  ok  40 [desktop] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › cuenta: sin animaciones ni transiciones de más de 1 ms (1.1s)
+T208-A11Y | admin panel reduced-motion | PASA
+  ok  41 [desktop] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › admin panel: sin animaciones ni transiciones de más de 1 ms (1.1s)
+T208-A11Y | admin reportes reduced-motion | PASA
+  ok  42 [desktop] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › admin reportes: sin animaciones ni transiciones de más de 1 ms (1.1s)
+T208-A11Y | admin asistente reduced-motion | PASA
+  ok  43 [desktop] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › admin asistente: sin animaciones ni transiciones de más de 1 ms (1.1s)
+T208-A11Y | widget aviso @1280 | PASA
+T208-A11Y | widget conversación @1280 | PASA
+  ok  44 [desktop] › e2e\t208-a11y.spec.ts:158:5 › widget del asistente abierto › cliente con sesión, a 1280 px: aviso, conversación y teclado (2.8s)
+T208-A11Y | widget visitante @1280 | PASA
+  ok  45 [desktop] › e2e\t208-a11y.spec.ts:181:5 › widget del asistente abierto › visitante sin sesión, a 1280 px (1.4s)
+T208-A11Y | widget aviso @360 | PASA
+T208-A11Y | widget conversación @360 | PASA
+  ok  46 [desktop] › e2e\t208-a11y.spec.ts:158:5 › widget del asistente abierto › cliente con sesión, a 360 px: aviso, conversación y teclado (2.7s)
+T208-A11Y | widget visitante @360 | PASA
+  ok  47 [desktop] › e2e\t208-a11y.spec.ts:181:5 › widget del asistente abierto › visitante sin sesión, a 360 px (1.2s)
+T208-API | GET /catalog/products (24) | n=50 | p50 12.1 ms | p95 17.1 ms | max 18.1 ms | estado 200
+  ok  48 [desktop] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/products (24) (721ms)
+T208-API | GET /catalog/products?q=reloj | n=50 | p50 11.8 ms | p95 18.1 ms | max 19.7 ms | estado 200
+  ok  49 [desktop] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/products?q=reloj (723ms)
+T208-API | GET /catalog/products/{slug} (ficha DEMO) | n=50 | p50 9.4 ms | p95 13.3 ms | max 14.5 ms | estado 200
+  ok  50 [desktop] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/products/{slug} (ficha DEMO) (575ms)
+T208-API | GET /catalog/products/{slug} (ficha VMT) | n=50 | p50 11.6 ms | p95 15.5 ms | max 16.0 ms | estado 200
+  ok  51 [desktop] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/products/{slug} (ficha VMT) (665ms)
+T208-API | GET /catalog/categories | n=50 | p50 5.0 ms | p95 8.9 ms | max 9.4 ms | estado 200
+  ok  52 [desktop] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/categories (298ms)
+T208-API | GET /cart (con sesión) | n=50 | p50 9.0 ms | p95 14.5 ms | max 14.7 ms | estado 200
+  ok  53 [desktop] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /cart (con sesión) (536ms)
+T208-API | GET /assistant/state (con sesión) | n=50 | p50 14.9 ms | p95 19.9 ms | max 23.0 ms | estado 200
+  ok  54 [desktop] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /assistant/state (con sesión) (882ms)
+T208-API | GET /wishlist (con sesión) | n=50 | p50 8.2 ms | p95 13.6 ms | max 15.3 ms | estado 200
+  ok  55 [desktop] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /wishlist (con sesión) (508ms)
+T208-API | GET /orders (con sesión) | n=50 | p50 10.1 ms | p95 14.8 ms | max 16.4 ms | estado 200
+  ok  56 [desktop] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /orders (con sesión) (632ms)
+T208-PERF | portada | escritorio | LCP 88 ms (88/88/132) [A] | CLS 0 | INP 24 ms (2 int.) | TTFB 24 ms | JS 34 KB | CSS 32 KB | total 188 KB | 17 peticiones
+  ok  57 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › portada · escritorio (11.5s)
+T208-PERF | /relojes | escritorio | LCP 124 ms (140/116/124) [A] | CLS 0 | INP 24 ms (2 int.) | TTFB 23 ms | JS 34 KB | CSS 32 KB | total 273 KB | 28 peticiones
+  ok  58 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › /relojes · escritorio (11.9s)
+T208-PERF | ficha VMT | escritorio | LCP 112 ms (112/92/128) [IMG fdaad7a7-dfda-429d-9592-bd40727ebcdf.web] | CLS 0.001 | INP 24 ms (2 int.) | TTFB 22 ms | JS 34 KB | CSS 26 KB | total 202 KB | 19 peticiones
+  ok  59 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha VMT · escritorio (11.7s)
+T208-PERF | ficha DEMO | escritorio | LCP 108 ms (108/128/100) [IMG f4efcb05-1c57-435e-a41c-5cc6d54ba159.png] | CLS 0.001 | INP 16 ms (2 int.) | TTFB 23 ms | JS 34 KB | CSS 26 KB | total 199 KB | 18 peticiones
+  ok  60 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha DEMO · escritorio (11.6s)
+T208-PERF | checkout | escritorio | LCP 124 ms (136/112/124) [A] | CLS 0.006 | INP 24 ms (4 int.) | TTFB 36 ms | JS 38.7 KB | CSS 26 KB | total 205 KB | 20 peticiones
+  ok  61 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › checkout · escritorio (11.8s)
+T208-PERF | portada | móvil (CPU 4x) | LCP 316 ms (316/316/316) [P] | CLS 0 | INP 40 ms (2 int.) | TTFB 17 ms | JS 34 KB | CSS 32 KB | total 188 KB | 17 peticiones
+  ok  62 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › portada · móvil (CPU 4x) (12.9s)
+T208-PERF | /relojes | móvil (CPU 4x) | LCP 400 ms (400/348/420) [P] | CLS 0 | INP 32 ms (5 int.) | TTFB 30 ms | JS 34 KB | CSS 32 KB | total 273 KB | 21 peticiones
+  ok  63 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › /relojes · móvil (CPU 4x) (14.1s)
+T208-PERF | ficha VMT | móvil (CPU 4x) | LCP 288 ms (288/288/360) [IMG fdaad7a7-dfda-429d-9592-bd40727ebcdf.web] | CLS 0 | INP 32 ms (3 int.) | TTFB 21 ms | JS 34 KB | CSS 26 KB | total 202 KB | 19 peticiones
+  ok  64 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha VMT · móvil (CPU 4x) (12.9s)
+T208-PERF | ficha DEMO | móvil (CPU 4x) | LCP 312 ms (312/280/324) [IMG f4efcb05-1c57-435e-a41c-5cc6d54ba159.png] | CLS 0 | INP 32 ms (2 int.) | TTFB 22 ms | JS 34 KB | CSS 26 KB | total 199 KB | 18 peticiones
+  ok  65 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha DEMO · móvil (CPU 4x) (12.8s)
+T208-PERF | checkout | móvil (CPU 4x) | LCP 288 ms (388/276/288) [H1] | CLS 0 | INP 32 ms (2 int.) | TTFB 36 ms | JS 38.7 KB | CSS 26 KB | total 205 KB | 20 peticiones
+  ok  66 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › checkout · móvil (CPU 4x) (13.4s)
+T208-PERF | portada | móvil (CPU 4x, 1,6 Mbps/150 ms) | LCP 1100 ms (1100/1164/1092) [P] | CLS 0 | INP 40 ms (2 int.) | TTFB 151 ms | JS 34 KB | CSS 32 KB | total 188 KB | 17 peticiones
+  ok  67 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › portada · móvil (CPU 4x, 1,6 Mbps/150 ms) (17.5s)
+T208-PERF | /relojes | móvil (CPU 4x, 1,6 Mbps/150 ms) | LCP 1172 ms (1156/1172/1184) [H1] | CLS 0 | INP 40 ms (3 int.) | TTFB 152 ms | JS 34 KB | CSS 32 KB | total 273 KB | 19 peticiones
+  ok  68 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › /relojes · móvil (CPU 4x, 1,6 Mbps/150 ms) (21.3s)
+T208-PERF | ficha VMT | móvil (CPU 4x, 1,6 Mbps/150 ms) | LCP 1708 ms (1708/1724/1708) [IMG fdaad7a7-dfda-429d-9592-bd40727ebcdf.web] | CLS 0 | INP 32 ms (2 int.) | TTFB 152 ms | JS 34 KB | CSS 26 KB | total 202 KB | 16 peticiones
+  ok  69 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha VMT · móvil (CPU 4x, 1,6 Mbps/150 ms) (16.9s)
+T208-PERF | ficha DEMO | móvil (CPU 4x, 1,6 Mbps/150 ms) | LCP 1096 ms (1096/1084/1108) [IMG f4efcb05-1c57-435e-a41c-5cc6d54ba159.png] | CLS 0 | INP 32 ms (2 int.) | TTFB 151 ms | JS 34 KB | CSS 26 KB | total 199 KB | 17 peticiones
+  ok  70 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha DEMO · móvil (CPU 4x, 1,6 Mbps/150 ms) (16.3s)
+T208-PERF | checkout | móvil (CPU 4x, 1,6 Mbps/150 ms) | LCP 1084 ms (1084/1068/1112) [H1] | CLS 0 | INP 32 ms (3 int.) | TTFB 152 ms | JS 38.7 KB | CSS 26 KB | total 205 KB | 20 peticiones
+  ok  71 [desktop] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › checkout · móvil (CPU 4x, 1,6 Mbps/150 ms) (17.8s)
+  -   72 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › portada
+  -   73 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › catálogo /relojes
+  -   74 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › catálogo filtrado
+  -   75 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › ficha DEMO
+  -   76 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › ficha VMT
+  -   77 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › nosotros
+  -   78 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › privacidad
+  -   79 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › términos
+  -   80 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › ingreso
+  -   81 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › registro
+  -   82 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › 404
+  -   83 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › carrito
+  -   84 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › checkout
+  -   85 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › pago
+  -   86 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › confirmación
+  -   87 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › cuenta
+  -   88 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › mis pedidos
+  -   89 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › detalle de pedido
+  -   90 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › lista de deseos
+  -   91 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin panel
+  -   92 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin pedidos
+  -   93 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin detalle de pedido
+  -   94 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin productos
+  -   95 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin producto nuevo
+  -   96 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin producto (edición)
+  -   97 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin inventario
+  -   98 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin inventario (detalle)
+  -   99 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin promociones
+  -  100 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin promoción nueva
+  -  101 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin promoción (edición)
+  -  102 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin promociones filtradas
+  -  103 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin reportes
+  -  104 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin asistente
+  -  105 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › admin sin permiso
+  -  106 [mobile] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › portada: sin animaciones ni transiciones de más de 1 ms
+  -  107 [mobile] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › catálogo /relojes: sin animaciones ni transiciones de más de 1 ms
+  -  108 [mobile] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › ficha DEMO: sin animaciones ni transiciones de más de 1 ms
+  -  109 [mobile] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › carrito: sin animaciones ni transiciones de más de 1 ms
+  -  110 [mobile] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › checkout: sin animaciones ni transiciones de más de 1 ms
+  -  111 [mobile] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › cuenta: sin animaciones ni transiciones de más de 1 ms
+  -  112 [mobile] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › admin panel: sin animaciones ni transiciones de más de 1 ms
+  -  113 [mobile] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › admin reportes: sin animaciones ni transiciones de más de 1 ms
+  -  114 [mobile] › e2e\t208-a11y.spec.ts:143:5 › prefers-reduced-motion › admin asistente: sin animaciones ni transiciones de más de 1 ms
+  -  115 [mobile] › e2e\t208-a11y.spec.ts:158:5 › widget del asistente abierto › cliente con sesión, a 1280 px: aviso, conversación y teclado
+  -  116 [mobile] › e2e\t208-a11y.spec.ts:181:5 › widget del asistente abierto › visitante sin sesión, a 1280 px
+  -  117 [mobile] › e2e\t208-a11y.spec.ts:158:5 › widget del asistente abierto › cliente con sesión, a 360 px: aviso, conversación y teclado
+  -  118 [mobile] › e2e\t208-a11y.spec.ts:181:5 › widget del asistente abierto › visitante sin sesión, a 360 px
+  -  119 [mobile] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/products (24)
+  -  120 [mobile] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/products?q=reloj
+  -  121 [mobile] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/products/{slug} (ficha DEMO)
+  -  122 [mobile] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/products/{slug} (ficha VMT)
+  -  123 [mobile] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /catalog/categories
+  -  124 [mobile] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /cart (con sesión)
+  -  125 [mobile] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /assistant/state (con sesión)
+  -  126 [mobile] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /wishlist (con sesión)
+  -  127 [mobile] › e2e\t208-api-latency.spec.ts:62:5 › latencia de la API (50 solicitudes secuenciales) › GET /orders (con sesión)
+  -  128 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › portada · escritorio
+  -  129 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › /relojes · escritorio
+  -  130 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha VMT · escritorio
+  -  131 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha DEMO · escritorio
+  -  132 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › checkout · escritorio
+  -  133 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › portada · móvil (CPU 4x)
+  -  134 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › /relojes · móvil (CPU 4x)
+  -  135 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha VMT · móvil (CPU 4x)
+  -  136 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha DEMO · móvil (CPU 4x)
+  -  137 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › checkout · móvil (CPU 4x)
+  -  138 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › portada · móvil (CPU 4x, 1,6 Mbps/150 ms)
+  -  139 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › /relojes · móvil (CPU 4x, 1,6 Mbps/150 ms)
+  -  140 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha VMT · móvil (CPU 4x, 1,6 Mbps/150 ms)
+  -  141 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › ficha DEMO · móvil (CPU 4x, 1,6 Mbps/150 ms)
+  -  142 [mobile] › e2e\t208-perf.spec.ts:91:7 › LCP, CLS, INP y peso (build de producción) › checkout · móvil (CPU 4x, 1,6 Mbps/150 ms)
+
+  71 skipped
+  71 passed (6.7m)
+# nota: servidor de produccion (npm run build previo), backend propio con modelo simulado, 1 worker
+# exit=0 duración=408.1s

@@ -1,0 +1,128 @@
+[
+  {
+    "out": "docs/evidencias/07-pruebas/03-pytest-unitario.png",
+    "title": "pytest unitario completo del backend: 6087 pasan",
+    "command": "cd backend && uv run pytest -q -p no:cacheprovider",
+    "file": "docs/evidencias/07-pruebas/logs/03-pytest-unitario.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/07-pruebas/04-pytest-integracion.png",
+    "title": "pytest de integracion (BD real): 4385 pasan",
+    "command": "cd backend && uv run pytest -m integration -q -p no:cacheprovider",
+    "file": "docs/evidencias/07-pruebas/logs/04-pytest-integracion.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/07-pruebas/07-vitest.png",
+    "title": "Vitest completo: 275 archivos, 14400 pruebas",
+    "command": "cd frontend && npx vitest run --reporter=default --reporter.summary=false",
+    "file": "docs/evidencias/07-pruebas/logs/07-vitest.txt",
+    "tail": 6
+  },
+  {
+    "out": "docs/evidencias/07-pruebas/08-e2e-playwright-completa.png",
+    "title": "Playwright E2E, suite completa (3814): 6 fallos iniciales, resueltos o explicados en RESUMEN",
+    "command": "cd frontend && E2E_PORT=4322 npx playwright test",
+    "file": "docs/evidencias/07-pruebas/logs/08-e2e-playwright-completa.txt",
+    "tail": 12
+  },
+  {
+    "out": "docs/evidencias/07-pruebas/10-e2e-t208-a11y-rendimiento.png",
+    "title": "E2E accesibilidad (t208, axe WCAG 2.2 AA) y rendimiento sobre el build de produccion",
+    "command": "cd frontend && npx playwright test -c e2e/t208.config.ts",
+    "file": "docs/evidencias/07-pruebas/logs/10-e2e-t208-a11y-rendimiento.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/07-pruebas/13-pagos-simulado-idempotencia.png",
+    "title": "Pago simulado e idempotencia (payments)",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/payments/test_simulated_gateway.py tests/payments/test_pay_order_usecases.py tests/payments/test_pay_order_http_idempotency.py tests/payments/test_pay_order_idempotency_uuid.py tests/payments/test_pay_order_concurrency.py tests/payments/test_t096_races.py",
+    "file": "docs/evidencias/07-pruebas/logs/13-pagos-simulado-idempotencia.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/07-pruebas/11-inventario-stock-reservas.png",
+    "title": "Reglas de stock y reservas (inventory)",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/inventory/test_domain.py tests/inventory/test_reservations.py tests/inventory/test_application.py tests/inventory/test_concurrency.py",
+    "file": "docs/evidencias/07-pruebas/logs/11-inventario-stock-reservas.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/07-pruebas/16-resumen-panel-t141-backend.png",
+    "title": "Resumen del panel T-141 (reports/dashboard)",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/reports/test_dashboard_db.py tests/reports/test_dashboard_http.py tests/reports/test_dashboard_db_down.py tests/reports/test_dashboard_layers.py",
+    "file": "docs/evidencias/07-pruebas/logs/16-resumen-panel-t141-backend.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/07-pruebas/20-a11y-ingreso-fix.png",
+    "title": "Arreglo de accesibilidad de /ingresar: t208-a11y 'ingreso' pasa a 1280 y 360 px",
+    "command": "cd frontend && npx playwright test -c e2e/t208.config.ts e2e/t208-a11y.spec.ts -g \"ingreso\"",
+    "file": "docs/evidencias/07-pruebas/logs/20-a11y-ingreso-fix.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/08-seguridad/01-pytest-seguridad-por-nombre.png",
+    "title": "Todas las pruebas de seguridad del backend seleccionadas por nombre (1216)",
+    "command": "cd backend && uv run pytest -q -m \"not llm_eval\" -k \"security or attack or isolation or idor or authz or injection or hostile or unsafe or forbidden or unauthorized or foreign or other_user or another_user or ajeno or cross_user or escape or redact or csrf or origin or payload_too_large or rate_limit\"",
+    "file": "docs/evidencias/08-seguridad/logs/01-pytest-seguridad-por-nombre.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/08-seguridad/10-autorizacion-401-403-idor.png",
+    "title": "Autorizacion 401/403, IDOR e identidad desde el token",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/orders/test_my_orders_http.py tests/orders/test_security_audit_http.py tests/reports/test_http_auth.py tests/audit/test_read_http.py tests/inventory/test_admin_http.py tests/identity/test_http.py tests/identity/test_unknown_user_http.py tests/shared/test_auth_jwks.py tests/identity/test_birth_date_isolation.py",
+    "file": "docs/evidencias/08-seguridad/logs/10-autorizacion-401-403-idor.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/08-seguridad/11-precio-y-stock-desde-la-bd.png",
+    "title": "Precio y stock siempre desde la BD (carrito y checkout)",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/cart/test_checkout_db.py tests/cart/test_prepare_checkout.py tests/orders/test_create_order_contract.py tests/orders/test_create_order_stock.py tests/payments/test_pay_order_http_security.py tests/catalog/test_pricing_db.py",
+    "file": "docs/evidencias/08-seguridad/logs/11-precio-y-stock-desde-la-bd.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/08-seguridad/12-inyeccion-xss-like.png",
+    "title": "Texto hostil, bidi, XSS y LIKE escapado",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/catalog/test_text_unsafe_http.py tests/identity/test_text_unsafe_http.py tests/inventory/test_text_unsafe_http.py tests/orders/test_text_unsafe_http.py tests/promotions/test_text_unsafe_http.py tests/identity/test_customers_like_escape_char.py",
+    "file": "docs/evidencias/08-seguridad/logs/12-inyeccion-xss-like.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/08-seguridad/14-cabeceras-limites-413.png",
+    "title": "Cabeceras de seguridad y limite de cuerpo 413",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/shared/test_hardening_headers.py tests/shared/test_hardening_body_limit.py tests/shared/test_hardening_body_limit_asgi.py tests/shared/test_hardening_db.py tests/shared/test_openapi_limits.py tests/orders/test_admin_input_limits.py tests/orders/test_openapi_limits_match_validation.py",
+    "file": "docs/evidencias/08-seguridad/logs/14-cabeceras-limites-413.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/08-seguridad/17-asistente-barandillas.png",
+    "title": "Barandillas del asistente: herramientas cerradas y sin precios inventados",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/assistant/test_answer_security.py tests/assistant/test_security_evasion.py tests/assistant/test_scope_guards.py tests/assistant/test_t193_audit_findings.py tests/assistant/test_security_adversarial_db.py tests/assistant/test_security_robustness_db.py tests/assistant/test_domain_tools.py tests/assistant/test_tools_validation.py tests/assistant/test_t233_budget_units.py",
+    "file": "docs/evidencias/08-seguridad/logs/17-asistente-barandillas.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/08-seguridad/18-sin-secretos-en-logs.png",
+    "title": "Redaccion: sin secretos ni datos de tarjeta en logs",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/shared/test_logs.py tests/assistant/test_persistence_cascade_logs.py tests/shared/test_errors.py tests/shared/test_db_unavailable.py",
+    "file": "docs/evidencias/08-seguridad/logs/18-sin-secretos-en-logs.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/08-seguridad/19-privacidad-ficha-y-auditoria-solo-insercion.png",
+    "title": "Privacidad de la ficha del cliente (D-072) y auditoria de solo insercion",
+    "command": "cd backend && uv run pytest -v -m \"not llm_eval\" tests/identity/test_customers_http.py tests/identity/test_customers_application.py tests/identity/test_birth_date_http.py tests/audit/test_persistence.py tests/audit/test_http.py tests/audit/test_read_migration_0017.py tests/test_app_role.py",
+    "file": "docs/evidencias/08-seguridad/logs/19-privacidad-ficha-y-auditoria-solo-insercion.txt",
+    "tail": 3
+  },
+  {
+    "out": "docs/evidencias/08-seguridad/20-t233-mutacion-codigo-previo.png",
+    "title": "T-233: con el codigo previo al arreglo las pruebas nuevas fallan (13 failed)",
+    "command": "git archive HEAD src | tar -x -C <tmp>; cd backend && PYTHONPATH=<tmp>/src uv run pytest -q -rf tests/assistant/test_t233_budget_units.py tests/assistant/test_security_evasion.py tests/assistant/test_domain_tastes.py tests/assistant/test_domain_detectors.py",
+    "file": "docs/evidencias/08-seguridad/logs/20-t233-mutacion-codigo-previo.txt",
+    "tail": 3
+  }
+]

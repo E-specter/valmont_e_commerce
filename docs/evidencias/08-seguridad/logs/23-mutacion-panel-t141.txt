@@ -1,0 +1,183 @@
+$ cd backend && PYTHONPATH=<copia mutada>/src uv run pytest -q -m "not llm_eval" tests/reports/test_dashboard_db.py tests/reports/test_dashboard_http.py
+F..F.........F.F..............................                           [100%]
+================================== FAILURES ===================================
+_____ test_every_figure_and_row_equals_the_one_of_the_equivalent_listing ______
+
+db_rig = DbRig(client=<starlette.testclient.TestClient object at 0x0000028943E3BA10>, session=<sqlalchemy.orm.session.Session o...8943E39D30>, admin=UUID('2689fcca-b478-4f4a-ace4-948312692d4c'), customer=UUID('3307d919-508f-499b-b279-91df83ba2e37'))
+
+    def test_every_figure_and_row_equals_the_one_of_the_equivalent_listing(db_rig: DbRig) -> None:
+        seed_panel(db_rig.session)
+        paid = page_of(db_rig, ORDERS, {"status": "pagado", "page_size": 5})
+        pending = page_of(db_rig, ORDERS, {"status": "pendiente_pago", "page_size": 1})
+        low = page_of(db_rig, STOCK, {"status": "low_stock", "page_size": 4})
+        out = page_of(db_rig, STOCK, {"status": "out_of_stock", "page_size": 1})
+        sales = page_of(db_rig, helpers.SALES, {"group": "month"})
+    
+        response = db_rig.get(DASHBOARD, db_rig.admin)
+    
+        assert response.status_code == 200, response.text
+        assert response.headers["Cache-Control"] == helpers.NO_STORE
+        body = response.json()
+        assert body["to_prepare"] == paid["total"] == 8
+>       assert body["pending_payment"] == pending["total"] == 2
+E       assert 8 == 2
+
+tests\reports\test_dashboard_db.py:132: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+2026-11-30 15:01:49,318 INFO [-] alembic.runtime.migration: Context impl PostgresqlImpl.
+2026-11-30 15:01:49,319 INFO [-] alembic.runtime.migration: Will assume transactional DDL.
+2026-11-30 15:01:49,338 INFO [-] alembic.runtime.migration: Running upgrade  -> 0001, Esquema app cerrado a los roles de la API de datos de Supabase (D-010).
+2026-11-30 15:01:49,341 INFO [-] alembic.runtime.migration: Running upgrade 0001 -> 0002, Perfiles de identity: app.profiles (SPEC identity �6).
+2026-11-30 15:01:49,347 INFO [-] alembic.runtime.migration: Running upgrade 0002 -> 0003, Registro de auditor�a de solo inserci�n: app.audit_log (SPEC audit �6).
+2026-11-30 15:01:49,356 INFO [-] alembic.runtime.migration: Running upgrade 0003 -> 0004, Cat�logo: categor�as, listas de valores, productos e im�genes (SPEC catalog �6).
+2026-11-30 15:01:49,390 INFO [-] alembic.runtime.migration: Running upgrade 0004 -> 0005, Inventario: stock, reservas, movimientos, ajustes y vista de disponibilidad (SPEC inventory �6).
+2026-11-30 15:01:49,404 INFO [-] alembic.runtime.migration: Running upgrade 0005 -> 0006, Rol valmont_app de privilegios m�nimos para el backend desplegado (D-029).
+2026-11-30 15:01:49,410 INFO [-] alembic.runtime.migration: Running upgrade 0006 -> 0007, Promociones: tablas, alcance por productos y vista del precio vigente (SPEC promotions �6).
+2026-11-30 15:01:49,423 INFO [-] alembic.runtime.migration: Running upgrade 0007 -> 0008, Carrito: app.carts y app.cart_items (SPEC cart �6).
+2026-11-30 15:01:49,430 INFO [-] alembic.runtime.migration: Running upgrade 0008 -> 0009, Lista de deseos: app.wishlist_items (SPEC wishlist �6).
+2026-11-30 15:01:49,436 INFO [-] alembic.runtime.migration: Running upgrade 0009 -> 0010, Pedidos: orders, order_lines, deliveries y order_status_history (SPEC orders �6).
+2026-11-30 15:01:49,459 INFO [-] alembic.runtime.migration: Running upgrade 0010 -> 0011, Pagos: payment_attempts, tabla de solo inserci�n (SPEC payments �6).
+2026-11-30 15:01:49,466 INFO [-] alembic.runtime.migration: Running upgrade 0011 -> 0012, Perfil: fecha de nacimiento fijable una sola vez (SPEC identity �13, D-045).
+2026-11-30 15:01:49,468 INFO [-] alembic.runtime.migration: Running upgrade 0012 -> 0013, Perfiles: FK hacia auth.users y limpieza de hu�rfanos (T-158, D-052.1).
+2026-11-30 15:01:49,473 INFO [-] alembic.runtime.migration: Running upgrade 0013 -> 0014, �ndices de lectura para reports (T-162, SPEC reports �6): solo �ndices, sin datos ni tablas.
+2026-11-30 15:01:49,476 INFO [-] alembic.runtime.migration: Running upgrade 0014 -> 0015, Asistente: gustos, �ltimo chat, evidencia del aviso y uso diario (SPEC assistant �6, T-195).
+2026-11-30 15:01:49,494 INFO [-] alembic.runtime.migration: Running upgrade 0015 -> 0016, Clientes en el backoffice (T-225a, identity SPEC �15.5): vista app.auth_emails e �ndice.
+2026-11-30 15:01:49,506 INFO [-] alembic.runtime.migration: Running upgrade 0016 -> 0017, �ndices de lectura del registro de auditor�a (T-225d, audit SPEC �13.5).
+----------------------------- Captured log setup ------------------------------
+INFO     alembic.runtime.migration:migration.py:205 Context impl PostgresqlImpl.
+INFO     alembic.runtime.migration:migration.py:208 Will assume transactional DDL.
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade  -> 0001, Esquema app cerrado a los roles de la API de datos de Supabase (D-010).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0001 -> 0002, Perfiles de identity: app.profiles (SPEC identity �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0002 -> 0003, Registro de auditor�a de solo inserci�n: app.audit_log (SPEC audit �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0003 -> 0004, Cat�logo: categor�as, listas de valores, productos e im�genes (SPEC catalog �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0004 -> 0005, Inventario: stock, reservas, movimientos, ajustes y vista de disponibilidad (SPEC inventory �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0005 -> 0006, Rol valmont_app de privilegios m�nimos para el backend desplegado (D-029).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0006 -> 0007, Promociones: tablas, alcance por productos y vista del precio vigente (SPEC promotions �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0007 -> 0008, Carrito: app.carts y app.cart_items (SPEC cart �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0008 -> 0009, Lista de deseos: app.wishlist_items (SPEC wishlist �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0009 -> 0010, Pedidos: orders, order_lines, deliveries y order_status_history (SPEC orders �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0010 -> 0011, Pagos: payment_attempts, tabla de solo inserci�n (SPEC payments �6).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0011 -> 0012, Perfil: fecha de nacimiento fijable una sola vez (SPEC identity �13, D-045).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0012 -> 0013, Perfiles: FK hacia auth.users y limpieza de hu�rfanos (T-158, D-052.1).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0013 -> 0014, �ndices de lectura para reports (T-162, SPEC reports �6): solo �ndices, sin datos ni tablas.
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0014 -> 0015, Asistente: gustos, �ltimo chat, evidencia del aviso y uso diario (SPEC assistant �6, T-195).
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0015 -> 0016, Clientes en el backoffice (T-225a, identity SPEC �15.5): vista app.auth_emails e �ndice.
+INFO     alembic.runtime.migration:migration.py:611 Running upgrade 0016 -> 0017, �ndices de lectura del registro de auditor�a (T-225d, audit SPEC �13.5).
+---------------------------- Captured stderr call -----------------------------
+2026-11-30 15:01:49,709 INFO [0073728384dc430a88c0762a9f8a6590] valmont.shared.logs: GET /api/v1/orders/admin 200
+2026-11-30 15:01:49,710 INFO [-] httpx2: HTTP Request: GET http://testserver/api/v1/orders/admin?status=pagado&page_size=5 "HTTP/1.1 200 OK"
+2026-11-30 15:01:49,728 INFO [cf68fba41b4a4e17b7262592d352e7a3] valmont.shared.logs: GET /api/v1/orders/admin 200
+2026-11-30 15:01:49,729 INFO [-] httpx2: HTTP Request: GET http://testserver/api/v1/orders/admin?status=pendiente_pago&page_size=1 "HTTP/1.1 200 OK"
+2026-11-30 15:01:49,749 INFO [0d5a369b11d34ec49de9c4e4e786b39e] valmont.shared.logs: GET /api/v1/inventory/admin/stock 200
+2026-11-30 15:01:49,749 INFO [-] httpx2: HTTP Request: GET http://testserver/api/v1/inventory/admin/stock?status=low_stock&page_size=4 "HTTP/1.1 200 OK"
+2026-11-30 15:01:49,763 INFO [b7e8dbf6017345be9d29f7508d660881] valmont.shared.logs: GET /api/v1/inventory/admin/stock 200
+2026-11-30 15:01:49,763 INFO [-] httpx2: HTTP Request: GET http://testserver/api/v1/inventory/admin/stock?status=out_of_stock&page_size=1 "HTTP/1.1 200 OK"
+2026-11-30 15:01:49,789 INFO [4f6cdb5e764544b98d0b0de128902f6d] valmont.shared.logs: GET /api/v1/reports/sales 200
+2026-11-30 15:01:49,789 INFO [-] httpx2: HTTP Request: GET http://testserver/api/v1/reports/sales?group=month "HTTP/1.1 200 OK"
+2026-11-30 15:01:49,812 INFO [5e44d79ee65f4fcd90376c7f9de5d12c] valmont.shared.logs: GET /api/v1/reports/dashboard 200
+2026-11-30 15:01:49,812 INFO [-] httpx2: HTTP Request: GET http://testserver/api/v1/reports/dashboard "HTTP/1.1 200 OK"
+------------------------------ Captured log call ------------------------------
+INFO     valmont.shared.logs:logs.py:100 GET /api/v1/orders/admin 200
+INFO     httpx2:_client.py:1084 HTTP Request: GET http://testserver/api/v1/orders/admin?status=pagado&page_size=5 "HTTP/1.1 200 OK"
+INFO     valmont.shared.logs:logs.py:100 GET /api/v1/orders/admin 200
+INFO     httpx2:_client.py:1084 HTTP Request: GET http://testserver/api/v1/orders/admin?status=pendiente_pago&page_size=1 "HTTP/1.1 200 OK"
+INFO     valmont.shared.logs:logs.py:100 GET /api/v1/inventory/admin/stock 200
+INFO     httpx2:_client.py:1084 HTTP Request: GET http://testserver/api/v1/inventory/admin/stock?status=low_stock&page_size=4 "HTTP/1.1 200 OK"
+INFO     valmont.shared.logs:logs.py:100 GET /api/v1/inventory/admin/stock 200
+INFO     httpx2:_client.py:1084 HTTP Request: GET http://testserver/api/v1/inventory/admin/stock?status=out_of_stock&page_size=1 "HTTP/1.1 200 OK"
+INFO     valmont.shared.logs:logs.py:100 GET /api/v1/reports/sales 200
+INFO     httpx2:_client.py:1084 HTTP Request: GET http://testserver/api/v1/reports/sales?group=month "HTTP/1.1 200 OK"
+INFO     valmont.shared.logs:logs.py:100 GET /api/v1/reports/dashboard 200
+INFO     httpx2:_client.py:1084 HTTP Request: GET http://testserver/api/v1/reports/dashboard "HTTP/1.1 200 OK"
+___ test_an_overdue_pending_order_is_not_counted_and_the_summary_expires_it ___
+
+db_rig = DbRig(client=<starlette.testclient.TestClient object at 0x000002894419CB00>, session=<sqlalchemy.orm.session.Session o...8943E95940>, admin=UUID('522fd066-faf6-40fc-a935-8fb863070aba'), customer=UUID('c58f5a2d-c5eb-4fd1-8018-b0d42d6751d1'))
+
+    def test_an_overdue_pending_order_is_not_counted_and_the_summary_expires_it(
+        db_rig: DbRig,
+    ) -> None:
+        seed_panel(db_rig.session)
+        states = "SELECT status FROM app.orders WHERE id = :id"
+        overdue = db_rig.session.scalar(
+            text(
+                "SELECT o.id FROM app.orders o JOIN app.deliveries d ON d.order_id = o.id"
+                " WHERE d.recipient_name = 'Cliente Vencido'"
+            )
+        )
+        assert db_rig.session.scalar(text(states), {"id": overdue}) == "pendiente_pago"
+    
+        body = db_rig.get(DASHBOARD, db_rig.admin).json()
+    
+>       assert body["pending_payment"] == 2  # los dos vigentes; el vencido no cuenta
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 8 == 2
+
+tests\reports\test_dashboard_db.py:190: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-11-30 15:01:50,598 INFO [61658e4c1fa2412a96db937688a32d7a] valmont.shared.logs: GET /api/v1/reports/dashboard 200
+2026-11-30 15:01:50,598 INFO [-] httpx2: HTTP Request: GET http://testserver/api/v1/reports/dashboard "HTTP/1.1 200 OK"
+------------------------------ Captured log call ------------------------------
+INFO     valmont.shared.logs:logs.py:100 GET /api/v1/reports/dashboard 200
+INFO     httpx2:_client.py:1084 HTTP Request: GET http://testserver/api/v1/reports/dashboard "HTTP/1.1 200 OK"
+____________________ test_the_admin_gets_the_exact_summary ____________________
+
+rig = Rig(app=<fastapi.applications.FastAPI object at 0x0000028944B696A0>, client=<starlette.testclient.TestClient object at...s_calls=[]), admin=UUID('4389bb69-e86c-4840-8b2b-75a8628f6b41'), customer=UUID('bfa42cc2-f936-4488-bddf-c92fb863915f'))
+
+    def test_the_admin_gets_the_exact_summary(rig: Rig) -> None:
+        wire(rig)
+    
+        response = rig.as_admin(DASHBOARD)
+    
+        assert response.status_code == 200, response.text
+        assert response.headers["Cache-Control"] == NO_STORE
+        body = response.json()
+        assert set(body) == TOP_KEYS
+>       assert (body["to_prepare"], body["pending_payment"]) == (7, 3)
+E       assert (7, 7) == (7, 3)
+E         
+E         At index 1 diff: 7 != 3
+E         Use -v to get more diff
+
+tests\reports\test_dashboard_http.py:178: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-11-30 15:01:52,614 INFO [c392ba9f9f904fd3a1f371a1a2fcc299] valmont.shared.logs: GET /api/v1/reports/dashboard 200
+2026-11-30 15:01:52,615 INFO [-] httpx2: HTTP Request: GET http://testserver/api/v1/reports/dashboard "HTTP/1.1 200 OK"
+------------------------------ Captured log call ------------------------------
+INFO     valmont.shared.logs:logs.py:100 GET /api/v1/reports/dashboard 200
+INFO     httpx2:_client.py:1084 HTTP Request: GET http://testserver/api/v1/reports/dashboard "HTTP/1.1 200 OK"
+__________ test_the_summary_asks_for_the_same_pages_as_the_listings ___________
+
+rig = Rig(app=<fastapi.applications.FastAPI object at 0x00000289444517F0>, client=<starlette.testclient.TestClient object at...s_calls=[]), admin=UUID('1c31e250-a5da-4c95-ba0c-3dc1cec38548'), customer=UUID('9fa1e3df-89d1-4567-b704-62dffbfdec4f'))
+
+    def test_the_summary_asks_for_the_same_pages_as_the_listings(rig: Rig) -> None:
+        orders, stock = wire(rig)
+    
+        rig.ok(DASHBOARD)
+    
+        # Los cinco primeros pagados, un pendiente (solo el total), los cuatro primeros con stock
+        # bajo y uno sin stock (solo el total): sin filtros de texto ni de fecha.
+>       assert sorted(orders.queries, key=lambda q: q.page_size) == [
+            AdminOrderQuery(OrderStatus.PENDING_PAYMENT, None, None, None, 1, 1),
+            AdminOrderQuery(OrderStatus.PAID, None, None, None, 1, 5),
+        ]
+E       AssertionError: assert [AdminOrderQu...user_id=None)] == [AdminOrderQu...user_id=None)]
+E         
+E         At index 0 diff: AdminOrderQuery(status=<OrderStatus.PAID: 'pagado'>, q=None, created_from=None, created_to=None, page=1, page_size=1, user_id=None) != AdminOrderQuery(status=<OrderStatus.PENDING_PAYMENT: 'pendiente_pago'>, q=None, created_from=None, created_to=None, page=1, page_size=1[39...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\reports\test_dashboard_http.py:219: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-11-30 15:01:52,796 INFO [29bad09907d644fdba0426909bf15416] valmont.shared.logs: GET /api/v1/reports/dashboard 200
+2026-11-30 15:01:52,796 INFO [-] httpx2: HTTP Request: GET http://testserver/api/v1/reports/dashboard "HTTP/1.1 200 OK"
+------------------------------ Captured log call ------------------------------
+INFO     valmont.shared.logs:logs.py:100 GET /api/v1/reports/dashboard 200
+INFO     httpx2:_client.py:1084 HTTP Request: GET http://testserver/api/v1/reports/dashboard "HTTP/1.1 200 OK"
+=========================== short test summary info ===========================
+FAILED tests/reports/test_dashboard_db.py::test_every_figure_and_row_equals_the_one_of_the_equivalent_listing - assert 8 == 2
+FAILED tests/reports/test_dashboard_db.py::test_an_overdue_pending_order_is_not_counted_and_the_summary_expires_it - assert 8 == 2
+FAILED tests/reports/test_dashboard_http.py::test_the_admin_gets_the_exact_summary - assert (7, 7) == (7, 3)
+FAILED tests/reports/test_dashboard_http.py::test_the_summary_asks_for_the_same_pages_as_the_listings - AssertionError: assert [AdminOrderQu...user_id=None)] == [AdminOrderQu...us...
+4 failed, 42 passed in 7.46s
+# nota: MUTACION en copia fuera del repo: pendientes del panel consulta PAID; las pruebas deben fallar
+# exit=1 duración=13.1s

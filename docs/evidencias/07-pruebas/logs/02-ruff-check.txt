@@ -1,0 +1,3 @@
+$ cd backend && uv run ruff check .
+All checks passed!
+# exit=0 duración=2.3s

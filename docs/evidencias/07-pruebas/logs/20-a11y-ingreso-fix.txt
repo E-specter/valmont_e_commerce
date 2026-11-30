@@ -1,0 +1,19 @@
+$ cd frontend && npx playwright test -c e2e/t208.config.ts e2e/t208-a11y.spec.ts -g "ingreso"
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run playwright test -c e2e/t208.config.ts e2e/t208-a11y.spec.ts -g ingreso
+
+Running 2 tests using 1 worker
+
+(node:30156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+T208-A11Y-INFO | ingreso @1280 | objetivos < 44 px (solo informativo en escritorio): objetivo 201x24 (< 44 marca/táctil): a("¿Olvidaste tu contraseña?") ;; objetivo 180x24 (< 44 marca/táctil): a("Crear cuenta Valmont +")
+T208-A11Y | ingreso @1280 | PASA
+T208-A11Y | ingreso @360 | PASA
+  ok 1 [desktop] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › ingreso (4.3s)
+(node:16536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  -  2 [mobile] › e2e\t208-a11y.spec.ts:111:5 › mapa del sitio: axe, estructura, desborde, objetivos, teclado y movimiento reducido › ingreso
+
+  1 skipped
+  1 passed (16.0s)
+# exit=0 duración=22.9s

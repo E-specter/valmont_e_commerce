@@ -1,0 +1,443 @@
+$ cd frontend && npx vitest run --reporter=default --reporter.summary=false
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run vitest run --reporter=default --reporter.summary=false
+13:50:57 [@astrojs/node] Enabling sessions with filesystem storage
+
+ RUN  v5.1.2 ./frontend
+
+ ✓  dom  tests/dom/t151-countdown.test.ts (42 tests) 28ms
+ ✓  dom  tests/dom/t189-assistant-store-others.test.ts (6 tests) 34ms
+ ✓  dom  tests/dom/t200-logout-clears-assistant.test.ts (23 tests) 70ms
+ ✓  dom  tests/dom/t188-assistant-store.test.ts (90 tests) 160ms
+ ✓  dom  tests/dom/t143-islands.test.ts (26 tests) 178ms
+ ✓  dom  tests/dom/island.test.ts (1 test) 6ms
+ ✓  dom  tests/dom/t167-sales-chart-island.test.ts (27 tests) 523ms
+ ✓  dom  tests/dom/t204-assistant-image-url.test.ts (11 tests) 2333ms
+ ✓  dom  tests/dom/t189-assistant-session-notice.test.ts (15 tests) 2759ms
+   ✓ CA-ASSISTANT-37 · aviso antes del primer mensaje (10)
+     ✓ CA-ASSISTANT-37 · «Entendido» llama a acceptNotice con la versión mostrada y habilita escribir 303ms
+ ✓  dom  tests/dom/t189-assistant-a11y-panel.test.ts (15 tests) 2863ms
+   ✓ CA-ASSISTANT-39 · accesibilidad (§11.8) (7)
+     ✓ Enter envía el mensaje; Shift+Enter no 302ms
+ ✓  dom  tests/dom/t198-resume-banner.test.ts (14 tests) 3642ms
+   ✓ CA-ASSISTANT-40 · aparece cuando el chat del servidor es más reciente (5)
+     ✓ cerrar y reabrir no duplica el aviso 433ms
+   ✓ CA-ASSISTANT-40 · «Borrar conversación» (3)
+     ✓ con el aviso visible, «Borrar conversación» del encabezado vacía lo local, llama a deleteConversation() una vez y el aviso desaparece 356ms
+     ✓ el control de borrar del aviso vacía el historial local, llama a deleteConversation() una vez y el aviso desaparece 344ms
+     ✓ si deleteConversation() falla, el historial local ya quedó vacío y el widget sigue abierto 378ms
+ ✓  node  tests/lib/t211-inventory-contract.test.ts (22 tests) 2900ms
+   ✓ tipos de respuesta ≡ esquemas del OpenAPI (campos, obligatoriedad, nulabilidad, tipos y enums) (8)
+     ✓ tipo StockItem ≡ esquema StockItemOut 452ms
+   ✓ cuerpo de entrada ≡ MovementIn y SettingsIn (6)
+     ✓ recordMovement: el segundo parámetro es MovementInput y no acepta `venta` (comprobado con el compilador) 947ms
+     ✓ MovementInput no admite campos de identidad ni de importes (comprobado con el compilador) 1437ms
+ ✓  dom  tests/dom/t189-assistant-buttons.test.ts (22 tests) 5149ms
+   ✓ CA-ASSISTANT-36 · atajos sin modelo (8)
+     ✓ CA-ASSISTANT-36 · «Catálogo» envía quick_action=catalog en modo product y no un mensaje 306ms
+     ✓ CA-ASSISTANT-36 · «Información de [reloj]» solo existe con assistantProduct (ficha) 301ms
+   ✓ CA-ASSISTANT-36 · mensajes escritos y entradas de apertura (7)
+     ✓ valmont:assistant:open {mode, productSlug} envía product_slug en el contexto; un slug no válido, no 350ms
+ ✓  dom  tests/dom/t198-tastes-a11y.test.ts (18 tests) 5566ms
+   ✓ CA-ASSISTANT-40 · foco y teclado (7)
+     ✓ todos los controles del panel son nativos y tienen nombre accesible; no hay div role="button" 381ms
+     ✓ Quitar: el foco no se pierde en <body>; sigue dentro de la ventana 406ms
+     ✓ Cambiar mueve el foco al editor; Cancelar lo devuelve a un control del panel 634ms
+     ✓ Borrar todos: el foco pasa a la confirmación; Cancelar lo deja dentro del panel 573ms
+   ✓ CA-ASSISTANT-40 · aria-live para los cambios (2)
+     ✓ el anuncio de una acción confirmada no es una alerta de error (role="alert" solo para fallos) 355ms
+   ✓ CA-ASSISTANT-40 · limpieza al cerrar el widget (6)
+     ✓ «Cerrar» desmonta el panel una vez; reabrir lo monta de nuevo sin duplicar filas 386ms
+     ✓ una respuesta que llega con el widget ya cerrado no pinta nada ni rompe 361ms
+     ✓ la lista que llega con el widget ya cerrado no se pinta (GET /taste lento) 327ms
+ ✓  node  tests/config/allowed-domains.test.ts (19 tests) 5461ms
+   ✓ astro.config.mjs con SITE_URL (3)
+     ✓ SITE_URL=http://x aborta con el motivo en stderr (SITE_URL) 1380ms
+     ✓ SITE_URL=https://localhost:18443 se graba en security.allowedDomains 1702ms
+     ✓ SITE_URL vacío deja allowedDomains en [] 2364ms
+ ✓  dom  tests/dom/t189-assistant-messages.test.ts (33 tests) 7348ms
+   ✓ estados de §11.2 (9)
+     ✓ degradado: la respuesta trae un aviso propio, conserva las tarjetas y no muestra el código del motivo 376ms
+   ✓ CA-ASSISTANT-40 (parte local, §11.6) · historial por account_tag (7)
+     ✓ cada turno se guarda en valmont.assistant.v1.<account_tag> y el chat vuelve al reabrir 364ms
+ ✓  dom  tests/dom/t198-tastes-panel.test.ts (24 tests) 8414ms
+   ✓ CA-ASSISTANT-40 · confirmar, quitar y borrar (6)
+     ✓ Confirmar → confirmTaste(clave, valor actual); la fila queda «confirmada» sin evidencia ni botón Confirmar 361ms
+     ✓ Quitar un inferido → removeTaste(clave); desaparece su evidencia y las demás filas siguen 355ms
+     ✓ Borrar todos pide confirmación: el primer clic no borra; Cancelar conserva los gustos 575ms
+     ✓ Borrar todos → confirmar → clearTastes() una vez; el panel queda vacío con la oferta «Ayúdame a elegir» 545ms
+     ✓ doble clic en Confirmar con la primera petición en curso → una sola llamada 569ms
+   ✓ CA-ASSISTANT-40 · exportar y vacío (3)
+     ✓ Exportar es un enlace nativo a EXPORT_URL (/bff/assistant/taste/export) y no hace ninguna llamada del cliente 316ms
+     ✓ «Ayúdame a elegir» del panel vacío lleva al flujo de elegir (menú de opciones o mensaje), sin romper el widget 384ms
+   ✓ CA-ASSISTANT-40 · tras cada acción se actualizan taste_count y los chips (3)
+     ✓ Confirmar, Quitar y Borrar todos vuelven a pedir el estado (GET /state) y taste_count refleja el servidor 826ms
+     ✓ una acción que falla (422) no pide el estado ni cambia nada 377ms
+     ✓ el chip del chat de un gusto quitado desaparece al volver al chat 490ms
+   ✓ CA-ASSISTANT-40 · errores del servidor: el panel no se rompe (4)
+     ✓ un 422 al confirmar se muestra en una región viva; las filas siguen y un reintento funciona 511ms
+     ✓ un mensaje de error con HTML se muestra como texto (R11) 339ms
+     ✓ un fallo de red al quitar deja la fila y avisa; el widget sigue abierto 342ms
+ ✓  node  tests/pages/t216-promocion-editar.test.ts (152 tests) 6127ms
+ ✓  node  tests/lib/server-transport.test.ts (34 tests) 8070ms
+   ✓ señales (4)
+     ✓ corta a los 8 s con ApiError status 0, code timeout (tiempo real) 8007ms
+ ✓  dom  tests/dom/t198-tastes-editor.test.ts (22 tests) 12031ms
+   ✓ CA-ASSISTANT-40 · editor de estilo y uso (vocabulario cerrado) (5)
+     ✓ estilo: ofrece exactamente classic, elegant, sporty, minimalist, modern y vintage, con el actual elegido 393ms
+     ✓ estilo: elegir «modern» y Guardar → confirmTaste("style", "modern"); la fila queda confirmada y sin editor 549ms
+     ✓ estilo: no hay campo libre (no se puede escribir un valor fuera del vocabulario) y lo elegido siempre es del vocabulario 394ms
+     ✓ uso: ofrece exactamente daily, formal, sport, gift y collection; elegir «gift» → confirmTaste("usage", "gift") 571ms
+     ✓ Cancelar cierra el editor sin llamar a confirmTaste y deja el gusto como estaba 588ms
+   ✓ CA-ASSISTANT-40 · editor de presupuesto (soles → céntimos, tope MAX_BUDGET_CENTS) (8)
+     ✓ muestra el valor actual en soles (2.000.000 céntimos → 20000), no en céntimos 354ms
+     ✓ 15000 soles → confirmTaste("budget_max", 1500000) con un entero (céntimos) 561ms
+     ✓ el tope: el mayor importe entero en soles que cabe se envía; un sol más se rechaza sin llamar al servidor 703ms
+     ✓ el importe «-5» no es válido: no se envía y se explica 520ms
+     ✓ el importe «abc» no es válido: no se envía y se explica 491ms
+     ✓ el importe «» no es válido: no se envía y se explica 549ms
+     ✓ el importe «   » no es válido: no se envía y se explica 563ms
+     ✓ el importe «<img src=x onerror="window.__xss=1">» no es válido: no se envía y se explica 561ms
+   ✓ CA-ASSISTANT-40 · editor de diámetro (enteros 20…60) (7)
+     ✓ muestra el valor actual (40) y los extremos 20 y 60 se aceptan como enteros 847ms
+     ✓ el diámetro «19» no es válido: no se envía y se explica 557ms
+     ✓ el diámetro «61» no es válido: no se envía y se explica 511ms
+     ✓ el diámetro «40.5» no es válido: no se envía y se explica 664ms
+     ✓ el diámetro «abc» no es válido: no se envía y se explica 474ms
+     ✓ el diámetro «» no es válido: no se envía y se explica 545ms
+     ✓ el diámetro «<img src=x onerror="window.__xss=1">» no es válido: no se envía y se explica 546ms
+   ✓ CA-ASSISTANT-40 · el servidor decide (2)
+     ✓ un 422 al guardar deja el editor abierto con lo escrito y un mensaje; corregir y guardar funciona 793ms
+ ✓  node  tests/pages/t147-producto-editar.test.ts (149 tests) 6503ms
+ ✓  node  tests/pages/t146-order-detail-page.test.ts (114 tests) 6942ms
+   ✓ GET · lectura del pedido (16)
+     ✓ los 8 estados pintan su etiqueta (punto + texto), sin deducir nada 319ms
+   ✓ POST · transiciones con Origin, formulario y PRG (15)
+     ✓ destino fuera de los 5 válidos → 422 y NINGUNA llamada de escritura 321ms
+   ✓ Seguridad y errores de lectura (21)
+     ✓ un id que no es UUID → 404 SIN llamar al backend (ni al pedido ni a la escritura) 1722ms
+ ✓  node  tests/pages/t154-header-pages.test.ts (85 tests) 6434ms
+ ✓  node  tests/build/session-dist.test.ts (37 tests) 7338ms
+   ✓ servidor de producción SIN configuración de Supabase (16)
+     ✓ / no exige la clave: responde sin 5xx y sin Set-Cookie 530ms
+   ✓ servidor de producción con Supabase local real (10)
+     ✓ con sesión /bff/cart → 200 y la respuesta no contiene el token 570ms
+     ✓ al renovar una sesión caducada, la cookie sale con Secure, HttpOnly, SameSite=Lax y Path=/ (producción) 942ms
+ ✓  node  tests/pages/t098-pago-page.test.ts (138 tests) 6640ms
+   ✓ GET · pedido pendiente de pago (13)
+     ✓ 200: h1 con el número, paso 2 del Stepper, un solo h1, noindex y no-store 312ms
+   ✓ GET · ?motivo= (lista blanca) (7)
+     ✓ un motivo desconocido, hostil, vacío, repetido o larguísimo no se refleja y no abre ninguna alerta de pago 431ms
+ ✓  node  tests/pages/t148-producto-imagenes-acciones.test.ts (137 tests) 11849ms
+   ✓ image-move (botones «Subir» y «Bajar») (18)
+     ✓ el backend rechaza el PUT (422) → 422 con aviso, sin filtrar su msg; 404 → 404; 5xx → 503 436ms
+   ✓ seguridad común de las acciones de imagen (RT-B1, RT-B2, RT-B8) (25)
+     ✓ 403 y 404 del backend DESPUÉS de leer el cuerpo → 403 y 404 (nunca 500) en cada acción 396ms
+     ✓ un 5xx o una caída de red en cada acción → 503 (nunca 500) y sin trazas 374ms
+ ✓  node  tests/pages/t216-promocion-nueva.test.ts (108 tests) 6608ms
+ ✓  node  tests/pages/t087-pedido-detalle-page.test.ts (113 tests) 6429ms
+   ✓ GET · aislamiento (IDOR) y entradas (18)
+     ✓ un id que no es UUID → 404 SIN llamar al backend (GET y POST) 1566ms
+ ✓  node  tests/pages/t060-carrito-page.test.ts (119 tests) 5861ms
+ ✓  node  tests/build/t142-dist.test.ts (24 tests) 4633ms
+   ✓ servidor de producción SIN configuración (13)
+     ✓ /admin sin cookie → 302 a /ingresar?next=… con no-store (no necesita configuración) 328ms
+   ✓ servidor de producción con Supabase y backend reales: un cliente recibe «Sin permiso» sin menú (4)
+     ✓ /admin/sin-permiso → 403, no-store, h1 «No tienes permiso» y ninguna entrada del menú de administración ni dato de la cuenta 430ms
+ ✓  node  tests/lib/t097-payments-api.test.ts (154 tests) 6956ms
+   ✓ payOrder: la firma solo tiene 4 parámetros y el último es texto (9)
+     ✓ la llamada correcta compila sin errores (la prueba de tipos no falla por otra causa) 1447ms
+     ✓ no compila con un quinto parámetro con datos de tarjeta 939ms
+     ✓ no compila con un quinto parámetro con el CVC 706ms
+     ✓ no compila con un objeto de tarjeta en lugar de los 4 dígitos 729ms
+     ✓ no compila con un número en lugar de texto 541ms
+     ✓ no compila con sin los 4 dígitos 672ms
+     ✓ Parameters<typeof payOrder> es [Transport, string, string, string]: el último no es any ni unión 804ms
+     ✓ PaymentAttempt y OrderPayments no tienen campos de número, vencimiento ni CVC 1035ms
+ ✓  node  tests/pages/t215-inventario-detalle-page.test.ts (139 tests) 4550ms
+   ✓ POST · autorización y fallos del servidor (14)
+     ✓ un POST a un id que no es UUID → 404 y ninguna escritura 455ms
+ ✓  node  tests/pages/t062-ficha-actions-page.test.ts (126 tests) 4675ms
+ ✓  node  tests/pages/t082-checkout-post.test.ts (87 tests) 4559ms
+   ✓ createOrder: 422, 5xx, forma inválida y 401 (11)
+     ✓ corte de red o respuesta con forma inválida al crear → 503 con MSG_UNAVAILABLE (nunca 500) y sin pago 391ms
+ ✓  node  tests/pages/t214-promociones-page.test.ts (138 tests) 4261ms
+ ✓  node  tests/pages/t167-reportes-page.test.ts (106 tests) 4765ms
+ ✓  node  tests/pages/t212-inventario-page.test.ts (151 tests) 4348ms
+ ✓  node  tests/pages/t069-lista-de-deseos-page.test.ts (84 tests) 4336ms
+ ✓  node  tests/pages/t145-ingresar-destino.test.ts (98 tests) 4341ms
+ ✓  node  tests/pages/t147-producto-nuevo.test.ts (57 tests) 3439ms
+ ✓  node  tests/pages/registro-page.test.ts (77 tests) 3562ms
+ ✓  node  tests/lib/admin-api-contract.test.ts (120 tests) 3132ms
+   ✓ contrato de administración frente a fixture (copia de /openapi.json, 2026-11-27) (60)
+     ✓ admin-orders.ts · tipo OrderStatus ≡ esquema OrderStatus (campos, obligatoriedad, nulabilidad, tipos y enums) 1389ms
+     ✓ admin-inventory.ts · tipo StockItem ≡ esquema StockItemOut (campos, obligatoriedad, nulabilidad, tipos y enums) 763ms
+     ✓ admin-catalog.ts · tipo AdminProduct ≡ esquema AdminProductOut (campos, obligatoriedad, nulabilidad, tipos y enums) 658ms
+ ✓  node  tests/lib/admin-status.test.ts (34 tests) 3282ms
+   ✓ PillTone duplicado a propósito (T-143 ↔ T-144) (2)
+     ✓ lib/admin/status.ts declara los 7 tonos del paquete 1591ms
+     ✓ components/ui/status-pill.ts (T-143), cuando existe, declara la misma unión 1665ms
+ ✓  node  tests/pages/t083-pedidos-page.test.ts (61 tests) 3366ms
+ ✓  node  tests/lib/t061-purchase-api-contract.test.ts (203 tests) 2133ms
+   ✓ contrato de la compra frente a fixture (copia de /openapi.json, 2026-11-28) (100)
+     ✓ cart.ts · tipo CartLineStatus ≡ esquema CartLineStatus (campos, obligatoriedad, nulabilidad, tipos y enums) 620ms
+     ✓ wishlist.ts · tipo WishlistItem ≡ esquema WishlistItemOut (campos, obligatoriedad, nulabilidad, tipos y enums) 626ms
+     ✓ orders.ts · tipo OrderStatus ≡ esquema OrderStatus (campos, obligatoriedad, nulabilidad, tipos y enums) 589ms
+ ✓  node  tests/pages/cuenta-page.test.ts (70 tests) 2602ms
+ ✓  node  tests/pages/ingresar-page.test.ts (66 tests) 2931ms
+ ✓  node  tests/pages/t084-pedidos-page.test.ts (79 tests) 2062ms
+ ✓  node  tests/pages/t171-producto-patch-requisitos.test.ts (30 tests) 2375ms
+ ✓  node  tests/pages/t155-catalog-hearts-page.test.ts (28 tests) 2056ms
+ ✓  node  tests/pages/t086-confirmacion-page.test.ts (38 tests) 2535ms
+   ✓ «Pedido confirmado» solo si el servidor lo da por pagado (6)
+     ✓ para los 8 estados el texto «confirmado» aparece si y solo si el estado es pagado o posterior 361ms
+ ✓  node  tests/pages/t082-checkout-get.test.ts (35 tests) 2033ms
+ ✓  node  tests/pages/t226e-cliente-detalle-page.test.ts (81 tests) 2523ms
+ ✓  node  tests/pages/t149-productos-page.test.ts (84 tests) 2253ms
+ ✓  node  tests/pages/t221-recuperar-page.test.ts (50 tests) 1992ms
+ ✓  node  tests/pages/t226f-auditoria-page.test.ts (65 tests) 2012ms
+ ✓  node  tests/pages/t226g-auditoria-detalle-page.test.ts (60 tests) 2059ms
+ ✓  node  tests/pages/t148-producto-imagenes-subida.test.ts (67 tests) 27331ms
+   ✓ archivos rechazados por el backend (cada error traducido en su campo, sin el msg del servidor) (10)
+     ✓ los errores de contenido de imagen no se confunden: inválida, demasiados píxeles y animada tienen textos distintos 347ms
+   ✓ fallos del servicio y de la sesión durante la subida (11)
+     ✓ la subida espera hasta unos 20 s (no los 8 s de las lecturas) antes de dar 503 20112ms
+ ✓  node  tests/components/site-layout.test.ts (118 tests) 1580ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts (241 tests) 1562ms
+ ✓  node  tests/lib/session-middleware.test.ts (57 tests) 921ms
+   ✓ rutas prerenderizadas (11)
+     ✓ no se tocan: pasa a next(), no crea cliente, no lee cookies ni rellena locals 849ms
+ ✓  node  tests/lib/t213-promotions-contract.test.ts (78 tests) 1068ms
+   ✓ contrato de promociones frente a fixture (copia de /openapi.json, 2026-11-29) (39)
+     ✓ tipo PromotionKind ≡ esquema PromotionKind (campos, obligatoriedad, nulabilidad, tipos y enums) 929ms
+ ✓  node  tests/lib/t154-middleware.test.ts (47 tests) 997ms
+   ✓ con sesión nada se cachea en común (16)
+     ✓ / con sesión y una página `public` → private, no-store 926ms
+ ✓  node  tests/lib/t142-admin-guard.test.ts (77 tests) 963ms
+   ✓ middleware: /admin sin sesión (17)
+     ✓ /admin → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 899ms
+ ✓  node  tests/pages/about-pages.test.ts (41 tests) 1631ms
+ ✓  node  tests/pages/t145-admin-panel-page.test.ts (71 tests) 1429ms
+ ✓  node  tests/components/t148-image-manager.test.ts (51 tests) 1568ms
+ ✓  node  tests/pages/t226d-clientes-page.test.ts (70 tests) 1586ms
+ ✓  node  tests/pages/t172-single-read.test.ts (28 tests) 1552ms
+ ✓  node  tests/pages/home-page.test.ts (30 tests) 1467ms
+ ✓  node  tests/build/about-dist.test.ts (13 tests) 1401ms
+ ✓  node  tests/pages/t145-cuenta-backoffice-link.test.ts (27 tests) 1468ms
+ ✓  node  tests/pages/t221-nueva-contrasena-page.test.ts (46 tests) 1279ms
+ ✓  node  tests/pages/t202-asistente-page.test.ts (46 tests) 1046ms
+ ✓  node  tests/components/t215-inventory-detail-components.test.ts (68 tests) 919ms
+ ✓  node  tests/components/t147-product-form-components.test.ts (44 tests) 1163ms
+ ✓  node  tests/lib/bff-proxy.test.ts (158 tests) 666ms
+ ✓  node  tests/components/product-card.test.ts (65 tests) 804ms
+ ✓  node  tests/components/t142-admin-layout.test.ts (66 tests) 821ms
+stderr | tests/build/t167-dist.test.ts > dist de T-167: el chunk de Chart.js > Chart.js está en un único chunk de cliente y pesa lo esperado (mini­ficado y gzip)
+T-167 chunk de Chart.js: chart.C6HhaBJA.js · 146.2 KiB · 50.5 KiB gzip
+
+ ✓  node  tests/pages/t082-checkout-security.test.ts (94 tests) 865ms
+ ✓  node  tests/components/product-page.test.ts (15 tests) 890ms
+ ✓  node  tests/components/register-form.test.ts (44 tests) 836ms
+ ✓  node  tests/build/t167-dist.test.ts (8 tests) 624ms
+   ✓ dist de T-167: el chunk de Chart.js (8)
+     ✓ en el servidor, solo el chunk de la página reportes incluye el componente del gráfico (no el layout ni otras páginas) 432ms
+ ✓  node  tests/pages/t168-admin-panel-sales-page.test.ts (34 tests) 818ms
+ ✓  node  tests/components/ui-surfaces.test.ts (97 tests) 870ms
+ ✓  node  tests/pages/t190-cuenta-asistente.test.ts (14 tests) 884ms
+ ✓  node  tests/components/catalog-filters.test.ts (46 tests) 748ms
+ ✓  node  tests/components/t146-order-components.test.ts (66 tests) 819ms
+ ✓  node  tests/pages/t190-ficha-asistente.test.ts (10 tests) 764ms
+ ✓  node  tests/lib/session-source-security.test.ts (38 tests) 499ms
+ ✓  node  tests/components/t084-orders-ui.test.ts (60 tests) 668ms
+ ✓  node  tests/pages/t226c-pedidos-page.test.ts (17 tests) 666ms
+ ✓  node  tests/components/layouts.test.ts (31 tests) 812ms
+ ✓  node  tests/pages/t060-t069-flow.test.ts (5 tests) 749ms
+   ✓ «Mover al carrito» de punta a punta (D-CP2 = A) (4)
+     ✓ el reloj sale de la lista y entra en el carrito, con el aviso «Añadimos … a tu carrito.» 323ms
+ ✓  node  tests/components/t226-audit-components.test.ts (63 tests) 796ms
+ ✓  node  tests/components/t189-store-layout-assistant.test.ts (13 tests) 670ms
+ ✓  node  tests/components/ui-brand.test.ts (50 tests) 691ms
+ ✓  node  tests/components/t148-image-sort.test.ts (16 tests) 929ms
+ ✓  node  tests/lib/t148-server-transport.test.ts (31 tests) 590ms
+ ✓  node  tests/pages/t194-privacidad-asistente.test.ts (23 tests) 614ms
+ ✓  node  tests/pages/t200-checkout-single-read.test.ts (9 tests) 652ms
+ ✓  node  tests/components/auth-form.test.ts (36 tests) 572ms
+ ✓  node  tests/components/t147-ui-regression.test.ts (29 tests) 595ms
+ ✓  node  tests/lib/catalog-integration.test.ts (7 tests) 354ms
+ ✓  node  tests/components/t087-order-components.test.ts (47 tests) 467ms
+ ✓  node  tests/pages/t215-pedido-enlace-inventario.test.ts (11 tests) 521ms
+ ✓  node  tests/components/t060-cart-line.test.ts (29 tests) 448ms
+ ✓  node  tests/pages/t221-cuenta-aviso.test.ts (9 tests) 622ms
+ ✓  node  tests/components/t147-islands.test.ts (14 tests) 494ms
+ ✓  node  tests/lib/auth-callback-birthdate.test.ts (48 tests) 402ms
+ ✓  node  tests/lib/t188-assistant-api.test.ts (191 tests) 269ms
+ ✓  node  tests/components/t212-inventory-components.test.ts (37 tests) 361ms
+ ✓  node  tests/components/ui-feedback.test.ts (48 tests) 382ms
+ ✓  node  tests/components/t226-customer-components.test.ts (33 tests) 385ms
+ ✓  node  tests/components/t155-wishlist-heart.test.ts (17 tests) 345ms
+ ✓  node  tests/components/ui-actions.test.ts (46 tests) 459ms
+ ✓  node  tests/components/t082-delivery-fields.test.ts (29 tests) 387ms
+ ✓  node  tests/components/t137-visual-fixes.test.ts (22 tests) 445ms
+ ✓  node  tests/build/home-dist.test.ts (8 tests) 250ms
+ ✓  node  tests/components/ui-nav.test.ts (32 tests) 321ms
+ ✓  node  tests/components/t143-regression.test.ts (88 tests) 331ms
+ ✓  node  tests/styles/ui-lote1b-source.test.ts (130 tests) 315ms
+ ✓  node  tests/components/t154-header-counts.test.ts (20 tests) 343ms
+ ✓  node  tests/components/t098-card-fields-island.test.ts (18 tests) 293ms
+ ✓  node  tests/components/t149-products-table.test.ts (27 tests) 354ms
+ ✓  node  tests/components/t083-order-card.test.ts (37 tests) 415ms
+ ✓  node  tests/components/t145-dashboard-components.test.ts (35 tests) 364ms
+ ✓  node  tests/lib/t167-report-chart.test.ts (41 tests) 285ms
+ ✓  node  tests/components/t133-header-footer.test.ts (20 tests) 305ms
+ ✓  node  tests/lib/auth-routes.test.ts (61 tests) 218ms
+ ✓  node  tests/build/t148-dist.test.ts (4 tests) 302ms
+ ✓  node  tests/components/profile-form.test.ts (23 tests) 304ms
+ ✓  node  tests/lib/session-cookies.test.ts (33 tests) 216ms
+ ✓  node  tests/lib/t061-purchase-transport.test.ts (154 tests) 236ms
+ ✓  node  tests/styles/no-loose-values.test.ts (137 tests) 252ms
+ ✓  node  tests/components/t214-promotions-table.test.ts (23 tests) 270ms
+ ✓  node  tests/components/catalog-filterbar-details.test.ts (12 tests) 293ms
+ ✓  node  tests/components/t062-buy-actions.test.ts (22 tests) 236ms
+ ✓  node  tests/components/t147-ui-fields.test.ts (26 tests) 285ms
+ ✓  node  tests/components/ui-form.test.ts (36 tests) 295ms
+ ✓  node  tests/components/t143-data-table.test.ts (19 tests) 210ms
+ ✓  node  tests/components/t098-payment-fields.test.ts (19 tests) 327ms
+ ✓  node  tests/components/t069-wishlist-card.test.ts (18 tests) 352ms
+ ✓  node  tests/components/t167-report-components.test.ts (19 tests) 308ms
+ ✓  node  tests/components/t143-status-pill.test.ts (20 tests) 201ms
+ ✓  node  tests/components/t152-quantity-stepper.test.ts (22 tests) 311ms
+ ✓  node  tests/components/t143-timeline-kpi.test.ts (22 tests) 229ms
+ ✓  node  tests/components/t143-button-notice.test.ts (19 tests) 247ms
+ ✓  node  tests/components/t143-confirm-dialog.test.ts (19 tests) 298ms
+ ✓  node  tests/components/t082-delivery-toggle.test.ts (12 tests) 228ms
+ ✓  node  tests/components/home.test.ts (23 tests) 290ms
+ ✓  node  tests/build/t194-dist.test.ts (4 tests) 254ms
+ ✓  node  tests/components/t152-stepper.test.ts (21 tests) 224ms
+ ✓  node  tests/components/t152-order-summary.test.ts (23 tests) 236ms
+ ✓  node  tests/styles/ui-t122-source.test.ts (24 tests) 182ms
+ ✓  node  tests/components/buy-box.test.ts (21 tests) 201ms
+ ✓  node  tests/build/t190-dist.test.ts (11 tests) 176ms
+ ✓  node  tests/components/t168-dashboard-kpis-sales.test.ts (13 tests) 157ms
+ ✓  node  tests/components/t128-ui-additive.test.ts (28 tests) 223ms
+ ✓  node  tests/lib/browser-transport.test.ts (22 tests) 192ms
+ ✓  node  tests/lib/t142-admin-server.test.ts (108 tests) 102ms
+ ✓  node  tests/components/about.test.ts (13 tests) 172ms
+ ✓  node  tests/lib/admin-api-transport.test.ts (77 tests) 134ms
+ ✓  node  tests/lib/t061-purchase-source-security.test.ts (70 tests) 153ms
+ ✓  node  tests/lib/t221-callback-recovery.test.ts (24 tests) 131ms
+ ✓  node  tests/lib/t172-login-url.test.ts (29 tests) 156ms
+ ✓  node  tests/lib/api-source-security.test.ts (17 tests) 181ms
+ ✓  node  tests/components/t152-order-line-mini.test.ts (22 tests) 194ms
+ ✓  node  tests/components/t226c-order-components.test.ts (12 tests) 217ms
+ ✓  node  tests/lib/t213-promotion-form.test.ts (116 tests) 93ms
+ ✓  node  tests/components/password-toggle.test.ts (12 tests) 186ms
+ ✓  node  tests/components/t152-address-block.test.ts (20 tests) 201ms
+ ✓  node  tests/components/t214-promotion-filters.test.ts (15 tests) 194ms
+ ✓  node  tests/lib/catalog-contract.test.ts (32 tests) 93ms
+ ✓  node  tests/lib/t188-assistant-security.test.ts (105 tests) 110ms
+ ✓  node  tests/styles/ui-lote1a-source.test.ts (93 tests) 78ms
+ ✓  node  tests/components/t190-assistant-entry.test.ts (12 tests) 156ms
+ ✓  node  tests/lib/t211-inventory-api.test.ts (58 tests) 110ms
+ ✓  node  tests/lib/t060-cart-form.test.ts (141 tests) 102ms
+ ✓  node  tests/styles/t143-ui-source.test.ts (66 tests) 103ms
+ ✓  node  tests/components/product-gallery.test.ts (14 tests) 175ms
+ ✓  node  tests/lib/admin-source-security.test.ts (96 tests) 93ms
+ ✓  node  tests/lib/t211-inventory-utils.test.ts (144 tests) 104ms
+ ✓  node  tests/lib/t166-reports-api.test.ts (35 tests) 88ms
+ ✓  node  tests/lib/t147-product-form.test.ts (77 tests) 168ms
+ ✓  node  tests/lib/t081-orders-api.test.ts (199 tests) 71ms
+ ✓  node  tests/lib/t148-source-security.test.ts (34 tests) 74ms
+ ✓  node  tests/lib/t226-source.test.ts (95 tests) 74ms
+ ✓  node  tests/config/env-fonts-assets.test.ts (15 tests) 192ms
+ ✓  node  tests/lib/register-source-security.test.ts (28 tests) 64ms
+ ✓  node  tests/components/t152-regression.test.ts (34 tests) 155ms
+ ✓  node  tests/lib/t142-source.test.ts (137 tests) 172ms
+ ✓  node  tests/lib/catalog.test.ts (26 tests) 95ms
+ ✓  node  tests/lib/t211-inventory-shape.test.ts (39 tests) 71ms
+ ✓  node  tests/lib/t146-source.test.ts (37 tests) 72ms
+ ✓  node  tests/lib/t166-reports-shape.test.ts (111 tests) 64ms
+ ✓  node  tests/lib/catalog-query.test.ts (184 tests) 82ms
+ ✓  node  tests/lib/http.test.ts (25 tests) 91ms
+ ✓  node  tests/lib/money-unification.test.ts (3 tests) 57ms
+ ✓  node  tests/lib/t166-source-security.test.ts (35 tests) 53ms
+ ✓  node  tests/lib/t062-product-actions.test.ts (87 tests) 73ms
+ ✓  node  tests/lib/t151-form.test.ts (89 tests) 73ms
+ ✓  node  tests/lib/t087-order-actions.test.ts (45 tests) 61ms
+ ✓  node  tests/lib/t069-wishlist-form.test.ts (59 tests) 74ms
+ ✓  node  tests/lib/t083-t087-source.test.ts (52 tests) 49ms
+ ✓  node  tests/lib/t151-source.test.ts (39 tests) 104ms
+ ✓  node  tests/lib/t189-assistant-source-security.test.ts (12 tests) 52ms
+ ✓  node  tests/lib/t098-source-security.test.ts (13 tests) 89ms
+ ✓  node  tests/lib/t213-promotions-shape.test.ts (123 tests) 45ms
+ ✓  node  tests/lib/t061-input-types.test.ts (144 tests) 67ms
+ ✓  node  tests/lib/t213-lima-dates.test.ts (81 tests) 39ms
+ ✓  node  tests/components/t226-nav.test.ts (5 tests) 161ms
+ ✓  node  tests/lib/admin-catalog-api.test.ts (20 tests) 57ms
+ ✓  node  tests/lib/t061-cart-api.test.ts (142 tests) 81ms
+ ✓  node  tests/build/t200-dist.test.ts (9 tests) 57ms
+ ✓  node  tests/lib/t147-source-security.test.ts (65 tests) 51ms
+ ✓  node  tests/lib/register-validation.test.ts (107 tests) 61ms
+ ✓  node  tests/lib/t211-source.test.ts (26 tests) 35ms
+ ✓  node  tests/lib/t221-source-security.test.ts (73 tests) 41ms
+ ✓  node  tests/lib/t166-report-query.test.ts (77 tests) 29ms
+ ✓  node  tests/styles/t152-source.test.ts (47 tests) 48ms
+ ✓  node  tests/lib/t213-source.test.ts (29 tests) 50ms
+ ✓  node  tests/lib/t151-store.test.ts (57 tests) 79ms
+ ✓  node  tests/lib/t151-messages.test.ts (151 tests) 39ms
+ ✓  node  tests/components/t143-island-integration.test.ts (4 tests) 94ms
+ ✓  node  tests/lib/t142-format-datetime.test.ts (19 tests) 43ms
+ ✓  node  tests/lib/t221-recovery.test.ts (62 tests) 35ms
+ ✓  node  tests/styles/ui-t124-source.test.ts (34 tests) 32ms
+ ✓  node  tests/lib/t060-source.test.ts (43 tests) 41ms
+ ✓  node  tests/components/auth-tone.test.ts (16 tests) 86ms
+ ✓  node  tests/styles/ui-t125-source.test.ts (39 tests) 32ms
+ ✓  node  tests/lib/t212-source.test.ts (35 tests) 30ms
+ ✓  node  tests/lib/admin-money.test.ts (125 tests) 51ms
+ ✓  node  tests/lib/t213-promotion-labels.test.ts (73 tests) 34ms
+ ✓  node  tests/lib/t145-source.test.ts (40 tests) 40ms
+ ✓  node  tests/lib/t213-promotions-api.test.ts (36 tests) 44ms
+ ✓  node  tests/lib/t226b-audit.test.ts (194 tests) 108ms
+ ✓  node  tests/lib/t226-api-contract.test.ts (32 tests) 36ms
+ ✓  node  tests/lib/t061-wishlist-api.test.ts (71 tests) 39ms
+ ✓  node  tests/lib/t215-source.test.ts (40 tests) 57ms
+ ✓  node  tests/styles/t142-backoffice-tokens.test.ts (85 tests) 29ms
+ ✓  node  tests/lib/t082-checkout-form.test.ts (97 tests) 103ms
+ ✓  node  tests/lib/admin-order-query.test.ts (53 tests) 28ms
+ ✓  node  tests/lib/login-source-security.test.ts (31 tests) 46ms
+ ✓  node  tests/styles/tokens.test.ts (83 tests) 38ms
+ ✓  node  tests/lib/t154-counts.test.ts (40 tests) 139ms
+ ✓  node  tests/styles/ui-t123-source.test.ts (33 tests) 25ms
+ ✓  node  tests/lib/t151-order-status.test.ts (55 tests) 23ms
+ ✓  node  tests/lib/t083-order-query.test.ts (58 tests) 27ms
+ ✓  node  tests/lib/t084-source.test.ts (22 tests) 20ms
+ ✓  node  tests/lib/t141-api-contract.test.ts (16 tests) 54ms
+ ✓  node  tests/lib/t166-report-format.test.ts (49 tests) 22ms
+ ✓  node  tests/lib/format.test.ts (51 tests) 22ms
+ ✓  node  tests/lib/session-guard.test.ts (86 tests) 25ms
+ ✓  node  tests/lib/account-source-security.test.ts (21 tests) 20ms
+ ✓  node  tests/lib/spec-rows.test.ts (20 tests) 17ms
+ ✓  node  tests/lib/t226c-orders-user-id.test.ts (17 tests) 19ms
+ ✓  node  tests/lib/t168-source.test.ts (9 tests) 13ms
+ ✓  node  tests/lib/t226a-customers.test.ts (88 tests) 106ms
+ ✓  node  tests/lib/t194-notice.test.ts (13 tests) 13ms
+ ✓  node  tests/styles/t136-jaro-source.test.ts (11 tests) 19ms
+ ✓  node  tests/lib/admin-orders-api.test.ts (14 tests) 17ms
+ ✓  node  tests/lib/auth-errors.test.ts (22 tests) 16ms
+ ✓  node  tests/lib/admin-errors-messages.test.ts (16 tests) 17ms
+ ✓  node  tests/lib/admin-inventory-api.test.ts (5 tests) 10ms
+ ✓  node  tests/lib/spec-line.test.ts (12 tests) 13ms
+ ✓  node  tests/lib/t141-get-dashboard.test.ts (62 tests) 71ms
+ ✓  node  tests/components/container.test.ts (2 tests) 44ms
+ ✓  node  tests/lib/t149-source.test.ts (27 tests) 15ms
+ ✓  node  tests/lib/t168-dashboard-sales.test.ts (14 tests) 9ms
+ ✓  node  tests/lib/t098-card.test.ts (64 tests) 25ms
+ ✓  node  tests/lib/t145-dashboard.test.ts (43 tests) 20ms
+ ✓  node  tests/lib/identity-api.test.ts (15 tests) 17ms
+ ✓  node  tests/lib/t202-admin-assistant-api.test.ts (59 tests) 12ms
+ ✓  node  tests/lib/t172-counts-remember.test.ts (9 tests) 12ms
+
+ Test Files  275 passed (275)
+      Tests  14400 passed (14400)
+   Start at  13:50:57
+   Duration  66.01s (import 57%, tests 38%, environment 3%, transform 2%)
+
+# exit=0 duración=71.5s

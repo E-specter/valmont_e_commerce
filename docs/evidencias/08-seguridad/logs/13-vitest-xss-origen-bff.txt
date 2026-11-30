@@ -1,0 +1,637 @@
+$ cd frontend && npx vitest run tests/lib/bff-proxy.test.ts tests/lib/session-middleware.test.ts tests/lib/t188-assistant-route.test.ts tests/pages/t082-checkout-security.test.ts tests/lib/t221-source-security.test.ts --reporter=verbose
+npm notice run valmont-frontend@0.0.1 npx
+npm notice run vitest run tests/lib/bff-proxy.test.ts tests/lib/session-middleware.test.ts tests/lib/t188-assistant-route.test.ts tests/pages/t082-checkout-security.test.ts tests/lib/t221-source-security.test.ts --reporter=verbose
+14:42:10 [@astrojs/node] Enabling sessions with filesystem storage
+
+ RUN  v5.1.2 ./frontend
+
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > existe 1ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "console." (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 1ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "localstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "sessionstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "indexeddb" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "document.cookie" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "public_" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "service_role" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "supabase_service" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "?password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "&password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "?email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro > no contiene "&email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > existe 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "console." (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "localstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "sessionstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "indexeddb" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "document.cookie" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "public_" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "service_role" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "supabase_service" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "?password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "&password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "?email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro > no contiene "&email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > existe 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "console." (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "localstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "sessionstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "indexeddb" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "document.cookie" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "public_" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "service_role" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "supabase_service" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "?password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "&password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "?email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/lib/server/recovery.ts > no contiene "&email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > existe 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "console." (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "localstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "sessionstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "indexeddb" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 1ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "document.cookie" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "public_" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "service_role" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "supabase_service" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "?password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "&password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "?email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/RecoverForm.astro > no contiene "&email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > existe 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "console." (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "localstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "sessionstorage" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "indexeddb" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "document.cookie" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "public_" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "service_role" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "supabase_service" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "?password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "&password=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "?email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/components/auth/NewPasswordForm.astro > no contiene "&email=" (consola, almacenamiento, PUBLIC_, claves de servicio ni datos en la URL) 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro · cabeceras y método > declara Cache-Control private, no-store y no se prerenderiza 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/recuperar.astro · cabeceras y método > comprueba el Origin en el POST 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro · cabeceras y método > declara Cache-Control private, no-store y no se prerenderiza 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > src/pages/nueva-contrasena.astro · cabeceras y método > comprueba el Origin en el POST 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > nueva-contrasena · contrato con Auth > cambia la contraseña con updateUser y cierra las demás sesiones con signOut({ scope: "others" }) 1ms
+ ✓  node  tests/lib/t221-source-security.test.ts > nueva-contrasena · contrato con Auth > nunca usa signOut global/local ni signInWithPassword 1ms
+ ✓  node  tests/lib/t221-source-security.test.ts > nueva-contrasena · contrato con Auth > la decisión de acceso usa isRecoverySession del access token de locals.session, no un parámetro de la URL ni del formulario 0ms
+ ✓  node  tests/lib/t221-source-security.test.ts > recuperar · contrato con Auth > usa resetPasswordForEmail con redirectTo calculado por recoveryRedirectTo(origen de la petición) 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > permitida: cart llega a /api/v1/undefined 37ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > permitida: cart/items llega a /api/v1/undefined 5ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > permitida: cart/items/abc-123 llega a /api/v1/undefined 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > permitida: wishlist llega a /api/v1/undefined 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > permitida: wishlist/items/1 llega a /api/v1/undefined 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > permitida: orders llega a /api/v1/undefined 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > permitida: orders/abc llega a /api/v1/undefined 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > permitida: orders/abc/cancel llega a /api/v1/undefined 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "orders/admin" 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "orders/admin/x" 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "orders/admin/x/transitions" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "orders/Admin" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "orders/ADMIN/1" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "identity/me" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "identity" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "catalog/products" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "catalog" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "payments" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "carts" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "cart2" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "cartx/items" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "Cart" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "xcart" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "admin" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "assistant" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "cart/" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "cart//items" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "orders//admin" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "/cart" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > fuera de la lista → 404 not_found y no llama al backend: "//cart" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > sin ruta (params.path indefinido) → 404 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/.." 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/../identity/me" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/../../x" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/./x" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/." 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "orders/../orders/admin" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/..\\identity" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart\\..\\x" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/a\\b" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/a?x=1" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart?x=1" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/a#frag" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart#x" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/a\nb" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/a\u0000b" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/a\tb" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "cart/ab" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "orders/.." 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > recorrido, "?", "#", "\" o control → 404 sin llegar al backend: "orders/a/../admin" 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > un segmento con %2e literal (ya decodificado una vez por Astro) viaja codificado, sin recorrer 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > segmentos con caracteres especiales van codificados: no cambian el host ni la ruta 3ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > un segmento con URL absoluta o "//host" no cambia el destino 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > la query se reenvía tal cual (sin duplicar ni cambiar el destino) 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > lista de permitidos y destino (SSRF) > una query con una URL no cambia el host 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > métodos > GET se reenvía con su método 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > métodos > POST se reenvía con su método 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > métodos > PATCH se reenvía con su método 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > métodos > PUT se reenvía con su método 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > métodos > DELETE se reenvía con su método 3ms
+ ✓  node  tests/lib/bff-proxy.test.ts > métodos > HEAD → 405 method_not_allowed sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > GET state llega a /api/v1/assistant/undefined con su método 31ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > POST messages llega a /api/v1/assistant/{"mode":"recommendations","message":"Busco algo elegante"} con su método 6ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > POST notice llega a /api/v1/assistant/{"version":"v1"} con su método 3ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > GET conversation llega a /api/v1/assistant/undefined con su método 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > DELETE conversation llega a /api/v1/assistant/undefined con su método 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > GET taste llega a /api/v1/assistant/undefined con su método 3ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > DELETE taste llega a /api/v1/assistant/undefined con su método 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > PUT taste/style llega a /api/v1/assistant/{"value":"elegant"} con su método 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > DELETE taste/style llega a /api/v1/assistant/undefined con su método 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > GET taste/export llega a /api/v1/assistant/undefined con su método 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido GET messages → 405 method_not_allowed sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido PUT messages → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido DELETE messages → 405 method_not_allowed sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido PATCH messages → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido POST state → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido DELETE state → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido PUT state → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido POST conversation → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido PUT conversation → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido GET notice → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido PUT notice → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido DELETE notice → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido POST taste → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido PUT taste → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido POST taste/style → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido PATCH taste/style → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido POST taste/export → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido PUT taste/export → 405 method_not_allowed sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido DELETE taste/export → 405 method_not_allowed sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido HEAD state → 405 method_not_allowed sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido OPTIONS messages → 405 method_not_allowed sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido PROPFIND conversation → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > método no permitido HEAD taste/export → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "foo" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "State" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "MESSAGES" → 404 not_found sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "state/x" → 404 not_found sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "messages/x" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "conversation/x" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "notice/x" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/a/b" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/export/x" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "cart" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "orders" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "identity/me" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "admin" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "catalog/products" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "../cart" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "/messages" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "//messages" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "a/messages" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "messages/" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "state/" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "messages?x=1" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "messages#x" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/Style" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/a-b" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/a b" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/1x" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/.." → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/." → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/a\\b" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/a?b" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/a#b" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/a\nb" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/a\u0000b" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/a\tb" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/ab" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "constructor" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "__proto__" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "toString" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "hasOwnProperty" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/__proto__" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > ruta fuera de la lista "taste/constructor/x" → 404 not_found sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > sin ruta (params.path indefinido) → 404 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > una ruta desconocida con método de escritura y Origin ajeno es 404 (no filtra existencia por 403) 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > un segmento %2e literal no recorre: o se rechaza o viaja codificado dentro de /taste/ 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > una clave de gusto desconocida pero bien formada se reenvía y el 422 del backend se conserva 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > la query del navegador no cambia el destino ni el host 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > lista cerrada de (método, ruta) > un API_BASE_URL con barra final no duplica "/" 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST messages > Origin ajeno → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST messages > Origin mismo host, otro puerto → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST messages > Origin mismo host, otro esquema → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST messages > Origin subdominio → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST messages > Origin sufijo → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST messages > Origin "null" → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST messages > Origin con ruta → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST messages > Origin mayúsculas → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST messages > sin cabecera Origin → 403 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST notice > Origin ajeno → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST notice > Origin mismo host, otro puerto → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST notice > Origin mismo host, otro esquema → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST notice > Origin subdominio → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST notice > Origin sufijo → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST notice > Origin "null" → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST notice > Origin con ruta → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST notice > Origin mayúsculas → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > POST notice > sin cabecera Origin → 403 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE conversation > Origin ajeno → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE conversation > Origin mismo host, otro puerto → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE conversation > Origin mismo host, otro esquema → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE conversation > Origin subdominio → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE conversation > Origin sufijo → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE conversation > Origin "null" → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE conversation > Origin con ruta → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE conversation > Origin mayúsculas → 403 forbidden sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE conversation > sin cabecera Origin → 403 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste > Origin ajeno → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste > Origin mismo host, otro puerto → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste > Origin mismo host, otro esquema → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste > Origin subdominio → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste > Origin sufijo → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste > Origin "null" → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste > Origin con ruta → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste > Origin mayúsculas → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste > sin cabecera Origin → 403 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > PUT taste/style > Origin ajeno → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > PUT taste/style > Origin mismo host, otro puerto → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > PUT taste/style > Origin mismo host, otro esquema → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > PUT taste/style > Origin subdominio → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > PUT taste/style > Origin sufijo → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > PUT taste/style > Origin "null" → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > PUT taste/style > Origin con ruta → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > PUT taste/style > Origin mayúsculas → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > PUT taste/style > sin cabecera Origin → 403 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste/style > Origin ajeno → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste/style > Origin mismo host, otro puerto → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste/style > Origin mismo host, otro esquema → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste/style > Origin subdominio → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste/style > Origin sufijo → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste/style > Origin "null" → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste/style > Origin con ruta → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste/style > Origin mayúsculas → 403 forbidden sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > DELETE taste/style > sin cabecera Origin → 403 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > Origin ajeno + sin sesión → 403 (el origen se comprueba antes, como en /bff) 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > Origin ajeno + cuerpo enorme → 403 antes de leer el cuerpo 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > Origin propio → pasa 3ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > las lecturas (GET) no exigen Origin 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > CSRF: Origin en POST, PUT y DELETE > ninguna respuesta lleva cabeceras CORS (no se abre a otros orígenes) 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > GET state → 401 unauthenticated, no-store y sin tocar el backend 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > POST messages → 401 unauthenticated, no-store y sin tocar el backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > POST notice → 401 unauthenticated, no-store y sin tocar el backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > GET conversation → 401 unauthenticated, no-store y sin tocar el backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > DELETE conversation → 401 unauthenticated, no-store y sin tocar el backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > GET taste → 401 unauthenticated, no-store y sin tocar el backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > DELETE taste → 401 unauthenticated, no-store y sin tocar el backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > PUT taste/style → 401 unauthenticated, no-store y sin tocar el backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > DELETE taste/style → 401 unauthenticated, no-store y sin tocar el backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > GET taste/export → 401 unauthenticated, no-store y sin tocar el backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > locals sin la clave session (undefined) → 401, no 500 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > sin sesión y con cuerpo mal formado tampoco llama al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > sin sesión: 401 por sí misma y sin llamar al backend (R18) > el 401 propio no revela el token y no cierra la sesión (no hay sesión que cerrar) 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > Bearer y cabeceras que entran al backend > con sesión añade el Bearer del servidor; el del cliente se descarta 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > Bearer y cabeceras que entran al backend > solo salen authorization, accept y content-type; nada de identidad, cookies ni reenvíos 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > Bearer y cabeceras que entran al backend > dos sesiones usan cada una su propio token (sin caché entre peticiones) 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > Bearer y cabeceras que entran al backend > un user_id o customer_id en la query o en el cuerpo no cambia la identidad: el Bearer es el de la sesión 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > el cuerpo JSON se reenvía íntegro y con Content-Type application/json 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Type "text/plain" con cuerpo → 415 unsupported_media_type 3ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Type "application/x-www-form-urlencoded" con cuerpo → 415 unsupported_media_type 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Type "multipart/form-data; boundary=x" con cuerpo → 415 unsupported_media_type 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Type "text/html" con cuerpo → 415 unsupported_media_type 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Type "application/xml" con cuerpo → 415 unsupported_media_type 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Type "application/jsonx" con cuerpo → 415 unsupported_media_type 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Type "application/json-patch+json" con cuerpo → 415 unsupported_media_type 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Type "text/application/json" con cuerpo → 415 unsupported_media_type 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Type "" con cuerpo → 415 unsupported_media_type 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > application/json con charset y mayúsculas se admite 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > POST messages: 8 KiB exactos pasan; 8 KiB + 1 → 413 payload_too_large 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > POST notice: 8 KiB exactos pasan; 8 KiB + 1 → 413 payload_too_large 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > PUT taste/style: 8 KiB exactos pasan; 8 KiB + 1 → 413 payload_too_large 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > un cuerpo de 2 MiB → 413 sin llegar al backend 4ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Length declarado mayor que el tope → 413 aunque el cuerpo real sea pequeño 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > Content-Length mentiroso a la baja no esquiva el tope (se cuenta lo leído) 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > el tope cuenta bytes, no caracteres: 4.200 "ñ" (8.400 bytes) → 413 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "{not json" → 422 validation_error sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "{\"a\":" → 422 validation_error sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "[1," → 422 validation_error sin llegar al backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "undefined" → 422 validation_error sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "{'a':1}" → 422 validation_error sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "{\"a\":1}}" → 422 validation_error sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "" → 422 validation_error sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "[]" → 422 validation_error sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "null" → 422 validation_error sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "\"texto\"" → 422 validation_error sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "42" → 422 validation_error sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > cuerpo que no es un objeto JSON "true" → 422 validation_error sin llegar al backend 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > cuerpo: tipo, tamaño y forma > DELETE y GET no envían cuerpo ni Content-Type aunque el navegador los mande 3ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > el estado y el cuerpo exacto del backend se conservan 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 200 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 400 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 401 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 403 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 404 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 409 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 413 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 415 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 422 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 429 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 500 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > Cache-Control es private, no-store con el estado 503 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > 204 → 204 sin cuerpo y con no-store 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > la exportación conserva Content-Disposition (descarga) y nada más del backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > nunca devuelve Set-Cookie, Location, Server, X-* ni CORS del backend 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > el token no aparece en ninguna respuesta ni cabecera, aunque el backend lo refleje en una cabecera 4ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > respuesta no JSON (HTML con traza) → 502 invalid_response sin filtrar el contenido 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > respuesta del backend con Content-Type "application/jsonx" → 502 invalid_response 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > respuesta del backend con Content-Type "application/json-patch+json" → 502 invalid_response 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > respuesta del backend con Content-Type "text/json" → 502 invalid_response 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > respuesta del backend con Content-Type "" → 502 invalid_response 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > 403 notice_required se propaga tal cual (estado y cuerpo) y NO cierra la sesión 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > 429 conserva estado y cuerpo con details.retry_after_seconds 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > el estado 400 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > el estado 409 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > el estado 413 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > el estado 415 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > el estado 422 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > el estado 500 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > el estado 503 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > respuesta: solo estado, tipo, Content-Disposition y cuerpo, con no-store > una respuesta de otra forma (JSON válido pero no del contrato) pasa sin tocar: la forma la valida el cliente 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > 401 del backend: cierra la sesión (endSession) > GET state: conserva el 401, signOut local y borra las cookies sb-* 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > 401 del backend: cierra la sesión (endSession) > POST messages: conserva el 401, signOut local y borra las cookies sb-* 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > 401 del backend: cierra la sesión (endSession) > un 200 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > 401 del backend: cierra la sesión (endSession) > un 403 del backend NO borra la sesión 2ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > 401 del backend: cierra la sesión (endSession) > un 404 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > 401 del backend: cierra la sesión (endSession) > un 409 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > 401 del backend: cierra la sesión (endSession) > un 422 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > 401 del backend: cierra la sesión (endSession) > un 429 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > 401 del backend: cierra la sesión (endSession) > un 500 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > el backend responde 301 hacia un servidor ajeno: no se sigue y no se reenvía el Bearer 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > el backend responde 302 hacia un servidor ajeno: no se sigue y no se reenvía el Bearer 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > el backend responde 307 hacia un servidor ajeno: no se sigue y no se reenvía el Bearer 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > el backend responde 308 hacia un servidor ajeno: no se sigue y no se reenvía el Bearer 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > fetch se invoca con redirect "manual" 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > métodos > OPTIONS → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > métodos > PROPFIND → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > métodos > PURGE → 405 method_not_allowed sin llegar al backend 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST con Origin ajeno → 403 forbidden 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST con Origin ajeno con el mismo host y otro puerto → 403 forbidden 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST con Origin mismo host, otro esquema → 403 forbidden 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST con Origin subdominio → 403 forbidden 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST con Origin sufijo → 403 forbidden 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST con Origin "null" → 403 forbidden 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST con Origin con ruta → 403 forbidden 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST con Origin mayúsculas → 403 forbidden 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST sin Origin → 403 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > POST con Origin ajeno → 403 aunque no haya sesión (el origen se comprueba antes) 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > PATCH con Origin ajeno → 403 aunque no haya sesión (el origen se comprueba antes) 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > PUT con Origin ajeno → 403 aunque no haya sesión (el origen se comprueba antes) 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > DELETE con Origin ajeno → 403 aunque no haya sesión (el origen se comprueba antes) 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > Origin propio → pasa; el mismo valor exacto que url.origin 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > GET no exige Origin (lecturas desde el mismo origen) 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > CSRF: Origin en métodos que no son GET > el 403 ocurre antes de leer el cuerpo ni llamar al backend (Origin ajeno + cuerpo enorme) 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > sesión > sin sesión → 401 unauthenticated (formato común) y no llama al backend 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > sesión > con sesión añade el Bearer del servidor (el del cliente se descarta) 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > sesión > el 401 no revela el token ni la sesión 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > solo salen authorization, accept, content-type e idempotency-key (más las del cliente HTTP) 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > Cookie nunca se reenvía, ni siquiera sola 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > Idempotency-Key se reenvía tal cual 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > sin Idempotency-Key no se inventa una 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > Idempotency-Key inválida (con espacio) → 400 y no llega al backend 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > Idempotency-Key inválida (con salto de línea) → 400 y no llega al backend 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > Idempotency-Key inválida (vacía) → 400 y no llega al backend 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > Idempotency-Key inválida (demasiado larga) → 400 y no llega al backend 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > Idempotency-Key inválida (con tabulación) → 400 y no llega al backend 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > Idempotency-Key inválida (no ASCII) → 400 y no llega al backend 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cabeceras que entran al backend > Idempotency-Key de 128 caracteres es válida 3ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > el cuerpo JSON se reenvía íntegro 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > límite: 16 KiB exactos pasan; 16 KiB + 1 → 413 payload_too_large 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > un cuerpo enorme (2 MiB) → 413 sin llegar al backend 3ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Length declarado mayor que el tope → 413 aunque el cuerpo real sea pequeño 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Length mentiroso a la baja no esquiva el tope (se cuenta lo leído) 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "text/plain" con cuerpo → 415 unsupported_media_type 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "application/x-www-form-urlencoded" con cuerpo → 415 unsupported_media_type 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "multipart/form-data; boundary=x" con cuerpo → 415 unsupported_media_type 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "text/html" con cuerpo → 415 unsupported_media_type 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "application/xml" con cuerpo → 415 unsupported_media_type 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "" con cuerpo → 415 unsupported_media_type 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "application/jsonx" (no es exactamente application/json) → 415 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "application/json-patch+json" (no es exactamente application/json) → 415 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "application/jsonx; charset=utf-8" (no es exactamente application/json) → 415 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > Content-Type "text/application/json" (no es exactamente application/json) → 415 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > application/json con charset y mayúsculas se admite 5ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > JSON inválido "{not json" → 400 invalid_request 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > JSON inválido "{\"a\":" → 400 invalid_request 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > JSON inválido "[1," → 400 invalid_request 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > JSON inválido "undefined" → 400 invalid_request 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > JSON inválido "{'a':1}" → 400 invalid_request 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > JSON inválido "{\"a\":1}}" → 400 invalid_request 0ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > POST sin cuerpo (p. ej. /orders/{id}/cancel) se admite y no envía cuerpo ni Content-Type 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > DELETE sin cuerpo se admite 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > cuerpo: tamaño y tipo > un GET con cuerpo no lo reenvía (no hay cuerpo en lecturas) 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > 201 de POST /orders y su cuerpo exacto se conservan 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > el estado 400 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > el estado 404 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > el estado 409 y su cuerpo de error se conservan 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > el estado 422 y su cuerpo de error se conservan 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > el estado 429 y su cuerpo de error se conservan 3ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > el estado 500 y su cuerpo de error se conservan 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > el estado 503 y su cuerpo de error se conservan 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > 204 → 204 sin cuerpo 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > un cuerpo grande (500 KiB) del backend pasa íntegro 3ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > Cache-Control: no-store en éxito, error y 204 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > nunca devuelve Set-Cookie del backend ni otras cabeceras suyas (Location, Server, X-*, Authorization, WWW-Authenticate) 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > respuesta no JSON del backend (p. ej. HTML de error con traza) → 502 invalid_response y no se filtra el contenido 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > respuesta del backend con Content-Type "application/jsonx" → 502 invalid_response 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > respuesta del backend con Content-Type "application/json-patch+json" → 502 invalid_response 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > respuesta del backend con Content-Type "text/json" → 502 invalid_response 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > respuesta application/json; charset=utf-8 del backend se acepta 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > respuesta: estado y cuerpo del backend > respuesta sin Content-Type → 502 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > redirect: manual (no seguir redirecciones) > el backend responde 301 hacia un servidor ajeno: no se sigue y no se reenvía el Bearer 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > redirect: manual (no seguir redirecciones) > el backend responde 302 hacia un servidor ajeno: no se sigue y no se reenvía el Bearer 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > redirect: manual (no seguir redirecciones) > el backend responde 303 hacia un servidor ajeno: no se sigue y no se reenvía el Bearer 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > redirect: manual (no seguir redirecciones) > el backend responde 307 hacia un servidor ajeno: no se sigue y no se reenvía el Bearer 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > redirect: manual (no seguir redirecciones) > el backend responde 308 hacia un servidor ajeno: no se sigue y no se reenvía el Bearer 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > redirect: manual (no seguir redirecciones) > una redirección en POST tampoco se sigue (el cuerpo y el Bearer no viajan al destino) 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > redirect: manual (no seguir redirecciones) > fetch se invoca con redirect "manual" 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > tiempo y red > el límite es de 10 s y, al agotarse, 504 timeout (formato común) 162ms
+ ✓  node  tests/lib/bff-proxy.test.ts > tiempo y red > backend caído (conexión rechazada) → 502 network sin detalles internos 3ms
+ ✓  node  tests/lib/bff-proxy.test.ts > tiempo y red > fetch que lanza un error cualquiera → 502 network 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > tiempo y red > un API_BASE_URL con barra final no duplica "/" 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > 401 del backend: limpia la sesión > el estado y el cuerpo se conservan, signOut local y borra las cookies sb-* de la petición 2ms
+ ✓  node  tests/lib/bff-proxy.test.ts > 401 del backend: limpia la sesión > un 200 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > 401 del backend: limpia la sesión > un 403 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > 401 del backend: limpia la sesión > un 404 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > 401 del backend: limpia la sesión > un 422 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > 401 del backend: limpia la sesión > un 500 del backend NO borra la sesión 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > 401 del backend: limpia la sesión > un 401 sin Cookie en la petición tampoco rompe 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > aislamiento: la identidad sale de la sesión > parámetros de identidad del cliente en la query o el cuerpo se reenvían como datos, pero el Bearer es el de la sesión 1ms
+ ✓  node  tests/lib/bff-proxy.test.ts > aislamiento: la identidad sale de la sesión > dos sesiones distintas usan cada una su propio token (sin caché entre peticiones) 1ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > messages: el plazo es de NaN ms y al agotarse → 504 timeout (formato común, no-store) 165ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > state: el plazo es de NaN ms y al agotarse → 504 timeout (formato común, no-store) 151ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > no se tocan: pasa a next(), no crea cliente, no lee cookies ni rellena locals 683ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (/cuenta) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (/cuenta/x) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (/Cuenta) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (/%63uenta) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (//cuenta) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (/carrito) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (/carrito/x) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (/checkout) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (/checkout/pago) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas prerenderizadas > ni siquiera una ruta protegida prerenderizada (/CHECKOUT) se redirige: la guardia no la ve 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > / → next(), locals.session = null y NO se crea cliente de Supabase 1ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > /cuentas → next(), locals.session = null y NO se crea cliente de Supabase 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > /carritos → next(), locals.session = null y NO se crea cliente de Supabase 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > /relojes → next(), locals.session = null y NO se crea cliente de Supabase 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > /relojes/x → next(), locals.session = null y NO se crea cliente de Supabase 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > /nosotros → next(), locals.session = null y NO se crea cliente de Supabase 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > /ingresar → next(), locals.session = null y NO se crea cliente de Supabase 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > /registro → next(), locals.session = null y NO se crea cliente de Supabase 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > /privacidad → next(), locals.session = null y NO se crea cliente de Supabase 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > /terminos → next(), locals.session = null y NO se crea cliente de Supabase 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > no toca la caché pública de la respuesta ni añade Set-Cookie 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > funciona aunque falte la clave anónima (el sitio público sigue) 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > rutas públicas sin cookie de sesión > una cookie ajena (theme, sb-x-other) no cuenta como sesión 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /cuenta sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /cuenta/x sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /Cuenta sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /%63uenta sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > //cuenta sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /carrito sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /carrito/x sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /checkout sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /checkout/pago sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /CHECKOUT sin cookie → 302 a /ingresar?next=… con Cache-Control private, no-store; no llama a next() 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > conserva ruta y query en next (codificados) 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /cuentas NO se protege 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /carritos NO se protege 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /checkout-x NO se protege 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > /micuenta NO se protege 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > con cookie pero claims inválidas → 302 (sesión caducada o manipulada) 1ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > con cookie y un getClaims que lanza (red caída) → 302, nunca entra a la ruta privada 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > guardia de rutas protegidas sin sesión > una cookie basura no da acceso: claims sin sub → 302 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > con sesión válida > ruta protegida: next(), locals.session completa y Cache-Control private, no-store 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > con sesión válida > el token solo vive en locals: no está en la respuesta, sus cabeceras ni en Set-Cookie 1ms
+ ✓  node  tests/lib/session-middleware.test.ts > con sesión válida > ruta pública con cookie válida: locals.session se resuelve y la respuesta pasa a private, no-store (T-154) 1ms
+ ✓  node  tests/lib/session-middleware.test.ts > con sesión válida > cookies renovadas o borradas por la librería → la respuesta nunca va a cachés compartidas 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > con sesión válida > la respuesta conserva estado, cuerpo y cabeceras de la página 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > con sesión válida > con sesión, una ruta protegida sigue sin crearse otra por cada acceso: un solo cliente por petición 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > con sesión válida > cada petición tiene su propio cliente (nunca compartido) 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > con sesión válida > locals.supabase en una ruta pública sin cookie se crea solo si se pide (perezoso) 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > sin configuración de Supabase > ruta protegida con cookie → 500 genérico, sin nombres de variables ni trazas 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > sin configuración de Supabase > /bff/cart con cookie sb-* y sin configuración → 500 genérico 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > sin configuración de Supabase > /salir con cookie sb-* y sin configuración → 500 genérico 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > sin configuración de Supabase > /auth/callback con cookie sb-* y sin configuración → 500 genérico 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > sin configuración de Supabase > /bff/cart SIN cookie y sin configuración → sigue hasta el manejador (que da 401) 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > sin configuración de Supabase > ruta pública con cookie → el sitio sigue (sesión nula) 0ms
+ ✓  node  tests/lib/session-middleware.test.ts > sin configuración de Supabase > ruta protegida SIN cookie → 302 al ingreso (no necesita configuración) 0ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > notice: el plazo es de NaN ms y al agotarse → 504 timeout (formato común, no-store) 154ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > conversation: el plazo es de NaN ms y al agotarse → 504 timeout (formato común, no-store) 162ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > taste/export: el plazo es de NaN ms y al agotarse → 504 timeout (formato común, no-store) 162ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > backend caído → 502 network sin detalles internos 3ms
+ ✓  node  tests/lib/t188-assistant-route.test.ts > redirecciones, plazos y red > fetch que lanza un error cualquiera → 502 network 0ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «card_number» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 16ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «cvv» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 3ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «cvc» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 3ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «card_exp» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «expiry» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «holder» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «card_token» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «user_id» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «customer_id» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «owner» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 4ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «role» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «amount» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «total» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «price» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «subtotal» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «shipping» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «status» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «lines» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «items» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 4ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «delivery» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 3ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «order_id» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 3ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «id» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 3ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «idempotency_key» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «Idempotency-Key» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 3ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «_method» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «next» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «volver» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «redirect» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «motivo» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «quantity» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «product_id» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «selected» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «discount» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «promotion_id» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «is_admin» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «__proto__» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «constructor» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «recipient_name » en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «Phone» en un formulario válido → 400, fetch sin llamar, no-store y sin reflejar el valor 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «card_number» con un número, CVC o vencimiento reales → 400, nada llega al API ni se refleja 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «cvv» con un número, CVC o vencimiento reales → 400, nada llega al API ni se refleja 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «cvc» con un número, CVC o vencimiento reales → 400, nada llega al API ni se refleja 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > «card_exp» con un número, CVC o vencimiento reales → 400, nada llega al API ni se refleja 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > todas las claves de tarjeta a la vez → 400 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > la clave extra gana a la validación de formato: con además campos vacíos, sigue siendo 400 (no 422) y sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > identidad en el formulario (user_id, customer_id) nunca llega al API: la identidad sale de la sesión 5ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > una clave permitida repetida (dos valores) → 400 sin fetch 3ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > card_last4 repetido (uno bueno y uno malo) → 400 sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > un archivo en una clave permitida, o un campo con archivo, → 400 sin fetch 9ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > _action «pay» distinta de confirm → 400 sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > _action «cancel» distinta de confirm → 400 sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > _action «delete» distinta de confirm → 400 sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > _action «qty» distinta de confirm → 400 sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > _action «CONFIRM» distinta de confirm → 400 sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > _action «confirm ;» distinta de confirm → 400 sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > _action «» distinta de confirm → 400 sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > _action «null» distinta de confirm → 400 sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > un cuerpo vacío con tipo de formulario → 400 sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C3 · lista cerrada: una clave extra → 400 sin ninguna llamada a fetch > las claves de la consulta (?card_number=…) no cuentan como entrada del POST y tampoco se reflejan 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > Origin «https://evil.example» → 403 sin cuerpo útil, sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > Origin «null» → 403 sin cuerpo útil, sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > Origin «http://localhost:4322» → 403 sin cuerpo útil, sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > Origin «http://localhost:4321.evil.example» → 403 sin cuerpo útil, sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > Origin «http://127.0.0.1:4321» → 403 sin cuerpo útil, sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > Origin «https://localhost:4321» → 403 sin cuerpo útil, sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > sin cabecera Origin → 403 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > el Origin se comprueba antes que la sesión y antes que el formulario: sin sesión y con Origin ajeno → 403; con JSON y Origin ajeno → 403 3ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > un Origin ajeno con claves extra sigue siendo 403 (no 400) 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C1 · Origin (403, antes de leer nada) > el Origin propio deja pasar la compra 4ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C2 · el cuerpo debe ser un formulario (415, nunca 500) > JSON → 415 y sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C2 · el cuerpo debe ser un formulario (415, nunca 500) > texto plano → 415 y sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C2 · el cuerpo debe ser un formulario (415, nunca 500) > XML → 415 y sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C2 · el cuerpo debe ser un formulario (415, nunca 500) > multipart sin frontera → 415 y sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C2 · el cuerpo debe ser un formulario (415, nunca 500) > sin tipo de contenido → 415 y sin fetch 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C2 · el cuerpo debe ser un formulario (415, nunca 500) > tipo inventado → 415 y sin fetch 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C2 · el cuerpo debe ser un formulario (415, nunca 500) > el 415 llega antes que la comprobación de sesión (sin sesión y con JSON → 415) 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > sesión > sin sesión, un POST válido → 303 al ingreso con next y sin tocar el API (no se crea nada) 4ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > sesión > la sesión llega antes que la lista cerrada: sin sesión y con clave extra → redirección al ingreso, no 400 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > sesión > cada llamada al API lleva el Bearer de la sesión y nunca otro; las cookies del navegador no viajan al API 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C10 · datos personales y tarjeta: nunca en la URL ni en la consola ni en las cabeceras > una compra completa no deja nada en la consola, ni datos personales ni de tarjeta en la URL de destino 2ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C10 · datos personales y tarjeta: nunca en la URL ni en la consola ni en las cabeceras > la respuesta de error no incluye el cuerpo del backend ni trazas 40ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C10 · datos personales y tarjeta: nunca en la URL ni en la consola ni en las cabeceras > un error del API que contiene datos personales del cliente no los refleja en el aviso 14ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C10 · datos personales y tarjeta: nunca en la URL ni en la consola ni en las cabeceras > POST con claves duplicadas del servidor de pruebas: cada cuerpo hacia el API es JSON, sin datos de tarjeta de ninguna clase 4ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > «pages/checkout…» no escribe en la consola (RT-C10) 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > «components/checkout…» no escribe en la consola (RT-C10) 0ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > «lib/purchase…» no escribe en la consola (RT-C10) 0ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > «islands/delivery-toggle.ts…» no escribe en la consola (RT-C10) 0ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > los componentes y las islas no importan de lib/server (RT-C8) 14ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > lib/purchase/checkout-form.ts es puro: sin astro:env, sin fetch, sin almacenamiento ni cookies 0ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > la isla del toggle no usa red, almacenamiento ni cookies 0ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > DeliveryFields no usa HTML sin escapar ni set:html y no tiene campos de tarjeta 0ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > la página no usa set:html ni escribe la tarjeta: sin card_number, cvv ni cvc como nombre y sin almacenamiento 0ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > la fecha de nacimiento solo se compara con null (nunca se pinta, se interpola ni se envía) en la página 1ms
+ ✓  node  tests/pages/t082-checkout-security.test.ts > RT-C8 · capas y fuentes (revisión) > la página no importa nada de pago de T-098 salvo PaymentFields y las funciones públicas de la API 0ms
+
+ Test Files  5 passed (5)
+      Tests  623 passed (623)
+   Start at  14:42:10
+   Duration  2.57s (tests 49%, import 27%, transform 23%, worker 1%)
+
+# exit=0 duración=8.0s
