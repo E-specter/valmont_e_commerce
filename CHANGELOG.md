@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/). Detalle por tarea en `docs/agents/tasks.md` y decisiones en `docs/decisions.md`.
 
+## [Sin publicar]
+
+### Añadido
+- **Ficha técnica del asistente de IA** (T-240): `docs/presentacion/asistente-ia.html`, 19 diapositivas con código real del proyecto que explican el recorrido de un mensaje, el bucle de herramientas, la verificación de cifras, la recomendación con memoria de gustos, la resiliencia y los patrones aplicados. Complementa el pitch.
+
 ## [1.4.0] — 2026-11-30
 
 ### Añadido

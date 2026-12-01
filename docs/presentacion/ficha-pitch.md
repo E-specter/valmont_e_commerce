@@ -7,6 +7,8 @@ Guion y datos para presentar el proyecto en unos 15 minutos más preguntas. Toda
 - Ctrl+P exporta a PDF, una diapositiva por página.
 - Con `?url=https://….trycloudflare.com`, la diapositiva de acceso muestra la URL del túnel. Las contraseñas de invitado se escriben en ella antes de exponer y no se guardan.
 
+**Asistente de IA por dentro:** [asistente-ia.html](asistente-ia.html), 19 diapositivas que complementan la sección 6 con código real del proyecto (ruta y línea en cada extracto): recorrido de un mensaje, bucle de herramientas, juez de cifras, recomendación con memoria de gustos, resiliencia, proveedor, BFF y catálogo de patrones. Se maneja igual y N muestra las notas del presentador.
+
 **Antes de empezar:**
 - Stack levantado con el túnel: `sh deploy/scripts/tunnel.sh up` (unos 5 min). Anota la URL `https://….trycloudflare.com`.
 - Abre dos ventanas, ya con la sesión iniciada:
@@ -175,6 +177,8 @@ Lista completa en el contrato OpenAPI que genera FastAPI.
 ---
 
 ## 6. Asistente de IA
+
+> Para explicar cómo está hecho, con el código: [asistente-ia.html](asistente-ia.html).
 
 - **Qué es:** un único asistente con **3 modos** (producto, pedido y recomendaciones). Exige sesión y es **de solo lectura**: no compra ni modifica nada.
 - **Modelo:**
